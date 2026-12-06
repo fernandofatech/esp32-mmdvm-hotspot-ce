@@ -39,7 +39,7 @@ extern String wifiSlotPass[CONSOLE_WIFI_SLOTS];
 extern bool ethConnected;
 extern volatile bool logSerialEcho;
 extern bool tftFlip;
-extern bool tftPrivacy;
+bool tftPrivacy = false;   // screen privacy mode (TFT uses it; harmless on OLED boards)
 void saveSettings();
 
 static char lineBuf[256];

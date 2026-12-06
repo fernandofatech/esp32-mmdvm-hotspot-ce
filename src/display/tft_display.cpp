@@ -41,7 +41,7 @@ extern String dmrServer;
 extern String hotspotLocation;
 // Privacy mode (console "set privacy 1"): sample values instead of the owner's callsign, Wi-Fi name,
 // addresses and location, for photos and documentation screenshots. Display only.
-bool tftPrivacy = false;
+extern bool tftPrivacy;   // defined in system_console.cpp (also built without a TFT)
 static String shownCallsign() { return tftPrivacy ? String("N0CALL") : (userCallsign.length() ? userCallsign : String("NOCALL")); }
 extern bool modeDmrEnabled, modeDstarEnabled, modeYsfEnabled;
 extern bool modeP25Enabled, modeNxdnEnabled, modePocsagEnabled;
