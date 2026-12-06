@@ -43,6 +43,9 @@ bool softAPActive = false; // Track if Soft AP is running
 /*
  * Add fallback DNS server (called after DHCP completes)
  */
+volatile int wifiSwitchSlot = -1;      // slot to connect to now (screen), -1 = none
+volatile uint8_t wifiSwitchResult = 0;  // 0 = busy / none, 1 = connected, 2 = failed
+
 void addFallbackDNS()
 {
   if (!dnsFallbackEnabled)
@@ -134,7 +137,7 @@ void stopSoftAP()
  */
 bool tryConnectSlot(int slot)
 {
-  if (wifiSlotSsid[slot].isEmpty())
+  if (!wifiSlotUsed(wifiSlotSsid[slot]))
     return false;
 
   extern uint8_t wifiMaxRetries;
@@ -248,6 +251,28 @@ void wifiTask(void *parameter)
   // Monitor connection
   while (true)
   {
+    // Network chosen on the screen (knob menu "Wi-Fi networks"): try that slot now, back to the
+    // usual order if it does not connect. Nothing is saved: the slots stay as they are.
+    int want = wifiSwitchSlot;
+    if (want >= 0 && want < WIFI_SLOT_COUNT)
+    {
+      wifiSwitchSlot = -1;
+      wifiSwitchResult = 0;
+      if (softAPActive) stopSoftAP();
+      if (tryConnectSlot(want))
+      {
+        onWiFiConnected();
+        retryCount = 0;
+        wifiSwitchResult = 1;
+      }
+      else
+      {
+        wifiSwitchResult = 2;
+        addLogMessage("[WiFi Task] Chosen network did not connect, trying all slots");
+        if (tryAllSlots()) { onWiFiConnected(); retryCount = 0; }
+      }
+    }
+
     // Check if we should start Soft AP (no WiFi, no Ethernet, max retries reached)
     if (WiFi.status() != WL_CONNECTED && !ethConnected && retryCount >= wifiMaxRetries)
     {
@@ -288,7 +313,8 @@ void wifiTask(void *parameter)
       retryCount = 0;
     }
 
-    // Check every 5 seconds
-    vTaskDelay(WIFI_CHECK_INTERVAL / portTICK_PERIOD_MS);
+    // Check every 5 seconds (sooner when a network was chosen on the screen)
+    for (int w = 0; w < WIFI_CHECK_INTERVAL / 250 && wifiSwitchSlot < 0; w++)
+      vTaskDelay(250 / portTICK_PERIOD_MS);
   }
 }

@@ -29,6 +29,10 @@
 #include "src/system/system_logger.h"
 #include "src/system/system_origin.h"
 #include "src/system/system_activity.h"
+#include "src/system/system_ceupdate.h"
+#include "src/system/ce_logic.h"
+#include "src/system/system_wifi.h"
+#include <qrcode.h>
 #include "src/display/worldmap_data.h"
 #include "src/display/flags_data.h"
 #include "src/system/system_modem.h"   // mmdvmReady, modemPresent
@@ -172,6 +176,15 @@ static float batteryVolts() {
 static const float USB_ON_V = 4.35f, USB_OFF_V = 4.25f;
 static float batteryAvg = 0;
 static bool  onUsb = false;
+
+// Backlight at the chosen step; with the battery saver on and no USB, "high" becomes "medium"
+extern bool tftBatterySaver;            // setting (NVS "tft_batsave")
+static void applyBacklight() {
+  int step = brightnessStep;
+  if (tftBatterySaver && BOARD.hasBattery && !onUsb && step == 0) step = 1;
+  setBacklight(BRIGHTNESS_STEPS[step]);
+}
+static int batteryRemainingMin = -1;    // estimate on battery, -1 = not known yet
 
 static float batterySmoothed() {
   float v = batteryVolts();
@@ -607,7 +620,10 @@ static void drawSystemPage() {
     {"PSRAM",    String(ESP.getFreePsram() / 1024) + " KB free"},
     {"CPU temp", String(temperatureRead(), 1) + " C"},
     {"MAC",      tftPrivacy ? String("AA:BB:CC:DD:EE:FF") : WiFi.macAddress()},
-    {"Battery",  BOARD.hasBattery ? String(batteryVolts(), 2) + " V" : String("-")},
+    {"Battery",  !BOARD.hasBattery ? String("-") : onUsb ? String(batteryVolts(), 2) + " V  USB"
+                 : String(batteryVolts(), 2) + " V  " + String(batteryPercent(batteryAvg)) + "%" +
+                   (batteryRemainingMin >= 0 ? "  ~" + String(batteryRemainingMin / 60) + "h" +
+                    (batteryRemainingMin % 60 < 10 ? "0" : "") + String(batteryRemainingMin % 60) + " left" : String(""))},
   };
   int16_t y = 28;
   for (const Row &r : rows) {
@@ -1045,30 +1061,70 @@ static bool drawVoiceActivityScreen(int pulse) {
 // ---- Knob menu ----------------------------------------------------------------------------------
 // The commercial pocket hotspot has only the power switch and the rotary knob (turn + push), so
 // everything is reachable from here: push opens the menu, turn moves, push confirms, hold goes back.
-enum MenuItem : uint8_t { MI_TALKGROUPS, MI_UNLINK, MI_QR, MI_BRIGHTNESS, MI_SCREEN_OFF, MI_TIMEOUT,
-                         MI_ROTATE, MI_CWID, MI_RESTART, MI_BACK, MI_COUNT };
+// The list is built each time: "Link TG <heard>" only shows when there is a talkgroup to link.
+enum MenuItem : uint8_t { MI_LINK_HEARD, MI_TALKGROUPS, MI_UNLINK, MI_WIFI, MI_QR, MI_TODAY, MI_RADIO,
+                          MI_BRIGHTNESS, MI_SCREEN_OFF, MI_TIMEOUT, MI_BATSAVER, MI_ROTATE, MI_CWID,
+                          MI_UPDATE, MI_RESTART, MI_BACK, MI_COUNT };
+enum SubPage : uint8_t { SUB_NONE, SUB_QR, SUB_WIFI, SUB_TODAY, SUB_RADIO, SUB_UPDATE };
 static bool menuMode = false;
-static int menuSel = 0;
+static int menuSel = 0;                 // index in the list below
 static unsigned long menuMs = 0;
-static bool restartArmed = false;     // restart needs a second push
-static bool qrMode = false;           // "Web page" QR screen
+static bool restartArmed = false;       // restart needs a second push
+static bool updateArmed = false;        // install needs a second push
+static uint8_t subPage = SUB_NONE;
+static uint8_t menuItems[MI_COUNT];
+static int menuCount = 0;
+static uint32_t heardTg = 0;            // talkgroup offered by "Link TG", 0 = none
+static String heardCall;
 extern uint8_t tftScreenTimeoutMin;
+extern bool tftBatterySaver;
 static const uint8_t TIMEOUT_STEPS[] = {0, 1, 5, 15, 30};
 
-static String menuLabel(int i) {
+static void menuBuild() {
+  heardTg = 0; heardCall = "";
+  DmrCallInfo call = getDmrCallInfo();
+  if (call.active && call.groupCall && call.talkgroup) {
+    heardTg = call.talkgroup; heardCall = call.callsign.length() ? call.callsign : call.id;
+  } else {
+    DmrLastHeard h = getDmrLastHeard();
+    if (h.valid && h.groupCall && h.talkgroup) { heardTg = h.talkgroup; heardCall = h.callsign; }
+  }
+  if (heardTg == dmrLinkedTg[2] || heardTg >= 4000 && heardTg <= 5000) heardTg = 0;   // linked already / control IDs
+  menuCount = 0;
+  for (int i = 0; i < MI_COUNT; i++) {
+    if (i == MI_LINK_HEARD && !heardTg) continue;
+    if (i == MI_BATSAVER && !BOARD.hasBattery) continue;
+    menuItems[menuCount++] = i;
+  }
+  if (menuSel >= menuCount) menuSel = menuCount - 1;
+}
+
+static int menuIndexOf(uint8_t item) {
+  for (int i = 0; i < menuCount; i++) if (menuItems[i] == item) return i;
+  return 0;
+}
+
+static String menuLabel(uint8_t item) {
   extern bool tftFlip;
   static const char *const LEVEL[] = {"high", "medium", "low", "off"};
-  switch (i) {
+  switch (item) {
+    case MI_LINK_HEARD: return "Link TG " + String(heardTg) + (heardCall.length() ? " (" + heardCall + ")" : String(""));
     case MI_TALKGROUPS: return "Talkgroups";
     case MI_UNLINK:     return dmrLinkedTg[2] ? "Disconnect TG " + String(dmrLinkedTg[2]) + " (4000)"
                                               : String("Disconnect TG (4000)");
+    case MI_WIFI:       return "Wi-Fi networks";
     case MI_QR:         return "Web page (QR code)";
+    case MI_TODAY:      return "Today";
+    case MI_RADIO:      return "Radio setup";
     case MI_BRIGHTNESS: return String("Brightness: ") + LEVEL[min(brightnessStep, 3)];
     case MI_SCREEN_OFF: return "Screen off";
     case MI_TIMEOUT:    return tftScreenTimeoutMin ? "Screen timeout: " + String(tftScreenTimeoutMin) + " min"
                                                    : String("Screen timeout: never");
+    case MI_BATSAVER:   return String("Battery saver: ") + (tftBatterySaver ? "on" : "off");
     case MI_ROTATE:     return String("Rotate screen: ") + (tftFlip ? "180" : "normal");
     case MI_CWID:       return "Send CW ID";
+    case MI_UPDATE:     return ceUpdateState() == CEU_AVAILABLE ? "Firmware update: " + ceUpdateLatest() + " ready"
+                                                                : String("Firmware update");
     case MI_RESTART:    return restartArmed ? "Push again to restart" : "Restart hotspot";
     default:            return "Back";
   }
@@ -1078,28 +1134,31 @@ static void drawMenuPage() {
   g->fillScreen(C_BG);
   drawHeader("MENU", true);
   const int rowH = 19, rows = 6;
-  int first = menuSel - rows / 2;
-  first = max(0, min(first, (int)MI_COUNT - rows));
-  for (int i = first; i < first + rows; i++) {
+  int first = max(0, min(menuSel - rows / 2, menuCount - rows));
+  for (int i = first; i < first + rows && i < menuCount; i++) {
+    uint8_t item = menuItems[i];
     int16_t y = 28 + (i - first) * rowH;
     bool sel = i == menuSel;
     if (sel) g->fillRoundRect(2, y - 5, g->width() - 12, rowH, 3, C_BAR);
-    uint16_t c = sel ? RGB565_WHITE : (i == MI_UNLINK || i == MI_RESTART ? C_ORANGE : C_MUTED);
-    if (i == MI_RESTART && restartArmed) c = RGB565_RED;
-    printFit(menuLabel(i), 12, y, 1, c, 48);
+    uint16_t c = sel ? RGB565_WHITE : C_MUTED;
+    if (!sel && (item == MI_UNLINK || item == MI_RESTART)) c = C_ORANGE;
+    if (!sel && (item == MI_LINK_HEARD || (item == MI_UPDATE && ceUpdateState() == CEU_AVAILABLE))) c = C_GREEN;
+    if (item == MI_RESTART && restartArmed) c = RGB565_RED;
+    printFit(menuLabel(item), 12, y, 1, c, 48);
   }
-  // scrollbar
-  int barH = (g->height() - 60) * rows / MI_COUNT;
-  int barY = 24 + (g->height() - 60 - barH) * first / (MI_COUNT - rows);
-  g->fillRoundRect(g->width() - 6, 24, 3, g->height() - 60, 1, RGB565(30, 50, 60));
-  g->fillRoundRect(g->width() - 6, barY, 3, barH, 1, C_GREEN);
+  if (menuCount > rows) {                                   // scrollbar
+    int track = g->height() - 60;
+    int barH = max(10, track * rows / menuCount);
+    int barY = 24 + (track - barH) * first / (menuCount - rows);
+    g->fillRoundRect(g->width() - 6, 24, 3, track, 1, RGB565(30, 50, 60));
+    g->fillRoundRect(g->width() - 6, barY, 3, barH, 1, C_GREEN);
+  }
   centerText("turn: move   push: select   hold: back", g->height() - 24, 1, C_DIM);
   drawFooter();
   flush();
 }
 
 // ---- Web page QR code: point the phone camera at the screen, no IP to type ----------------
-#include <qrcode.h>
 static uint8_t qrBits[57 * 57 / 8 + 1];
 static int qrSize = 0;
 static void qrCapture(esp_qrcode_handle_t q) {
@@ -1141,9 +1200,187 @@ static void drawQrPage() {
     g->print(tftPrivacy ? String("hotspot.local") : mdnsHostname + ".local");
     if (ap) { g->setTextColor(C_ORANGE); g->setCursor(tx, 112); g->print("Join its Wi-Fi first"); }
   }
-  centerText("push: close", g->height() - 24, 1, C_DIM);
+  centerText("push: back", g->height() - 24, 1, C_DIM);
   drawFooter();
   flush();
+}
+
+// ---- Wi-Fi networks: the saved slots, signal from a scan, push to connect ----------------------
+extern String wifiSlotSsid[WIFI_SLOT_COUNT];
+extern String wifiSlotLabel[WIFI_SLOT_COUNT];
+static int wifiSel = 0;                      // index among the saved (non-empty) slots
+static int8_t wifiRssi[WIFI_SLOT_COUNT];     // 0 = not seen in the scan
+static bool wifiScanning = false;
+static int wifiConnecting = -1;              // slot being tried, -1 = none
+static unsigned long wifiConnectMs = 0;
+
+static int wifiSaved(int *slots) {
+  int n = 0;
+  for (int i = 0; i < WIFI_SLOT_COUNT; i++) if (wifiSlotUsed(wifiSlotSsid[i])) slots[n++] = i;
+  return n;
+}
+
+static String wifiShownName(int slot, int idx) {
+  static const char *const DEMO[] = {"MyWiFi", "Phone hotspot", "Office", "Club", "Cottage", "Car"};
+  if (tftPrivacy) return DEMO[idx % 6];
+  return wifiSlotLabel[slot].length() ? wifiSlotLabel[slot] + " (" + wifiSlotSsid[slot] + ")" : wifiSlotSsid[slot];
+}
+
+static void wifiStartScan() {
+  memset(wifiRssi, 0, sizeof(wifiRssi));
+  wifiScanning = WiFi.scanNetworks(true /* async */, false) == WIFI_SCAN_RUNNING;
+}
+
+static bool wifiPollScan() {                 // true when results arrived
+  if (!wifiScanning) return false;
+  int n = WiFi.scanComplete();
+  if (n == WIFI_SCAN_RUNNING) return false;
+  wifiScanning = false;
+  for (int k = 0; k < n; k++)
+    for (int i = 0; i < WIFI_SLOT_COUNT; i++)
+      if (wifiSlotUsed(wifiSlotSsid[i]) && WiFi.SSID(k) == wifiSlotSsid[i] && (wifiRssi[i] == 0 || WiFi.RSSI(k) > wifiRssi[i]))
+        wifiRssi[i] = WiFi.RSSI(k);
+  WiFi.scanDelete();
+  return true;
+}
+
+static void drawWifiPage() {
+  int slots[WIFI_SLOT_COUNT];
+  int n = wifiSaved(slots);
+  g->fillScreen(C_BG);
+  drawHeader("WI-FI", true);
+  bool sta = WiFi.status() == WL_CONNECTED;
+  if (n == 0) {
+    centerText("No saved networks", 60, 1, C_MUTED);
+    centerText("Add them on the web page (Wi-Fi)", 80, 1, C_DIM);
+  }
+  for (int i = 0; i < n; i++) {
+    int s = slots[i];
+    int16_t y = 28 + i * 18;
+    bool sel = i == wifiSel;
+    bool cur = sta && WiFi.SSID() == wifiSlotSsid[s];
+    if (sel) g->fillRoundRect(2, y - 5, g->width() - 4, 18, 3, C_BAR);
+    g->fillCircle(10, y + 3, 3, cur ? C_GREEN : C_ICON_OFF);
+    printFit(wifiShownName(s, i), 20, y, 1, sel ? RGB565_WHITE : C_MUTED, 34);
+    String sig = wifiConnecting == s ? String("connecting") : wifiScanning ? String("...")
+               : wifiRssi[s] ? String(wifiRssi[s]) + " dBm" : String("not seen");
+    printFit(sig, 236, y, 1, wifiConnecting == s ? C_ORANGE : wifiRssi[s] ? C_GREEN : C_DIM, 14);
+  }
+  String hint = "turn: move   push: connect   hold: back";
+  if (wifiSwitchResult == 2 && wifiConnecting < 0) hint = "did not connect: back to the usual order";
+  centerText(hint, g->height() - 24, 1, C_DIM);
+  drawFooter();
+  flush();
+}
+
+// ---- Today: calls, airtime, busiest talkgroups (reset at midnight) -----------------------------
+static String fmtDur(uint32_t s) {
+  if (s >= 3600) return String(s / 3600) + "h" + (s % 3600 / 60 < 10 ? "0" : "") + String(s % 3600 / 60);
+  if (s >= 60) return String(s / 60) + " min " + String(s % 60) + " s";
+  return String(s) + " s";
+}
+
+static void drawTodayPage() {
+  DmrTodayStats d = getDmrToday();
+  if (tftPrivacy) {   // privacy mode (documentation captures): a sample day instead of the real one
+    d.calls = 47; d.rfCalls = 6; d.airSec = 1325; d.rfAirSec = 140; d.longestSec = 96; d.longestCallsign = "K1ABC";
+    const uint32_t tgs[] = {91, 3100, 214, 2621};
+    const uint16_t n[] = {21, 12, 9, 5};
+    d.tgCount = 4;
+    for (int i = 0; i < 4; i++) { d.tg[i] = tgs[i]; d.tgCalls[i] = n[i]; }
+  }
+  g->fillScreen(C_BG);
+  drawHeader("TODAY", true);
+  g->setTextSize(1);
+  auto row = [&](int y, const char *k, const String &v, uint16_t c) {
+    g->setTextColor(C_DIM); g->setCursor(8, y); g->print(k);
+    printFit(v, 96, y, 1, c, 36);
+  };
+  row(30, "Calls", String(d.calls) + "  (your radio " + String(d.rfCalls) + ")", RGB565_WHITE);
+  row(46, "On air", fmtDur(d.airSec) + "  (you " + fmtDur(d.rfAirSec) + ")", RGB565_WHITE);
+  row(62, "Longest", d.longestSec ? fmtDur(d.longestSec) + "  " + d.longestCallsign : String("-"), C_MUTED);
+  g->setTextColor(C_DIM); g->setCursor(8, 82); g->print("Busiest talkgroups");
+  if (!d.tgCount) printFit("none yet", 8, 98, 1, C_MUTED, 40);
+  uint16_t maxC = d.tgCount ? d.tgCalls[0] : 1;
+  for (int i = 0; i < d.tgCount && i < 3; i++) {
+    int y = 96 + i * 14;
+    printFit("TG " + String(d.tg[i]), 8, y, 1, C_ORANGE, 10);
+    int w = 150 * d.tgCalls[i] / max<uint16_t>(maxC, 1);
+    g->fillRoundRect(80, y, max(w, 3), 8, 2, C_GREEN);
+    printFit(String(d.tgCalls[i]), 236, y, 1, C_MUTED, 6);
+  }
+  centerText("push: back", g->height() - 24, 1, C_DIM);
+  drawFooter();
+  flush();
+}
+
+// ---- Radio setup: what to program in the radio's channel ----------------------------------------
+static void drawRadioPage() {
+  extern uint32_t dmrRxFreq, dmrTxFreq, userDmrId;
+  extern uint8_t dmrColorCode;
+  extern String userCallsign;
+  g->fillScreen(C_BG);
+  drawHeader("RADIO SETUP", false);
+  auto mhz = [](uint32_t hz) { char b[16]; snprintf(b, sizeof(b), "%lu.%04lu", (unsigned long)(hz / 1000000UL), (unsigned long)(hz % 1000000UL / 100)); return String(b); };
+  uint32_t rx = tftPrivacy ? 434000000UL : dmrRxFreq, tx = tftPrivacy ? 434000000UL : dmrTxFreq;
+  bool simplex = rx == tx;
+  auto row = [&](int y, const char *k, const String &v, uint8_t size, uint16_t c) {
+    g->setTextSize(1); g->setTextColor(C_DIM); g->setCursor(8, y + (size > 1 ? 4 : 0)); g->print(k);
+    printFit(v, 100, y, size, c, size > 1 ? 16 : 36);
+  };
+  if (simplex) row(28, "Frequency", mhz(rx) + " MHz", 2, C_GREEN);
+  else {
+    row(28, "Radio RX", mhz(tx) + " MHz", 2, C_GREEN);   // the radio listens to what the hotspot sends
+    row(48, "Radio TX", mhz(rx) + " MHz", 2, C_GREEN);
+  }
+  int y = simplex ? 52 : 72;
+  row(y,      "Color code", String(dmrColorCode), 2, RGB565_WHITE);
+  row(y + 22, "Time slot", simplex ? String("2") : String("1 or 2"), 2, RGB565_WHITE);
+  row(y + 44, "Talkgroup", dmrLinkedTg[2] ? String(dmrLinkedTg[2]) + " (or any)" : String("any, e.g. 91"), 1, C_ORANGE);
+  row(y + 58, "Your ID", tftPrivacy ? String("1234567 N0CALL") : String(userDmrId) + "  " + userCallsign, 1, C_MUTED);
+  centerText("program the channel like this   push: back", g->height() - 24, 1, C_DIM);
+  drawFooter();
+  flush();
+}
+
+// ---- Firmware update from the Community Edition releases ----------------------------------------
+static void drawUpdatePage() {
+  g->fillScreen(C_BG);
+  drawHeader("UPDATE", false);
+  CeUpdateState st = ceUpdateState();
+  printFit(String("This firmware: ") + ceVersion(), 8, 30, 1, C_MUTED, 50);
+  String latest = ceUpdateLatest();
+  String l1, l2, hint = "push: back";
+  uint16_t c = RGB565_WHITE;
+  switch (st) {
+    case CEU_IDLE: case CEU_CHECKING: l1 = "Checking GitHub..."; c = C_MUTED; break;
+    case CEU_UP_TO_DATE: l1 = "Up to date"; l2 = "Latest release: " + latest; c = C_GREEN; hint = "push: back"; break;
+    case CEU_AVAILABLE:
+      l1 = "Update available"; c = C_GREEN;
+      l2 = "New version " + latest + ". It goes to the other slot, settings stay";
+      hint = updateArmed ? "PUSH AGAIN TO INSTALL   hold: back" : "push: install   hold: back";
+      break;
+    case CEU_CHECK_FAILED: l1 = "Could not check"; l2 = ceUpdateError(); c = C_ORANGE; hint = "push: try again   hold: back"; break;
+    case CEU_DOWNLOADING: l1 = "Downloading..."; c = C_ORANGE; hint = "do not power off"; break;
+    case CEU_INSTALL_FAILED: l1 = "Update failed"; l2 = ceUpdateError(); c = RGB565_RED; hint = "push: try again   hold: back"; break;
+    case CEU_RESTARTING: l1 = "Installed, restarting"; c = C_GREEN; hint = ""; break;
+  }
+  printFit(l1, 8, 58, 2, c, 25);
+  printFit(l2, 8, 86, 1, C_MUTED, 50);
+  if (WiFi.status() != WL_CONNECTED) printFit("Needs internet: connect the hotspot to Wi-Fi", 8, 104, 1, C_ORANGE, 50);
+  if (hint.length()) centerText(hint, g->height() - 24, 1, updateArmed ? C_ORANGE : C_DIM);
+  drawFooter();
+  flush();
+}
+
+static void drawSubPage() {
+  switch (subPage) {
+    case SUB_QR: drawQrPage(); break;
+    case SUB_WIFI: drawWifiPage(); break;
+    case SUB_TODAY: drawTodayPage(); break;
+    case SUB_RADIO: drawRadioPage(); break;
+    default: drawUpdatePage(); break;
+  }
 }
 
 // ------------------------------------------ Task -----------------------------------------------
@@ -1160,7 +1397,7 @@ static void drawPage() {
   // display off: no need to draw, unless the web interface asks for a frame (live view keeps working)
   if (BRIGHTNESS_STEPS[brightnessStep] == 0 && !snapshotRequested) return;
   footerDots = -1;
-  if (qrMode) { drawQrPage(); return; }
+  if (subPage) { drawSubPage(); return; }
   if (menuMode) { drawMenuPage(); return; }
   footerDots = page;
   switch (page) {
@@ -1181,18 +1418,36 @@ static void drawPage() {
 extern String mqttSensorTaskTopic;
 static void batteryReport() {
   static unsigned long lastSample = 0, lastMqtt = 0;
-  static bool lowWarned = false;
   if (!BOARD.hasBattery || millis() - lastSample < 2000) return;
   lastSample = millis();
   float v = batterySmoothed();
   int pct = batteryPercent(v);
-  if (!onUsb && pct <= 10 && !lowWarned) {             // once, until it is charged again
-    lowWarned = true;
+  // USB plugged / unplugged: battery saver backlight and a fresh runtime estimate
+  static bool lastUsb = true;
+  static unsigned long unplugMs = 0;
+  static float unplugPct = 0, smoothPct = -1;
+  smoothPct = smoothPct < 0 ? pct : smoothPct + (pct - smoothPct) * 0.05f;
+  if (onUsb != lastUsb) {
+    lastUsb = onUsb;
+    applyBacklight();
+    unplugMs = millis(); unplugPct = smoothPct; batteryRemainingMin = -1;
+    addLogMessage(onUsb ? "[Battery] USB connected" : "[Battery] On battery (" + String(pct) + " %)");
+  }
+  // Runtime estimate: after 10 min and 2 % on battery, the drain so far tells the rest
+  if (!onUsb && unplugMs) {
+    batteryRemainingMin = batteryEstimateMin(smoothPct, unplugPct, (millis() - unplugMs) / 60000.0f);
+  }
+  // Warnings at 15 % and 5 %: on screen, log and MQTT, once each until charged again
+  static uint8_t warned = 0;                             // 0 none, 1 = 15 %, 2 = 5 %
+  uint8_t level = onUsb ? 0 : pct <= 5 ? 2 : pct <= 15 ? 1 : 0;
+  if (level > warned) {
+    warned = level;
+    tftNotify("BATTERY", level == 2 ? "5 % left, shutting down soon" : "15 % left", "Connect USB to charge", 6000);
     addLogMessage("[Battery] LOW: " + String(pct) + " % (" + String(v, 2) + " V) - connect USB");
     publishMqtt(mqttSensorTaskTopic.c_str(), ("{\"event\":\"battery_low\",\"volts\":" + String(v, 2) +
                                               ",\"percent\":" + String(pct) + "}").c_str());
-  } else if (onUsb || pct >= 15) {
-    lowWarned = false;
+  } else if (onUsb || pct >= 20) {
+    warned = 0;
   }
   if (lastMqtt == 0 || millis() - lastMqtt >= 60000) {  // every minute
     lastMqtt = millis();
@@ -1201,6 +1456,8 @@ static void batteryReport() {
                                               (onUsb ? "true" : "false") + "}").c_str());
   }
 }
+
+int tftBatteryRemainingMin() { return onUsb ? -1 : batteryRemainingMin; }
 
 bool tftBatteryStatus(float &volts, int &percent, bool &usb) {
   if (!BOARD.hasBattery || batteryAvg <= 0) return false;
@@ -1221,7 +1478,7 @@ static bool wakeScreen() {               // returns true when it was asleep
   lastUserActivity = millis();
   if (!screenAsleep) return false;
   screenAsleep = false;
-  setBacklight(BRIGHTNESS_STEPS[brightnessStep]);
+  applyBacklight();
   return true;
 }
 
@@ -1328,9 +1585,10 @@ static void tftTask(void *) {
     g = panel;
   }
 
+  { extern uint8_t tftBrightnessStep; brightnessStep = lastOnStep = min<int>(tftBrightnessStep, 2); }
   if (BOARD.tftBacklightPin >= 0) {
     ledcAttach(BOARD.tftBacklightPin, 5000, 8);
-    setBacklight(BRIGHTNESS_STEPS[brightnessStep]);
+    applyBacklight();
   }
   addLogMessage("[TFT Task] Display ready " + String(panel->width()) + "x" + String(panel->height()));
 
@@ -1360,7 +1618,7 @@ static void tftTask(void *) {
       wakeScreen();
       brightnessStep = req;
       if (BRIGHTNESS_STEPS[brightnessStep] != 0) lastOnStep = brightnessStep;
-      setBacklight(BRIGHTNESS_STEPS[brightnessStep]);
+      applyBacklight();
       addLogMessage("[TFT Task] Backlight " + String(BRIGHTNESS_STEPS[brightnessStep]) + " (web)");
       lastDraw = 0;
     }
@@ -1379,24 +1637,59 @@ static void tftTask(void *) {
       if (wakeScreen()) { lastDraw = 0; continue; }   // asleep: the first input only wakes the screen
       if (BRIGHTNESS_STEPS[brightnessStep] == 0 && ev != EV_RIGHT_LONG) {   // screen off: any input turns it on
         brightnessStep = lastOnStep;
-        setBacklight(BRIGHTNESS_STEPS[brightnessStep]);
+        applyBacklight();
         lastButtonMs = millis(); lastDraw = 0;
         continue;
       }
-      if (qrMode) {                                     // any input closes the QR screen
-        qrMode = false; menuMode = true; menuMs = millis();
+      if (subPage) {                                    // a screen opened from the menu
+        menuMs = millis();
+        bool back = ev == EV_PUSH_LONG || ev == EV_RIGHT_LONG;
+        if (subPage == SUB_WIFI && !back) {
+          int slots[WIFI_SLOT_COUNT];
+          int n = wifiSaved(slots);
+          if (n && ev == EV_RIGHT) wifiSel = min(wifiSel + 1, n - 1);
+          else if (n && ev == EV_LEFT) wifiSel = max(wifiSel - 1, 0);
+          else if (n && ev == EV_PUSH && wifiConnecting < 0) {
+            wifiConnecting = slots[wifiSel]; wifiConnectMs = millis();
+            wifiSwitchResult = 0;
+            wifiSwitchSlot = wifiConnecting;
+            addLogMessage("[TFT Task] Wi-Fi slot " + String(wifiConnecting) + " chosen on the screen");
+          }
+        } else if (subPage == SUB_UPDATE && !back && ev == EV_PUSH) {
+          CeUpdateState st = ceUpdateState();
+          if (st == CEU_AVAILABLE || st == CEU_INSTALL_FAILED) {
+            if (!updateArmed) updateArmed = true;
+            else { updateArmed = false; ceUpdateRequestInstall(); }
+          } else if (st == CEU_CHECK_FAILED || st == CEU_UP_TO_DATE) {
+            if (st == CEU_CHECK_FAILED) ceUpdateRequestCheck(); else back = true;
+          }
+        } else if (ev == EV_PUSH || back) {
+          back = true;
+        }
+        if (back && ceUpdateState() != CEU_DOWNLOADING && ceUpdateState() != CEU_RESTARTING) {
+          subPage = SUB_NONE; menuMode = true; updateArmed = false;
+          menuBuild();
+        }
         lastButtonMs = millis(); lastDraw = 0;
         continue;
       }
       if (menuMode) {
         menuMs = millis();
         if (ev != EV_PUSH) restartArmed = false;
-        if (ev == EV_RIGHT) menuSel = min(menuSel + 1, (int)MI_COUNT - 1);
+        if (ev == EV_RIGHT) menuSel = min(menuSel + 1, menuCount - 1);
         else if (ev == EV_LEFT) menuSel = max(menuSel - 1, 0);
         else if (ev == EV_PUSH_LONG || ev == EV_RIGHT_LONG) menuMode = false;
         else if (ev == EV_PUSH) {
           extern bool tftFlip;
-          switch (menuSel) {
+          extern uint8_t tftBrightnessStep;
+          uint8_t item = menuItems[menuSel];
+          if (item != MI_RESTART) restartArmed = false;
+          switch (item) {
+            case MI_LINK_HEARD:
+              menuMode = false;
+              dmrLinkTgRequested = heardTg;
+              addLogMessage("[TFT Task] Link TG " + String(heardTg) + " (heard) from the knob menu");
+              break;
             case MI_TALKGROUPS:
               menuMode = false; page = PAGE_TALKGROUPS;
               if (dmrFavoriteCount > 0) {                   // choose mode at the linked TG
@@ -1409,8 +1702,20 @@ static void tftTask(void *) {
               dmrUnlinkRequested = true;
               addLogMessage("[TFT Task] Unlink (4000) from the knob menu");
               break;
-            case MI_QR:
-              qrMode = true; menuMode = false;
+            case MI_WIFI: {
+              menuMode = false; subPage = SUB_WIFI; wifiConnecting = -1; wifiSel = 0;
+              int slots[WIFI_SLOT_COUNT];
+              int n = wifiSaved(slots);
+              for (int i = 0; i < n; i++) if (WiFi.SSID() == wifiSlotSsid[slots[i]]) wifiSel = i;
+              wifiStartScan();
+              break;
+            }
+            case MI_QR:    menuMode = false; subPage = SUB_QR; break;
+            case MI_TODAY: menuMode = false; subPage = SUB_TODAY; break;
+            case MI_RADIO: menuMode = false; subPage = SUB_RADIO; break;
+            case MI_UPDATE:
+              menuMode = false; subPage = SUB_UPDATE; updateArmed = false;
+              if (ceUpdateState() != CEU_DOWNLOADING) ceUpdateRequestCheck();
               break;
             case MI_TIMEOUT: {
               int k = 0;
@@ -1419,6 +1724,11 @@ static void tftTask(void *) {
               { extern void saveSettings(); saveSettings(); }
               break;
             }
+            case MI_BATSAVER:
+              tftBatterySaver = !tftBatterySaver;
+              applyBacklight();
+              { extern void saveSettings(); saveSettings(); }
+              break;
             case MI_RESTART:
               if (!restartArmed) { restartArmed = true; break; }
               restartArmed = false; menuMode = false;
@@ -1428,15 +1738,17 @@ static void tftTask(void *) {
               delay(1200);
               ESP.restart();
               break;
-            case MI_BRIGHTNESS:                           // full -> medium -> low (off has its own item)
+            case MI_BRIGHTNESS:                           // high -> medium -> low (off has its own item)
               brightnessStep = (brightnessStep + 1) % ((int)sizeof(BRIGHTNESS_STEPS) - 1);
               lastOnStep = brightnessStep;
-              setBacklight(BRIGHTNESS_STEPS[brightnessStep]);
+              tftBrightnessStep = brightnessStep;         // kept after a restart
+              applyBacklight();
+              { extern void saveSettings(); saveSettings(); }
               break;
             case MI_SCREEN_OFF:
               menuMode = false;
               brightnessStep = (int)sizeof(BRIGHTNESS_STEPS) - 1;
-              setBacklight(BRIGHTNESS_STEPS[brightnessStep]);
+              applyBacklight();
               addLogMessage("[TFT Task] Screen off from the menu (turn or push the knob to wake)");
               break;
             case MI_ROTATE:
@@ -1472,9 +1784,12 @@ static void tftTask(void *) {
         continue;
       }
       switch (ev) {
-        case EV_PUSH:                                  // knob push: menu (opens where it was left)
+        case EV_PUSH: {                                // knob push: menu (opens where it was left)
           menuMode = true; restartArmed = false; menuMs = millis();
+          menuBuild();
+          if (heardTg && getDmrCallInfo().active) menuSel = menuIndexOf(MI_LINK_HEARD);   // call on: link it
           break;
+        }
         case EV_PUSH_LONG:                             // hold on a page: back to the main screen
           page = 0;
           break;
@@ -1497,8 +1812,23 @@ static void tftTask(void *) {
     // MANUAL_HOLD_MS without buttons. Then automatic again: back to the main screen, and calls /
     // pages take over the screen. System messages (updates, reboot) always take over.
     if (tgSelectMode && millis() - tgSelectMs > 10000) { tgSelectMode = false; lastDraw = 0; }
-    if ((menuMode || qrMode) && millis() - menuMs > (qrMode ? 60000UL : 15000UL)) {
-      menuMode = qrMode = false; restartArmed = false; menuSel = 0; lastDraw = 0;
+    bool busyUpdate = ceUpdateState() == CEU_DOWNLOADING || ceUpdateState() == CEU_RESTARTING;
+    if ((menuMode || subPage) && !busyUpdate && millis() - menuMs > (subPage ? 60000UL : 15000UL)) {
+      menuMode = false; subPage = SUB_NONE; restartArmed = updateArmed = false; menuSel = 0; lastDraw = 0;
+    }
+    if (subPage || menuMode) lastButtonMs = millis();             // keep manual mode while a menu is open
+    if (subPage == SUB_WIFI) {
+      if (wifiPollScan()) lastDraw = 0;
+      if (wifiConnecting >= 0 && (wifiSwitchResult != 0 || millis() - wifiConnectMs > 30000)) {
+        wifiConnecting = -1; lastDraw = 0;
+        if (wifiSwitchResult == 1) { tftNotify("WI-FI", "Connected", WiFi.SSID().c_str(), 2500); }
+      }
+    }
+    static uint8_t shownUpd = 255;
+    if (subPage == SUB_UPDATE && shownUpd != ceUpdateState()) { shownUpd = ceUpdateState(); lastDraw = 0; }
+    static unsigned long subRefresh = 0;
+    if ((subPage == SUB_WIFI || subPage == SUB_TODAY || subPage == SUB_UPDATE) && millis() - subRefresh > 1000) {
+      subRefresh = millis(); lastDraw = 0;
     }
     bool manual = lastButtonMs != 0 && millis() - lastButtonMs < MANUAL_HOLD_MS;
     if (wasManual && !manual) {

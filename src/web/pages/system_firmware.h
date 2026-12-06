@@ -16,6 +16,7 @@
 #ifndef WEB_SYSTEM_FIRMWARE_H
 #define WEB_SYSTEM_FIRMWARE_H
 
+#include "src/system/system_ceupdate.h"
 #include <Arduino.h>
 #include <Esp.h>
 #include <esp_ota_ops.h>
@@ -60,73 +61,44 @@ String getSystemFirmwarePageHTML()
   size_t running_size = running ? running->size : 0;
   size_t sketch_size = ESP.getSketchSize();
   bool isBetaVersion = String(firmwareVersion).indexOf("_BETA") != -1;
-  // Remote info comes from the background check (src/system/system_fwcheck.*): no HTTPS while
-  // building this page. Starts a new check when there is no result or it is older than 60 min.
-  requestRemoteFirmwareCheck(false);
-  RemoteFirmwareInfo remote = getRemoteFirmwareInfo();
-  size_t ota_url_size = remote.otaSize;
-  String latestVersion = remote.checked ? remote.latestVersion : String("checking...");
-  String remoteStatus;
-  if (remote.running) {
-    remoteStatus = "checking GitHub...";
-  } else if (remote.checked) {
-    remoteStatus = "checked " + String((millis() - remote.checkedAtMs) / 60000UL) + " min ago";
-  }
+  // Community Edition: the latest release is read from GitHub by the hotspot (/api/ce-update), so the
+  // page works the same over the LAN, the access point or a phone without internet.
   html += "<div class='metric'><span class='metric-label'>Chip Model:</span><span class='metric-value'>" + String(ESP.getChipModel()) + "</span></div>";
   html += "<div class='metric'><span class='metric-label'>Partition Size:</span><span class='metric-value'>" + String(running_size) + " bytes</span></div>";
-  html += "<div class='metric'><span class='metric-label'>Version:</span><span class='metric-value'>" + firmwareVersion + "</span></div>";
+  html += "<div class='metric'><span class='metric-label'>Version:</span><span class='metric-value'>Community Edition " + String(ceVersion()) + " (" + firmwareVersion + ")</span></div>";
   html += "<div class='metric'><span class='metric-label'>Build Date:</span><span class='metric-value'>" + String(__DATE__) + " " + String(__TIME__) + "</span></div>";
   html += "<div class='metric'><span class='metric-label'>Firmware Size:</span><span class='metric-value'>" + String(sketch_size) + " bytes</span></div>";
-  html += "<div class='metric'><span class='metric-label'>Remote Firmware Info:</span><span class='metric-value'>" + remoteStatus +
-          " <a href='#' onclick=\"fetch('/api/firmware-check',{method:'POST'}).then(function(){setTimeout(function(){location.reload();},6000);});this.textContent='checking...';return false;\">Check now</a></span></div>";
-  
-  //html += "<div style='margin-top:10px;font-size:0.85em;font-weight:bold;color:var(--text-color);'>Remote Firmware Info</div>";
-  if (isBetaVersion) {
-    html += "<div class='metric'><span class='metric-label'>Latest Beta:</span><span class='metric-value'>" + latestVersion + "</span></div>";
-  } else {
-    html += "<div class='metric'><span class='metric-label'>Latest Stable:</span><span class='metric-value'>" + latestVersion + "</span></div>";
-  }
-  html += "<div class='metric'><span class='metric-label'>OTA URL File Size:</span><span class='metric-value'>" + String(ota_url_size) + " bytes</span></div>";
-  if (!remote.checked) {
-    html += "<div class='status-badge-wrap'><div class='status-badge badge-warning'>Checking for updates... reload in a few seconds</div></div>";
-    html += "<details style='margin-top:10px;' open>";
-  } else if (ota_url_size > 0) {
-    if (sketch_size == ota_url_size) {
-      html += "<div class='status-badge-wrap'><div class='status-badge badge-success'>ESP32 firmware up to date</div></div>";
-      html += "<details style='margin-top:10px;'>";
-    } else {
-      html += "<div class='status-badge-wrap'><div class='status-badge badge-danger'>ESP32 update available</div></div>";
-      html += "<details style='margin-top:10px;' open>";
-    }
-  } else {
-    html += "<div class='status-badge-wrap'><div class='status-badge badge-warning'>OTA URL not available</div></div>";
-    html += "<details style='margin-top:10px;' open>";
-  }
-  html += "<summary style='cursor:pointer;color:#007bff;font-size:0.9em;'>Update Options</summary>";
+  html += "<div class='metric'><span class='metric-label'>Latest release:</span><span class='metric-value'><span id='ce-latest'>checking...</span> "
+          "<a href='#' onclick='ceCheck();return false;'>Check now</a></span></div>";
+  html += "<div class='status-badge-wrap'><div id='ce-status' class='status-badge badge-warning'>Checking for updates...</div></div>";
+  html += "<div id='ce-install-wrap' style='display:none;margin:8px 0;'><a href='javascript:void(0)' onclick='ceInstall()' class='btn btn-success'>Install the update and restart</a>"
+          "<div style='font-size:0.85em;opacity:0.8;margin-top:4px;'>The update goes into the other firmware slot, replacing what is there; your settings stay.</div></div>";
+  html += "<script>";
+  html += "function ceShow(d){var s=document.getElementById('ce-status'),w=document.getElementById('ce-install-wrap');"
+          "document.getElementById('ce-latest').textContent=d.latest||'-';w.style.display='none';"
+          "var m={checking:['badge-warning','Checking GitHub...'],up_to_date:['badge-success','Up to date'],available:['badge-danger','Update available: '+d.latest],"
+          "check_failed:['badge-warning','Could not check: '+d.error],downloading:['badge-warning','Downloading '+d.progress+' %... do not power off'],"
+          "install_failed:['badge-danger','Update failed: '+d.error],restarting:['badge-success','Restarting into '+d.latest+'...'],idle:['badge-warning','Not checked yet']}[d.state];"
+          "s.className='status-badge '+m[0];s.textContent=m[1];if(d.state=='available'||d.state=='install_failed')w.style.display='block';"
+          "if(d.state=='checking'||d.state=='downloading')setTimeout(cePoll,1500);if(d.state=='restarting')setTimeout(function(){location.reload();},25000);}";
+  html += "function cePoll(){fetch('/api/ce-update').then(function(r){return r.json();}).then(ceShow).catch(function(){setTimeout(cePoll,3000);});}";
+  html += "function ceCheck(){fetch('/api/ce-update',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'action=check'}).then(function(){setTimeout(cePoll,800);});}";
+  html += "function ceInstall(){showConfirm('Install '+document.getElementById('ce-latest').textContent+' now? The hotspot restarts by itself in about a minute.',function(){"
+          "fetch('/api/ce-update',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'action=install'}).then(function(){setTimeout(cePoll,800);});});}";
+  html += "window.addEventListener('load',ceCheck);";
+  html += "</script>";
+  html += "<details style='margin-top:10px;'>";
+  html += "<summary style='cursor:pointer;color:#007bff;font-size:0.9em;'>Other update options</summary>";
   html += "<div style='margin-top:8px;'>";
-  html += "<p>Over-the-Air (OTA) firmware update options:</p>";
+  html += "<p>Download first, flash when you confirm:</p>";
   html += "<div style='margin-bottom: 10px;'>";
   html += "<label for='version-select' style='display: block; margin-bottom: 5px; font-weight: bold;'>Update Version:</label>";
   html += "<select id='version-select' style='width: 100%; padding: 8px; border: 1px solid var(--border-color); border-radius: 4px; background: var(--input-bg); color: var(--text-color);'>";
-  // Auto-select beta if current version contains _BETA
-  if (isBetaVersion)
-  {
-    html += "<option value='stable'>Stable Release</option>";
-    html += "<option value='beta' selected>Beta Release</option>";
-    //html += "<option value='rtos'>RTOS Development</option>";
+  html += "<option value='ce' selected>Community Edition (latest release)</option>";
+  html += "<option value='original'>Original firmware (PD2EMC &amp; PD8JO)</option>";
 #if !BOARD_HAS_TFT
-    html += "<option value='factory'>Factory Setup</option>";   // ETH-Elite tool, not for TFT boards
+  html += "<option value='factory'>Factory Setup</option>";   // ETH-Elite tool, not for TFT boards
 #endif
-  }
-  else
-  {
-    html += "<option value='stable' selected>Stable Release</option>";
-    html += "<option value='beta'>Beta Release</option>";
-    //html += "<option value='rtos'>RTOS Development</option>";
-#if !BOARD_HAS_TFT
-    html += "<option value='factory'>Factory Setup</option>";   // ETH-Elite tool, not for TFT boards
-#endif
-  }
   html += "</select>";
   html += "</div>";
   html += "<div class='action-buttons-vertical'>";
@@ -410,11 +382,6 @@ String getSystemFirmwarePageHTML()
   html += "    icon.innerHTML = \"<svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z'/><circle cx='12' cy='12' r='3'/></svg>\";";
   html += "  }";
   html += "}";
-  if (isBetaVersion) {
-    html += "window.onload = function() { checkLatestBetaVersion(); };";
-  } else {
-    html += "window.onload = function() { checkLatestVersion(); };";
-  }
   html += "</script>";
 
   html += "<div class='metric' style='position:relative;'>";
@@ -449,7 +416,7 @@ String getSystemFirmwarePageHTML()
   // ESP32 OTA Update functions
   html += "function startOnlineUpdate() {";
   html += "  var selectedVersion = document.getElementById('version-select').value;";
-  html += "  var versionText = selectedVersion === 'beta' ? 'BETA' : selectedVersion === 'factory' ? 'Factory Setup' : selectedVersion === 'rtos' ? 'RTOS Development' : 'Stable';";
+  html += "  var versionText = selectedVersion === 'original' ? 'the original' : selectedVersion === 'factory' ? 'Factory Setup' : 'the Community Edition';";
   html += "  showConfirm('Download ' + versionText + ' firmware update from GitHub? This will check for the latest version.', function() {";
   html += "    disableFwButtons();";
   html += "    document.getElementById('update-status').style.display = 'block';";

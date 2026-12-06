@@ -149,7 +149,7 @@ String getModeDmrPageHTML()
 <label class='switch'><input type='checkbox' id='dmr-single' onchange='dmrSingle(this.checked)'><span class='slider'></span></label></div>
 <p style='font-size:0.85em;opacity:0.8'>Linking sends a short call with no audio to the talkgroup, like keying up on it from the radio.
 With "one talkgroup at a time" the hotspot sends 4000 first, so only the new one stays linked.
-On the hotspot: Talkgroups screen (push to choose), hold button 2 to disconnect. Console: <code>tg 91</code>, <code>unlink</code>.</p>
+On the hotspot: push the knob for the menu (Talkgroups, Disconnect TG, or Link TG of the station just heard). Console: <code>tg 91</code>, <code>unlink</code>.</p>
 </div>
 <script>
 var tgFavs = [], tgCat = null;

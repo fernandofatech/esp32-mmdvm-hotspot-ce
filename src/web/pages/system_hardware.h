@@ -93,7 +93,7 @@ String getSystemHardwarePageHTML()
   {
     extern int encoderAPin, encoderBPin;            // set by the board preset (Modem Settings)
     pinRow("Rotary encoder:", encoderAPin >= 0 && encoderBPin >= 0
-                                ? "A " + pin(encoderAPin) + " / B " + pin(encoderBPin) + " (turn = screens, push = button 1)"
+                                ? "A " + pin(encoderAPin) + " / B " + pin(encoderBPin) + " (turn = screens, push = menu, hold = back)"
                                 : String("none"));
   }
   pinRow("Status LED:", BOARD.ledPin >= 0 ? pin(BOARD.ledPin) : String("none"));

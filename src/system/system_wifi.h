@@ -30,7 +30,14 @@ extern bool softAPActive;
 extern DNSServer dnsServer;
 
 // Function to create and start WiFi task
+#ifndef WIFI_SLOT_COUNT
+#define WIFI_SLOT_COUNT 6
+#endif
+// A slot is used when it has an SSID; "-" is what an emptied slot may hold
+inline bool wifiSlotUsed(const String &ssid) { return ssid.length() && ssid != "-"; }
 void initWiFiTask();
+extern volatile int wifiSwitchSlot;
+extern volatile uint8_t wifiSwitchResult;
 
 // WiFi task function
 void wifiTask(void *parameter);

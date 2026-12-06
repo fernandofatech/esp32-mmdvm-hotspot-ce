@@ -12,6 +12,7 @@
  * Web Server System Module Implementation
  */
 
+#include "src/system/system_ceupdate.h"
 #include "src/system/system_webserver.h"
 #include "src/system/system_wifi.h"
 #include "src/system/system_eth.h"
@@ -62,6 +63,7 @@
 #include <Update.h>
 #include "src/web/include/touch_icon_png.h"
 #include "src/web/include/pwa_icon_192_png.h"
+#include "src/web/include/i18n_js.h"
 #include "src/web/include/pwa_icon_512_png.h"
 #include "src/web/handlers/web_handlers_ota.h"
 #include "src/web/handlers/web_handlers_admin.h"
@@ -313,6 +315,12 @@ void webServerTask(void *parameter) {
               server.send(200, "image/svg+xml", FPSTR(FAVICON_SVG));
             });
   server.on("/apple-touch-icon.png", []() { serveTouchIconPNG(); });
+  // Web interface translations (tools/i18n_build.py): one gzip script, cached per firmware version
+  server.on("/i18n.js", []() {
+    server.sendHeader("Content-Encoding", "gzip");
+    server.sendHeader("Cache-Control", "public, max-age=604800");
+    server.send_P(200, "application/javascript", (const char *)I18N_JS_GZ, I18N_JS_GZ_LEN);
+  });
   server.on("/pwa-icon-192.png", []() {
     server.sendHeader("Cache-Control", "max-age=86400");
     server.send_P(200, "image/png", (const char *)PWA_ICON_192_PNG, PWA_ICON_192_PNG_LEN);
@@ -482,6 +490,7 @@ void webServerTask(void *parameter) {
 
     // Remote firmware check requested by the Firmware page (runs here, not in a separate task)
     processRemoteFirmwareCheck();
+    processCeUpdate();
 
     // Process captive portal DNS queries while AP is active
     if (softAPActive)

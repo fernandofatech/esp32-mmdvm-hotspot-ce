@@ -122,6 +122,8 @@ bool cwidAtBoot = CWID_AT_BOOT;
 uint8_t tftScreenTimeoutMin = 0;   // TFT boards: backlight off after N minutes without activity, 0 = never
 int encoderAPin = -1;              // rotary encoder (commercial TFT board: A = GPIO 2, B = GPIO 1), -1 = none
 int encoderBPin = -1;
+bool tftBatterySaver = true;      // TFT boards: on battery, "high" brightness becomes "medium"
+uint8_t tftBrightnessStep = 0;    // TFT boards: backlight step 0 high, 1 medium, 2 low (kept after a restart)
 bool tftFlip = false;              // TFT boards: screen rotated 180° (commercial 1.9" board: panel mounted the other way)
 
 // DAPNET / POCSAG Network Settings (loaded from NVS or defaults from config.h)
@@ -376,6 +378,8 @@ void loadSettings()
     cwidAtBoot      = preferences.getBool("cwid_boot",   CWID_AT_BOOT);
     tftScreenTimeoutMin = preferences.getUChar("tft_timeout", 0);
     tftFlip = preferences.getBool("tft_flip", false);
+    tftBrightnessStep = min<uint8_t>(preferences.getUChar("tft_bright", 0), 2);
+    tftBatterySaver = preferences.getBool("tft_batsave", true);
     encoderAPin = preferences.getInt("enc_a", BOARD.encoderAPin);
     encoderBPin = preferences.getInt("enc_b", BOARD.encoderBPin);
     pocsagFrequency = preferences.getUInt("pocsag_freq", POCSAG_FREQUENCY);
@@ -799,6 +803,8 @@ void saveSettings()
   nvsCheck(preferences.putBool("cwid_boot", cwidAtBoot), "cwid_boot");
   nvsCheck(preferences.putUChar("tft_timeout", tftScreenTimeoutMin), "tft_timeout");
   nvsCheck(preferences.putBool("tft_flip", tftFlip), "tft_flip");
+  nvsCheck(preferences.putUChar("tft_bright", tftBrightnessStep), "tft_bright");
+  nvsCheck(preferences.putBool("tft_batsave", tftBatterySaver), "tft_batsave");
   nvsCheck(preferences.putInt("enc_a", encoderAPin), "enc_a");
   nvsCheck(preferences.putInt("enc_b", encoderBPin), "enc_b");
   nvsCheck(preferences.putUInt("pocsag_freq", pocsagFrequency), "pocsag_freq");

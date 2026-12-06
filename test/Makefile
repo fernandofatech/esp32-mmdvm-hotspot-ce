@@ -8,10 +8,14 @@ all: run
 test_dmr: test_dmr.cpp $(SRC)
 	$(CXX) $(CXXFLAGS) -o $@ test_dmr.cpp $(SRC)
 
-run: test_dmr
+test_ce: test_ce.cpp ../src/system/ce_logic.h
+	$(CXX) $(CXXFLAGS) -o $@ test_ce.cpp
+
+run: test_dmr test_ce
 	./test_dmr
+	./test_ce
 
 clean:
-	rm -f test_dmr
+	rm -f test_dmr test_ce
 
 .PHONY: all run clean

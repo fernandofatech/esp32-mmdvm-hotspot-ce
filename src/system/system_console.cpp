@@ -9,6 +9,9 @@
 #include "src/system/system_origin.h"
 #include "src/system/system_power.h"
 #include "src/system/system_activity.h"
+#include "src/system/system_ceupdate.h"
+#include "src/system/system_wifi.h"
+#include "src/system/system_improv.h"
 #include "src/mmdvm/mmdvm_dmr.h"
 #include "src/boards/board.h"
 #include "include/config.h"
@@ -142,6 +145,7 @@ static void fillStatus(JsonDocument &doc)
     b["v"] = serialized(String(v, 2));
     b["pct"] = pct;
     b["usb"] = usb;
+    if (tftBatteryRemainingMin() >= 0) b["remaining_min"] = tftBatteryRemainingMin();
   }
 #endif
 }
@@ -190,6 +194,7 @@ static void cmdHelp()
       "  wifi list               configured networks (no passwords)\n"
       "  wifi scan               visible networks\n"
       "  wifi add <ssid> [pass]  store in the first free slot (quote names with spaces)\n"
+      "  wifi use <slot>         connect to that saved network now\n"
       "  wifi del <slot>         clear a slot (0-5)\n"
       "  get <key>               callsign id essid rx tx cc power server server2 port options single flip\n"
       "                          lat lon location description url privacy\n"
@@ -203,6 +208,8 @@ static void cmdHelp()
       "  screen next|prev|push|hold   use the TFT like the knob (turn, push, hold)\n"
       "  screenshot              TFT picture as base64 RGB565 (tools/screenshot.py makes a PNG)\n"
       "  demo [n]                show sample call n (0-3) on the screen, for photos and docs\n"
+      "  today                   calls, airtime and busiest talkgroups of the day (JSON)\n"
+      "  update [check|install]  online update from the latest Community Edition release\n"
       "  reboot\n"
       "  about                   project, authors and license"));
 }
@@ -315,9 +322,19 @@ static void cmdWifi(int argc, char *argv[])
 {
   String sub = argc > 1 ? String(argv[1]) : "list";
   if (sub == "list") {
-    for (int i = 0; i < CONSOLE_WIFI_SLOTS; i++)
-      Serial.printf("  %d  %-32s %s%s\n", i, wifiSlotSsid[i].length() ? wifiSlotSsid[i].c_str() : "-",
-                    wifiSlotLabel[i].c_str(), wifiSlotSsid[i].length() && WiFi.SSID() == wifiSlotSsid[i] ? "  (connected)" : "");
+    for (int i = 0; i < CONSOLE_WIFI_SLOTS; i++) {
+      bool used = wifiSlotUsed(wifiSlotSsid[i]);
+      String name = !used ? String("-") : tftPrivacy ? "network " + String(i) : wifiSlotSsid[i];
+      String label = tftPrivacy ? String("") : wifiSlotLabel[i];
+      Serial.printf("  %d  %-32s %s%s\n", i, name.c_str(), label.c_str(),
+                    used && WiFi.status() == WL_CONNECTED && WiFi.SSID() == wifiSlotSsid[i] ? "  (connected)" : "");
+    }
+  } else if (sub == "use" && argc >= 3) {          // connect to that saved network now (knob menu does the same)
+    int slot = atoi(argv[2]);
+    if (slot < 0 || slot >= CONSOLE_WIFI_SLOTS || !wifiSlotUsed(wifiSlotSsid[slot])) { Serial.println(F("no network in that slot")); return; }
+    wifiSwitchResult = 0;
+    wifiSwitchSlot = slot;
+    Serial.printf("connecting to slot %d (falls back to the usual order if it fails)\n", slot);
   } else if (sub == "scan") {
     int n = WiFi.scanNetworks(false, false);
     for (int i = 0; i < n; i++)
@@ -342,7 +359,7 @@ static void cmdWifi(int argc, char *argv[])
     saveSettings();
     Serial.printf("slot %d cleared\n", i);
   } else {
-    Serial.println(F("wifi list | scan | add <ssid> [pass] | del <slot>"));
+    Serial.println(F("wifi list | scan | use <slot> | add <ssid> [pass] | del <slot>"));
   }
 }
 
@@ -468,6 +485,18 @@ static void runLine(char *line)
     showDmrDemoCall(atol(DEMO[i][6]), DEMO[i][0], DEMO[i][1], DEMO[i][2], DEMO[i][3], DEMO[i][4], DEMO[i][5]);
     Serial.printf("demo call %s -> TG %s\n", DEMO[i][0], DEMO[i][6]);
   }
+  else if (cmd == "today") Serial.println(getDmrTodayJson());
+  else if (cmd == "update") {
+    static const char *const NAMES[] = {"idle", "checking", "up to date", "update available", "check failed",
+                                        "downloading", "install failed", "restarting"};
+    String a = argc > 1 ? String(argv[1]) : String("");
+    if (a == "check") ceUpdateRequestCheck();
+    else if (a == "install") ceUpdateRequestInstall();
+    else if (a.length()) { Serial.println(F("usage: update [check|install]")); return; }
+    Serial.printf("this build %s, latest %s, state %s%s%s\n", ceVersion(),
+                  ceUpdateLatest().length() ? ceUpdateLatest().c_str() : "?", NAMES[ceUpdateState()],
+                  ceUpdateError().length() ? ", " : "", ceUpdateError().c_str());
+  }
   else if (cmd == "unlink") { dmrUnlinkRequested = true; Serial.println(F("disconnect (4000) requested")); }
   else if (cmd == "txtest") { dmrTestTxRequested = true; Serial.println(F("test transmission requested")); }
   else if (cmd == "reboot") { Serial.println(F("rebooting")); Serial.flush(); delay(200); ESP.restart(); }
@@ -477,8 +506,10 @@ static void runLine(char *line)
 
 void pollConsole()
 {
+  improvTick();
   while (Serial.available() > 0) {
     char c = (char)Serial.read();
+    if (improvFeed((uint8_t)c)) continue;          // Improv Wi-Fi packet from the online installer
     if (c == '\r' || c == '\n') {
       if (lineLen > 0) {
         lineBuf[lineLen] = '\0';

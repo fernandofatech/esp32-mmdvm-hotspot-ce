@@ -65,7 +65,9 @@ String getSystemInfoPageHTML()
     if (tftBatteryStatus(bv, bp, usb)) {
       String colour = usb || bp > 30 ? "inherit" : (bp > 10 ? "#fd7e14" : "#dc3545");
       html += "<div class='metric'><span class='metric-label'>Battery:</span><span class='metric-value' style='color:" + colour + ";'>" +
-              String(bv, 2) + " V, " + (usb ? String("USB power / charging") : String(bp) + " %") + "</span></div>";
+              String(bv, 2) + " V, " + (usb ? String("USB power / charging") : String(bp) + " %" +
+              (tftBatteryRemainingMin() >= 0 ? ", about " + String(tftBatteryRemainingMin() / 60) + " h " +
+               String(tftBatteryRemainingMin() % 60) + " min left" : String(""))) + "</span></div>";
     }
   }
 #endif

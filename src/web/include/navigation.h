@@ -122,6 +122,11 @@ String getNavigation(String currentPage = "home", String currentTime = "") {
   
   nav += "</div>";
   
+  // Language (the page text is translated in the browser by /i18n.js; the choice stays in this browser)
+  nav += "<select id='langSel' class='lang-select' title='Language' data-noi18n onchange=\"localStorage.setItem('lang',this.value);location.reload()\">"
+         "<option value='en'>EN</option><option value='es'>ES</option><option value='pt'>PT</option>"
+         "<option value='it'>IT</option><option value='fr'>FR</option><option value='ja'>JA</option></select>";
+  nav += "<script src='/i18n.js?v=" + String(CE_VERSION) + "' defer></script>";
   // Theme toggle button
   nav += "<button class='theme-toggle' onclick='toggleTheme()' title='Toggle Dark/Light Mode'>";
   nav += "<span id='themeIcon'>&#127769;</span>";  // Moon emoji

@@ -109,6 +109,8 @@ String getSharedStyles() {
   css += ".topnav .icon { display: none; }";
 
   // Theme toggle (navbar variant)
+  css += ".lang-select{margin-left:auto;margin-right:8px;background:var(--topnav-hover);color:var(--topnav-text);border:none;border-radius:8px;padding:8px 6px;font-weight:bold;cursor:pointer}";
+  css += ".lang-select~.theme-toggle{margin-left:0!important}";
   css += ".theme-toggle{margin-left:auto;cursor:pointer;background:var(--topnav-hover);border:none;padding:10px 15px;border-radius:50%;font-size:1.2em;color:var(--topnav-text)}";
   css += ".theme-toggle:hover{background:#007bff;color:white}";
 

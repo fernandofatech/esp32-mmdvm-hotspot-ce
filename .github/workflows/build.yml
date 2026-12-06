@@ -26,6 +26,8 @@ jobs:
         env: [tdisplay-s3, eth-elite]
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0          # tags: the build carries its version (online update compares it)
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
@@ -35,7 +37,11 @@ jobs:
           key: pio-${{ matrix.env }}-${{ hashFiles('platformio.ini') }}
       - run: pip install platformio
       - name: Build
-        run: pio run -e ${{ matrix.env }}
+        run: |
+          VERSION=$(git describe --tags --always)
+          echo "Community Edition $VERSION"
+          export PLATFORMIO_BUILD_FLAGS="-DCE_VERSION=\\\"$VERSION\\\""
+          pio run -e ${{ matrix.env }}
       - name: Never ship a build without web authentication
         run: |
           ! grep -q DOCS_SCREENSHOTS platformio.ini
@@ -63,6 +69,11 @@ jobs:
         run: make -C test
       - name: Python tools
         run: python3 -m py_compile tools/*.py
+      - name: Web translations up to date
+        run: |
+          python3 tools/i18n_extract.py
+          git diff --exit-code i18n/ || { echo "::error::Run tools/i18n_extract.py, translate the new texts in i18n/web/*.json and run tools/i18n_build.py"; exit 1; }
+          python3 tools/i18n_build.py --check
 
   original:
     name: Original firmware (${{ matrix.env }})
