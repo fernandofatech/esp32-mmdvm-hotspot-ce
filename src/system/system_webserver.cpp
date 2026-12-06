@@ -58,6 +58,7 @@
 #include "src/web/pages/system_modem.h"
 #include "src/web/api/pocsag_send.h"
 #include "src/system/sdcard_handlers.h"
+#include "src/system/system_power.h"
 #include <Update.h>
 #include "src/web/include/touch_icon_png.h"
 #include "src/web/include/pwa_icon_192_png.h"
@@ -283,6 +284,7 @@ void webServerTask(void *parameter) {
 #endif
   // Global auth middleware - protects all routes when webEnabled is true
   server.addMiddleware([](WebServer &srv, Middleware::Callback next) -> bool {
+    powerActivity();   // full CPU clock while someone uses the web interface
     if (webEnabled && !srv.authenticate(webUsername.c_str(), webPassword.c_str())) {
       srv.requestAuthentication();
       return true;

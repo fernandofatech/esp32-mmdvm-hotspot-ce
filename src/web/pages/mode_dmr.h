@@ -25,6 +25,9 @@
 
 extern String dmrServer;
 extern String dmrPassword;
+extern String dmrServer2;
+extern String dmrOptions;
+extern uint16_t dmrPort;
 extern uint32_t dmrRxFreq;
 extern uint32_t dmrTxFreq;
 extern uint8_t dmrColorCode;
@@ -75,7 +78,7 @@ String getModeDmrPageHTML()
   html += "<div class='metric' style='margin-bottom:12px;'>";
   html += "<span class='metric-label'>DMR Source:</span>";
   html += "<label style='margin-right:16px;cursor:pointer;'>";
-  html += "<input type='radio' name='dmr_source' value='brandmeister'" + String(!dmrServerEspNow ? " checked" : "") + " onchange='updateSourceMode()'> BrandMeister";
+  html += "<input type='radio' name='dmr_source' value='brandmeister'" + String(!dmrServerEspNow ? " checked" : "") + " onchange='updateSourceMode()'> Network (Homebrew)";
   html += "</label>";
   html += "<label style='cursor:pointer;'>";
   html += "<input type='radio' name='dmr_source' value='espnow'" + String(dmrServerEspNow ? " checked" : "") + " onchange='updateSourceMode()'> ESP-NOW Relay";
@@ -90,19 +93,30 @@ String getModeDmrPageHTML()
   html += "<div class='metric'><span class='metric-label'>Server:</span>";
   html += "<select id='serverSelect' style='width:60%;margin-right:8px;' onchange='updateServerField()'>";
   html += "<option value='custom'" + String(!isKnownServer ? " selected" : "") + ">Custom Server (enter below)</option>";
+  // Grouped by network; data-port / data-pw let the page fill the port and the public password
+  const char *group = "";
   for (int i = 0; i < bmServerCount; i++) {
-    html += "<option value='";
-    html += bmServers[i].address;
-    html += "'";
+    if (strcmp(group, bmServers[i].network) != 0) {
+      if (*group) html += "</optgroup>";
+      group = bmServers[i].network;
+      html += "<optgroup label='" + String(group) + "'>";
+    }
+    html += "<option value='" + String(bmServers[i].address) + "' data-port='" + String(bmServers[i].port) + "'";
+    if (bmServers[i].password) html += " data-pw='" + String(bmServers[i].password) + "'";
     if (dmrServer == String(bmServers[i].address)) html += " selected";
-    html += ">";
-    html += bmServers[i].name;
-    html += "</option>";
+    html += ">" + String(bmServers[i].name) + "</option>";
   }
+  if (*group) html += "</optgroup>";
   html += "</select>";
   html += "<input type='text' id='serverInput' name='dmr_server' placeholder='IP or FQDN' value='" + dmrServer + "' style='width:38%;display:inline-block;'>";
   html += "</div>";
-  html += "<div class='metric'><span class='metric-label'>Password:</span><input type='password' name='dmr_password' value='" + dmrPassword + "'></div>";
+  // The stored password never goes back to the browser: empty = keep the current one
+  html += "<div class='metric'><span class='metric-label'>Port:</span><input type='text' name='dmr_port' value='" + String(dmrPort) + "' maxlength='5' pattern='\\d{1,5}'></div>";
+  html += "<div class='metric'><span class='metric-label'>Password:</span><input type='password' name='dmr_password' autocomplete='new-password' placeholder='" +
+          String(dmrPassword.length() ? "(saved, leave empty to keep)" : "hotspot password") + "'></div>";
+  html += "<div class='metric'><span class='metric-label'>Fallback server:</span><input type='text' name='dmr_server2' placeholder='optional, same network' value='" + htmlEscape(dmrServer2) + "'></div>";
+  html += "<div class='metric'><span class='metric-label'>Options (RPTO):</span><input type='text' name='dmr_options' maxlength='255' placeholder='e.g. TS2=91;SINGLE=1 (FreeDMR)' value='" + htmlEscape(dmrOptions) + "'></div>";
+  html += "<p id='net-hint' style='font-size:0.85em;opacity:0.8;'></p>";
   html += "</div>"; // end bm-fields
   html += "<div class='metric'><span class='metric-label'>RX Frequency (Hz):</span><input type='text' name='dmr_rx_freq' value='" + String(dmrRxFreq) + "' required maxlength='10' pattern='\\d{1,10}' title='Enter up to 10 digits'></div>";
   html += "<div class='metric'><span class='metric-label'>TX Frequency (Hz):</span><input type='text' name='dmr_tx_freq' value='" + String(dmrTxFreq) + "' required maxlength='10' pattern='\\d{1,10}' title='Enter up to 10 digits'></div>";
@@ -190,7 +204,19 @@ String getModeDmrPageHTML()
   html += "function updateServerField() {\n";
   html += "  var sel = document.getElementById('serverSelect');\n";
   html += "  var inp = document.getElementById('serverInput');\n";
-  html += "  if (sel.value === 'custom') { inp.value = ''; inp.focus(); } else { inp.value = sel.value; }\n";
+  html += "  if (sel.value === 'custom') { inp.value = ''; inp.focus(); return; }\n";
+  html += "  inp.value = sel.value;\n";
+  html += "  var o = sel.options[sel.selectedIndex];\n";
+  html += "  document.querySelector('[name=dmr_port]').value = o.dataset.port || '62031';\n";
+  html += "  var pw = document.querySelector('[name=dmr_password]');\n";
+  html += "  var hint = document.getElementById('net-hint');\n";
+  html += "  if (o.dataset.pw) { pw.value = o.dataset.pw; hint.textContent = 'Public password for ' + o.parentNode.label + ' filled in.'; }\n";
+  html += "  else { pw.value = ''; hint.textContent = o.parentNode.label + ' uses your personal hotspot password from its self-care page.'; }\n";
+  html += "}\n";
+
+  html += "function netExtra() {\n";
+  html += "  var v = function(n) { return encodeURIComponent(document.querySelector('[name=' + n + ']').value); };\n";
+  html += "  return '&port=' + v('dmr_port') + '&server2=' + v('dmr_server2') + '&options=' + v('dmr_options');\n";
   html += "}\n";
 
   // Card 1: DMR mode toggle
@@ -235,8 +261,7 @@ String getModeDmrPageHTML()
   html += "    var server = document.getElementById('serverInput').value;\n";
   html += "    var password = document.querySelector('[name=dmr_password]').value;\n";
   html += "    if (!server) { showAlert('Server address is required'); return false; }\n";
-  html += "    if (!password) { showAlert('Password is required'); return false; }\n";
-  html += "    body += '&server=' + encodeURIComponent(server) + '&password=' + encodeURIComponent(password);\n";
+  html += "    body += '&server=' + encodeURIComponent(server) + '&password=' + encodeURIComponent(password) + netExtra();\n";
   html += "    confirmMsg = 'Save DMR network settings?<br><br>Server: ' + server;\n";
   html += "  }\n";
   html += "  showConfirm(confirmMsg, function() {\n";
@@ -276,7 +301,7 @@ String getModeDmrPageHTML()
   html += "    if (source !== 'espnow') {\n";
   html += "      var server = document.getElementById('serverInput').value;\n";
   html += "      var password = document.querySelector('[name=dmr_password]').value;\n";
-  html += "      netBody += '&server=' + encodeURIComponent(server) + '&password=' + encodeURIComponent(password);\n";
+  html += "      netBody += '&server=' + encodeURIComponent(server) + '&password=' + encodeURIComponent(password) + netExtra();\n";
   html += "    }\n";
   html += "    post('/api/mode-toggle', 'mode=dmr&enable=' + enable)\n";
   html += "    .then(function() { return post('/api/save-dmr-network', netBody); })\n";

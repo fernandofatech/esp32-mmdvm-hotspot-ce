@@ -18,6 +18,22 @@
 #include <Arduino.h>
 
 // Footer HTML - uses FOOTER_LINK defines from config.h
+// Escape text for an HTML attribute or element (values typed by the user: SSIDs, options, ...)
+inline String htmlEscape(const String &in) {
+  String out;
+  out.reserve(in.length() + 8);
+  for (size_t i = 0; i < in.length(); i++) {
+    char c = in[i];
+    if (c == '&') out += "&amp;";
+    else if (c == '<') out += "&lt;";
+    else if (c == '>') out += "&gt;";
+    else if (c == '\'') out += "&#39;";
+    else if (c == '"') out += "&quot;";
+    else out += c;
+  }
+  return out;
+}
+
 String getFooter() {
   String footer = "<div class='footer-links'>";
   footer += "<a href='" + String(FOOTER_LINK1_URL) + "' target='_blank'>" + String(FOOTER_LINK1_TEXT) + "</a>";

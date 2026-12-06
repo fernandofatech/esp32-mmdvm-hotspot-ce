@@ -39,6 +39,8 @@ extern String dmrServer;
 extern uint16_t dmrPort;
 extern uint16_t dmrLocalPort;
 extern String dmrPassword;
+extern String dmrServer2;
+extern String dmrOptions;
 extern uint16_t dmrHistorySize;
 extern uint16_t dmrActivityTimeout;
 extern uint16_t dmrUserCacheSize;
@@ -134,7 +136,7 @@ void registerDmrSettingsRoutes()
     dmrServerEspNow = espnow;
 
     if (!espnow) {
-      if (!server.hasArg("server") || !server.hasArg("password")) {
+      if (!server.hasArg("server")) {
         server.send(400, "text/plain", "ERROR: Missing parameters");
         return;
       }
@@ -149,7 +151,13 @@ void registerDmrSettingsRoutes()
         return;
       }
       dmrServer   = srv;
-      dmrPassword = server.arg("password");
+      if (server.arg("password").length()) dmrPassword = server.arg("password");   // empty = keep
+      if (server.hasArg("port")) {
+        long port = server.arg("port").toInt();
+        if (port > 0 && port < 65536) dmrPort = port;
+      }
+      if (server.hasArg("server2")) { dmrServer2 = server.arg("server2"); dmrServer2.trim(); }
+      if (server.hasArg("options")) { dmrOptions = server.arg("options"); dmrOptions.trim(); }
       dmrRxFreq   = server.arg("rxfreq").toInt();
       dmrTxFreq   = server.arg("txfreq").toInt();
       dmrColorCode = colorCode;

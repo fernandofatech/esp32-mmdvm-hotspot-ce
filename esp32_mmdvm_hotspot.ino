@@ -87,6 +87,7 @@ POCSAG protocol task (initPocsagTask)
 #include "src/services/service_wireguard.h"
 #include "src/services/system_espnow.h"
 #include "src/system/system_console.h"
+#include "src/system/system_power.h"
 #include "src/system/system_origin.h"
 #include "src/system/system_heapdebug.h"
 #if BOARD_HAS_TFT
@@ -405,6 +406,7 @@ void loadSettings()
     dmrPassword = getStringNonEmpty("dmr_pass", DMR_PASSWORD);
     dmrServer2 = preferences.getString("dmr_srv2", DMR_SERVER2);
     dmrOptions = preferences.getString("dmr_opts", DMR_OPTIONS);
+    powerMode = preferences.getUChar("pwr_mode", 1);
     dmrHistorySize = preferences.getUShort("dmr_hist_size", DMR_HISTORY_SIZE);
     dmrActivityTimeout = preferences.getUShort("dmr_act_tout", DMR_ACTIVITY_TIMEOUT);
     dmrUserCacheSize = preferences.getUShort("dmr_usr_cache", DMR_USER_CACHE_SIZE);
@@ -825,6 +827,7 @@ void saveSettings()
   nvsPutString("dmr_pass", dmrPassword);
   nvsPutString("dmr_srv2", dmrServer2);
   nvsPutString("dmr_opts", dmrOptions);
+  nvsCheck(preferences.putUChar("pwr_mode", powerMode), "pwr_mode");
   nvsCheck(preferences.putUShort("dmr_hist_size", dmrHistorySize), "dmr_hist_size");
   nvsCheck(preferences.putUShort("dmr_act_tout", dmrActivityTimeout), "dmr_act_tout");
   nvsCheck(preferences.putUShort("dmr_usr_cache", dmrUserCacheSize), "dmr_usr_cache");
@@ -1222,6 +1225,7 @@ void setup()
 
   addLogMessage("[Setup] All system modules initialized!");
   addLogMessage("[Setup] RTOS scheduler managing all tasks");
+  initPower();
   addLogMessage("[Setup] --- System is up and running ---");
   HEAP_MARK("setup done");
 }
@@ -1246,5 +1250,6 @@ void loop()
   // RTOS tasks do all the work.
   // This loop is actually part of the "idle" task.
   pollConsole();                         // serial console (help, status, diag, wifi, set ...)
+  powerTick();                           // CPU clock and Wi-Fi power save by activity
   vTaskDelay(20 / portTICK_PERIOD_MS);
 }

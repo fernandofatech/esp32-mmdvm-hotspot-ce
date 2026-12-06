@@ -7,6 +7,7 @@
 #include "src/system/system_console.h"
 #include "src/system/system_logger.h"
 #include "src/system/system_origin.h"
+#include "src/system/system_power.h"
 #include "src/mmdvm/mmdvm_dmr.h"
 #include "src/boards/board.h"
 #include "include/config.h"
@@ -102,6 +103,8 @@ static void fillStatus(JsonDocument &doc)
   mem["heap_largest"] = heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL);
   mem["psram_free"] = heap_caps_get_free_size(MALLOC_CAP_SPIRAM);
   doc["cpu_mhz"] = getCpuFrequencyMhz();
+  doc["power"] = powerModeName(powerMode);
+  doc["idle"] = powerIsIdle();
   JsonObject w = doc["wifi"].to<JsonObject>();
   w["connected"] = WiFi.status() == WL_CONNECTED;
   if (WiFi.status() == WL_CONNECTED) {
@@ -176,6 +179,7 @@ static void cmdHelp()
       "  stats                   network and audio counters (@stats)\n"
       "  diag                    readable diagnosis: Wi-Fi, DNS, master, latency, audio\n"
       "  log on|off              echo the log on this port\n"
+      "  logs [n]                last n lines of the log (default 40)\n"
       "  wifi list               configured networks (no passwords)\n"
       "  wifi scan               visible networks\n"
       "  wifi add <ssid> [pass]  store in the first free slot (quote names with spaces)\n"
@@ -183,6 +187,7 @@ static void cmdHelp()
       "  get <key>               callsign id essid rx tx cc power server server2 port options\n"
       "  set <key> <value>       same keys, plus password; saved at once\n"
       "  reconnect               log in to the DMR network again\n"
+      "  power [performance|balanced|saver]  power profile\n"
       "  txtest                  2 s test transmission on the radio (own ID to TG 9, TS2)\n"
       "  reboot\n"
       "  about                   project, authors and license"));
@@ -311,6 +316,7 @@ static void runLine(char *line)
   char *argv[8];
   int argc = tokenize(line, argv, 8);
   if (argc == 0) return;
+  powerActivity();
   String cmd = argv[0];
   cmd.toLowerCase();
 
@@ -319,6 +325,15 @@ static void runLine(char *line)
   else if (cmd == "stats") { JsonDocument d; fillStats(d); printJson("stats", d); }
   else if (cmd == "diag") cmdDiag();
   else if (cmd == "log") { logSerialEcho = !(argc > 1 && String(argv[1]) == "off"); Serial.println(logSerialEcho ? "log on" : "log off"); }
+  else if (cmd == "logs") {
+    int n = argc > 1 ? atoi(argv[1]) : 40;
+    if (logMutex && xSemaphoreTake(logMutex, pdMS_TO_TICKS(200)) == pdTRUE) {
+      int count = min(n, logBufferCount);
+      int start = (logBufferIndex - count + LOG_BUFFER_SIZE) % LOG_BUFFER_SIZE;
+      for (int i = 0; i < count; i++) Serial.println(logBuffer[(start + i) % LOG_BUFFER_SIZE]);
+      xSemaphoreGive(logMutex);
+    }
+  }
   else if (cmd == "wifi") cmdWifi(argc, argv);
   else if (cmd == "get" && argc >= 2) {
     String v;
@@ -334,6 +349,16 @@ static void runLine(char *line)
     dmrLoggedIn = false;
     dmrState = DMR_STATE::DISCONNECTED;
     Serial.println(F("reconnecting"));
+  }
+  else if (cmd == "power") {
+    if (argc > 1) {
+      String m = argv[1];
+      uint8_t v = m == "performance" ? 0 : m == "saver" ? 2 : m == "balanced" ? 1 : 255;
+      if (v == 255) { Serial.println(F("power performance|balanced|saver")); return; }
+      powerMode = v;
+      saveSettings();
+    }
+    Serial.printf("power %s, %u MHz, %s\n", powerModeName(powerMode), getCpuFrequencyMhz(), powerIsIdle() ? "idle" : "busy");
   }
   else if (cmd == "txtest") { dmrTestTxRequested = true; Serial.println(F("test transmission requested")); }
   else if (cmd == "reboot") { Serial.println(F("rebooting")); Serial.flush(); delay(200); ESP.restart(); }

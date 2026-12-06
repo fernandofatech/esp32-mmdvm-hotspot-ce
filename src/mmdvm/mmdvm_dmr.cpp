@@ -44,6 +44,7 @@
 #include "src/system/system_heapdebug.h"
 #include "src/mmdvm/dmr_lc.h"
 #include "src/mmdvm/dmr_encode.h"
+#include "src/web/include/bm_servers.h"
 
 // SD card status from system_sdcard.h
 extern bool sdCardMounted;
@@ -130,13 +131,17 @@ DmrNetStats dmrNetStats;
 // Friendly network name from the master host name (logs, TFT, diagnostics)
 String dmrNetworkName(const String &host)
 {
+  const BMServer *known = findKnownServer(host);   // also names masters given as an IP (DMR+)
+  if (known) return known->network;
   String h = host; h.toLowerCase();
   if (h.indexOf("brandmeister") >= 0) return "BrandMeister";
   if (h.indexOf("tgif") >= 0)         return "TGIF";
   if (h.indexOf("freedmr") >= 0)      return "FreeDMR";
   if (h.indexOf("adn") >= 0)          return "ADN Systems";
   if (h.indexOf("ipsc2") >= 0 || h.indexOf("dmrplus") >= 0) return "DMR+";
-  if (h.indexOf("systemx") >= 0)      return "SystemX";
+  if (h.indexOf("systemx") >= 0 || h.indexOf("freestar") >= 0) return "SystemX (FreeSTAR)";
+  if (dmrPort == 62030)               return "XLX";
+  if (dmrPort == 55555)               return "DMR+ (IPSC2)";
   if (h.indexOf("xlx") >= 0)          return "XLX";
   return host;
 }
