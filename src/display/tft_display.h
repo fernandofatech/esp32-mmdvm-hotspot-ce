@@ -38,6 +38,8 @@ void tftSetPower(bool on);
 bool tftBatteryStatus(float &volts, int &percent, bool &usb);
 // Input from the web interface, same as the encoder / buttons: "left", "right", "push"
 void tftInputEvent(const char *key);
+// Short notice over the current screen (any task), e.g. "TALKGROUPS / Disconnected"
+void tftNotify(const char *title, const char *line1, const char *line2, uint32_t ms);
 #endif
 
 #endif // TFT_DISPLAY_H

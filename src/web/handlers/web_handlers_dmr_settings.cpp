@@ -57,6 +57,8 @@ extern String hotspotUrl;
 extern String dmrApiUrl;
 extern bool   modeDmrEnabled;
 extern volatile bool dmrTestTxRequested;
+extern volatile bool dmrUnlinkRequested;
+extern bool dmrSingleTg;
 extern String qrzLookupUrl;
 extern void saveSettings();
 
@@ -191,6 +193,18 @@ void registerDmrSettingsRoutes()
 
     addLogMessage("[Settings] DMR network reset to defaults");
     server.send(200, "text/plain", "DMR network reset to defaults"); });
+
+  // Drop the dynamic talkgroups (call to 4000), sent by the DMR task
+  server.on("/api/dmr-unlink", HTTP_POST, []() {
+    dmrUnlinkRequested = true;
+    server.send(200, "text/plain", "Disconnect (4000) sent");
+  });
+  // One talkgroup at a time: unlink automatically before the radio opens another one
+  server.on("/api/dmr-single", HTTP_POST, []() {
+    dmrSingleTg = server.arg("on") == "1";
+    saveSettings();
+    server.send(200, "application/json", String("{\"on\":") + (dmrSingleTg ? "true" : "false") + "}");
+  });
 
   // DMR test transmission: the DMR task checks the modem state and logs the result
   server.on("/api/dmr-test-tx", HTTP_POST, []()

@@ -93,6 +93,9 @@ extern volatile bool dmrRfRxActive;
 // DMR test transmission (web button): set to request; the DMR task checks and transmits
 // ~2 s from the user's own DMR ID to TG 9 on TS2 (silent voice), see mmdvm_dmr.cpp
 extern volatile bool dmrTestTxRequested;
+extern volatile bool dmrUnlinkRequested;     // send a 4000 (drop dynamic talkgroups) from the DMR task
+extern bool dmrSingleTg;                     // unlink automatically before the radio opens another TG
+extern uint32_t dmrLinkedTg[3];              // last group called from the radio per slot (0 = none)
 
 // millis() of the last DMRD packet sent to / received from the network (0 = none yet), for the
 // TFT data arrows. Keepalives and login packets do not count.

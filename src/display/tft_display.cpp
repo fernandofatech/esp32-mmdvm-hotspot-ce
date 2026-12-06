@@ -925,6 +925,16 @@ static void drawMessageScreen(const char *title, const char *l1, const char *l2)
 }
 
 // System messages (updates, downloads, reboot) always come first: the device is busy.
+static char notifyTitle[24], notifyL1[40], notifyL2[40];
+static volatile unsigned long notifyUntil = 0;
+
+void tftNotify(const char *title, const char *line1, const char *line2, uint32_t ms) {
+  strlcpy(notifyTitle, title, sizeof(notifyTitle));
+  strlcpy(notifyL1, line1, sizeof(notifyL1));
+  strlcpy(notifyL2, line2, sizeof(notifyL2));
+  notifyUntil = millis() + ms;
+}
+
 static bool drawSystemMessageScreen() {
   if (arduinoOtaUpdateActive) {
     drawProgressScreen("ARDUINO OTA", arduinoOtaProgress, "Do not power off");
@@ -949,6 +959,11 @@ static bool drawSystemMessageScreen() {
     drawMessageScreen("FIRMWARE", "Firmware ready", "Reboot to install");
     return true;
   }
+  if (notifyUntil && (long)(notifyUntil - millis()) > 0) {
+    drawMessageScreen(notifyTitle, notifyL1, notifyL2);
+    return true;
+  }
+  notifyUntil = 0;
   return false;
 }
 
@@ -1058,7 +1073,7 @@ static void screenTimeoutCheck() {
 
 // ---- Input events: buttons, rotary encoder and the web buttons all end up here --------------
 // One channel, so screens / menus only need to know "left / right / push", not where it came from.
-enum InputEvent : uint8_t { EV_LEFT = 1, EV_RIGHT, EV_PUSH, EV_PUSH_LONG };
+enum InputEvent : uint8_t { EV_LEFT = 1, EV_RIGHT, EV_PUSH, EV_PUSH_LONG, EV_RIGHT_LONG };
 static QueueHandle_t inputQueue = nullptr;
 
 void tftInputEvent(const char *key) {                  // web interface: "left", "right", "push"
@@ -1194,6 +1209,7 @@ static void tftTask(void *) {
     else if (b1 == 2) bev = EV_PUSH_LONG;
     if (bev && inputQueue) xQueueSend(inputQueue, &bev, 0);
     if (b2 == 1 && inputQueue) { bev = EV_RIGHT; xQueueSend(inputQueue, &bev, 0); }
+    if (b2 == 2 && inputQueue) { bev = EV_RIGHT_LONG; xQueueSend(inputQueue, &bev, 0); }
 
     uint8_t ev;
     while (inputQueue && xQueueReceive(inputQueue, &ev, 0) == pdTRUE) {
@@ -1215,8 +1231,12 @@ static void tftTask(void *) {
         case EV_LEFT:                                  // previous screen
           page = (page + PAGE_COUNT - 1) % PAGE_COUNT;
           break;
+        case EV_RIGHT_LONG:                            // hold button 2: drop the talkgroups (4000)
+          dmrUnlinkRequested = true;
+          addLogMessage("[TFT Task] Unlink (4000) triggered by button 2 hold");
+          break;
       }
-      if (ev != EV_PUSH_LONG) lastButtonMs = millis();
+      if (ev != EV_PUSH_LONG && ev != EV_RIGHT_LONG) lastButtonMs = millis();
       lastDraw = 0;
     }
 

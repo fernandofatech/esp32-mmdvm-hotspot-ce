@@ -22,6 +22,7 @@
 #include "src/web/include/navigation.h"
 #include "src/web/include/utils.h"
 #include "src/web/include/bm_servers.h"
+#include "src/mmdvm/mmdvm_dmr.h"
 
 extern String dmrServer;
 extern String dmrPassword;
@@ -129,6 +130,23 @@ String getModeDmrPageHTML()
   html += "<div id='network-status' style='margin-top:10px;padding:10px;display:none;'></div>";
   html += "</div>";
 
+  // Card: talkgroups (drop dynamic TGs without a 4000 contact on the radio)
+  html += "<div class='card'>";
+  html += "<h3>Talkgroups</h3>";
+  html += "<p>Last talkgroup called from your radio: <b>" +
+          String(dmrLinkedTg[2] ? "TG " + String(dmrLinkedTg[2]) : String("none")) + "</b></p>";
+  html += "<p>Disconnect drops the dynamic talkgroups on the network, the same as calling 4000 from the radio. "
+          "Also: hold button 2 on the hotspot, or type <code>unlink</code> on the serial console.</p>";
+  html += "<div class='action-buttons-vertical'>";
+  html += "<button class='btn btn-danger' type='button' onclick='dmrUnlink()'>Disconnect talkgroups (4000)</button>";
+  html += "</div>";
+  html += "<div class='metric' style='margin-top:12px;'><span class='metric-label'>One talkgroup at a time:</span>";
+  html += "<label class='switch'><input type='checkbox' id='dmr-single'" + String(dmrSingleTg ? " checked" : "") +
+          " onchange='dmrSingle(this.checked)'><span class='slider'></span></label></div>";
+  html += "<p style='font-size:0.85em;opacity:0.8;'>When your radio calls a different talkgroup, the hotspot sends 4000 first, "
+          "so only the new one stays linked.</p>";
+  html += "</div>";
+
   // Card 3: test transmission (TX path check without a network call)
   html += "<div class='card'>";
   html += "<h3>Test Transmission</h3>";
@@ -214,6 +232,8 @@ String getModeDmrPageHTML()
   html += "  else { pw.value = ''; hint.textContent = o.parentNode.label + ' uses your personal hotspot password from its self-care page.'; }\n";
   html += "}\n";
 
+  html += "function dmrUnlink() { fetch('/api/dmr-unlink', {method:'POST'}).then(function(r){return r.text();}).then(showAlert); }\n";
+  html += "function dmrSingle(on) { fetch('/api/dmr-single?on=' + (on ? 1 : 0), {method:'POST'}); }\n";
   html += "function netExtra() {\n";
   html += "  var v = function(n) { return encodeURIComponent(document.querySelector('[name=' + n + ']').value); };\n";
   html += "  return '&port=' + v('dmr_port') + '&server2=' + v('dmr_server2') + '&options=' + v('dmr_options');\n";

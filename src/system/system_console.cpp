@@ -15,6 +15,7 @@
 #include <ArduinoJson.h>
 #include <esp_heap_caps.h>
 #include <esp_system.h>
+#include <mbedtls/base64.h>
 #if BOARD_HAS_TFT
 #include "src/display/tft_display.h"
 #endif
@@ -35,6 +36,7 @@ extern String wifiSlotSsid[CONSOLE_WIFI_SLOTS];
 extern String wifiSlotPass[CONSOLE_WIFI_SLOTS];
 extern bool ethConnected;
 extern volatile bool logSerialEcho;
+extern bool tftFlip;
 void saveSettings();
 
 static char lineBuf[256];
@@ -128,6 +130,8 @@ static void fillStatus(JsonDocument &doc)
   d["modem"] = modemFirmwareVersion;
   d["tx"] = (bool)dmrTxActive;
   d["rf_rx"] = (bool)dmrRfRxActive;
+  d["linked_tg"] = dmrLinkedTg[2];
+  d["single_tg"] = dmrSingleTg;
 #if BOARD_HAS_TFT
   float v; int pct; bool usb;
   if (tftBatteryStatus(v, pct, usb)) {
@@ -184,11 +188,14 @@ static void cmdHelp()
       "  wifi scan               visible networks\n"
       "  wifi add <ssid> [pass]  store in the first free slot (quote names with spaces)\n"
       "  wifi del <slot>         clear a slot (0-5)\n"
-      "  get <key>               callsign id essid rx tx cc power server server2 port options\n"
+      "  get <key>               callsign id essid rx tx cc power server server2 port options single flip\n"
       "  set <key> <value>       same keys, plus password; saved at once\n"
       "  reconnect               log in to the DMR network again\n"
+      "  unlink                  drop the dynamic talkgroups (sends 4000)\n"
       "  power [performance|balanced|saver]  power profile\n"
       "  txtest                  2 s test transmission on the radio (own ID to TG 9, TS2)\n"
+      "  screen next|prev|push   move through the TFT screens like the buttons\n"
+      "  screenshot              TFT picture as base64 RGB565 (tools/screenshot.py makes a PNG)\n"
       "  reboot\n"
       "  about                   project, authors and license"));
 }
@@ -251,6 +258,8 @@ static bool keyValue(const String &key, String &out)
   else if (key == "port") out = String(dmrPort);
   else if (key == "options") out = dmrOptions;
   else if (key == "password") out = dmrPassword.length() ? "(set)" : "(empty)";
+  else if (key == "single") out = dmrSingleTg ? "1" : "0";
+  else if (key == "flip") out = tftFlip ? "1" : "0";
   else return false;
   return true;
 }
@@ -271,6 +280,8 @@ static void cmdSet(const String &key, const String &val)
   else if (key == "port") { if (n < 1 || n > 65535) { Serial.println(F("port: 1-65535")); return; } dmrPort = n; }
   else if (key == "options") dmrOptions = val;
   else if (key == "password") dmrPassword = val;
+  else if (key == "single") dmrSingleTg = n != 0;
+  else if (key == "flip") tftFlip = n != 0;           // the TFT task re-applies the rotation at once
   else { Serial.println(F("unknown key (help)")); return; }
   saveSettings();
   Serial.println(radio ? F("saved; reboot to apply radio settings") : F("saved; 'reconnect' to apply"));
@@ -360,6 +371,37 @@ static void runLine(char *line)
     }
     Serial.printf("power %s, %u MHz, %s\n", powerModeName(powerMode), getCpuFrequencyMhz(), powerIsIdle() ? "idle" : "busy");
   }
+#if BOARD_HAS_TFT
+  else if (cmd == "screen" && argc > 1) {
+    String k = argv[1];
+    tftInputEvent(k == "prev" ? "left" : k == "push" ? "push" : "right");
+    Serial.println(F("ok"));
+  }
+  else if (cmd == "screenshot") {
+    int w = 0, h = 0;
+    const uint16_t *fb = tftFramebuffer(w, h);
+    if (!fb) { Serial.println(F("@screenshot {\"error\":\"TFT not ready\"}")); return; }
+    Serial.printf("@screenshot {\"w\":%d,\"h\":%d,\"format\":\"rgb565le\"}\n", w, h);
+#if defined(ARDUINO_USB_CDC_ON_BOOT) && ARDUINO_USB_CDC_ON_BOOT && defined(ARDUINO_USB_MODE) && ARDUINO_USB_MODE
+    Serial.setTxTimeoutMs(1000);                         // a reader is waiting: block instead of dropping
+#endif
+    const uint8_t *bytes = (const uint8_t *)fb;
+    size_t total = (size_t)w * h * 2;
+    unsigned char out[1028];
+    for (size_t off = 0; off < total; off += 768) {   // 768 bytes -> 1024 base64 characters per line
+      size_t n = total - off < 768 ? total - off : 768, olen = 0;
+      mbedtls_base64_encode(out, sizeof(out), &olen, bytes + off, n);
+      Serial.write(out, olen);
+      Serial.write('\n');
+    }
+    Serial.println(F("@end"));
+    Serial.flush();
+#if defined(ARDUINO_USB_CDC_ON_BOOT) && ARDUINO_USB_CDC_ON_BOOT && defined(ARDUINO_USB_MODE) && ARDUINO_USB_MODE
+    Serial.setTxTimeoutMs(0);
+#endif
+  }
+#endif
+  else if (cmd == "unlink") { dmrUnlinkRequested = true; Serial.println(F("disconnect (4000) requested")); }
   else if (cmd == "txtest") { dmrTestTxRequested = true; Serial.println(F("test transmission requested")); }
   else if (cmd == "reboot") { Serial.println(F("rebooting")); Serial.flush(); delay(200); ESP.restart(); }
   else if (cmd == "about" || cmd == ORIGIN_SERIAL_COMMAND) printOriginInfo();

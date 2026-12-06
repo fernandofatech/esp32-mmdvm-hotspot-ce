@@ -45,6 +45,9 @@
 #include "src/mmdvm/dmr_lc.h"
 #include "src/mmdvm/dmr_encode.h"
 #include "src/web/include/bm_servers.h"
+#if BOARD_HAS_TFT
+#include "src/display/tft_display.h"
+#endif
 
 // SD card status from system_sdcard.h
 extern bool sdCardMounted;
@@ -296,7 +299,82 @@ static void sendRfToNet(uint8_t flags, const uint8_t *burst) {
   rfNetFrames++;
 }
 
+// ===== Unlink: drop the dynamic talkgroups on the network (a call to 4000) =====
+// Same as dialling 4000 on the radio, but sent by the hotspot straight to the master, so a radio with
+// one channel does not need a 4000 contact. BrandMeister, TGIF and XLX take a private call to 4000;
+// FreeDMR, ADN and SystemX route "OFF: [4000]" as a group call to TG 4000 on TS2.
+volatile bool dmrUnlinkRequested = false;
+bool dmrSingleTg = false;                 // NVS "dmr_single": unlink before the radio opens another TG
+uint32_t dmrLinkedTg[3] = {0, 0, 0};      // last group the user's radio called per slot (0 = none)
+
+static bool unlinkAsGroupCall() {
+  String n = dmrNetworkName(dmrActiveServer.length() ? dmrActiveServer : dmrServer);
+  return n == "FreeDMR" || n == "ADN Systems" || n.startsWith("SystemX");
+}
+
+static void sendNetFrame(uint8_t slot, uint32_t src, uint32_t dst, bool group, uint32_t stream,
+                         uint8_t &seq, uint8_t flags, const uint8_t *burst) {
+  uint32_t rpt = getDmrIdToSend();
+  uint8_t p[55];
+  memcpy(p, "DMRD", 4);
+  p[4]  = seq++;
+  p[5]  = src >> 16; p[6] = src >> 8; p[7] = src;
+  p[8]  = dst >> 16; p[9] = dst >> 8; p[10] = dst;
+  p[11] = rpt >> 24; p[12] = rpt >> 16; p[13] = rpt >> 8; p[14] = rpt;
+  p[15] = (slot == 2 ? 0x80 : 0x00) | (group ? 0x00 : 0x40) | flags;
+  p[16] = stream >> 24; p[17] = stream >> 16; p[18] = stream >> 8; p[19] = stream;
+  memcpy(&p[20], burst, 33);
+  p[53] = 0; p[54] = 0;
+  dmrSendToMaster(p, sizeof(p));
+  dmrLastNetTxMs = millis();
+}
+
+static bool sendNetUnlink(uint8_t slot) {
+  if (dmrServerEspNow || !dmrLoggedIn || dmrState != DMR_STATE::CONNECTED) {
+    addLogMessage("[DMR] Unlink refused: not connected to a network");
+    return false;
+  }
+  const uint32_t dst = 4000;
+  bool group = unlinkAsGroupCall();
+  uint32_t stream = esp_random(), src = userDmrId;
+  uint8_t seq = 0, lc[12], burst[33];
+  bool emb[128];
+  // Voice LC header, one superframe of silence, terminator: a complete short "key up", as a radio
+  // sends it. The master acts on the header; the rest keeps its call bookkeeping tidy.
+  dmrBuildFullLc(DMR_DT_VOICE_LC_HEADER, src, dst, group, lc);
+  dmrBuildDataBurst(DMR_DT_VOICE_LC_HEADER, dmrColorCode, lc, burst);
+  for (int i = 0; i < 2; i++) sendNetFrame(slot, src, dst, group, stream, seq, 0x20 | DMR_DT_VOICE_LC_HEADER, burst);
+  dmrBuildEmbeddedLc(src, dst, group, emb);
+  for (uint8_t n = 0; n < 6; n++) {
+    dmrBuildVoiceBurst(n, dmrColorCode, emb, burst);
+    sendNetFrame(slot, src, dst, group, stream, seq, n == 0 ? 0x10 : n, burst);
+  }
+  dmrBuildFullLc(DMR_DT_TERMINATOR_WITH_LC, src, dst, group, lc);
+  dmrBuildDataBurst(DMR_DT_TERMINATOR_WITH_LC, dmrColorCode, lc, burst);
+  sendNetFrame(slot, src, dst, group, stream, seq, 0x20 | DMR_DT_TERMINATOR_WITH_LC, burst);
+  addLogMessage("[DMR] Unlink: " + String(group ? "TG " : "private call ") + "4000 on TS" + String(slot) +
+                " to " + dmrNetworkName(dmrActiveServer) +
+                (dmrLinkedTg[slot] ? " (was TG " + String(dmrLinkedTg[slot]) + ")" : String("")));
+  dmrLinkedTg[slot] = 0;
+  return true;
+}
+
+// Talkgroups that are not "linked" on the network: local, parrot, unlink, reflector control
+static bool isLinkableTg(uint32_t tg) {
+  return tg != 0 && tg != 9 && tg != 4000 && tg != 9990 && !(tg >= 4001 && tg <= 4026);
+}
+
 static void startRfToNet(uint8_t slot) {
+  // One talkgroup at a time: the radio opens a new group, the hotspot first drops the old ones
+  if (rfCallGroup[slot]) {
+    uint32_t tg = rfCallDst[slot];
+    if (dmrSingleTg && !dmrServerEspNow && isLinkableTg(tg) && dmrLinkedTg[slot] && dmrLinkedTg[slot] != tg)
+      sendNetUnlink(slot);
+    if (isLinkableTg(tg)) dmrLinkedTg[slot] = tg;
+    else if (tg == 4000) dmrLinkedTg[slot] = 0;
+  } else if (rfCallDst[slot] == 4000) {
+    dmrLinkedTg[slot] = 0;                       // the user unlinked from the radio
+  }
   rfNetActive = true;
   rfNetSlot = slot;
   rfNetStream = esp_random();
@@ -1265,6 +1343,20 @@ void dmrTask(void *parameter)
                     ",\"dst\":" + String(netRxDstId) +
                     ",\"callsign\":\"" + jsonStr(netRxCallsign) + "\"}";
       publishMqtt(mqttDmrTaskTopic.c_str(), json.c_str());
+    }
+
+    // ===== 4a. Unlink (web, console, TFT button) =====
+    if (dmrUnlinkRequested) {
+      dmrUnlinkRequested = false;
+      if (rfCallBusy() || rfNetActive) {
+        addLogMessage("[DMR] Unlink refused: your radio is transmitting");
+      } else {
+        bool ok = sendNetUnlink(2);
+        if (dmrLinkedTg[1]) ok = sendNetUnlink(1) && ok;
+#if BOARD_HAS_TFT
+        tftNotify("TALKGROUPS", ok ? "Disconnected (4000)" : "Not connected", "", 2500);
+#endif
+      }
     }
 
     // ===== 4b. DMR test transmission (requested from the web interface) =====
