@@ -17,7 +17,8 @@ de red y diagnóstico mucho más profundo.
     software original es de PD2EMC & PD8JO. Reporta los problemas de esta edición en
     [nuestros issues](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/issues), no a los autores originales.
 
-[Instalar desde el navegador](install.md){ .md-button .md-button--primary }
+[Instalador en línea](web-installer.md){ .md-button .md-button--primary }
+[Instalar](install.md){ .md-button }
 [Primera configuración](setup.md){ .md-button }
 
 ## Qué obtienes

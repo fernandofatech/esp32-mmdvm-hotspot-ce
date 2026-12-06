@@ -5,6 +5,8 @@ livré avec un hotspot commercial.
 
 ## 1. Depuis le navigateur (recommandé)
 
+L'[installateur en ligne](web-installer.md) fait cela et configure aussi l'indicatif, le réseau et le Wi-Fi, ou remet le firmware original ou celui d'usine. Les boutons rapides :
+
 Utilisez **Chrome ou Edge** sur un ordinateur (Web Serial n'est pas disponible dans Firefox ni Safari, ni sur
 téléphone). Branchez le hotspot avec un câble USB **de données** et appuyez sur le bouton correspondant à votre carte :
 

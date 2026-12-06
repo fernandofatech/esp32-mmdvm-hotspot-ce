@@ -5,6 +5,8 @@ fornito con un hotspot commerciale.
 
 ## 1. Dal browser (consigliato)
 
+L'[installer online](web-installer.md) fa questo e imposta anche nominativo, rete e Wi-Fi, oppure ripristina il firmware originale o quello di fabbrica. I pulsanti rapidi:
+
 Usa **Chrome o Edge** su un computer (Web Serial non è disponibile in Firefox o Safari, né sui
 telefoni). Collega l'hotspot con un cavo USB **dati** e premi il pulsante per la tua scheda:
 

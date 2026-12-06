@@ -17,7 +17,8 @@ hide:
     元のソフトウェアに関するすべての功績は PD2EMC & PD8JO にあります。このエディションの問題は、元の作者ではなく
     [こちらの issues](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/issues) へ報告してください。
 
-[ブラウザからインストール](install.md){ .md-button .md-button--primary }
+[オンラインインストーラー](web-installer.md){ .md-button .md-button--primary }
+[インストール](install.md){ .md-button }
 [最初のセットアップ](setup.md){ .md-button }
 
 ## できること
