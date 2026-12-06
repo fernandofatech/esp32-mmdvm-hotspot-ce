@@ -21,6 +21,13 @@ réseau et des diagnostics bien plus poussés.
 [Installer](install.md){ .md-button }
 [Première configuration](setup.md){ .md-button }
 
+
+## Tutoriel vidéo
+
+<video controls preload="none" poster="../assets/video/tutorial-poster.png" style="width:100%;max-width:960px;border-radius:8px" src="../assets/video/tutorial-pt.mp4"></video>
+
+Narré en portugais, avec sous-titres anglais à l'écran.
+
 ## Ce que vous obtenez
 
 <div class="grid cards" markdown>

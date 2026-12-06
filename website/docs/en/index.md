@@ -21,6 +21,13 @@ audio and much deeper diagnostics.
 [Install](install.md){ .md-button }
 [First setup](setup.md){ .md-button }
 
+
+## Video tutorial
+
+<video controls preload="none" poster="assets/video/tutorial-poster.png" style="width:100%;max-width:960px;border-radius:8px" src="assets/video/tutorial-pt.mp4"></video>
+
+Narrated in Portuguese, with English captions on screen.
+
 ## What you get
 
 <div class="grid cards" markdown>

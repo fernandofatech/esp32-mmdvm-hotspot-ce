@@ -21,6 +21,13 @@ de red y diagnóstico mucho más profundo.
 [Instalar](install.md){ .md-button }
 [Primera configuración](setup.md){ .md-button }
 
+
+## Video tutorial
+
+<video controls preload="none" poster="../assets/video/tutorial-poster.png" style="width:100%;max-width:960px;border-radius:8px" src="../assets/video/tutorial-pt.mp4"></video>
+
+Narrado en portugués, con subtítulos en inglés en pantalla.
+
 ## Qué obtienes
 
 <div class="grid cards" markdown>

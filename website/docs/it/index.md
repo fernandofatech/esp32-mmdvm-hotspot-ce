@@ -21,6 +21,13 @@ diagnostica molto più approfondita.
 [Installa](install.md){ .md-button }
 [Prima configurazione](setup.md){ .md-button }
 
+
+## Video tutorial
+
+<video controls preload="none" poster="../assets/video/tutorial-poster.png" style="width:100%;max-width:960px;border-radius:8px" src="../assets/video/tutorial-pt.mp4"></video>
+
+Narrato in portoghese, con didascalie in inglese sullo schermo.
+
 ## Cosa ottieni
 
 <div class="grid cards" markdown>

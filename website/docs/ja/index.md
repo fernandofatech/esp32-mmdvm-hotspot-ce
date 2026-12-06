@@ -21,6 +21,13 @@ hide:
 [インストール](install.md){ .md-button }
 [最初のセットアップ](setup.md){ .md-button }
 
+
+## ビデオチュートリアル
+
+<video controls preload="none" poster="../assets/video/tutorial-poster.png" style="width:100%;max-width:960px;border-radius:8px" src="../assets/video/tutorial-pt.mp4"></video>
+
+ポルトガル語のナレーション、画面に英語字幕があります。
+
 ## できること
 
 <div class="grid cards" markdown>
