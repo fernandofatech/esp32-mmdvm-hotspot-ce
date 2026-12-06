@@ -1,0 +1,68 @@
+---
+title: ESP32 MMDVM Hotspot CE
+hide:
+  - navigation
+---
+
+# ESP32 MMDVM Hotspot: Community Edition
+
+A DMR hotspot that fits in a pocket: an ESP32 with an MMDVM_HS hat (ADF7021), Wi-Fi, a battery and a
+1.9" screen. This **community edition** builds on the
+[ESP32 MMDVM Hotspot](https://github.com/javastraat/esp32_mmdvm_hotspot) by **PD2EMC & PD8JO** and adds
+support for every Homebrew DMR network, talkgroup control from the hotspot itself, better network
+audio and much deeper diagnostics.
+
+!!! info "Not the official version"
+    This edition is maintained by the community (main contributor: PU2TQF). All credit for the
+    original software goes to PD2EMC & PD8JO. Report problems with this edition in
+    [our issues](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/issues), not to the original authors.
+
+[Install from the browser](install.md){ .md-button .md-button--primary }
+[First setup](setup.md){ .md-button }
+
+## What you get
+
+<div class="grid cards" markdown>
+
+-   :material-access-point-network: **Every Homebrew network**
+
+    BrandMeister, TGIF, FreeDMR, ADN Systems, DMR+ (IPSC2), SystemX and XLX, with the right port,
+    password and options for each one, and a fallback master.
+
+-   :material-swap-horizontal: **Talkgroups without the radio**
+
+    Link and drop talkgroups from the hotspot: favourites on the screen, the full BrandMeister list
+    by country on the web page, and "one talkgroup at a time".
+
+-   :material-waveform: **Clean network audio**
+
+    Voice frames go to the radio at the modem's own pace, and only one network stream at a time:
+    no more choppy, robotic speech.
+
+-   :material-stethoscope: **Diagnostics**
+
+    Ping time to the master, the reason for every refused login, audio underruns, Wi-Fi quality,
+    memory: on the serial console with `diag` and `stats`.
+
+-   :material-console: **Serial console**
+
+    Set up Wi-Fi, callsign, frequencies and network over USB, without the web interface.
+
+-   :material-battery-charging: **Battery friendly**
+
+    The CPU slows down and Wi-Fi sleeps while nothing happens.
+
+</div>
+
+## Supported hardware
+
+| Board | Display | Build |
+|---|---|---|
+| Commercial pocket hotspot (LilyGO **T-Display-S3** inside, MMDVM_HS_Hat, battery) | 1.9" ST7789 TFT 320×170 | `tdisplay-s3` |
+| ETH-Elite ESP32-S3 + JumboSPOT (MMDVM_HS) | 0.96" SSD1306 OLED | `eth-elite` |
+
+## License
+
+Free for licensed radio amateurs, for non-commercial use. **No commercial use** (selling devices
+with this firmware, charging for installation or support) without the written consent of PD2EMC
+and PD8JO. See [Credits and license](credits.md).
