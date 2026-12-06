@@ -1,0 +1,30 @@
+title: "[Question] "
+labels: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for asking! Check the [FAQ](https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/help/) and
+        [Troubleshooting](https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/troubleshooting/) first.
+        Any language is fine.
+  - type: textarea
+    id: question
+    attributes:
+      label: Your question
+    validations: {required: true}
+  - type: dropdown
+    id: board
+    attributes:
+      label: Board
+      options: [TFT pocket hotspot (T-Display-S3), ETH-Elite (OLED), Other]
+  - type: dropdown
+    id: network
+    attributes:
+      label: Network
+      options: [BrandMeister, TGIF, FreeDMR, ADN Systems, DMR+, SystemX, XLX, Other / not network related]
+  - type: textarea
+    id: diag
+    attributes:
+      label: Output of `diag` (optional)
+      description: From the USB console or the online installer ("Run diag"). It contains no passwords.
+      render: text

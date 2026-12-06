@@ -1,0 +1,72 @@
+# ヘルプとFAQ
+
+## 質問できる場所
+
+| やりたいこと | 行き先 |
+|---|---|
+| 質問する、ヒントを共有する | [Q&A in Discussions](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/discussions/categories/q-a) |
+| 不具合を報告する | [新しいissue](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/issues/new/choose) |
+| 機能を提案する | [Ideas](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/discussions/categories/ideas) |
+| 作ったものを紹介する | [Show and tell](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/discussions/categories/show-and-tell) |
+| セキュリティ上の問題を報告する | [非公開アドバイザリ](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/security/advisories/new) |
+
+どの言語でも歓迎します。`diag` の出力(USBコンソール、または[オンラインインストーラー](web-installer.md)の **Run diag**)を添付していただくと、ほとんどの質問が一度で解決します。
+
+## よくある質問
+
+??? question "対応しているDMRネットワークは何ですか?"
+    BrandMeister、TGIF、FreeDMR、ADN Systems、DMR+(IPSC2)、SystemX(FreeSTAR)、XLXリフレクターに対応しています。
+    いずれも同じHomebrewプロトコルを使います。これまでに実際の運用で最も多くテストされているのはBrandMeisterです。
+    ほかのネットワークからの報告もお待ちしています。[ネットワーク](networks.md)をご覧ください。
+
+??? question "これは公式のファームウェアですか?"
+    いいえ。PD2EMCとPD8JOの成果をもとにしたコミュニティ版であり、二人はこの版に責任を負いません。
+    この版の問題は、二人ではなく当プロジェクトのissueにお寄せください。
+
+??? question "手持ちの無線機で使えますか?"
+    DMR(Tier II)の無線機であれば使えます。ホットスポットの周波数、同じカラーコード、**タイムスロット2**でシンプレックスのチャンネルを設定してください。
+
+??? question "シンプレックスですか、デュプレックスですか?どのタイムスロットですか?"
+    対応しているハットはシンプレックス(ADF7021を1つ搭載したMMDVM_HS)のため、ホットスポットはタイムスロット2で動作します。
+
+??? question "D-Star、YSF、P25、NXDNはどうですか?"
+    この版はDMR向けに開発・テストされています。そのほかのモードは元のファームウェアのままです。
+    状況は[元のプロジェクト](https://github.com/javastraat/esp32_mmdvm_hotspot)でご確認ください。
+
+??? question "無線機を使わずにトークグループを切り替えるには?"
+    画面(TALKGROUPSページ)、Webページ、またはコンソールで `tg 91` を実行してください。すべて解除するには、ボタン2を長押しします。
+    [Talkgroups](talkgroups.md)をご覧ください。
+
+??? question "トークグループをリンクしたのに、しばらくすると無音になりました"
+    ダイナミックトークグループは、そのトークグループで送信しない状態がしばらく続くと失効します(時間はネットワークが決めます)。
+    もう一度リンクするか、ネットワークのセルフケアページでスタティックに設定してください。
+
+??? question "工場出荷時のファームウェアに戻せますか?"
+    はい。[オンラインインストーラー](web-installer.md)の *Factory firmware* を使います。
+    または両方をインストールしたままにして、`tools/slot.py` で切り替えることもできます([インストール](install.md#3-keep-the-factory-firmware-dual-boot))。
+
+??? question "アップデートすると設定は消えますか?"
+    *Erase device* を選ばない限り、消えません。Webアップデート(*Firmware*)と
+    `write_flash 0x10000 <board>-app.bin` では設定が保持されます。
+
+??? question "スマートフォンのテザリングは使えますか?"
+    はい。6つのWi-Fiネットワークのひとつとして保存してください。iPhoneでは *Maximise Compatibility*(2.4 GHz)をオンにします。
+    ホットスポットは保存済みのネットワークを順番に試します。
+
+??? question "同じDMR IDで2台のホットスポットを使っています"
+    それぞれに異なるESSIDを設定してください(`set essid 1`、`set essid 2`)。そうしないと、ネットワークがどちらか一方を切断します。
+
+??? question "どの周波数を使えばよいですか?"
+    お住まいの国のバンドプランでホットスポットに許可されていて、リピーターの入力周波数や衛星のセグメントから離れた周波数を使ってください。
+    不明な場合は、各国の協会にお問い合わせください。
+
+??? question "バッテリーはどのくらい持ちますか?"
+    バッテリーと使い方によります。`balanced` プロファイル(デフォルト)と画面の明るさを下げることが役立ちます。
+    [電源とバッテリー](power.md)をご覧ください。
+
+??? question "このファームウェアを使ったホットスポットを販売できますか?"
+    PD2EMCとPD8JOの書面による同意がない限りできません。ライセンスは非商用です。
+    [クレジットとライセンス](credits.md)をご覧ください。
+
+まだ解決しませんか?[トラブルシューティング](troubleshooting.md)と[診断](diagnostics.md)をご覧のうえ、
+[Q&A](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/discussions/categories/q-a)でご質問ください。

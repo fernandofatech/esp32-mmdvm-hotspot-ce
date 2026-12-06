@@ -1,0 +1,77 @@
+# Ajuda e perguntas frequentes
+
+## Onde perguntar
+
+| Você quer | Vá para |
+|---|---|
+| Fazer uma pergunta, compartilhar uma dica | [Q&A in Discussions](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/discussions/categories/q-a) |
+| Relatar algo que não funciona | [Novo issue](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/issues/new/choose) |
+| Sugerir um recurso | [Ideas](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/discussions/categories/ideas) |
+| Mostrar a sua montagem | [Show and tell](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/discussions/categories/show-and-tell) |
+| Relatar um problema de segurança | [Aviso privado](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/security/advisories/new) |
+
+Qualquer idioma é bem-vindo. Anexar a saída do `diag` (console USB, ou **Run diag** no
+[instalador online](web-installer.md)) responde à maioria das dúvidas de uma só vez.
+
+## Perguntas frequentes
+
+??? question "Quais redes DMR são suportadas?"
+    BrandMeister, TGIF, FreeDMR, ADN Systems, DMR+ (IPSC2), SystemX (FreeSTAR) e refletores XLX:
+    todas falam o mesmo protocolo Homebrew. A BrandMeister é a mais testada no ar até agora;
+    relatos das outras redes são muito bem-vindos. Veja [Redes](networks.md).
+
+??? question "Este é o firmware oficial?"
+    Não. É uma edição da comunidade construída sobre o trabalho de PD2EMC e PD8JO, que não são
+    responsáveis por ela. Problemas desta edição vão para os nossos issues, não para eles.
+
+??? question "Vai funcionar com o meu rádio?"
+    Com qualquer rádio DMR (Tier II). Programe um canal simplex com a frequência do hotspot, o
+    mesmo color code e o **time slot 2**.
+
+??? question "Simplex ou duplex? Qual time slot?"
+    As placas suportadas são simplex (MMDVM_HS com um ADF7021), então o hotspot trabalha no time
+    slot 2.
+
+??? question "E D-Star, YSF, P25 e NXDN?"
+    Esta edição é desenvolvida e testada para DMR. Os outros modos ficam como no firmware
+    original; consulte o [projeto original](https://github.com/javastraat/esp32_mmdvm_hotspot)
+    para saber o estado deles.
+
+??? question "Como troco os talkgroups sem o rádio?"
+    Na tela (página TALKGROUPS), na página web, ou com `tg 91` no console. Para soltar tudo,
+    segure o botão 2. Veja [Talkgroups](talkgroups.md).
+
+??? question "Vinculei um talkgroup e ele ficou mudo depois de um tempo"
+    Talkgroups dinâmicos expiram depois de um tempo sem você transmitir neles (a rede decide
+    quanto). Vincule de novo, ou torne-o estático na página de autogestão da rede.
+
+??? question "Posso voltar ao firmware de fábrica?"
+    Sim: [instalador online](web-installer.md) → *Factory firmware*. Ou mantenha os dois
+    instalados e alterne com `tools/slot.py` ([Instalação](install.md#3-keep-the-factory-firmware-dual-boot)).
+
+??? question "Perco as minhas configurações ao atualizar?"
+    Não, desde que você não escolha *Erase device*. A atualização web (*Firmware*) e o
+    `write_flash 0x10000 <board>-app.bin` mantêm as configurações.
+
+??? question "Ele pode usar o hotspot do meu celular?"
+    Pode: salve-o como uma das seis redes Wi-Fi. No iPhone, ative *Maximise Compatibility*
+    (2,4 GHz). O hotspot tenta as redes salvas em ordem.
+
+??? question "Tenho dois hotspots com o mesmo DMR ID"
+    Dê um ESSID diferente a cada um (`set essid 1`, `set essid 2`); caso contrário, a rede derruba
+    um deles.
+
+??? question "Qual frequência devo usar?"
+    Uma permitida para hotspots pelo plano de bandas do seu país, longe das entradas de
+    repetidoras e dos segmentos de satélite. Pergunte à sua sociedade nacional se tiver dúvida.
+
+??? question "Quanto dura a bateria?"
+    Depende da bateria e do uso. O perfil `balanced` (padrão) e uma tela mais fraca ajudam;
+    veja [Energia e bateria](power.md).
+
+??? question "Posso vender hotspots com este firmware?"
+    Não sem o consentimento por escrito de PD2EMC e PD8JO: a licença é não comercial. Veja
+    [Créditos e licença](credits.md).
+
+Ainda travado? Veja [Solução de problemas](troubleshooting.md) e [Diagnóstico](diagnostics.md), depois
+pergunte em [Q&A](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/discussions/categories/q-a).

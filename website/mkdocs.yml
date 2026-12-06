@@ -84,6 +84,7 @@ nav:
       - console.md
       - power.md
   - Help:
+      - help.md
       - diagnostics.md
       - troubleshooting.md
   - Project:
