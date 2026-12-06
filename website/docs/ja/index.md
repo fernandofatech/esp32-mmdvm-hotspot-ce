@@ -28,6 +28,8 @@ hide:
 
 ポルトガル語のナレーション、画面に英語字幕があります。
 
+新機能と、機能ごとの短い動画: [動画](videos.md)。
+
 ## できること
 
 <div class="grid cards" markdown>

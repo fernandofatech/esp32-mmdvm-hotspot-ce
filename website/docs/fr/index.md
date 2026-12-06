@@ -28,6 +28,8 @@ réseau et des diagnostics bien plus poussés.
 
 Narré en portugais, avec sous-titres anglais à l'écran.
 
+Les nouveautés et une courte vidéo par fonction : [Vidéos](videos.md).
+
 ## Ce que vous obtenez
 
 <div class="grid cards" markdown>

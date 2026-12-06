@@ -28,6 +28,8 @@ diagnostica molto più approfondita.
 
 Narrato in portoghese, con didascalie in inglese sullo schermo.
 
+Le novità e un breve video per funzione: [Video](videos.md).
+
 ## Cosa ottieni
 
 <div class="grid cards" markdown>

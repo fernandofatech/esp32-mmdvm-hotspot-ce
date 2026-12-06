@@ -28,6 +28,8 @@ audio and much deeper diagnostics.
 
 Narrated in Portuguese, with English captions on screen.
 
+The new features, and one short video per feature: [Videos](videos.md).
+
 ## What you get
 
 <div class="grid cards" markdown>

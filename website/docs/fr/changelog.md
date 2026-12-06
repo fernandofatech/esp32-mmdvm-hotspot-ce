@@ -3,6 +3,11 @@
 Les numéros de version suivent la date du firmware d'origine (`YYYYMMDD`) ; les versions de cette édition sont
 étiquetées `vYYYY.MM.DD` sur GitHub.
 
+## Community Edition, v2026.12.06.6 (décembre 2026)
+
+- La luminosité choisie dans le tableau de bord web est aussi enregistrée (avant, seulement depuis le bouton rotatif).
+- Nouvelle page [Vidéos](videos.md) : nouveautés et une courte vidéo par fonction.
+
 ## Community Edition, v2026.12.06.5 (décembre 2026)
 
 - Le hotspot ne se fige plus lorsqu'il est branché sur un ordinateur sans terminal ouvert (il quittait le réseau et BrandMeister jusqu'à l'ouverture du port série). Le journal sur le port USB saute désormais des lignes au lieu d'attendre.

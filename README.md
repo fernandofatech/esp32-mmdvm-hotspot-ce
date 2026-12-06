@@ -11,7 +11,7 @@ by **PD2EMC & PD8JO**: a DMR hotspot on an ESP32 with an MMDVM_HS hat (ADF7021).
 
 **[Website and docs](https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/)** ·
 **[Online installer](https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/web-installer/)** (install, configure, or restore the original or factory firmware from the browser) ·
-**[Video tutorial](https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/#video-tutorial)** ·
+**[Video tutorial](https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/#video-tutorial)** · **[Videos: what's new](https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/videos/)** ·
 **[FAQ](https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/help/)** ·
 **[Questions](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/discussions/categories/q-a)**
 

@@ -1896,7 +1896,14 @@ int tftGetBrightnessStep() {
 }
 
 void tftSetBrightnessStep(int step) {
-  if (step >= 0 && step < (int)sizeof(BRIGHTNESS_STEPS)) requestedStep = step;
+  if (step < 0 || step >= (int)sizeof(BRIGHTNESS_STEPS)) return;
+  requestedStep = step;
+  extern uint8_t tftBrightnessStep;
+  if (step < (int)sizeof(BRIGHTNESS_STEPS) - 1 && tftBrightnessStep != step) {   // a level, not "off": saved
+    tftBrightnessStep = step;
+    extern void saveSettings();
+    saveSettings();
+  }
 }
 
 void tftSetPower(bool on) {

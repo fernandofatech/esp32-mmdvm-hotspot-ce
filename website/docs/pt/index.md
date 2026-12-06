@@ -28,6 +28,8 @@ melhor e diagnósticos muito mais completos.
 
 Narrado em português, com legendas em inglês na tela.
 
+As novidades e um vídeo curto por função: [Vídeos](videos.md).
+
 ## O que você ganha
 
 <div class="grid cards" markdown>

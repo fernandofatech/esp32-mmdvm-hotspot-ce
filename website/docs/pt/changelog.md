@@ -3,6 +3,11 @@
 Os números de versão seguem a data do firmware original (`YYYYMMDD`); as versões desta edição são
 marcadas como `vYYYY.MM.DD` no GitHub.
 
+## Community Edition, v2026.12.06.6 (dezembro de 2026)
+
+- O brilho escolhido no painel web também fica salvo (antes só pelo knob).
+- Nova página [Vídeos](videos.md): novidades e um vídeo curto por função.
+
 ## Community Edition, v2026.12.06.5 (dezembro de 2026)
 
 - O hotspot não trava mais quando fica ligado num computador sem terminal aberto (ele saía da rede e do BrandMeister até alguém abrir a porta serial). O log na porta USB agora pula linhas em vez de esperar.
