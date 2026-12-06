@@ -1,0 +1,14 @@
+name: Translation
+description: Fix or add a language on the site
+labels: [translation, good first issue]
+body:
+  - type: input
+    id: lang
+    attributes: {label: Language}
+    validations: {required: true}
+  - type: textarea
+    id: text
+    attributes:
+      label: Page and the change
+      description: Or open a pull request directly in website/docs/<language>/
+    validations: {required: true}

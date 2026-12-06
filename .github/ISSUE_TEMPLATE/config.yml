@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Question or idea
+    url: https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/discussions
+    about: Ask and share in Discussions
+  - name: Documentation
+    url: https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/
+    about: Install, setup, networks, troubleshooting

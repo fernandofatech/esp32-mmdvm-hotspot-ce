@@ -1,0 +1,13 @@
+name: New board
+description: Support for another ESP32 + MMDVM_HS combination
+labels: [board]
+body:
+  - type: textarea
+    id: hw
+    attributes:
+      label: Hardware
+      description: ESP32 module, modem hat, display, buttons, battery; photos and pinout help a lot
+    validations: {required: true}
+  - type: textarea
+    id: link
+    attributes: {label: Where to buy or schematic}

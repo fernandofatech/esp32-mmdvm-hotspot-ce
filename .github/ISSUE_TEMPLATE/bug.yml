@@ -1,0 +1,36 @@
+name: Bug report
+description: Something does not work as described
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations: {required: true}
+  - type: input
+    id: version
+    attributes:
+      label: Firmware version
+      description: First line of `status`, or the web footer
+    validations: {required: true}
+  - type: dropdown
+    id: board
+    attributes:
+      label: Board
+      options: [TFT pocket hotspot (T-Display-S3), ETH-Elite (OLED), Other]
+    validations: {required: true}
+  - type: dropdown
+    id: network
+    attributes:
+      label: Network
+      options: [BrandMeister, TGIF, FreeDMR, ADN Systems, DMR+, SystemX, XLX, Other / not network related]
+  - type: textarea
+    id: diag
+    attributes:
+      label: Output of `status`, `diag`, `stats` and `logs 100`
+      description: From the USB console (115200 baud). No passwords are printed; remove IP addresses if you like.
+      render: text
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce

@@ -1,0 +1,20 @@
+name: Network or master
+description: A DMR network or master that is missing, outdated or does not work
+labels: [network]
+body:
+  - type: input
+    id: name
+    attributes: {label: Network}
+    validations: {required: true}
+  - type: textarea
+    id: details
+    attributes:
+      label: Host, port, password rule and options
+      description: Link to the network's own documentation if possible
+    validations: {required: true}
+  - type: textarea
+    id: result
+    attributes:
+      label: What happens when you connect
+      description: The `diag` output helps
+      render: text
