@@ -17,7 +17,7 @@
 
 #include <Arduino.h>
 #include <WiFi.h>
-#include <ESP.h>
+#include <Esp.h>
 #include <SD.h>
 #include "src/web/include/styles.h"
 #include "src/web/include/navigation.h"

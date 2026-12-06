@@ -17,7 +17,7 @@
 #define WEB_SYSTEM_FIRMWARE_H
 
 #include <Arduino.h>
-#include <ESP.h>
+#include <Esp.h>
 #include <esp_ota_ops.h>
 #include <esp_partition.h>
 #include <Preferences.h>
