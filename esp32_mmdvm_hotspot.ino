@@ -86,6 +86,7 @@ POCSAG protocol task (initPocsagTask)
 #include "src/system/system_arduinoota.h"
 #include "src/services/service_wireguard.h"
 #include "src/services/system_espnow.h"
+#include "src/system/system_console.h"
 #include "src/system/system_origin.h"
 #include "src/system/system_heapdebug.h"
 #if BOARD_HAS_TFT
@@ -149,6 +150,8 @@ String dmrServer = DMR_SERVER;
 uint16_t dmrPort = DMR_PORT;
 uint16_t dmrLocalPort = DMR_LOCAL_PORT;
 String dmrPassword = DMR_PASSWORD;
+String dmrServer2 = DMR_SERVER2;     // fallback master of the same network, "" = none
+String dmrOptions = DMR_OPTIONS;     // RPTO options (FreeDMR, ADN, DMR+), "" = not sent
 uint16_t dmrHistorySize = DMR_HISTORY_SIZE;
 uint16_t dmrActivityTimeout = DMR_ACTIVITY_TIMEOUT;
 uint16_t dmrUserCacheSize = DMR_USER_CACHE_SIZE;
@@ -400,6 +403,8 @@ void loadSettings()
     dmrPort = preferences.getUShort("dmr_port", DMR_PORT);
     dmrLocalPort = preferences.getUShort("dmr_lport", DMR_LOCAL_PORT);
     dmrPassword = getStringNonEmpty("dmr_pass", DMR_PASSWORD);
+    dmrServer2 = preferences.getString("dmr_srv2", DMR_SERVER2);
+    dmrOptions = preferences.getString("dmr_opts", DMR_OPTIONS);
     dmrHistorySize = preferences.getUShort("dmr_hist_size", DMR_HISTORY_SIZE);
     dmrActivityTimeout = preferences.getUShort("dmr_act_tout", DMR_ACTIVITY_TIMEOUT);
     dmrUserCacheSize = preferences.getUShort("dmr_usr_cache", DMR_USER_CACHE_SIZE);
@@ -818,6 +823,8 @@ void saveSettings()
   nvsCheck(preferences.putUShort("dmr_port", dmrPort), "dmr_port");
   nvsCheck(preferences.putUShort("dmr_lport", dmrLocalPort), "dmr_lport");
   nvsPutString("dmr_pass", dmrPassword);
+  nvsPutString("dmr_srv2", dmrServer2);
+  nvsPutString("dmr_opts", dmrOptions);
   nvsCheck(preferences.putUShort("dmr_hist_size", dmrHistorySize), "dmr_hist_size");
   nvsCheck(preferences.putUShort("dmr_act_tout", dmrActivityTimeout), "dmr_act_tout");
   nvsCheck(preferences.putUShort("dmr_usr_cache", dmrUserCacheSize), "dmr_usr_cache");
@@ -1013,6 +1020,7 @@ void saveSettings()
 void setup()
 {
   Serial.begin(115200);
+  initConsole();                         // before the first log line: TX buffer and non-blocking writes
   delay(1000);
 
   // Initialize logger first to capture all messages
@@ -1237,6 +1245,6 @@ void loop()
 {
   // RTOS tasks do all the work.
   // This loop is actually part of the "idle" task.
-  pollOriginSerialCommand();
-  vTaskDelay(1000 / portTICK_PERIOD_MS);
+  pollConsole();                         // serial console (help, status, diag, wifi, set ...)
+  vTaskDelay(20 / portTICK_PERIOD_MS);
 }

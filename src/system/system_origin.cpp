@@ -54,35 +54,19 @@ String getOriginJson() {
   return json;
 }
 
-// Hidden serial command. Prints straight to Serial (not to the web log),
-// so it never shows up in the web interface.
-void pollOriginSerialCommand() {
-  static char line[24];
-  static uint8_t len = 0;
-
-  while (Serial.available() > 0) {
-    char c = (char)Serial.read();
-    if (c == '\r' || c == '\n') {
-      line[len] = '\0';
-      if (len > 0 && strcasecmp(line, ORIGIN_SERIAL_COMMAND) == 0) {
-        Serial.println();
-        Serial.println("==========================================");
-        Serial.println(ORIGIN_PROJECT);
-        Serial.println(ORIGIN_COPYRIGHT);
-        Serial.println(ORIGIN_LICENSE);
-        Serial.println("Free for licensed radio amateurs.");
-        Serial.println("No commercial use without written consent of the authors.");
-        Serial.println(ORIGIN_URL);
-        Serial.println("Firmware:    " + firmwareVersion);
-        Serial.println("Build:       " __DATE__ " " __TIME__);
-        Serial.println("Fingerprint: " ORIGIN_FINGERPRINT);
-        Serial.println("==========================================");
-      }
-      len = 0;
-    } else if (len < sizeof(line) - 1) {
-      line[len++] = c;
-    } else {
-      len = 0;  // too long to be the command; start over
-    }
-  }
+// Origin and license information on the serial port (console commands "about" and "pd2emc").
+// Prints straight to Serial (not to the web log).
+void printOriginInfo() {
+  Serial.println();
+  Serial.println("==========================================");
+  Serial.println(ORIGIN_PROJECT);
+  Serial.println(ORIGIN_COPYRIGHT);
+  Serial.println(ORIGIN_LICENSE);
+  Serial.println("Free for licensed radio amateurs.");
+  Serial.println("No commercial use without written consent of the authors.");
+  Serial.println(ORIGIN_URL);
+  Serial.println("Firmware:    " + firmwareVersion);
+  Serial.println("Build:       " __DATE__ " " __TIME__);
+  Serial.println("Fingerprint: " ORIGIN_FINGERPRINT);
+  Serial.println("==========================================");
 }

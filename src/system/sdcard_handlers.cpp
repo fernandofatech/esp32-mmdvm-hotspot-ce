@@ -14,7 +14,10 @@
 
 #include <WiFi.h>
 #include <WiFiClientSecure.h>
+#include "src/boards/board.h"
+#if BOARD_HAS_SQLITE
 #include <sqlite3.h>
+#endif
 #include "src/system/sdcard_handlers.h"
 #include "src/system/system_logger.h"
 #include "src/system/system_eth.h"
@@ -718,6 +721,7 @@ void handleDMRUserSearch()
 
 // SQLite callback function for search results
 static String sqliteSearchResultBuffer;
+#if BOARD_HAS_SQLITE
 static int sqliteSearchCallback(void *data, int argc, char **argv, char **azColName)
 {
   // Check if this is the first result
@@ -922,6 +926,13 @@ void handleSQLiteSearch()
 }
 
 // ===== Download Processing Functions =====
+
+#else
+void handleSQLiteSearch()
+{
+  server.send(501, "application/json", "{\"error\":\"no SQLite database on this board\"}");
+}
+#endif
 
 void performCSVDownload()
 {

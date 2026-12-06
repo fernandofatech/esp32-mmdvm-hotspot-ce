@@ -23,7 +23,10 @@
 #include <WiFiUdp.h>
 
 #include "mbedtls/md.h"
+#include "src/boards/board.h"
+#if BOARD_HAS_SQLITE
 #include "sqlite3.h"
+#endif
 #include <SD.h>
 
 #include "src/mmdvm/mmdvm_dmr.h"
@@ -112,6 +115,61 @@ static unsigned long lastLoginAttempt = 0;
 static int loginAttempts = 0;
 static unsigned long lastKeepalive = 0;
 static unsigned long lastMasterRxMs = 0;   // last packet of any kind from the master (pong, data, ...)
+
+// ===== Network layer: resolved master, statistics, options, failover =====
+// The master address is resolved once per login attempt. Resolving the host name for every packet
+// (beginPacket(host, port)) cost a DNS round trip per voice frame and failed whenever DNS hiccuped.
+extern String dmrServer2;                 // optional fallback master (same network), "" = none
+extern String dmrOptions;                 // RPTO options string, "" = not sent
+static IPAddress dmrMasterIp;
+static bool dmrMasterIpOk = false;
+static String dmrActiveServer;            // dmrServer or dmrServer2, whichever is in use
+static unsigned long dmrPingSentMs = 0;
+DmrNetStats dmrNetStats;
+
+// Friendly network name from the master host name (logs, TFT, diagnostics)
+String dmrNetworkName(const String &host)
+{
+  String h = host; h.toLowerCase();
+  if (h.indexOf("brandmeister") >= 0) return "BrandMeister";
+  if (h.indexOf("tgif") >= 0)         return "TGIF";
+  if (h.indexOf("freedmr") >= 0)      return "FreeDMR";
+  if (h.indexOf("adn") >= 0)          return "ADN Systems";
+  if (h.indexOf("ipsc2") >= 0 || h.indexOf("dmrplus") >= 0) return "DMR+";
+  if (h.indexOf("systemx") >= 0)      return "SystemX";
+  if (h.indexOf("xlx") >= 0)          return "XLX";
+  return host;
+}
+
+static bool dmrResolveMaster(const String &host)
+{
+  IPAddress ip;
+  if (ip.fromString(host) || WiFi.hostByName(host.c_str(), ip) == 1) {
+    dmrMasterIp = ip;
+    dmrMasterIpOk = true;
+    dmrNetStats.masterIp = ip;
+    return true;
+  }
+  dmrMasterIpOk = false;
+  dmrNetStats.dnsFailures++;
+  addLogMessage("[DMR] Cannot resolve " + host + " (DNS)");
+  return false;
+}
+
+// Every packet to the master goes through here
+static void dmrSendToMaster(const uint8_t *data, size_t len)
+{
+  if (!dmrMasterIpOk) return;
+  dmrUdp.beginPacket(dmrMasterIp, dmrPort);
+  dmrUdp.write(data, len);
+  if (dmrUdp.endPacket()) dmrNetStats.txPackets++;
+  else dmrNetStats.txErrors++;
+}
+
+static void putId(uint8_t *p, uint32_t id)
+{
+  p[0] = (id >> 24) & 0xFF; p[1] = (id >> 16) & 0xFF; p[2] = (id >> 8) & 0xFF; p[3] = id & 0xFF;
+}
 
 // Network→RF transmission state
 volatile bool dmrTxActive = false;       // Modem is in DMR TX mode (extern in mmdvm_dmr.h)
@@ -229,9 +287,7 @@ static void sendRfToNet(uint8_t flags, const uint8_t *burst) {
     return;
   }
 #endif
-  dmrUdp.beginPacket(dmrServer.c_str(), dmrPort);
-  dmrUdp.write(p, sizeof(p));
-  dmrUdp.endPacket();
+  dmrSendToMaster(p, sizeof(p));
   rfNetFrames++;
 }
 
@@ -391,7 +447,7 @@ static const uint8_t  DMR_TEST_SLOT = 2;
 
 static bool enqueueTxFrame(uint8_t cmd, uint8_t ctrl, const uint8_t *burst33) {
   int nextHead = (dmrTxHead + 1) % DMR_TX_BUFFER_SIZE;
-  if (nextHead == dmrTxTail) return false;   // full
+  if (nextHead == dmrTxTail) { dmrNetStats.netQueueDrops++; return false; }   // full
   DmrTxFrame &f = dmrTxBuffer[dmrTxHead];
   f.data[0] = ctrl;
   memcpy(&f.data[1], burst33, 33);
@@ -476,7 +532,12 @@ void connectToDMRNetwork()
 
   uint32_t idToSend = getDmrIdToSend();
 
-  addLogMessage("[DMR] Connecting to " + dmrServer + ":" + String(dmrPort));
+  // Fallback master: after a full round of failed logins on one server, try the other one
+  if (dmrActiveServer.length() == 0) dmrActiveServer = dmrServer;
+  dmrNetStats.loginAttempts++;
+  addLogMessage("[DMR] Connecting to " + dmrNetworkName(dmrActiveServer) + " (" + dmrActiveServer + ":" + String(dmrPort) + ")");
+  dmrNetStats.server = dmrActiveServer;
+  if (!dmrResolveMaster(dmrActiveServer)) return;   // stays WAITING_LOGIN: the login timeout retries
   addLogMessage("[DMR] Callsign: " + userCallsign + " ID: " + String(idToSend));
   publishMqtt(mqttDmrTaskTopic.c_str(),
               "{\"event\":\"connecting\",\"server\":\"" + jsonStr(dmrServer) +
@@ -492,9 +553,7 @@ void connectToDMRNetwork()
   loginPacket[6] = (idToSend >> 8) & 0xFF;
   loginPacket[7] = idToSend & 0xFF;
 
-  dmrUdp.beginPacket(dmrServer.c_str(), dmrPort);
-  dmrUdp.write(loginPacket, 8);
-  dmrUdp.endPacket();
+  dmrSendToMaster(loginPacket, 8);
 
   addLogMessage("[DMR] Login packet sent (RPTL)");
 }
@@ -532,9 +591,7 @@ void sendDMRAuth(const uint8_t *salt)
   authPacket[7] = idToSend & 0xFF;
   memcpy(authPacket + 8, hash, 32);
 
-  dmrUdp.beginPacket(dmrServer.c_str(), dmrPort);
-  dmrUdp.write(authPacket, 40);
-  dmrUdp.endPacket();
+  dmrSendToMaster(authPacket, 40);
 
   addLogMessage("[DMR] Auth packet sent (RPTK, 40 bytes)");
 }
@@ -587,11 +644,25 @@ void sendDMRConfig()
   configPacket[7] = idToSend & 0xFF;
   memcpy(configPacket + 8, configString, 294);
 
-  dmrUdp.beginPacket(dmrServer.c_str(), dmrPort);
-  dmrUdp.write(configPacket, 302);
-  dmrUdp.endPacket();
+  dmrSendToMaster(configPacket, 302);
 
   addLogMessage("[DMR] Config packet sent (RPTC, 302 bytes)");
+}
+
+// ===== DMR Network: Send options (RPTO) =====
+// "RPTO" + repeater ID (4, big endian) + options text, as MMDVMHost DMRNetwork::writeOptions().
+// FreeDMR, ADN and DMR+ read static talkgroups and other settings from it; BrandMeister and TGIF
+// do not need it (leave the options empty for them).
+void sendDMROptions()
+{
+  uint8_t pkt[8 + 255];
+  size_t n = dmrOptions.length();
+  if (n > 255) n = 255;            // FreeDMR silently ignores longer options
+  memcpy(pkt, "RPTO", 4);
+  putId(pkt + 4, getDmrIdToSend());
+  memcpy(pkt + 8, dmrOptions.c_str(), n);
+  dmrSendToMaster(pkt, 8 + n);
+  addLogMessage("[DMR] Options sent (RPTO): " + dmrOptions);
 }
 
 // ===== DMR Network: Send keepalive (RPTPING) =====
@@ -602,14 +673,14 @@ void sendDMRKeepalive()
   // RPTPING packet: "RPTPING" (7) + ID (4 big-endian) = 11 bytes
   uint8_t keepalive[11];
   memcpy(keepalive, "RPTPING", 7);
+  dmrPingSentMs = millis();
+  dmrNetStats.pings++;
   keepalive[7] = (idToSend >> 24) & 0xFF;
   keepalive[8] = (idToSend >> 16) & 0xFF;
   keepalive[9] = (idToSend >> 8) & 0xFF;
   keepalive[10] = idToSend & 0xFF;
 
-  dmrUdp.beginPacket(dmrServer.c_str(), dmrPort);
-  dmrUdp.write(keepalive, 11);
-  dmrUdp.endPacket();
+  dmrSendToMaster(keepalive, 11);
 }
 
 // ===== DMR Network: Process a validated DMRD packet =====
@@ -636,6 +707,27 @@ static void processDMRDPacket(const uint8_t* packet, int len)
       heldSrc = srcId;
     }
     return;
+  }
+
+  // One stream at a time, like MMDVMHost: a second stream on the air while the current one is still
+  // running (overlapping talkers, a late tail of the previous call) would interleave the frames of
+  // both calls in the TX queue and garble the audio. The current stream owns the slot until its
+  // terminator or until it has been silent for 500 ms.
+  {
+    static uint32_t streamId = 0;
+    static unsigned long streamLastMs = 0;
+    static bool streamOpen = false;
+    uint32_t sid = ((uint32_t)packet[16] << 24) | ((uint32_t)packet[17] << 16) | ((uint32_t)packet[18] << 8) | packet[19];
+    unsigned long t = millis();
+    if (streamOpen && sid != streamId && t - streamLastMs < 500) {
+      dmrNetStats.netContention++;
+      return;
+    }
+    streamId = sid;
+    streamLastMs = t;
+    streamOpen = true;
+    // frame type (bits 5-4) 2 = data sync, data type (bits 3-0) 2 = terminator with LC: the call ends here
+    if (((slotBits >> 4) & 0x03) == 2 && (slotBits & 0x0F) == 2) streamOpen = false;
   }
 
   // New transmission = different station, OR no network packet for 3s.
@@ -724,7 +816,7 @@ static void processDMRDPacket(const uint8_t* packet, int len)
   uint8_t txCmd = (slotNo == 1) ? CMD_DMR_DATA1 : CMD_DMR_DATA2;
   auto enqueue = [&](const uint8_t* frameData33) -> bool {
     int nextHead = (dmrTxHead + 1) % DMR_TX_BUFFER_SIZE;
-    if (nextHead == dmrTxTail) return false; // full
+    if (nextHead == dmrTxTail) { dmrNetStats.netQueueDrops++; return false; } // full
     DmrTxFrame &f = dmrTxBuffer[dmrTxHead];
     f.data[0] = 0x00;
     memcpy(&f.data[1], frameData33, 33);
@@ -756,9 +848,7 @@ static void forwardRelayUplink() {
     if (!dmrLoggedIn || dmrState != DMR_STATE::CONNECTED) continue;
     uint32_t rpt = getDmrIdToSend();
     ep.data[11] = rpt >> 24; ep.data[12] = rpt >> 16; ep.data[13] = rpt >> 8; ep.data[14] = rpt;
-    dmrUdp.beginPacket(dmrServer.c_str(), dmrPort);
-    dmrUdp.write(ep.data, ep.len);
-    dmrUdp.endPacket();
+    dmrSendToMaster(ep.data, ep.len);
     dmrLastNetTxMs = millis();
     uint32_t stream = ((uint32_t)ep.data[16] << 24) | ((uint32_t)ep.data[17] << 16) |
                       ((uint32_t)ep.data[18] << 8) | ep.data[19];
@@ -807,6 +897,12 @@ void handleDMRNetwork()
   int len = dmrUdp.read(packet, sizeof(packet));
   if (len <= 0)
     return;
+  // Only the master we logged in to may talk to us (anyone on the internet can send UDP to this port)
+  if (dmrMasterIpOk && dmrUdp.remoteIP() != dmrMasterIp) {
+    dmrNetStats.foreignPackets++;
+    return;
+  }
+  dmrNetStats.rxPackets++;
   lastMasterRxMs = millis();
 
   // --- MSTNAK: Negative acknowledgment ---
@@ -821,9 +917,21 @@ void handleDMRNetwork()
     case DMR_STATE::WAITING_LOGIN:  stage = "LOGIN";   break;
     case DMR_STATE::WAITING_AUTH:   stage = "AUTH";    break;
     case DMR_STATE::WAITING_CONFIG: stage = "CONFIG";  break;
+    case DMR_STATE::WAITING_OPTIONS: stage = "OPTIONS"; break;
+    case DMR_STATE::CONNECTED:      stage = "RUNNING"; break;
     default:                        stage = "UNKNOWN"; break;
     }
-    addLogMessage("[DMR] BrandMeister NAK at stage: " + stage);
+    dmrNetStats.naks++;
+    dmrNetStats.lastNakStage = stage;
+    dmrNetStats.lastNakMs = millis();
+    String hint;
+    // Meanings as documented in DMRGateway (DMRNetwork.cpp)
+    if (stage == "LOGIN")        hint = "ID not recognised or not permitted on this network (DMR ID / ESSID)";
+    else if (stage == "AUTH")    hint = "wrong hotspot password (BrandMeister/TGIF: the one from your self-care page)";
+    else if (stage == "CONFIG" || stage == "OPTIONS")
+                                 hint = "configuration refused: often this ID is already connected elsewhere (use another ESSID)";
+    else if (stage == "RUNNING") hint = "session dropped by the master (same ID logged in elsewhere?)";
+    addLogMessage("[DMR] " + dmrNetworkName(dmrActiveServer) + " NAK at stage " + stage + (hint.length() ? " - " + hint : ""));
     publishMqtt(mqttDmrTaskTopic.c_str(), ("{\"event\":\"nak\",\"stage\":\"" + stage + "\"}").c_str());
 
     dmrState = DMR_STATE::DISCONNECTED;
@@ -859,13 +967,25 @@ void handleDMRNetwork()
       break;
 
     case DMR_STATE::WAITING_CONFIG:
+      if (dmrOptions.length() > 0) {
+        addLogMessage("[DMR] Config ACK, sending options...");
+        dmrState = DMR_STATE::WAITING_OPTIONS;
+        lastLoginAttempt = millis();
+        sendDMROptions();
+        break;
+      }
+      // no options: the config ACK completes the login
+      [[fallthrough]];
+    case DMR_STATE::WAITING_OPTIONS:
       dmrLoggedIn = true;
       dmrLoginStatus = "Connected";
       dmrState = DMR_STATE::CONNECTED;
       loginAttempts = 0;
       lastKeepalive = millis();
       lastMasterRxMs = millis();
-      addLogMessage("[DMR] Config ACK - CONNECTED to BrandMeister!");
+      dmrNetStats.connects++;
+      dmrNetStats.connectedSinceMs = millis();
+      addLogMessage("[DMR] Connected to " + dmrNetworkName(dmrActiveServer) + " (" + dmrActiveServer + ")");
       publishMqtt(mqttDmrTaskTopic.c_str(), "{\"event\":\"connected\"}");
       break;
 
@@ -883,7 +1003,14 @@ void handleDMRNetwork()
   // --- MSTPONG: Keepalive response ---
   if (len >= 7 && memcmp(packet, "MSTPONG", 7) == 0)
   {
-    // Keepalive acknowledged - no action needed
+    if (dmrPingSentMs) {
+      uint32_t rtt = millis() - dmrPingSentMs;
+      dmrPingSentMs = 0;
+      dmrNetStats.pongs++;
+      dmrNetStats.rttMs = rtt;
+      if (dmrNetStats.rttMinMs == 0 || rtt < dmrNetStats.rttMinMs) dmrNetStats.rttMinMs = rtt;
+      if (rtt > dmrNetStats.rttMaxMs) dmrNetStats.rttMaxMs = rtt;
+    }
     return;
   }
 
@@ -1024,7 +1151,8 @@ void dmrTask(void *parameter)
     {
       if (dmrState == DMR_STATE::WAITING_LOGIN ||
           dmrState == DMR_STATE::WAITING_AUTH ||
-          dmrState == DMR_STATE::WAITING_CONFIG)
+          dmrState == DMR_STATE::WAITING_CONFIG ||
+          dmrState == DMR_STATE::WAITING_OPTIONS)
       {
         // Check for login timeout
         if (now - lastLoginAttempt >= DMR_LOGIN_TIMEOUT)
@@ -1041,7 +1169,13 @@ void dmrTask(void *parameter)
           }
           else
           {
-            addLogMessage("[DMR] Login failed after " + String(DMR_LOGIN_MAX_RETRIES) + " attempts");
+            addLogMessage("[DMR] Login failed after " + String(DMR_LOGIN_MAX_RETRIES) + " attempts on " + dmrActiveServer);
+            dmrNetStats.loginFailures++;
+            // next round on the other master, when one is configured
+            if (dmrServer2.length() > 0) {
+              dmrActiveServer = (dmrActiveServer == dmrServer) ? dmrServer2 : dmrServer;
+              addLogMessage("[DMR] Next attempt on the fallback master " + dmrActiveServer);
+            }
             publishMqtt(mqttDmrTaskTopic.c_str(), "{\"event\":\"login_failed\",\"reason\":\"max_retries\"}");
             dmrLoginStatus = "Login Failed";
             dmrState = DMR_STATE::DISCONNECTED;
@@ -1056,9 +1190,11 @@ void dmrTask(void *parameter)
         if (firstConnect || (now - lastReconnectAttempt >= 30000))
         {
           if (firstConnect)
-            addLogMessage("[DMR] Connecting to BrandMeister...");
-          else
-            addLogMessage("[DMR] Auto-reconnecting to BrandMeister...");
+            addLogMessage("[DMR] Connecting to the DMR network...");
+          else {
+            addLogMessage("[DMR] Reconnecting to the DMR network...");
+            dmrNetStats.reconnects++;
+          }
           firstConnect = false;
           publishMqtt(mqttDmrTaskTopic.c_str(), "{\"event\":\"reconnecting\"}");
           loginAttempts = 0;
@@ -1084,6 +1220,7 @@ void dmrTask(void *parameter)
         addLogMessage("[DMR] No answer from the master for " + String(DMR_MASTER_TIMEOUT / 1000) + " s - connection lost, reconnecting");
         publishMqtt(mqttDmrTaskTopic.c_str(), "{\"event\":\"connection_lost\",\"reason\":\"master_timeout\"}");
         dmrLoggedIn = false;
+        dmrNetStats.timeouts++;
         dmrLoginStatus = "Connection lost";
         dmrState = DMR_STATE::DISCONNECTED;
       }
@@ -1140,13 +1277,27 @@ void dmrTask(void *parameter)
     // clock and lets its queue run dry mid-call (choppy, robotic audio on the radio).
     // Fallback: no status reply for 300 ms -> one frame per 60 ms, so speech never stalls.
     static unsigned long lastStatusMs = 0, lastStatusReplyMs = 0, lastFallbackMs = 0;
-    if (dmrTxTail != dmrTxHead && !pocsagTxInProgress && millis() - lastStatusMs >= 10)
+    static bool modemPrimed = false;   // the modem queue held 2+ frames during this call
+    bool haveFrames = dmrTxTail != dmrTxHead;
+    // While a network call is on air keep asking even with our queue empty: that is how a gap in the
+    // incoming stream (Wi-Fi, internet) shows up as a modem underrun in the statistics.
+    if ((haveFrames || (dmrTxActive && netRxActive)) && !pocsagTxInProgress && millis() - lastStatusMs >= 10)
     {
       lastStatusMs = millis();
       modemRxPtr = 0;  // the status request discards partial input (no RF RX while transmitting in simplex)
       int space = dmrModemTxSpace();
-      if (space >= 0) lastStatusReplyMs = millis();
-      bool fallback = space < 0 && millis() - lastStatusReplyMs > 300 && millis() - lastFallbackMs >= 60;
+      if (space >= 0) {
+        lastStatusReplyMs = millis();
+        if (space > dmrNetStats.modemQueueMax) dmrNetStats.modemQueueMax = space;
+        if (dmrTxActive && dmrNetStats.modemQueueMax >= 4) {
+          if (space <= dmrNetStats.modemQueueMax - 2) modemPrimed = true;
+          else if (modemPrimed && space >= dmrNetStats.modemQueueMax) { dmrNetStats.modemUnderruns++; modemPrimed = false; }
+        }
+      } else {
+        dmrNetStats.modemStatusTimeouts++;
+      }
+      if (!haveFrames) space = -2;     // nothing to send: this pass was only the underrun probe
+      bool fallback = space == -1 && millis() - lastStatusReplyMs > 300 && millis() - lastFallbackMs >= 60;
       if (space >= 2 || fallback)
       {
         if (fallback) lastFallbackMs = millis();
@@ -1157,9 +1308,12 @@ void dmrTask(void *parameter)
           {
             writeDMRStart(true);
             dmrTxActive = true;
+            modemPrimed = false;
+            dmrNetStats.netCalls++;
           }
           sendMMDVMCommand(frame.cmd, frame.data, 34);
           frame.valid = false;
+          dmrNetStats.netFrames++;
           lastTxPaced = millis();
         }
         dmrTxTail = (dmrTxTail + 1) % DMR_TX_BUFFER_SIZE;
@@ -1310,6 +1464,7 @@ String lookupDmrUserInfo(uint32_t dmrId, String &source) {
 
     // Step 2: Try local SQLite database (if enabled)
     String userInfo = "";
+#if BOARD_HAS_SQLITE
     if (sdcardEnabled) {
         addLogMessage("[DMR-LOOKUP] Trying SQLite DB for DMR ID: " + String(dmrId));
         if (sdCardMounted && SD.exists(SDCARD_SQLITE_FILE)) {
@@ -1356,6 +1511,7 @@ String lookupDmrUserInfo(uint32_t dmrId, String &source) {
             addLogMessage("[DMR-LOOKUP] SQLite not available for DMR ID: " + String(dmrId));
         }
     }
+#endif
     if (userInfo.length() > 0) {
       cacheDmrUserInfo(dmrId, userInfo);
       source = "database";

@@ -1,0 +1,360 @@
+/*
+ * system_console.cpp - Serial console (USB) for setup, status and diagnostics
+ *
+ * ESP32 MMDVM Hotspot - Copyright (c) 2025-2026 PD2EMC & PD8JO
+ * Amateur Radio Non-Commercial License - see LICENSE
+ */
+#include "src/system/system_console.h"
+#include "src/system/system_logger.h"
+#include "src/system/system_origin.h"
+#include "src/mmdvm/mmdvm_dmr.h"
+#include "src/boards/board.h"
+#include "include/config.h"
+#include <WiFi.h>
+#include <ArduinoJson.h>
+#include <esp_heap_caps.h>
+#include <esp_system.h>
+#if BOARD_HAS_TFT
+#include "src/display/tft_display.h"
+#endif
+
+#define CONSOLE_WIFI_SLOTS 6
+
+extern String firmwareVersion;
+extern String modemFirmwareVersion;
+extern String userCallsign;
+extern uint32_t userDmrId;
+extern uint8_t userDmrSsid;
+extern uint32_t dmrRxFreq, dmrTxFreq;
+extern uint8_t dmrColorCode, dmrRfPower;
+extern String dmrServer, dmrServer2, dmrOptions, dmrPassword;
+extern uint16_t dmrPort;
+extern String wifiSlotLabel[CONSOLE_WIFI_SLOTS];
+extern String wifiSlotSsid[CONSOLE_WIFI_SLOTS];
+extern String wifiSlotPass[CONSOLE_WIFI_SLOTS];
+extern bool ethConnected;
+extern volatile bool logSerialEcho;
+void saveSettings();
+
+static char lineBuf[256];
+static size_t lineLen = 0;
+
+void initConsole()
+{
+#if defined(ARDUINO_USB_CDC_ON_BOOT) && ARDUINO_USB_CDC_ON_BOOT && defined(ARDUINO_USB_MODE) && ARDUINO_USB_MODE
+  // USB-Serial-JTAG: never block a task when nobody reads the port (it used to stall the logger)
+  Serial.setTxTimeoutMs(0);
+#endif
+}
+
+// ---------- helpers ----------
+
+static const char *dmrStateName(DMR_STATE st)
+{
+  switch (st) {
+  case DMR_STATE::DISCONNECTED:    return "disconnected";
+  case DMR_STATE::WAITING_LOGIN:   return "login";
+  case DMR_STATE::WAITING_AUTH:    return "auth";
+  case DMR_STATE::WAITING_CONFIG:  return "config";
+  case DMR_STATE::WAITING_OPTIONS: return "options";
+  case DMR_STATE::CONNECTED:       return "connected";
+  }
+  return "?";
+}
+
+// Splits "a b \"c d\"" into tokens; returns the count
+static int tokenize(char *s, char *argv[], int maxArgs)
+{
+  int n = 0;
+  while (*s && n < maxArgs) {
+    while (*s == ' ') s++;
+    if (!*s) break;
+    if (*s == '"') {
+      argv[n++] = ++s;
+      while (*s && *s != '"') s++;
+    } else {
+      argv[n++] = s;
+      while (*s && *s != ' ') s++;
+    }
+    if (*s) *s++ = '\0';
+  }
+  return n;
+}
+
+static void printJson(const char *tag, JsonDocument &doc)
+{
+  Serial.print('@');
+  Serial.print(tag);
+  Serial.print(' ');
+  serializeJson(doc, Serial);
+  Serial.println();
+}
+
+static void fillStatus(JsonDocument &doc)
+{
+  doc["fw"] = firmwareVersion;
+  doc["board"] = BOARD.id;
+  doc["uptime_s"] = (uint32_t)(millis() / 1000);
+  doc["reset_reason"] = (int)esp_reset_reason();
+  JsonObject mem = doc["mem"].to<JsonObject>();
+  mem["heap_free"] = heap_caps_get_free_size(MALLOC_CAP_INTERNAL);
+  mem["heap_min"] = heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL);
+  mem["heap_largest"] = heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL);
+  mem["psram_free"] = heap_caps_get_free_size(MALLOC_CAP_SPIRAM);
+  doc["cpu_mhz"] = getCpuFrequencyMhz();
+  JsonObject w = doc["wifi"].to<JsonObject>();
+  w["connected"] = WiFi.status() == WL_CONNECTED;
+  if (WiFi.status() == WL_CONNECTED) {
+    w["ssid"] = WiFi.SSID();
+    w["rssi"] = WiFi.RSSI();
+    w["ip"] = WiFi.localIP().toString();
+    w["channel"] = WiFi.channel();
+  }
+  w["ap_clients"] = WiFi.softAPgetStationNum();
+  doc["eth"] = ethConnected;
+  JsonObject d = doc["dmr"].to<JsonObject>();
+  d["state"] = dmrStateName(dmrState);
+  d["network"] = dmrNetworkName(dmrNetStats.server.length() ? dmrNetStats.server : dmrServer);
+  d["server"] = dmrNetStats.server.length() ? dmrNetStats.server : dmrServer;
+  d["callsign"] = userCallsign;
+  d["id"] = userDmrId;
+  d["essid"] = userDmrSsid;
+  d["rx_hz"] = dmrRxFreq;
+  d["tx_hz"] = dmrTxFreq;
+  d["cc"] = dmrColorCode;
+  d["modem"] = modemFirmwareVersion;
+  d["tx"] = (bool)dmrTxActive;
+  d["rf_rx"] = (bool)dmrRfRxActive;
+#if BOARD_HAS_TFT
+  float v; int pct; bool usb;
+  if (tftBatteryStatus(v, pct, usb)) {
+    JsonObject b = doc["battery"].to<JsonObject>();
+    b["v"] = serialized(String(v, 2));
+    b["pct"] = pct;
+    b["usb"] = usb;
+  }
+#endif
+}
+
+static void fillStats(JsonDocument &doc)
+{
+  const DmrNetStats &s = dmrNetStats;
+  doc["server"] = s.server;
+  doc["master_ip"] = s.masterIp.toString();
+  doc["connected_s"] = s.connectedSinceMs && dmrState == DMR_STATE::CONNECTED ? (millis() - s.connectedSinceMs) / 1000 : 0;
+  doc["login_attempts"] = s.loginAttempts;
+  doc["connects"] = s.connects;
+  doc["login_failures"] = s.loginFailures;
+  doc["reconnects"] = s.reconnects;
+  doc["timeouts"] = s.timeouts;
+  doc["naks"] = s.naks;
+  doc["last_nak"] = s.lastNakStage;
+  doc["dns_failures"] = s.dnsFailures;
+  doc["pings"] = s.pings;
+  doc["pongs"] = s.pongs;
+  doc["rtt_ms"] = s.rttMs;
+  doc["rtt_min_ms"] = s.rttMinMs;
+  doc["rtt_max_ms"] = s.rttMaxMs;
+  doc["rx_packets"] = s.rxPackets;
+  doc["tx_packets"] = s.txPackets;
+  doc["tx_errors"] = s.txErrors;
+  doc["foreign_packets"] = s.foreignPackets;
+  doc["net_calls"] = s.netCalls;
+  doc["net_frames"] = s.netFrames;
+  doc["net_queue_drops"] = s.netQueueDrops;
+  doc["net_contention"] = s.netContention;
+  doc["modem_underruns"] = s.modemUnderruns;
+  doc["modem_status_timeouts"] = s.modemStatusTimeouts;
+  doc["modem_queue_max"] = s.modemQueueMax;
+}
+
+static void cmdHelp()
+{
+  Serial.println(F(
+      "Commands:\n"
+      "  status                  one-line JSON status (@status)\n"
+      "  stats                   network and audio counters (@stats)\n"
+      "  diag                    readable diagnosis: Wi-Fi, DNS, master, latency, audio\n"
+      "  log on|off              echo the log on this port\n"
+      "  wifi list               configured networks (no passwords)\n"
+      "  wifi scan               visible networks\n"
+      "  wifi add <ssid> [pass]  store in the first free slot (quote names with spaces)\n"
+      "  wifi del <slot>         clear a slot (0-5)\n"
+      "  get <key>               callsign id essid rx tx cc power server server2 port options\n"
+      "  set <key> <value>       same keys, plus password; saved at once\n"
+      "  reconnect               log in to the DMR network again\n"
+      "  txtest                  2 s test transmission on the radio (own ID to TG 9, TS2)\n"
+      "  reboot\n"
+      "  about                   project, authors and license"));
+}
+
+static void cmdDiag()
+{
+  Serial.println(F("--- diagnosis ---"));
+  // Wi-Fi
+  if (WiFi.status() == WL_CONNECTED) {
+    int rssi = WiFi.RSSI();
+    Serial.printf("Wi-Fi     OK  %s, %d dBm (%s), IP %s\n", WiFi.SSID().c_str(), rssi,
+                  rssi > -60 ? "good" : rssi > -72 ? "fair" : "weak: expect audio gaps", WiFi.localIP().toString().c_str());
+  } else if (ethConnected) {
+    Serial.println(F("Network   OK  Ethernet"));
+  } else {
+    Serial.println(F("Wi-Fi     --  not connected (wifi list / wifi add)"));
+  }
+  // DNS + master
+  String srv = dmrNetStats.server.length() ? dmrNetStats.server : dmrServer;
+  IPAddress ip;
+  unsigned long t0 = millis();
+  bool dnsOk = (WiFi.status() == WL_CONNECTED || ethConnected) && (ip.fromString(srv) || WiFi.hostByName(srv.c_str(), ip) == 1);
+  if (dnsOk) Serial.printf("DNS       OK  %s -> %s (%lu ms)\n", srv.c_str(), ip.toString().c_str(), millis() - t0);
+  else       Serial.printf("DNS       --  cannot resolve %s\n", srv.c_str());
+  Serial.printf("Network   %s  %s, state %s\n", dmrState == DMR_STATE::CONNECTED ? "OK" : "--",
+                dmrNetworkName(srv).c_str(), dmrStateName(dmrState));
+  if (dmrNetStats.naks)
+    Serial.printf("          last refusal at stage %s (%lu s ago)\n", dmrNetStats.lastNakStage.c_str(),
+                  (millis() - dmrNetStats.lastNakMs) / 1000);
+  if (dmrNetStats.pongs)
+    Serial.printf("Latency   %s  %u ms (min %u, max %u), %u/%u pings answered\n",
+                  dmrNetStats.rttMs < 250 ? "OK" : "!!", dmrNetStats.rttMs, dmrNetStats.rttMinMs, dmrNetStats.rttMaxMs,
+                  dmrNetStats.pongs, dmrNetStats.pings);
+  // Audio
+  Serial.printf("Audio     %s  %u calls, %u frames, %u underruns, %u dropped, %u overlapping ignored\n",
+                dmrNetStats.modemUnderruns == 0 ? "OK" : "!!", dmrNetStats.netCalls, dmrNetStats.netFrames,
+                dmrNetStats.modemUnderruns, dmrNetStats.netQueueDrops, dmrNetStats.netContention);
+  Serial.printf("Modem     %s  %s\n", modemFirmwareVersion.length() ? "OK" : "--",
+                modemFirmwareVersion.length() ? modemFirmwareVersion.c_str() : "no answer");
+  Serial.printf("Memory    %s  %u KB free internal (min %u KB), %u KB PSRAM\n",
+                heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL) > 20000 ? "OK" : "!!",
+                heap_caps_get_free_size(MALLOC_CAP_INTERNAL) / 1024, heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL) / 1024,
+                heap_caps_get_free_size(MALLOC_CAP_SPIRAM) / 1024);
+  if (dmrNetStats.foreignPackets)
+    Serial.printf("Security  !!  %u packets from addresses other than the master were ignored\n", dmrNetStats.foreignPackets);
+  Serial.println(F("-----------------"));
+}
+
+static bool keyValue(const String &key, String &out)
+{
+  if (key == "callsign") out = userCallsign;
+  else if (key == "id") out = String(userDmrId);
+  else if (key == "essid") out = String(userDmrSsid);
+  else if (key == "rx") out = String(dmrRxFreq);
+  else if (key == "tx") out = String(dmrTxFreq);
+  else if (key == "cc") out = String(dmrColorCode);
+  else if (key == "power") out = String(dmrRfPower);
+  else if (key == "server") out = dmrServer;
+  else if (key == "server2") out = dmrServer2;
+  else if (key == "port") out = String(dmrPort);
+  else if (key == "options") out = dmrOptions;
+  else if (key == "password") out = dmrPassword.length() ? "(set)" : "(empty)";
+  else return false;
+  return true;
+}
+
+static void cmdSet(const String &key, const String &val)
+{
+  long n = val.toInt();
+  bool radio = false;
+  if (key == "callsign") { userCallsign = val; userCallsign.toUpperCase(); }
+  else if (key == "id") { if (n < 1000000 || n > 9999999) { Serial.println(F("id: 7 digits (the ESSID is separate)")); return; } userDmrId = n; }
+  else if (key == "essid") { if (n < 0 || n > 99) { Serial.println(F("essid: 0-99")); return; } userDmrSsid = n; }
+  else if (key == "rx") { if (n < 100000000) { Serial.println(F("rx: frequency in Hz")); return; } dmrRxFreq = n; radio = true; }
+  else if (key == "tx") { if (n < 100000000) { Serial.println(F("tx: frequency in Hz")); return; } dmrTxFreq = n; radio = true; }
+  else if (key == "cc") { if (n < 0 || n > 15) { Serial.println(F("cc: 0-15")); return; } dmrColorCode = n; radio = true; }
+  else if (key == "power") { if (n < 0 || n > 255) { Serial.println(F("power: 0-255")); return; } dmrRfPower = n; radio = true; }
+  else if (key == "server") dmrServer = val;
+  else if (key == "server2") dmrServer2 = val;
+  else if (key == "port") { if (n < 1 || n > 65535) { Serial.println(F("port: 1-65535")); return; } dmrPort = n; }
+  else if (key == "options") dmrOptions = val;
+  else if (key == "password") dmrPassword = val;
+  else { Serial.println(F("unknown key (help)")); return; }
+  saveSettings();
+  Serial.println(radio ? F("saved; reboot to apply radio settings") : F("saved; 'reconnect' to apply"));
+}
+
+static void cmdWifi(int argc, char *argv[])
+{
+  String sub = argc > 1 ? String(argv[1]) : "list";
+  if (sub == "list") {
+    for (int i = 0; i < CONSOLE_WIFI_SLOTS; i++)
+      Serial.printf("  %d  %-32s %s%s\n", i, wifiSlotSsid[i].length() ? wifiSlotSsid[i].c_str() : "-",
+                    wifiSlotLabel[i].c_str(), wifiSlotSsid[i].length() && WiFi.SSID() == wifiSlotSsid[i] ? "  (connected)" : "");
+  } else if (sub == "scan") {
+    int n = WiFi.scanNetworks(false, false);
+    for (int i = 0; i < n; i++)
+      Serial.printf("  %4d dBm  ch %2d  %s%s\n", WiFi.RSSI(i), WiFi.channel(i), WiFi.SSID(i).c_str(),
+                    WiFi.encryptionType(i) == WIFI_AUTH_OPEN ? "  (open)" : "");
+    WiFi.scanDelete();
+  } else if (sub == "add" && argc >= 3) {
+    for (int i = 0; i < CONSOLE_WIFI_SLOTS; i++) {
+      if (wifiSlotSsid[i].length() == 0 || wifiSlotSsid[i] == argv[2]) {
+        wifiSlotSsid[i] = argv[2];
+        wifiSlotPass[i] = argc >= 4 ? argv[3] : "";
+        saveSettings();
+        Serial.printf("stored in slot %d; used at the next Wi-Fi (re)connection\n", i);
+        return;
+      }
+    }
+    Serial.println(F("all 6 slots are in use: wifi del <slot> first"));
+  } else if (sub == "del" && argc >= 3) {
+    int i = atoi(argv[2]);
+    if (i < 0 || i >= CONSOLE_WIFI_SLOTS) { Serial.println(F("slot 0-5")); return; }
+    wifiSlotSsid[i] = ""; wifiSlotPass[i] = "";
+    saveSettings();
+    Serial.printf("slot %d cleared\n", i);
+  } else {
+    Serial.println(F("wifi list | scan | add <ssid> [pass] | del <slot>"));
+  }
+}
+
+static void runLine(char *line)
+{
+  char *argv[8];
+  int argc = tokenize(line, argv, 8);
+  if (argc == 0) return;
+  String cmd = argv[0];
+  cmd.toLowerCase();
+
+  if (cmd == "help" || cmd == "?") cmdHelp();
+  else if (cmd == "status") { JsonDocument d; fillStatus(d); printJson("status", d); }
+  else if (cmd == "stats") { JsonDocument d; fillStats(d); printJson("stats", d); }
+  else if (cmd == "diag") cmdDiag();
+  else if (cmd == "log") { logSerialEcho = !(argc > 1 && String(argv[1]) == "off"); Serial.println(logSerialEcho ? "log on" : "log off"); }
+  else if (cmd == "wifi") cmdWifi(argc, argv);
+  else if (cmd == "get" && argc >= 2) {
+    String v;
+    if (keyValue(argv[1], v)) Serial.printf("%s = %s\n", argv[1], v.c_str());
+    else Serial.println(F("unknown key (help)"));
+  }
+  else if (cmd == "set" && argc >= 3) {
+    String val = argv[2];
+    for (int i = 3; i < argc; i++) { val += ' '; val += argv[i]; }   // options may contain spaces
+    cmdSet(argv[1], val);
+  }
+  else if (cmd == "reconnect") {
+    dmrLoggedIn = false;
+    dmrState = DMR_STATE::DISCONNECTED;
+    Serial.println(F("reconnecting"));
+  }
+  else if (cmd == "txtest") { dmrTestTxRequested = true; Serial.println(F("test transmission requested")); }
+  else if (cmd == "reboot") { Serial.println(F("rebooting")); Serial.flush(); delay(200); ESP.restart(); }
+  else if (cmd == "about" || cmd == ORIGIN_SERIAL_COMMAND) printOriginInfo();
+  else Serial.println(F("unknown command, type help"));
+}
+
+void pollConsole()
+{
+  while (Serial.available() > 0) {
+    char c = (char)Serial.read();
+    if (c == '\r' || c == '\n') {
+      if (lineLen > 0) {
+        lineBuf[lineLen] = '\0';
+        runLine(lineBuf);
+        lineLen = 0;
+      }
+    } else if (lineLen < sizeof(lineBuf) - 1) {
+      lineBuf[lineLen++] = c;
+    } else {
+      lineLen = 0;   // line too long: drop it
+    }
+  }
+}

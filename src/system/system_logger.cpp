@@ -26,6 +26,7 @@ int logBufferCount = 0;
 
 // Mutex for thread-safe access
 SemaphoreHandle_t logMutex = NULL;
+volatile bool logSerialEcho = true;   // serial console "log off" keeps the port quiet for commands
 
 /*
  * Initialize logger
@@ -53,7 +54,7 @@ void addLogMessage(const String &message)
   if (logMutex == NULL)
   {
     // If mutex not ready, just print to serial
-    Serial.println(message);
+    if (logSerialEcho) Serial.println(message);
     return;
   }
 
@@ -70,7 +71,7 @@ void addLogMessage(const String &message)
     }
 
     // Print to Serial while holding mutex (prevents interleaved output)
-    Serial.println(message);
+    if (logSerialEcho) Serial.println(message);
 
     // Release mutex
     xSemaphoreGive(logMutex);

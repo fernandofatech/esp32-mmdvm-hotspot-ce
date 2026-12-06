@@ -30,11 +30,13 @@
   #include "src/boards/board_tdisplay_s3.h"
   inline constexpr const BoardProfile& BOARD = BOARD_PROFILE_TDISPLAY_S3;
   #define BOARD_HAS_TFT 1
+  #define BOARD_HAS_SQLITE 0   // no SD card slot: the SQLite user database (~800 KB of flash) is left out
 #else
   // BOARD_ETH_ELITE, also the default board
   #include "src/boards/board_eth_elite.h"
   inline constexpr const BoardProfile& BOARD = BOARD_PROFILE_ETH_ELITE;
   #define BOARD_HAS_TFT 0
+  #define BOARD_HAS_SQLITE 1   // SD card: local DMR user database in SQLite
 #endif
 
 #endif // BOARD_H

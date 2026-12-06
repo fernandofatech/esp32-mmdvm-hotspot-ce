@@ -27,8 +27,35 @@ enum class DMR_STATE
   WAITING_LOGIN,
   WAITING_AUTH,
   WAITING_CONFIG,
+  WAITING_OPTIONS,   // RPTO sent after the config ACK (only when options are set)
   CONNECTED
 };
+
+// Network and audio statistics since boot (diagnostics page, serial console, MQTT)
+struct DmrNetStats {
+  String server;                 // master in use
+  IPAddress masterIp;
+  uint32_t loginAttempts = 0, connects = 0, loginFailures = 0, reconnects = 0, timeouts = 0;
+  uint32_t naks = 0;
+  String lastNakStage;
+  unsigned long lastNakMs = 0;
+  unsigned long connectedSinceMs = 0;
+  uint32_t dnsFailures = 0;
+  uint32_t pings = 0, pongs = 0;
+  uint32_t rttMs = 0, rttMinMs = 0, rttMaxMs = 0;
+  uint32_t rxPackets = 0, txPackets = 0, txErrors = 0, foreignPackets = 0;
+  // Net -> RF audio
+  uint32_t netCalls = 0;           // streams played on the radio
+  uint32_t netFrames = 0;          // voice frames handed to the modem
+  uint32_t netQueueDrops = 0;      // frames dropped because our TX queue was full
+  uint32_t netContention = 0;      // packets of a second, overlapping stream that were ignored
+  uint32_t modemUnderruns = 0;     // modem queue ran empty in the middle of a call (audible gap)
+  uint32_t modemStatusTimeouts = 0;
+  uint8_t modemQueueMax = 0;       // largest free space the modem reported (its queue size)
+};
+extern DmrNetStats dmrNetStats;
+String dmrNetworkName(const String &host);
+void sendDMROptions();
 
 // DMR network state (readable by other tasks, e.g. web/OLED)
 extern volatile DMR_STATE dmrState;

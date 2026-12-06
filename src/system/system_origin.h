@@ -39,7 +39,7 @@
 const char* getOriginWatermark();     // full watermark string (kept in the binary)
 void        logOriginBanner();        // credit lines at boot (serial + web log)
 String      getOriginJson();          // JSON for /api/origin
-void        pollOriginSerialCommand(); // call regularly; answers the hidden serial command
+void        printOriginInfo();         // origin and license on Serial (console "about" / "pd2emc")
 // The /license page itself lives in web/pages/system_license.h
 
 #endif // SYSTEM_ORIGIN_H
