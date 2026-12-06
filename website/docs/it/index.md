@@ -1,0 +1,68 @@
+---
+title: ESP32 MMDVM Hotspot CE
+hide:
+  - navigation
+---
+
+# ESP32 MMDVM Hotspot: Community Edition
+
+Un hotspot DMR che sta in tasca: un ESP32 con un hat MMDVM_HS (ADF7021), Wi-Fi, una batteria e uno
+schermo da 1,9". Questa **community edition** si basa sull'
+[ESP32 MMDVM Hotspot](https://github.com/javastraat/esp32_mmdvm_hotspot) di **PD2EMC & PD8JO** e aggiunge
+il supporto a tutte le reti DMR Homebrew, il controllo dei talkgroup dall'hotspot stesso, un audio di rete migliore e una
+diagnostica molto più approfondita.
+
+!!! info "Non è la versione ufficiale"
+    Questa edizione è mantenuta dalla comunità (contributore principale: PU2TQF). Tutto il merito del
+    software originale va a PD2EMC & PD8JO. Segnala i problemi di questa edizione nelle
+    [nostre issue](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/issues), non agli autori originali.
+
+[Installa dal browser](install.md){ .md-button .md-button--primary }
+[Prima configurazione](setup.md){ .md-button }
+
+## Cosa ottieni
+
+<div class="grid cards" markdown>
+
+-   :material-access-point-network: **Tutte le reti Homebrew**
+
+    BrandMeister, TGIF, FreeDMR, ADN Systems, DMR+ (IPSC2), SystemX e XLX, con la porta, la
+    password e le opzioni giuste per ciascuna, e un master di riserva.
+
+-   :material-swap-horizontal: **Talkgroup senza il ricetrasmettitore**
+
+    Collega e scollega i talkgroup dall'hotspot: preferiti sullo schermo, l'elenco completo di BrandMeister
+    per paese nella pagina web, e "un talkgroup alla volta".
+
+-   :material-waveform: **Audio di rete pulito**
+
+    I frame voce arrivano al ricetrasmettitore al ritmo del modem stesso, e un solo flusso di rete alla volta:
+    niente più voce a scatti e robotica.
+
+-   :material-stethoscope: **Diagnostica**
+
+    Tempo di ping verso il master, il motivo di ogni login rifiutato, underrun audio, qualità del Wi-Fi,
+    memoria: sulla console seriale con `diag` e `stats`.
+
+-   :material-console: **Console seriale**
+
+    Configura Wi-Fi, nominativo, frequenze e rete via USB, senza l'interfaccia web.
+
+-   :material-battery-charging: **Risparmio batteria**
+
+    La CPU rallenta e il Wi-Fi va in sleep quando non succede nulla.
+
+</div>
+
+## Hardware supportato
+
+| Scheda | Display | Build |
+|---|---|---|
+| Hotspot tascabile commerciale (**T-Display-S3** di LilyGO all'interno, MMDVM_HS_Hat, batteria) | TFT ST7789 da 1,9" 320×170 | `tdisplay-s3` |
+| ETH-Elite ESP32-S3 + JumboSPOT (MMDVM_HS) | OLED SSD1306 da 0,96" | `eth-elite` |
+
+## Licenza
+
+Libero per i radioamatori con licenza, per uso non commerciale. **Nessun uso commerciale** (vendita di dispositivi
+con questo firmware, installazione o assistenza a pagamento) senza il consenso scritto di PD2EMC
+e PD8JO. Vedi [Crediti e licenza](credits.md).

@@ -1,0 +1,57 @@
+# Telas
+
+O hotspot de bolso com TFT tem cinco páginas. O **botão 2** (ou girar o knob) vai para a próxima,
+o **botão 1** muda o brilho. Todas as imagens abaixo foram tiradas de um dispositivo real com
+`tools/screenshot.py`, usando estações de exemplo (`set privacy 1` e `demo`).
+
+## Durante uma chamada
+
+![Call](../assets/screens/tft-call.png){ width="480" }
+
+Quem está falando (indicativo, nome, cidade, país e bandeira), o talkgroup e o time slot, há quanto
+tempo a chamada dura, e uma linha no mapa-múndi do seu hotspot até a estação. **TX** no topo
+significa que o hotspot está transmitindo para o seu rádio.
+
+## Em repouso
+
+![Idle](../assets/screens/tft-idle.png){ width="480" }
+
+A última estação ouvida fica na tela com a hora em que foi ouvida.
+
+## Chamadas recentes
+
+![Recent calls](../assets/screens/tft-recent.png){ width="480" }
+
+## Rede
+
+![Network](../assets/screens/tft-network.png){ width="480" }
+
+Estado da conexão e master, os modos ligados, rede Wi-Fi, sinal e endereço.
+
+## Sistema
+
+![System](../assets/screens/tft-system.png){ width="480" }
+
+## Talkgroups
+
+| Lista | Escolhendo | Conectado |
+|---|---|---|
+| ![TG list](../assets/screens/tft-tg-list.png) | ![Choose](../assets/screens/tft-choose-tg.png) | ![Linked](../assets/screens/tft-linked.png) |
+
+**Aperte** para escolher, gire para mover, **aperte** para conectar. A bolinha verde marca o talkgroup conectado.
+**Segure o botão 2** em qualquer tela para desconectar (4000). Veja [Talkgroups](talkgroups.md).
+
+## Interface web
+
+![DMR page](../assets/screens/web/dmr.png)
+
+*DMR Mode*: rede, porta, senha (nunca mostrada de novo depois de salva), master de reserva, opções,
+e o cartão **Talkgroups** com favoritos, o catálogo da BrandMeister, o botão de desconectar e
+"um talkgroup de cada vez".
+
+## Suas próprias capturas de tela
+
+```bash
+python3 tools/screenshot.py screen.png
+python3 tools/console.py "set privacy 1" "demo 0"     # sample identity and call, until reboot
+```

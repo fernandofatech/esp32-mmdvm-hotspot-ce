@@ -1,0 +1,68 @@
+---
+title: ESP32 MMDVM Hotspot CE
+hide:
+  - navigation
+---
+
+# ESP32 MMDVM Hotspot: Community Edition
+
+ポケットに入る DMR ホットスポット。MMDVM_HS ハット（ADF7021）を載せた ESP32、Wi-Fi、バッテリー、
+1.9 インチの画面を備えています。この**コミュニティエディション**は、**PD2EMC & PD8JO** による
+[ESP32 MMDVM Hotspot](https://github.com/javastraat/esp32_mmdvm_hotspot) をベースに、
+すべての Homebrew DMR ネットワークへの対応、ホットスポット自身によるトークグループ操作、より良いネットワーク音声、
+そしてはるかに詳しい診断機能を加えたものです。
+
+!!! info "公式版ではありません"
+    このエディションはコミュニティが保守しています（主なコントリビューター: PU2TQF）。
+    元のソフトウェアに関するすべての功績は PD2EMC & PD8JO にあります。このエディションの問題は、元の作者ではなく
+    [こちらの issues](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/issues) へ報告してください。
+
+[ブラウザからインストール](install.md){ .md-button .md-button--primary }
+[最初のセットアップ](setup.md){ .md-button }
+
+## できること
+
+<div class="grid cards" markdown>
+
+-   :material-access-point-network: **すべての Homebrew ネットワーク**
+
+    BrandMeister、TGIF、FreeDMR、ADN Systems、DMR+（IPSC2）、SystemX、XLX に対応し、それぞれに合ったポート、
+    パスワード、オプションを設定でき、フォールバックマスターも使えます。
+
+-   :material-swap-horizontal: **無線機を使わないトークグループ操作**
+
+    ホットスポットからトークグループを接続・切断できます。画面ではお気に入り、Web ページでは国別の
+    BrandMeister 全リスト、そして「一度に一つのトークグループ」。
+
+-   :material-waveform: **クリアなネットワーク音声**
+
+    音声フレームはモデム自身のペースで無線機へ送られ、ネットワークのストリームは一度に一つだけ。
+    途切れたりロボットのようになったりする音声はもうありません。
+
+-   :material-stethoscope: **診断**
+
+    マスターまでの ping 時間、ログイン拒否の理由、音声のアンダーラン、Wi-Fi の品質、メモリ。
+    シリアルコンソールの `diag` と `stats` で確認できます。
+
+-   :material-console: **シリアルコンソール**
+
+    Web インターフェースなしで、USB 経由で Wi-Fi、コールサイン、周波数、ネットワークを設定できます。
+
+-   :material-battery-charging: **バッテリーにやさしい**
+
+    何も起きていない間は CPU が低速になり、Wi-Fi がスリープします。
+
+</div>
+
+## 対応ハードウェア
+
+| ボード | ディスプレイ | ビルド |
+|---|---|---|
+| 市販のポケットホットスポット（内蔵は LilyGO **T-Display-S3**、MMDVM_HS_Hat、バッテリー） | 1.9 インチ ST7789 TFT 320×170 | `tdisplay-s3` |
+| ETH-Elite ESP32-S3 + JumboSPOT（MMDVM_HS） | 0.96 インチ SSD1306 OLED | `eth-elite` |
+
+## ライセンス
+
+免許を持つアマチュア無線家が、非商用で使う場合は無料です。PD2EMC と PD8JO の書面による同意なしの
+**商用利用は禁止**です（このファームウェアを搭載した機器の販売、インストールやサポートの有償提供など）。
+[クレジットとライセンス](credits.md)を参照してください。

@@ -1,0 +1,21 @@
+# Alimentation et batterie
+
+Le hotspot tient longtemps sur sa batterie lorsqu'il ne travaille pas intensément. Trois profils :
+
+| Profil | CPU | Wi-Fi | À utiliser quand |
+|---|---|---|---|
+| `performance` | 240 MHz en permanence | ne se met jamais en veille | Branché sur secteur, latence la plus faible |
+| `balanced` (par défaut) | 240 MHz en activité, 80 MHz au repos | veille légère du modem | Usage quotidien |
+| `saver` | comme balanced | veille profonde au repos | Longues journées sur batterie. Les premiers paquets d'un appel peuvent arriver en retard : lors de nos tests, l'audio réseau présentait plus de coupures |
+
+*En activité* signifie un appel sur la radio ou depuis le réseau, quelqu'un qui utilise la page web ou la console,
+ou une mise à jour. Après 20 secondes sans rien de tout cela, le hotspot est *au repos*.
+
+Changez-le avec `power saver` sur la console. `status` indique le profil, la fréquence du CPU et si
+le hotspot est au repos.
+
+## Plus d'autonomie
+
+- Écran : baissez la luminosité (bouton 1) et définissez un *screen timeout* sur le tableau de bord web.
+- Services que vous n'utilisez pas (MQTT, DAPNET, Telegram, WireGuard) : laissez-les désactivés.
+- Puissance RF : la valeur la plus faible qui atteint votre radio est largement suffisante pour un hotspot de poche.

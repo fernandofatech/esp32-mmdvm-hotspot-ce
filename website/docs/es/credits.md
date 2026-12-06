@@ -1,0 +1,33 @@
+# Créditos y licencia
+
+## Software original
+
+**ESP32 MMDVM Hotspot** © 2025-2026 **PD2EMC & PD8JO**:
+[github.com/javastraat/esp32_mmdvm_hotspot](https://github.com/javastraat/esp32_mmdvm_hotspot).
+Esta edición no existiría sin su trabajo. Sus créditos permanecen en el código fuente, en la interfaz web
+y en la pantalla de arranque, como exige la licencia.
+
+## Community Edition
+
+Colaborador principal: **PU2TQF**. Los colaboradores figuran en
+[GitHub](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/graphs/contributors).
+
+## También agradecemos a
+
+- **CA6JAU**: firmware MMDVM_HS para el hat ADF7021.
+- **G4KLX**: MMDVMHost y DMRGateway, la referencia del protocolo Homebrew.
+- Los equipos de BrandMeister, TGIF, FreeDMR, ADN, DMR+ y FreeSTAR.
+- Bibliotecas de terceros: [THIRD_PARTY_NOTICES.md](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/blob/main/THIRD_PARTY_NOTICES.md).
+
+## Licencia
+
+[Amateur Radio Non-Commercial License](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/blob/main/LICENSE),
+la misma del original:
+
+- **Libre** para radioaficionados con licencia, en su propio equipo y con fines no comerciales.
+- **Compartir igual**: las versiones modificadas solo bajo la misma licencia y con su código fuente.
+- **Sin suplantación**: no presentarlas como la versión oficial de los autores originales ni como obra propia
+  de otra persona.
+- **Sin uso comercial** sin el consentimiento por escrito de PD2EMC y PD8JO: no vender dispositivos con
+  este firmware, no cobrar por instalación o soporte, no usarlo en publicidad de productos.
+- Operar un transmisor requiere una licencia de radioaficionado válida.
