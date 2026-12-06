@@ -75,6 +75,11 @@ void        setDmrTxUserInfo(const String& callsign, const String& id, const Str
                              const String& city = "", const String& state = "", const String& country = "");
 void        setDmrCallRoute(uint32_t talkgroup, uint8_t slot, bool groupCall, bool fromNetwork);
 void        clearDmrTxUserInfo();
+// Demo mode: real calls stay off the displays and the list starts empty; showDmrDemoCall() adds
+// sample calls (documentation screenshots, photos). Radio and network keep working as usual.
+void        setDmrDemoMode(bool on);
+void        showDmrDemoCall(uint32_t talkgroup, const String& callsign, const String& id, const String& name,
+                            const String& city, const String& state, const String& country);
 DmrCallInfo getDmrCallInfo();
 String      getDmrActivityJson();       // current call + last 15 calls (web interface)
 DmrLastHeard getDmrLastHeard();         // newest history entry (displays)

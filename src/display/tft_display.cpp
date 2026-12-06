@@ -39,6 +39,10 @@ extern String userCallsign;
 extern String firmwareVersion;
 extern String dmrServer;
 extern String hotspotLocation;
+// Privacy mode (console "set privacy 1"): sample values instead of the owner's callsign, Wi-Fi name,
+// addresses and location, for photos and documentation screenshots. Display only.
+bool tftPrivacy = false;
+static String shownCallsign() { return tftPrivacy ? String("N0CALL") : (userCallsign.length() ? userCallsign : String("NOCALL")); }
 extern bool modeDmrEnabled, modeDstarEnabled, modeYsfEnabled;
 extern bool modeP25Enabled, modeNxdnEnabled, modePocsagEnabled;
 extern bool dapnetEnabled, mqttEnabled;
@@ -518,7 +522,7 @@ static void drawModeChip(int16_t &x, int16_t y, const char *name, bool on) {
 // Page 2: status
 static void drawStatusPage() {
   g->fillScreen(C_BG);
-  String title = userCallsign.length() ? userCallsign : String("NOCALL");
+  String title = shownCallsign();
   drawHeader(title, true);
 
   // DMR network
@@ -557,11 +561,11 @@ static void drawStatusPage() {
   g->setTextColor(C_MUTED);
   g->setCursor(6, 100);
   if (WiFi.status() == WL_CONNECTED) {
-    g->print("WiFi " + WiFi.SSID() + "  " + String(WiFi.RSSI()) + " dBm");
+    g->print("WiFi " + (tftPrivacy ? String("MyWiFi") : WiFi.SSID()) + "  " + String(WiFi.RSSI()) + " dBm");
     g->setTextSize(2);
     g->setTextColor(RGB565_WHITE);
     g->setCursor(6, 114);
-    g->print(WiFi.localIP().toString());
+    g->print(tftPrivacy ? String("192.168.1.50") : WiFi.localIP().toString());
   } else {
     g->print("WiFi not connected");
     g->setTextSize(2);
@@ -573,7 +577,7 @@ static void drawStatusPage() {
     g->setTextSize(1);
     g->setTextColor(C_DIM);
     g->setCursor(6, 138);
-    g->print(hotspotLocation.substring(0, 50));
+    g->print(tftPrivacy ? String("Hometown") : hotspotLocation.substring(0, 50));
   }
   drawFooter();
   flush();
@@ -594,7 +598,7 @@ static void drawSystemPage() {
     {"Heap",     String(ESP.getFreeHeap() / 1024) + " KB free (min " + String(ESP.getMinFreeHeap() / 1024) + " KB)"},
     {"PSRAM",    String(ESP.getFreePsram() / 1024) + " KB free"},
     {"CPU temp", String(temperatureRead(), 1) + " C"},
-    {"MAC",      WiFi.macAddress()},
+    {"MAC",      tftPrivacy ? String("AA:BB:CC:DD:EE:FF") : WiFi.macAddress()},
     {"Battery",  BOARD.hasBattery ? String(batteryVolts(), 2) + " V" : String("-")},
   };
   int16_t y = 28;
@@ -753,7 +757,7 @@ static void drawCallView(const CallView &v, int pulse) {
 
   // Top bar (page colour + divider): own callsign, state badge (TX / IDLE / OFFLINE, Pi-Star style), battery
   g->drawFastHLine(0, 20, g->width(), C_GRID);
-  String station = (userCallsign.length() ? userCallsign : String("NOCALL"));
+  String station = shownCallsign();
   station.toUpperCase();
   int16_t badgeX = drawStateBadge(v.live, v.fromRf, true);
   printFit(station, 6, 3, 2, RGB565_WHITE, max(1, (badgeX - 12) / 12));   // never under the badge
@@ -866,7 +870,7 @@ static String agoText(uint32_t secs) {
 // Page 1: recent calls (history list, on-device version of the web "Last 15 Calls")
 static void drawRecentCallsPage() {
   g->fillScreen(C_BG);
-  drawHeader("RECENT CALLS", true);
+  drawHeader("RECENT", true);
 
   DmrLastHeard rows[8];
   int count = getDmrCallHistoryList(rows, 8);
@@ -896,7 +900,7 @@ static unsigned long tgSelectMs = 0;
 
 static void drawTalkgroupsPage() {
   g->fillScreen(C_BG);
-  drawHeader(tgSelectMode ? "CHOOSE TALKGROUP" : "TALKGROUPS", true);
+  drawHeader(tgSelectMode ? "CHOOSE TG" : "TG LIST", true);
   const int rows = 7, rowH = 16;
   if (dmrFavoriteCount == 0) {
     centerText("No favourites yet", 70, 1, C_MUTED);

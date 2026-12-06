@@ -64,10 +64,14 @@ static DmrCallEntry dmrCallHistory[DMR_CALL_HISTORY_SIZE];
 static int dmrCallHistoryCount = 0;
 static int dmrCallHistoryHead = 0; // next write position
 static unsigned long dmrCallStartMillis = 0; // millis() when current call started
+// Demo mode (privacy mode on the TFT): real calls are kept off the displays, only sample calls show
+static volatile bool dmrDemoOnly = false;
+static volatile bool dmrDemoWriting = false;
 
 void setDmrTxUserInfo(const String& callsign, const String& id, const String& name, const String& city, const String& state, const String& countryIn) {
   // No country from the DMR lookup (not in the database, or only a talker alias so far):
   // derive it from the callsign prefix, so the world map, flags and history still show it
+  if (dmrDemoOnly && !dmrDemoWriting) return;
   const String country = countryIn.length() ? countryIn : countryFromCallsign(callsign);
   ActivityLock lock;
 
@@ -135,7 +139,24 @@ update_state:
   dmrTxUserDisplayUntil = millis() + DMR_TX_USER_DISPLAY_TIMEOUT;
 }
 
+void setDmrDemoMode(bool on) {
+  ActivityLock lock;
+  dmrDemoOnly = on;
+  dmrCallHistoryCount = 0;          // start from an empty list either way
+  dmrCallHistoryHead = 0;
+  dmrTxUserActive = false;
+}
+
+void showDmrDemoCall(uint32_t talkgroup, const String& callsign, const String& id, const String& name,
+                     const String& city, const String& state, const String& country) {
+  dmrDemoWriting = true;
+  setDmrCallRoute(talkgroup, 2, true, true);
+  setDmrTxUserInfo(callsign, id, name, city, state, country);
+  dmrDemoWriting = false;
+}
+
 void setDmrCallRoute(uint32_t talkgroup, uint8_t slot, bool groupCall, bool fromNetwork) {
+  if (dmrDemoOnly && !dmrDemoWriting) return;
   ActivityLock lock;
   dmrCallTalkgroup   = talkgroup;
   dmrCallSlot        = slot;

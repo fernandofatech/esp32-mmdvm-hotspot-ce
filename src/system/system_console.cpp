@@ -8,6 +8,7 @@
 #include "src/system/system_logger.h"
 #include "src/system/system_origin.h"
 #include "src/system/system_power.h"
+#include "src/system/system_activity.h"
 #include "src/mmdvm/mmdvm_dmr.h"
 #include "src/boards/board.h"
 #include "include/config.h"
@@ -30,6 +31,7 @@ extern uint8_t userDmrSsid;
 extern uint32_t dmrRxFreq, dmrTxFreq;
 extern uint8_t dmrColorCode, dmrRfPower;
 extern String dmrServer, dmrServer2, dmrOptions, dmrPassword;
+extern String hotspotLatitude, hotspotLongitude, hotspotLocation, hotspotDescription, hotspotUrl;
 extern uint16_t dmrPort;
 extern String wifiSlotLabel[CONSOLE_WIFI_SLOTS];
 extern String wifiSlotSsid[CONSOLE_WIFI_SLOTS];
@@ -37,6 +39,7 @@ extern String wifiSlotPass[CONSOLE_WIFI_SLOTS];
 extern bool ethConnected;
 extern volatile bool logSerialEcho;
 extern bool tftFlip;
+extern bool tftPrivacy;
 void saveSettings();
 
 static char lineBuf[256];
@@ -189,6 +192,7 @@ static void cmdHelp()
       "  wifi add <ssid> [pass]  store in the first free slot (quote names with spaces)\n"
       "  wifi del <slot>         clear a slot (0-5)\n"
       "  get <key>               callsign id essid rx tx cc power server server2 port options single flip\n"
+      "                          lat lon location description url privacy\n"
       "  set <key> <value>       same keys, plus password; saved at once\n"
       "  reconnect               log in to the DMR network again\n"
       "  unlink                  drop the dynamic talkgroups (sends 4000)\n"
@@ -198,6 +202,7 @@ static void cmdHelp()
       "  txtest                  2 s test transmission on the radio (own ID to TG 9, TS2)\n"
       "  screen next|prev|push   move through the TFT screens like the buttons\n"
       "  screenshot              TFT picture as base64 RGB565 (tools/screenshot.py makes a PNG)\n"
+      "  demo [n]                show sample call n (0-3) on the screen, for photos and docs\n"
       "  reboot\n"
       "  about                   project, authors and license"));
 }
@@ -261,7 +266,13 @@ static bool keyValue(const String &key, String &out)
   else if (key == "options") out = dmrOptions;
   else if (key == "password") out = dmrPassword.length() ? "(set)" : "(empty)";
   else if (key == "single") out = dmrSingleTg ? "1" : "0";
+  else if (key == "lat") out = hotspotLatitude;
+  else if (key == "lon") out = hotspotLongitude;
+  else if (key == "location") out = hotspotLocation;
+  else if (key == "description") out = hotspotDescription;
+  else if (key == "url") out = hotspotUrl;
   else if (key == "flip") out = tftFlip ? "1" : "0";
+  else if (key == "privacy") out = tftPrivacy ? "1" : "0";
   else return false;
   return true;
 }
@@ -283,7 +294,18 @@ static void cmdSet(const String &key, const String &val)
   else if (key == "options") dmrOptions = val;
   else if (key == "password") dmrPassword = val;
   else if (key == "single") dmrSingleTg = n != 0;
+  else if (key == "lat") hotspotLatitude = val;
+  else if (key == "lon") hotspotLongitude = val;
+  else if (key == "location") hotspotLocation = val;
+  else if (key == "description") hotspotDescription = val;
+  else if (key == "url") hotspotUrl = val;
   else if (key == "flip") tftFlip = n != 0;           // the TFT task re-applies the rotation at once
+  else if (key == "privacy") {
+    tftPrivacy = n != 0;
+    setDmrDemoMode(tftPrivacy);      // real calls off the screen, the list starts empty
+    Serial.println(tftPrivacy ? F("privacy mode on: sample identity, only demo calls shown (until reboot)") : F("privacy mode off"));
+    return;
+  }
   else { Serial.println(F("unknown key (help)")); return; }
   saveSettings();
   Serial.println(radio ? F("saved; reboot to apply radio settings") : F("saved; 'reconnect' to apply"));
@@ -433,6 +455,18 @@ static void runLine(char *line)
     for (int i = 0; i < dmrFavoriteCount; i++)
       Serial.printf("  TG %-8lu %s%s\n", (unsigned long)dmrFavorites[i].tg, dmrFavorites[i].name,
                     dmrFavorites[i].tg == dmrLinkedTg[2] ? "  (linked)" : "");
+  }
+  else if (cmd == "demo") {
+    // Clearly fictitious stations: the Q prefix is not allocated to any country
+    static const char *const DEMO[][7] = {
+      {"Q1DEMO", "1234567", "Alice", "Utrecht", "Utrecht", "Netherlands", "91"},
+      {"Q2TEST", "2345678", "Bruno", "Lisboa", "Lisboa", "Portugal", "268"},
+      {"Q3DMR", "3456789", "Chiara", "Roma", "Lazio", "Italy", "222"},
+      {"Q4RADIO", "4567890", "Daniel", "Denver", "Colorado", "United States", "3100"},
+    };
+    int i = argc > 1 ? constrain(atoi(argv[1]), 0, 3) : 0;
+    showDmrDemoCall(atol(DEMO[i][6]), DEMO[i][0], DEMO[i][1], DEMO[i][2], DEMO[i][3], DEMO[i][4], DEMO[i][5]);
+    Serial.printf("demo call %s -> TG %s\n", DEMO[i][0], DEMO[i][6]);
   }
   else if (cmd == "unlink") { dmrUnlinkRequested = true; Serial.println(F("disconnect (4000) requested")); }
   else if (cmd == "txtest") { dmrTestTxRequested = true; Serial.println(F("test transmission requested")); }

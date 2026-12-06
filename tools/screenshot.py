@@ -69,7 +69,7 @@ def main():
     ap.add_argument('out')
     ap.add_argument('--port')
     ap.add_argument('--all', action='store_true', help='step through every screen, out is a directory')
-    ap.add_argument('--screens', type=int, default=4)
+    ap.add_argument('--screens', type=int, default=5)
     a = ap.parse_args()
     port = a.port or (sorted(glob.glob('/dev/cu.usbmodem*') + glob.glob('/dev/ttyACM*')) or [None])[0]
     s = serial.Serial(port, 115200, timeout=0.2)

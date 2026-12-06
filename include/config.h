@@ -24,9 +24,13 @@
 // Default User Settings
 // ========================================
 // Default callsign
+#ifndef DMR_CALLSIGN
 #define DMR_CALLSIGN "N0CALL"
+#endif
 // Default DMR ID (not used in this demo, but can be implemented in the future)
+#ifndef DMR_ID
 #define DMR_ID 1234567
+#endif
 // DMR SSID for owner callsign in owner.txt
 #define DMR_SSID 0
 
@@ -36,8 +40,12 @@
 
 // ===== WiFi Configuration =====
 #define WIFI_SLOT_LABEL "Default"       // WiFi Slot Label
+#ifndef WIFI_SSID
 #define WIFI_SSID "TechInc"             // Your WiFi SSID
+#endif
+#ifndef WIFI_PASSWORD
 #define WIFI_PASSWORD "itoldyoualready" // Your WiFi password
+#endif
 
 #define WIFI_SLOT1_LABEL "Home" // WiFi Slot 1 Label
 #define WIFI_SSID1 ""           // Your WiFi SSID
@@ -60,8 +68,12 @@
 #define WIFI_PASSWORD5 ""        // Your WiFi password
 
 // WiFi Soft AP fallback - Starts if no WiFi/Ethernet after retries
+#ifndef WIFI_AP_SSID
 #define WIFI_AP_SSID "MMDVM-Setup"
+#endif
+#ifndef WIFI_AP_PASSWORD
 #define WIFI_AP_PASSWORD "mmdvm1234" // Min 8 characters
+#endif
 #define WIFI_AP_CHANNEL 1
 #define WIFI_MAX_RETRIES 5 // Start AP after this many failed attempts
 
@@ -78,7 +90,9 @@
 
 // mDNS Settings
 #define ENABLE_MDNS true           // Enable mDNS (find hotspot by hostname)
+#ifndef MDNS_HOSTNAME
 #define MDNS_HOSTNAME "esp32-mmdvm" // mDNS hostname
+#endif
 
 // NTP Time Synchronization Configuration
 #define NTP_ENABLED true
@@ -153,8 +167,12 @@
 // Web server port
 #define WEB_ENABLED true
 const int WEB_SERVER_PORT = 80;
+#ifndef WEB_USERNAME
 #define WEB_USERNAME "admin"                             // Web interface username
+#endif
+#ifndef WEB_PASSWORD
 #define WEB_PASSWORD "pi-star"                           // Default web interface password
+#endif
 
 // CW ID Configuration (for regulatory station identification)
 #define CWID_ENABLED        false
@@ -169,11 +187,18 @@ const int WEB_SERVER_PORT = 80;
 //#define DMR_SERVER "44.131.4.1"  // BrandMeister US
 //#define DMR_SERVER "44.137.42.20"  // BrandMeister 2041
 // #define DMR_SERVER "45.248.50.1"   // BrandMeister Australia
+#ifndef DMR_SERVER
 #define DMR_SERVER "api.brandmeister.network"  // Main BrandMeister hub
+#endif
+#ifndef DMR_PORT
 #define DMR_PORT 62031    // BrandMeister default port
+#endif
 
 #ifndef DMR_SERVER2
 #define DMR_SERVER2 ""    // optional fallback master of the same network
+#endif
+#ifndef DOCS_SCREENSHOTS
+#define DOCS_SCREENSHOTS 0   // 1 = no web login, ONLY for documentation screenshots (CI refuses it)
 #endif
 #ifndef DMR_FAVORITES
 #define DMR_FAVORITES "91=World-wide"   // favourite talkgroups, editable on the web
@@ -189,7 +214,9 @@ const int WEB_SERVER_PORT = 80;
 #endif
 #define DMR_LOCAL_PORT 0  // Local UDP port for hotspot (0 = ephemeral port for NAT compatibility)
 // Your DMR credentials
+#ifndef DMR_PASSWORD
 #define DMR_PASSWORD "passw0rd"  // Your hotspot password from BrandMeister
+#endif
 //
 #define DMR_HISTORY_SIZE 15               // Number of recent transmissions to display (shown on home page)
 #define DMR_ACTIVITY_TIMEOUT 3000         // Timeout for active transmission display in milliseconds
@@ -310,10 +337,18 @@ const int MMDVM_TX_LEVEL = 128;   // TX level (0-255)
 #define MMDVM_RX_FREQ_OFFSET 0     // RX frequency correction in Hz (default; adjustable in Modem Settings)
 
 // DMR Network Settings (can be overridden via web interface or NVS)
+#ifndef DMR_RX_FREQ
 #define DMR_RX_FREQ 434000000 // RX Frequency in Hz (434 MHz)
+#endif
+#ifndef DMR_TX_FREQ
 #define DMR_TX_FREQ 434000000 // TX Frequency in Hz (434 MHz)
+#endif
+#ifndef DMR_COLOR_CODE
 #define DMR_COLOR_CODE 1      // DMR Color Code (0-15)
+#endif
+#ifndef DMR_RF_POWER
 #define DMR_RF_POWER 100      // RF power level (0-255, typically 100)
+#endif
 
 // POCSAG Settings
 #define POCSAG_FREQUENCY 439987500 // POCSAG Frequency in Hz (434 MHz)

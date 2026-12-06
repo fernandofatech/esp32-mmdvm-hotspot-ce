@@ -285,7 +285,12 @@ void webServerTask(void *parameter) {
   // Global auth middleware - protects all routes when webEnabled is true
   server.addMiddleware([](WebServer &srv, Middleware::Callback next) -> bool {
     powerActivity();   // full CPU clock while someone uses the web interface
+#if DOCS_SCREENSHOTS
+    // Documentation build only (never released, CI refuses it): no login, for page screenshots
+    if (false) {
+#else
     if (webEnabled && !srv.authenticate(webUsername.c_str(), webPassword.c_str())) {
+#endif
       srv.requestAuthentication();
       return true;
     }

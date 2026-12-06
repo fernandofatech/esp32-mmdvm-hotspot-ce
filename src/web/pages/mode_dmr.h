@@ -219,6 +219,7 @@ function tgFilter() {
   if (keys.length > 80) box.appendChild(tgEl('p', (keys.length - 80) + ' more: narrow the search'));
 }
 tgLoad();
+if (location.hash == '#browse') { document.getElementById('tg-browse').open = true; tgBrowse(); }
 </script>
 )TGCARD";
 
