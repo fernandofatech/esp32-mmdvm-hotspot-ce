@@ -33,6 +33,19 @@ Qualsiasi lingua è benvenuta. Allegare l'output di `diag` (console USB, oppure 
     Le versioni precedenti all'aggiornamento della manopola potevano restare buie dopo un avvio a freddo
     fino al ciclo di alimentazione successivo: aggiorna il firmware.
 
+??? question "Come aggiorno il firmware?"
+    Dall'hotspot stesso, senza computer: premi la manopola → *Firmware update*, oppure la pagina
+    web *Firmware*, oppure `update install` sulla console. Vedi [Aggiornamento](update.md).
+
+??? question "La pagina web può essere nella mia lingua?"
+    Sì: inglese, spagnolo, portoghese, italiano, francese e giapponese. Usa il selettore in alto a
+    destra di ogni pagina; di default segue la lingua del browser.
+
+??? question "Come passo dal Wi-Fi di casa a quello del telefono?"
+    Salva entrambi (pagina web *WiFi Config*, console `wifi add` o l'installer). In strada l'hotspot
+    trova da solo quello nel raggio di ricezione; per forzarne uno, premi la manopola → *Wi-Fi
+    networks* e premi la rete.
+
 ??? question "Funzionerà con la mia radio?"
     Con qualsiasi radio DMR (Tier II). Programma un canale simplex con la frequenza dell'hotspot,
     lo stesso color code e il **time slot 2**.

@@ -72,14 +72,15 @@ String getSystemFirmwarePageHTML()
           "<a href='#' onclick='ceCheck();return false;'>Check now</a></span></div>";
   html += "<div class='status-badge-wrap'><div id='ce-status' class='status-badge badge-warning'>Checking for updates...</div></div>";
   html += "<div id='ce-install-wrap' style='display:none;margin:8px 0;'><a href='javascript:void(0)' onclick='ceInstall()' class='btn btn-success'>Install the update and restart</a>"
-          "<div style='font-size:0.85em;opacity:0.8;margin-top:4px;'>The update goes into the other firmware slot, replacing what is there; your settings stay.</div></div>";
+          "<div style='font-size:0.85em;opacity:0.8;margin-top:4px;'>The update goes into the other firmware slot, replacing what is there. Your settings stay.</div></div>";
   html += "<script>";
   html += "function ceShow(d){var s=document.getElementById('ce-status'),w=document.getElementById('ce-install-wrap');"
           "document.getElementById('ce-latest').textContent=d.latest||'-';w.style.display='none';"
-          "var m={checking:['badge-warning','Checking GitHub...'],up_to_date:['badge-success','Up to date'],available:['badge-danger','Update available: '+d.latest],"
-          "check_failed:['badge-warning','Could not check: '+d.error],downloading:['badge-warning','Downloading '+d.progress+' %... do not power off'],"
-          "install_failed:['badge-danger','Update failed: '+d.error],restarting:['badge-success','Restarting into '+d.latest+'...'],idle:['badge-warning','Not checked yet']}[d.state];"
-          "s.className='status-badge '+m[0];s.textContent=m[1];if(d.state=='available'||d.state=='install_failed')w.style.display='block';"
+          "var m={checking:['badge-warning','Checking GitHub...'],up_to_date:['badge-success','Up to date'],available:['badge-danger','Update available:',d.latest],"
+          "check_failed:['badge-warning','Could not check:',d.error],downloading:['badge-warning','Downloading, do not power off:',d.progress+' %'],"
+          "install_failed:['badge-danger','Update failed:',d.error],restarting:['badge-success','Restarting into',d.latest],idle:['badge-warning','Not checked yet']}[d.state];"
+          "s.className='status-badge '+m[0];s.textContent='';var t=document.createElement('span');t.textContent=m[1];s.appendChild(t);"
+          "if(m[2])s.appendChild(document.createTextNode(' '+m[2]));if(d.state=='available'||d.state=='install_failed')w.style.display='block';"
           "if(d.state=='checking'||d.state=='downloading')setTimeout(cePoll,1500);if(d.state=='restarting')setTimeout(function(){location.reload();},25000);}";
   html += "function cePoll(){fetch('/api/ce-update').then(function(r){return r.json();}).then(ceShow).catch(function(){setTimeout(cePoll,3000);});}";
   html += "function ceCheck(){fetch('/api/ce-update',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'action=check'}).then(function(){setTimeout(cePoll,800);});}";

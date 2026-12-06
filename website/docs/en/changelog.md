@@ -3,6 +3,53 @@
 Version numbers follow the original firmware date (`YYYYMMDD`); this edition's releases are tagged
 `vYYYY.MM.DD` on GitHub.
 
+## Community Edition, v2026.12.06.5 (December 2026)
+
+- The hotspot no longer freezes while it is plugged into a computer with no terminal open (it dropped off the network and from BrandMeister until the serial port was opened). The log on the USB port now skips lines instead of waiting.
+- Web firmware page: the update status is translated too.
+
+## Community Edition, v2026.12.06.4 (December 2026)
+
+**Fix**
+
+- *No modem* since the knob update (v2026.12.06.2 and v2026.12.06.3): the dark screen fix kept the
+  modem wakeup line from starting, so the radio side did not work. Update to this version.
+- The update page no longer cuts the note about the other slot.
+
+## Community Edition, v2026.12.06.3 (December 2026)
+
+**Screen (knob menu)**
+
+- *Link TG n (callsign)*: while a station talks on a talkgroup you are not linked to, one push
+  links it.
+- *Wi-Fi networks*: signal of each saved network, push to switch.
+- *Today*: calls, airtime, longest call and busiest talkgroups since midnight.
+- *Radio setup*: frequency, color code, time slot and ID in large type.
+- *Firmware update*: checks the latest release and installs it.
+- Brightness is saved; *Battery saver* dims the screen on battery.
+
+**Updating**
+
+- Online update from the hotspot (knob, web *Firmware* page, console `update`), with board check
+  and progress on the screen. Every build carries its version.
+
+**Battery**
+
+- Time left estimate on battery; warnings at 15 % and 5 % (screen, log, MQTT).
+
+**Web interface**
+
+- In English, Spanish, Portuguese, Italian, French and Japanese: selector at the top right, or the
+  browser language.
+
+**Setup**
+
+- Improv Wi-Fi over USB: the online installer asks for the Wi-Fi right after flashing.
+
+**Console**
+
+- `today`, `update [check|install]`, `wifi use <slot>`; the Wi-Fi list is hidden in privacy mode.
+
 ## Community Edition, knob update (December 2026)
 
 **Screen**

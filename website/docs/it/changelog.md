@@ -3,6 +3,54 @@
 I numeri di versione seguono la data del firmware originale (`YYYYMMDD`); le release di questa edizione sono
 taggate `vYYYY.MM.DD` su GitHub.
 
+## Community Edition, v2026.12.06.5 (dicembre 2026)
+
+- L'hotspot non si blocca più quando è collegato a un computer senza terminale aperto (usciva dalla rete e da BrandMeister finché non si apriva la porta seriale). Il log sulla porta USB ora salta righe invece di aspettare.
+- Pagina web del firmware: anche lo stato dell'aggiornamento è tradotto.
+
+## Community Edition, v2026.12.06.4 (dicembre 2026)
+
+**Correzioni**
+
+- *No modem* dall'aggiornamento della manopola (v2026.12.06.2 e v2026.12.06.3): la correzione dello
+  schermo buio impediva alla linea di risveglio del modem di partire, quindi la parte radio non
+  funzionava. Aggiorna a questa versione.
+- La pagina di aggiornamento non taglia più la nota sull'altro slot.
+
+## Community Edition, v2026.12.06.3 (dicembre 2026)
+
+**Schermo (menu della manopola)**
+
+- *Link TG n (callsign)*: mentre una stazione parla su un talkgroup a cui non sei collegato, una
+  pressione lo collega.
+- *Wi-Fi networks*: segnale di ogni rete salvata, premi per passare.
+- *Today*: chiamate, tempo in aria, chiamata più lunga e talkgroup più attivi da mezzanotte.
+- *Radio setup*: frequenza, color code, time slot e ID a caratteri grandi.
+- *Firmware update*: cerca l'ultima release e la installa.
+- La luminosità viene salvata; *Battery saver* abbassa lo schermo a batteria.
+
+**Aggiornamento**
+
+- Aggiornamento online dall'hotspot (manopola, pagina web *Firmware*, comando `update` della
+  console), con controllo della scheda e avanzamento sullo schermo. Ogni build porta la sua versione.
+
+**Batteria**
+
+- Stima del tempo rimanente a batteria; avvisi al 15 % e al 5 % (schermo, log, MQTT).
+
+**Interfaccia web**
+
+- In inglese, spagnolo, portoghese, italiano, francese e giapponese: selettore in alto a destra,
+  oppure la lingua del browser.
+
+**Configurazione**
+
+- Improv Wi-Fi via USB: l'installer online chiede il Wi-Fi subito dopo la scrittura.
+
+**Console**
+
+- `today`, `update [check|install]`, `wifi use <slot>`; l'elenco Wi-Fi è nascosto in modalità privacy.
+
 ## Community Edition, aggiornamento della manopola (dicembre 2026)
 
 **Schermo**

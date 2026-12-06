@@ -1162,5 +1162,13 @@
 "IT",
 "FR",
 "JA",
-"Linking sends a short call with no audio to the talkgroup, like keying up on it from the radio. With \"one talkgroup at a time\" the hotspot sends 4000 first, so only the new one stays linked. On the hotspot: push the knob for the menu (Talkgroups, Disconnect TG, or Link TG of the station just heard). Console:"
+"Linking sends a short call with no audio to the talkgroup, like keying up on it from the radio. With \"one talkgroup at a time\" the hotspot sends 4000 first, so only the new one stays linked. On the hotspot: push the knob for the menu (Talkgroups, Disconnect TG, or Link TG of the station just heard). Console:",
+"The update goes into the other firmware slot, replacing what is there. Your settings stay.",
+"Checking GitHub...",
+"Update available:",
+"Could not check:",
+"Downloading, do not power off:",
+"Update failed:",
+"Restarting into",
+"Not checked yet"
 ]

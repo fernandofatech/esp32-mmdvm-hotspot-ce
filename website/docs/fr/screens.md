@@ -43,23 +43,31 @@ lié. Pour tout délier : menu → *Disconnect TG (4000)*. Voir [Talkgroups](tal
 
 ## Menu de la molette
 
-![Menu](../assets/screens/tft-menu.png){ width="480" }
+| Menu | Pendant ou après un appel |
+|---|---|
+| ![Menu](../assets/screens/tft-menu.png) | ![Menu with Link TG](../assets/screens/tft-menu-heard.png) |
 
 | Élément | Ce qu'il fait |
 |---|---|
+| Link TG *n* (*callsign*) | Apparaît pendant qu'une station parle (ou vient de parler) sur un talkgroup auquel vous n'êtes pas lié : un appui le lie. Pendant un appel, le menu s'ouvre sur cet élément |
 | Talkgroups | Choisit un favori et le lie |
 | Disconnect TG (4000) | Libère les talkgroups dynamiques (affiche celui qui est lié, par ex. *Disconnect TG 724*) |
+| Wi-Fi networks | Vos réseaux enregistrés avec leur signal ; appuyez sur l'un d'eux pour basculer dessus |
 | Web page (QR code) | Affiche un QR code : visez-le avec l'appareil photo du téléphone pour ouvrir le tableau de bord |
-| Brightness | fort, moyen, faible (appuyez encore pour changer) |
+| Today | Appels, temps d'antenne et talkgroups les plus actifs depuis minuit |
+| Radio setup | Ce qu'il faut programmer dans votre radio : fréquence, color code, time slot, ID |
+| Brightness | fort, moyen, faible (enregistré) |
 | Screen off | Éteint le rétroéclairage ; tournez ou appuyez sur la molette pour le rallumer |
 | Screen timeout | jamais, 1, 5, 15 ou 30 minutes sans utilisation (enregistré) |
+| Battery saver | Sur batterie, la luminosité *fort* devient *moyen* (enregistré, activé par défaut) |
 | Rotate screen | Retourne l'image de 180° (enregistré) |
 | Send CW ID | Votre indicatif en morse sur la fréquence du hotspot |
+| Firmware update | Cherche une nouvelle version et l'installe (voir [Mise à jour](update.md)). Affiche *Firmware update: vX ready* quand une version attend |
 | Restart hotspot | Appuyez deux fois pour confirmer |
 | Back | Ferme le menu (ou maintenez la molette) |
 
 Le menu défile ; la barre à droite indique où vous en êtes. Il s'ouvre sur le dernier élément utilisé et
-se ferme tout seul après 15 secondes sans utilisation.
+se ferme tout seul après 15 secondes sans utilisation (les pages ci-dessous après 60 secondes).
 
 ## QR code de la page web
 
@@ -68,6 +76,38 @@ se ferme tout seul après 15 secondes sans utilisation.
 Pas d'adresse IP à saisir : ouvrez le menu, choisissez *Web page (QR code)* et visez l'écran avec
 l'appareil photo du téléphone. Si le hotspot est dans son propre point d'accès (première configuration), rejoignez d'abord son Wi-Fi.
 
+## Wi-Fi networks
+
+![Wi-Fi networks](../assets/screens/tft-wifi.png){ width="480" }
+
+Les réseaux enregistrés sur le hotspot (jusqu'à 6), celui en cours d'utilisation en vert, et le signal
+de chacun de ceux à portée (*not seen* quand il ne l'est pas). Tournez pour choisir, **appuyez** pour
+basculer : le hotspot se connecte à ce réseau et affiche le résultat. S'il ne répond pas, le hotspot
+revient à essayer tous les réseaux enregistrés, comme à l'allumage. Les nouveaux réseaux s'ajoutent
+sur la page web, la console ou l'[installateur](web-installer.md).
+
+## Today
+
+![Today](../assets/screens/tft-today.png){ width="480" }
+
+Depuis minuit (heure locale) : nombre d'appels (et combien viennent de votre radio), temps d'antenne,
+l'appel le plus long et les talkgroups les plus actifs. Les mêmes données sur la console : `today`.
+
+## Radio setup
+
+![Radio setup](../assets/screens/tft-radio.png){ width="480" }
+
+Tout ce dont le canal de votre radio a besoin, en gros caractères : fréquence, color code, time slot,
+un talkgroup pour commencer et votre DMR ID. Pratique pour programmer une radio loin de chez vous.
+
+## Firmware update
+
+![Firmware update](../assets/screens/tft-update.png){ width="480" }
+
+L'ouverture de la page cherche la dernière version sur GitHub. Quand il y en a une plus récente,
+appuyez une fois pour armer et une autre fois pour installer ; la progression s'affiche à l'écran et
+le hotspot redémarre tout seul. Voir [Mise à jour](update.md).
+
 ## Interface web
 
 ![DMR page](../assets/screens/web/dmr.png)
@@ -75,6 +115,14 @@ l'appareil photo du téléphone. Si le hotspot est dans son propre point d'accè
 *DMR Mode* : réseau, port, mot de passe (jamais réaffiché une fois enregistré), master de secours, options,
 et la carte **Talkgroups** avec les favoris, le catalogue BrandMeister, le bouton de déconnexion et
 « un talkgroup à la fois ».
+
+### Langues
+
+![Firmware page in Japanese](../assets/screens/web/firmware-ja.png)
+
+L'interface web parle anglais, espagnol, portugais, italien, français et japonais. Elle suit la langue
+du navigateur ; le sélecteur en haut à droite (EN, ES, PT, IT, FR, JA) la change, et le choix est
+conservé dans ce navigateur.
 
 ## Vos propres captures d'écran
 

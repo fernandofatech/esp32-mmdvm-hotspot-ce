@@ -33,6 +33,19 @@ Any language is welcome. Attaching the output of `diag` (USB console, or **Run d
     Versions before the knob update could also stay dark after a cold start until the next power
     cycle: update the firmware.
 
+??? question "How do I update the firmware?"
+    From the hotspot itself, no computer needed: push the knob → *Firmware update*, or the web
+    *Firmware* page, or `update install` on the console. See [Updating](update.md).
+
+??? question "Can the web page be in my language?"
+    Yes: English, Spanish, Portuguese, Italian, French and Japanese. Use the selector at the top
+    right of every page; by default it follows the browser language.
+
+??? question "How do I switch between my home Wi-Fi and my phone?"
+    Save both (web *WiFi Config*, console `wifi add` or the installer). On the street the hotspot
+    finds the one in reach by itself; to force one, push the knob → *Wi-Fi networks* and push the
+    network.
+
 ??? question "Will it work with my radio?"
     Any DMR (Tier II) radio. Program a simplex channel with the hotspot's frequency, the same
     color code and **time slot 2**.

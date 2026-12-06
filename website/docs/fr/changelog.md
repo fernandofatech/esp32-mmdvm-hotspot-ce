@@ -3,6 +3,54 @@
 Les numéros de version suivent la date du firmware d'origine (`YYYYMMDD`) ; les versions de cette édition sont
 étiquetées `vYYYY.MM.DD` sur GitHub.
 
+## Community Edition, v2026.12.06.5 (décembre 2026)
+
+- Le hotspot ne se fige plus lorsqu'il est branché sur un ordinateur sans terminal ouvert (il quittait le réseau et BrandMeister jusqu'à l'ouverture du port série). Le journal sur le port USB saute désormais des lignes au lieu d'attendre.
+- Page web du firmware : l'état de la mise à jour est aussi traduit.
+
+## Community Edition, v2026.12.06.4 (décembre 2026)
+
+**Correction**
+
+- *No modem* depuis la mise à jour de la molette (v2026.12.06.2 et v2026.12.06.3) : la correction de
+  l'écran noir empêchait la ligne de réveil du modem de démarrer, et le côté radio ne fonctionnait pas.
+  Mettez à jour vers cette version.
+- La page de mise à jour ne coupe plus la note sur l'autre slot.
+
+## Community Edition, v2026.12.06.3 (décembre 2026)
+
+**Écran (menu de la molette)**
+
+- *Link TG n (callsign)* : pendant qu'une station parle sur un talkgroup auquel vous n'êtes pas lié, un
+  appui le lie.
+- *Wi-Fi networks* : signal de chaque réseau enregistré, appuyez pour basculer.
+- *Today* : appels, temps d'antenne, appel le plus long et talkgroups les plus actifs depuis minuit.
+- *Radio setup* : fréquence, color code, time slot et ID en gros caractères.
+- *Firmware update* : cherche la dernière version et l'installe.
+- La luminosité est enregistrée ; *Battery saver* atténue l'écran sur batterie.
+
+**Mise à jour**
+
+- Mise à jour en ligne depuis le hotspot (molette, page web *Firmware*, commande `update` de la console),
+  avec contrôle de la carte et progression à l'écran. Chaque build porte sa version.
+
+**Batterie**
+
+- Estimation du temps restant sur batterie ; avertissements à 15 % et 5 % (écran, journal, MQTT).
+
+**Interface web**
+
+- En anglais, espagnol, portugais, italien, français et japonais : sélecteur en haut à droite, ou langue
+  du navigateur.
+
+**Configuration**
+
+- Improv Wi-Fi par USB : l'installateur en ligne demande le Wi-Fi juste après l'écriture.
+
+**Console**
+
+- `today`, `update [check|install]`, `wifi use <slot>` ; la liste Wi-Fi est masquée en mode confidentialité.
+
 ## Community Edition, mise à jour de la molette (décembre 2026)
 
 **Écran**

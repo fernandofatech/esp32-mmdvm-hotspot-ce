@@ -14,8 +14,18 @@ ou uma atualização. Depois de 20 segundos sem nada disso, o hotspot fica em *r
 Mude com `power saver` no console. O `status` mostra o perfil, o clock da CPU e se o hotspot
 está em repouso.
 
+## Bateria
+
+A página *System* mostra a tensão, a carga e, depois de cerca de 10 minutos na bateria, uma
+estimativa do tempo restante (*~3h20 left*). O console também tem: `status` → `battery.remaining_min`.
+
+- **Battery saver** (menu do knob, ligado por padrão): na bateria, o brilho *alto* vira *médio*;
+  ele volta a alto quando você liga o cabo.
+- **Avisos** em 15 % e 5 %: uma mensagem na tela, uma linha no log e, com o MQTT ligado, um
+  evento.
+
 ## Mais bateria
 
-- Tela: menu do knob → *Brightness* (alto, médio, baixo), *Screen off* (gire ou aperte o knob para acordar) ou *Screen timeout* (também no painel web).
+- Tela: menu do knob → *Brightness* (alto, médio, baixo; fica salvo), *Battery saver*, *Screen off* (gire ou aperte o knob para acordar) ou *Screen timeout* (também no painel web).
 - Serviços que você não usa (MQTT, DAPNET, Telegram, WireGuard): deixe desligados.
 - Potência de RF: o menor valor que alcança o seu rádio é mais que suficiente para um hotspot de bolso.

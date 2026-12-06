@@ -43,23 +43,31 @@ enlazado. Para soltarlos todos: menú → *Disconnect TG (4000)*. Ver [Talkgroup
 
 ## Menú de la perilla
 
-![Menu](../assets/screens/tft-menu.png){ width="480" }
+| Menú | Durante o después de una llamada |
+|---|---|
+| ![Menu](../assets/screens/tft-menu.png) | ![Menu with Link TG](../assets/screens/tft-menu-heard.png) |
 
 | Elemento | Qué hace |
 |---|---|
+| Link TG *n* (*indicativo*) | Aparece mientras una estación habla (o acaba de hablar) en un talkgroup al que no estás enlazado: una pulsación lo enlaza. Durante una llamada el menú se abre en este elemento |
 | Talkgroups | Elige un favorito y lo enlaza |
 | Disconnect TG (4000) | Suelta los talkgroups dinámicos (muestra el enlazado, p. ej. *Disconnect TG 724*) |
+| Wi-Fi networks | Tus redes guardadas con su señal; pulsa una para cambiar a ella |
 | Web page (QR code) | Muestra un código QR: apunta la cámara del teléfono para abrir el panel web |
-| Brightness | alto, medio, bajo (pulsa de nuevo para cambiar) |
+| Today | Llamadas, tiempo en el aire y talkgroups más activos desde la medianoche |
+| Radio setup | Qué programar en tu radio: frecuencia, color code, time slot, ID |
+| Brightness | alto, medio, bajo (se guarda) |
 | Screen off | Apaga la retroiluminación; gira o pulsa la perilla para despertarla |
 | Screen timeout | nunca, 1, 5, 15 o 30 minutos sin uso (se guarda) |
+| Battery saver | Con batería, el brillo *alto* pasa a *medio* (se guarda, activado por defecto) |
 | Rotate screen | Gira la imagen 180° (se guarda) |
 | Send CW ID | Tu indicativo en Morse en la frecuencia del hotspot |
+| Firmware update | Busca una versión nueva y la instala (ver [Actualización](update.md)). Dice *Firmware update: vX ready* cuando hay una esperando |
 | Restart hotspot | Pulsa dos veces para confirmar |
 | Back | Cierra el menú (o mantén pulsada la perilla) |
 
 El menú se desplaza; la barra de la derecha muestra dónde estás. Se abre en el último elemento que usaste y
-se cierra solo tras 15 segundos sin uso.
+se cierra solo tras 15 segundos sin uso (las páginas de abajo, tras 60 segundos).
 
 ## Código QR de la página web
 
@@ -68,6 +76,37 @@ se cierra solo tras 15 segundos sin uso.
 Sin teclear ninguna dirección IP: abre el menú, elige *Web page (QR code)* y apunta la cámara del teléfono a la
 pantalla. Si el hotspot está en su propio punto de acceso (primera configuración), conéctate antes a su Wi-Fi.
 
+## Wi-Fi networks
+
+![Wi-Fi networks](../assets/screens/tft-wifi.png){ width="480" }
+
+Las redes guardadas en el hotspot (hasta 6), la que está en uso marcada en verde, y la señal de cada una
+al alcance (*not seen* si no se ve). Gira para elegir, **pulsa** para cambiar: el hotspot se conecta a esa
+red y muestra el resultado. Si no responde, el hotspot vuelve a probar todas las redes guardadas, como al
+encender. Las redes nuevas se añaden en la página web, en la consola o en el [instalador](web-installer.md).
+
+## Today
+
+![Today](../assets/screens/tft-today.png){ width="480" }
+
+Desde la medianoche local: número de llamadas (y cuántas vinieron de tu radio), tiempo en el aire, la
+llamada más larga y los talkgroups más activos. Los mismos datos en la consola: `today`.
+
+## Radio setup
+
+![Radio setup](../assets/screens/tft-radio.png){ width="480" }
+
+Todo lo que necesita el canal de tu radio, en letra grande: frecuencia, color code, time slot, un
+talkgroup para empezar y tu DMR ID. Útil al programar una radio lejos de casa.
+
+## Firmware update
+
+![Firmware update](../assets/screens/tft-update.png){ width="480" }
+
+Al abrir la página se consulta en GitHub la última versión. Cuando hay una más nueva, pulsa una vez para
+armar y otra para instalar; el progreso se ve en la pantalla y el hotspot se reinicia solo. Ver
+[Actualización](update.md).
+
 ## Interfaz web
 
 ![DMR page](../assets/screens/web/dmr.png)
@@ -75,6 +114,14 @@ pantalla. Si el hotspot está en su propio punto de acceso (primera configuraci�
 *DMR Mode*: red, puerto, contraseña (nunca se vuelve a mostrar una vez guardada), master de respaldo, opciones,
 y la tarjeta **Talkgroups** con favoritos, el catálogo de BrandMeister, el botón de desconexión y
 "un talkgroup a la vez".
+
+### Idiomas
+
+![Firmware page in Japanese](../assets/screens/web/firmware-ja.png)
+
+La interfaz web habla inglés, español, portugués, italiano, francés y japonés. Sigue el idioma del
+navegador; el selector de arriba a la derecha (EN, ES, PT, IT, FR, JA) lo cambia, y la elección se
+guarda en ese navegador.
 
 ## Tus propias capturas de pantalla
 

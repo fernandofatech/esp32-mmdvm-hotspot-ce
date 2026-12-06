@@ -21,7 +21,8 @@ python3 tools/console.py status diag
 | `diag` | Contrôle lisible : Wi-Fi, DNS, master, latence, audio, modem, mémoire |
 | `log on` / `log off` | Afficher ou masquer le journal en direct sur ce port |
 | `logs [n]` | Les *n* dernières lignes du journal (40 par défaut) |
-| `wifi list` | Réseaux enregistrés (sans mots de passe) |
+| `wifi list` | Réseaux enregistrés (sans mots de passe) ; `*` marque celui en cours d'utilisation |
+| `wifi use <slot>` | Se connecter tout de suite au réseau enregistré dans cet emplacement |
 | `wifi scan` | Réseaux à portée, avec signal et canal |
 | `wifi add <ssid> [password]` | Enregistrer un réseau dans le premier emplacement libre. Mettez les noms contenant des espaces entre guillemets |
 | `wifi del <slot>` | Effacer l'emplacement 0–5 |
@@ -31,6 +32,8 @@ python3 tools/console.py status diag
 | `unlink` | Libérer les talkgroups dynamiques (4000) |
 | `fav [list\|add <tg> [name]\|del <tg>]` | Talkgroups favoris |
 | `power [performance\|balanced\|saver]` | Profil d'alimentation |
+| `today` | Appels du jour, temps d'antenne et talkgroups les plus actifs, en JSON |
+| `update [check\|install]` | Mise à jour en ligne : état, interroger GitHub, installer la dernière version ([Mise à jour](update.md)) |
 | `txtest` | Émission de test de 2 s (votre ID vers TG 9, TS2) |
 | `screen next\|prev\|push\|hold` | Parcourir les pages d'écran comme la molette : tourner à droite, tourner à gauche, appuyer, maintenir |
 | `screenshot` | L'écran en RGB565 base64 (`tools/screenshot.py` produit un PNG) |

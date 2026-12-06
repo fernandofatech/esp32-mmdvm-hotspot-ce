@@ -21,7 +21,8 @@ python3 tools/console.py status diag
 | `diag` | Readable check: Wi-Fi, DNS, master, latency, audio, modem, memory |
 | `log on` / `log off` | Show or hide the live log on this port |
 | `logs [n]` | The last *n* log lines (default 40) |
-| `wifi list` | Saved networks (no passwords) |
+| `wifi list` | Saved networks (no passwords); `*` marks the one in use |
+| `wifi use <slot>` | Connect to the network saved in that slot now |
 | `wifi scan` | Networks in reach, with signal and channel |
 | `wifi add <ssid> [password]` | Save a network in the first free slot. Quote names with spaces |
 | `wifi del <slot>` | Clear slot 0–5 |
@@ -31,6 +32,8 @@ python3 tools/console.py status diag
 | `unlink` | Drop the dynamic talkgroups (4000) |
 | `fav [list\|add <tg> [name]\|del <tg>]` | Favourite talkgroups |
 | `power [performance\|balanced\|saver]` | Power profile |
+| `today` | Today's calls, airtime and busiest talkgroups, as JSON |
+| `update [check\|install]` | Online update: state, ask GitHub, install the latest release ([Updating](update.md)) |
 | `txtest` | 2 s test transmission (your ID to TG 9, TS2) |
 | `screen next\|prev\|push\|hold` | Same as the knob: turn right, turn left, push, hold |
 | `screenshot` | The screen as base64 RGB565 (`tools/screenshot.py` makes a PNG) |

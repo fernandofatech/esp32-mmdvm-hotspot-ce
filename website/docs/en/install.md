@@ -65,6 +65,5 @@ Both firmwares read the same settings area (NVS), so Wi-Fi and callsign carry ov
 
 ## Updating
 
-- **Web page:** *Firmware* on the hotspot's web interface (over the air).
-- **Browser installer:** press the install button again and choose *not* to erase: settings stay.
-- **Release files:** `write_flash 0x10000 <board>-app.bin`.
+Once installed, the hotspot updates itself: knob menu → *Firmware update*, the web *Firmware* page
+or `update install` on the console. See [Updating](update.md).

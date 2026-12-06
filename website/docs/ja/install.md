@@ -40,7 +40,7 @@ esptool --chip esp32s3 --baud 921600 write_flash 0x0 tdisplay-s3-factory.bin
 ブートローダー、パーティションテーブル、ファームウェアが含まれています。アドレス `0x0` へ書き込んでください。
 **設定を残したまま**更新するには、アプリケーションだけを書き込みます: `write_flash 0x10000 tdisplay-s3-app.bin`。
 
-## 3. 工場出荷時のファームウェアを残す（デュアルブート）
+## 3. 工場出荷時のファームウェアを残す（デュアルブート） { #3-keep-the-factory-firmware-dual-boot }
 
 市販の TFT ホットスポットには、3 MB のアプリケーションスロットが二つあります。販売元のファームウェアは **app0** に入っています。
 このファームウェアを **app1** に入れて、いつでも切り替えることができます。
@@ -64,6 +64,4 @@ tools/slot.py show           # which one is active
 
 ## アップデート
 
-- **Web ページ:** ホットスポットの Web インターフェースの *Firmware*（OTA）。
-- **ブラウザインストーラー:** もう一度インストールボタンを押し、消去は*しない*を選びます。設定は残ります。
-- **リリースファイル:** `write_flash 0x10000 <board>-app.bin`。
+インストール後は、ホットスポット自身でアップデートできます: ノブメニューの *Firmware update*、Web の *Firmware* ページ、またはコンソールの `update install`。[アップデート](update.md)を参照してください。

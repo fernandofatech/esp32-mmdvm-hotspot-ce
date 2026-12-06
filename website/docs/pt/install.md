@@ -64,6 +64,5 @@ Os dois firmwares leem a mesma área de configurações (NVS), então Wi-Fi e in
 
 ## Atualização
 
-- **Página web:** *Firmware* na interface web do hotspot (pelo ar).
-- **Instalador no navegador:** aperte o botão de instalar de novo e escolha *não* apagar: as configurações ficam.
-- **Arquivos de release:** `write_flash 0x10000 <board>-app.bin`.
+Depois de instalado, o hotspot se atualiza sozinho: menu do knob → *Firmware update*, a página web
+*Firmware* ou `update install` no console. Veja [Atualização](update.md).

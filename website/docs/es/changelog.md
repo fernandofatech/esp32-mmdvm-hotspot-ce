@@ -3,6 +3,54 @@
 Los números de versión siguen la fecha del firmware original (`YYYYMMDD`); las versiones de esta edición se etiquetan
 como `vYYYY.MM.DD` en GitHub.
 
+## Community Edition, v2026.12.06.5 (diciembre de 2026)
+
+- El hotspot ya no se congela conectado a una computadora sin terminal abierta (salía de la red y de BrandMeister hasta abrir el puerto serie). El log en el puerto USB ahora omite líneas en lugar de esperar.
+- Página web de firmware: el estado de la actualización también se traduce.
+
+## Community Edition, v2026.12.06.4 (diciembre de 2026)
+
+**Corrección**
+
+- *No modem* desde la actualización de la perilla (v2026.12.06.2 y v2026.12.06.3): la corrección de la
+  pantalla oscura impedía que arrancara la línea de despertar del módem, así que el lado de radio no
+  funcionaba. Actualiza a esta versión.
+- La página de actualización ya no corta la nota sobre el otro slot.
+
+## Community Edition, v2026.12.06.3 (diciembre de 2026)
+
+**Pantalla (menú de la perilla)**
+
+- *Link TG n (callsign)*: mientras una estación habla en un talkgroup al que no estás enlazado, una
+  pulsación lo enlaza.
+- *Wi-Fi networks*: señal de cada red guardada, pulsa para cambiar.
+- *Today*: llamadas, tiempo en el aire, llamada más larga y talkgroups más activos desde la medianoche.
+- *Radio setup*: frecuencia, color code, time slot e ID en letra grande.
+- *Firmware update*: busca la última versión y la instala.
+- El brillo se guarda; *Battery saver* atenúa la pantalla con batería.
+
+**Actualización**
+
+- Actualización en línea desde el hotspot (perilla, página web *Firmware*, `update` en la consola), con
+  comprobación de la placa y progreso en la pantalla. Cada build lleva su versión.
+
+**Batería**
+
+- Estimación del tiempo restante con batería; avisos al 15 % y al 5 % (pantalla, registro, MQTT).
+
+**Interfaz web**
+
+- En inglés, español, portugués, italiano, francés y japonés: selector arriba a la derecha, o el idioma
+  del navegador.
+
+**Configuración**
+
+- Improv Wi-Fi por USB: el instalador en línea pide el Wi-Fi justo después de grabar.
+
+**Consola**
+
+- `today`, `update [check|install]`, `wifi use <slot>`; la lista de Wi-Fi se oculta en modo privacidad.
+
 ## Community Edition, actualización de la perilla (diciembre de 2026)
 
 **Pantalla**

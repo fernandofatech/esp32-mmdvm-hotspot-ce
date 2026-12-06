@@ -33,7 +33,13 @@ su un computer e un cavo USB **dati**.
 <p><esp-web-install-button id="wi-button"><button slot="activate" class="md-button md-button--primary">Connetti e installa</button></esp-web-install-button></p>
 
 Scegli la porta, seleziona **Erase device** alla prima installazione (o per ripristinare) e attendi
-circa un minuto. Chiudi la finestra dell'installer prima del passo 3.
+circa un minuto.
+
+Con la Community Edition l'installer chiede poi il tuo **Wi-Fi** (Improv): scegli la rete, scrivi la
+password e l'hotspot vi si collega subito; *Visit device* apre la sua pagina web. Puoi saltarlo e
+usare il passo 3 o la rete di configurazione dell'hotspot.
+
+Chiudi la finestra dell'installer prima del passo 3.
 
 !!! warning "Prima di sovrascrivere un dispositivo commerciale"
     L'opzione *Firmware di fabbrica* ripristina il software con cui è stato venduto, ma le tue

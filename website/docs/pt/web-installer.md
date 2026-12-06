@@ -33,7 +33,13 @@ em um computador e um cabo USB **de dados**.
 <p><esp-web-install-button id="wi-button"><button slot="activate" class="md-button md-button--primary">Conectar e instalar</button></esp-web-install-button></p>
 
 Escolha a porta, marque **Erase device** em uma primeira instalação (ou para restaurar) e aguarde
-cerca de um minuto. Feche a janela do instalador antes do passo 3.
+cerca de um minuto.
+
+Com a Community Edition o instalador pergunta em seguida o seu **Wi-Fi** (Improv): escolha a rede,
+digite a senha e o hotspot entra nela na hora; *Visit device* abre a página web dele. Você pode
+pular isso e usar o passo 3 ou a rede de configuração do próprio hotspot.
+
+Feche a janela do instalador antes do passo 3.
 
 !!! warning "Antes de sobrescrever um aparelho comercial"
     A opção *Firmware de fábrica* devolve o software com que ele foi vendido, mas as suas

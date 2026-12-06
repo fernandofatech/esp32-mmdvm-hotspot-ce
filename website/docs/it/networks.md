@@ -24,7 +24,7 @@ master smette di rispondere, controlla la pagina della rete.
 *Fallback server* accetta un secondo master **della stessa rete**. Dopo che i tentativi di login sul
 primo falliscono, l'hotspot passa al secondo e lo registra nel log. Lascialo vuoto per restare su uno solo.
 
-## Opzioni (RPTO)
+## Opzioni (RPTO) { #options-rpto }
 
 Il campo *Options* viene inviato dopo il login, esattamente come digitato (al massimo 255 caratteri). È il modo in cui
 FreeDMR, ADN, DMR+ e SystemX impostano i talkgroup statici, il riflettore predefinito, la lingua degli
@@ -36,7 +36,7 @@ Esempio per FreeDMR, TG 91 statico sullo slot 2, un solo talkgroup alla volta, t
 TS2=91;SINGLE=1;TIMER=10
 ```
 
-## Problemi di login
+## Problemi di login { #login-problems }
 
 Quando il master rifiuta l'hotspot risponde con un *NAK*; la console (`diag`) e il log indicano a quale
 passo e che cosa significa di solito:

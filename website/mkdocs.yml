@@ -83,6 +83,7 @@ nav:
       - talkgroups.md
       - console.md
       - power.md
+      - update.md
   - Help:
       - help.md
       - diagnostics.md

@@ -33,6 +33,19 @@ Cualquier idioma es bienvenido. Adjuntar la salida de `diag` (consola USB, o **R
     Las versiones anteriores a la actualización de la perilla también podían quedarse oscuras tras un arranque
     en frío hasta el siguiente ciclo de encendido: actualiza el firmware.
 
+??? question "¿Cómo actualizo el firmware?"
+    Desde el propio hotspot, sin ordenador: pulsa la perilla → *Firmware update*, o la página web
+    *Firmware*, o `update install` en la consola. Ver [Actualización](update.md).
+
+??? question "¿Puede la página web estar en mi idioma?"
+    Sí: inglés, español, portugués, italiano, francés y japonés. Usa el selector de arriba a la derecha de
+    cada página; por defecto sigue el idioma del navegador.
+
+??? question "¿Cómo cambio entre el Wi-Fi de casa y el del teléfono?"
+    Guarda ambos (web *WiFi Config*, `wifi add` en la consola o el instalador). En la calle el hotspot
+    encuentra solo la que esté al alcance; para forzar una, pulsa la perilla → *Wi-Fi networks* y pulsa la
+    red.
+
 ??? question "¿Funcionará con mi radio?"
     Con cualquier radio DMR (Tier II). Programa un canal símplex con la frecuencia del hotspot, el
     mismo color code y **time slot 2**.

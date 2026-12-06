@@ -1162,5 +1162,13 @@
 "IT",
 "FR",
 "JA",
-"Il collegamento invia una breve chiamata senza audio al talkgroup, come premere il PTT dalla radio. Con \"un talkgroup alla volta\" l'hotspot invia prima il 4000, così resta collegato solo il nuovo. Sull'hotspot: premi la manopola per il menu (Talkgroup, Scollega TG o Collega il TG della stazione appena ascoltata). Console:"
+"Il collegamento invia una breve chiamata senza audio al talkgroup, come premere il PTT dalla radio. Con \"un talkgroup alla volta\" l'hotspot invia prima il 4000, così resta collegato solo il nuovo. Sull'hotspot: premi la manopola per il menu (Talkgroup, Scollega TG o Collega il TG della stazione appena ascoltata). Console:",
+"L'aggiornamento va nell'altra partizione del firmware e sostituisce quello che c'è. Le impostazioni restano.",
+"Controllo su GitHub...",
+"Aggiornamento disponibile:",
+"Impossibile controllare:",
+"Download in corso, non spegnere:",
+"Aggiornamento non riuscito:",
+"Riavvio con",
+"Non ancora controllato"
 ]

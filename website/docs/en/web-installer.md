@@ -33,6 +33,11 @@ on a computer and a USB **data** cable.
 <p><esp-web-install-button id="wi-button"><button slot="activate" class="md-button md-button--primary">Connect and install</button></esp-web-install-button></p>
 
 Pick the port, choose **Erase device** on a first install (or to restore), wait about one minute.
+
+With the Community Edition the installer then asks for your **Wi-Fi** (Improv): pick the network,
+type the password, and the hotspot joins it at once; *Visit device* opens its web page. You can
+skip it and use step 3 or the hotspot's own setup network instead.
+
 Close the installer window before step 3.
 
 !!! warning "Before you overwrite a commercial device"

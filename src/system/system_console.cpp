@@ -4,6 +4,7 @@
  * ESP32 MMDVM Hotspot - Copyright (c) 2025-2026 PD2EMC & PD8JO
  * Amateur Radio Non-Commercial License - see LICENSE
  */
+#include <esp_log.h>
 #include "src/system/system_console.h"
 #include "src/system/system_logger.h"
 #include "src/system/system_origin.h"
@@ -48,11 +49,28 @@ void saveSettings();
 static char lineBuf[256];
 static size_t lineLen = 0;
 
+#if defined(ARDUINO_USB_CDC_ON_BOOT) && ARDUINO_USB_CDC_ON_BOOT && defined(ARDUINO_USB_MODE) && ARDUINO_USB_MODE
+// ESP-IDF's own log lines (Wi-Fi driver, lwIP, ...) normally go straight to the USB-Serial-JTAG port
+// and wait there when a computer is attached but nothing reads the port. The Wi-Fi task then stalls
+// inside a log call and stops receiving: the hotspot stayed on BrandMeister but vanished from the
+// LAN (no ping, no web page) until someone opened the serial port. Send them through Serial instead,
+// and here only when the line fits in the port buffer right now.
+static int idfLogToSerial(const char *fmt, va_list args)
+{
+  char line[200];
+  int n = vsnprintf(line, sizeof(line), fmt, args);
+  int len = n < (int)sizeof(line) ? n : (int)sizeof(line) - 1;
+  if (len > 0 && Serial.availableForWrite() >= len) Serial.write((const uint8_t *)line, len);
+  return n;
+}
+#endif
+
 void initConsole()
 {
 #if defined(ARDUINO_USB_CDC_ON_BOOT) && ARDUINO_USB_CDC_ON_BOOT && defined(ARDUINO_USB_MODE) && ARDUINO_USB_MODE
   // USB-Serial-JTAG: never block a task when nobody reads the port (it used to stall the logger)
   Serial.setTxTimeoutMs(0);
+  esp_log_set_vprintf(idfLogToSerial);
 #endif
 }
 

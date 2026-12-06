@@ -40,7 +40,7 @@ I file `*-factory.bin` si trovano nella [pagina delle release](https://github.co
 Contengono bootloader, tabella delle partizioni e firmware: scrivili all'indirizzo `0x0`.
 Per aggiornare e **mantenere le tue impostazioni**, scrivi solo l'applicazione: `write_flash 0x10000 tdisplay-s3-app.bin`.
 
-## 3. Mantenere il firmware di fabbrica (dual boot)
+## 3. Mantenere il firmware di fabbrica (dual boot) { #3-keep-the-factory-firmware-dual-boot }
 
 L'hotspot commerciale con TFT ha due slot applicativi da 3 MB. Il firmware del venditore risiede in **app0**.
 Puoi mettere questo firmware in **app1** e passare dall'uno all'altro in qualsiasi momento:
@@ -64,6 +64,5 @@ Entrambi i firmware leggono la stessa area delle impostazioni (NVS), quindi Wi-F
 
 ## Aggiornamento
 
-- **Pagina web:** *Firmware* nell'interfaccia web dell'hotspot (via etere, OTA).
-- **Installer da browser:** premi di nuovo il pulsante di installazione e scegli di *non* cancellare: le impostazioni restano.
-- **File delle release:** `write_flash 0x10000 <board>-app.bin`.
+Una volta installato, l'hotspot si aggiorna da solo: menu della manopola → *Firmware update*, la
+pagina web *Firmware* oppure `update install` sulla console. Vedi [Aggiornamento](update.md).

@@ -3,6 +3,56 @@
 Os números de versão seguem a data do firmware original (`YYYYMMDD`); as versões desta edição são
 marcadas como `vYYYY.MM.DD` no GitHub.
 
+## Community Edition, v2026.12.06.5 (dezembro de 2026)
+
+- O hotspot não trava mais quando fica ligado num computador sem terminal aberto (ele saía da rede e do BrandMeister até alguém abrir a porta serial). O log na porta USB agora pula linhas em vez de esperar.
+- Página web de firmware: o estado da atualização também é traduzido.
+
+## Community Edition, v2026.12.06.4 (dezembro de 2026)
+
+**Correção**
+
+- *No modem* desde a atualização do knob (v2026.12.06.2 e v2026.12.06.3): a correção da tela
+  escura impedia a linha de despertar do modem de subir, então o lado do rádio não funcionava.
+  Atualize para esta versão.
+- A página de atualização não corta mais a nota sobre o outro slot.
+
+## Community Edition, v2026.12.06.3 (dezembro de 2026)
+
+**Tela (menu do knob)**
+
+- *Link TG n (callsign)*: enquanto uma estação fala em um talkgroup ao qual você não está
+  conectado, um aperto conecta.
+- *Wi-Fi networks*: sinal de cada rede salva, aperte para trocar.
+- *Today*: chamadas, tempo no ar, chamada mais longa e talkgroups mais movimentados desde a
+  meia-noite.
+- *Radio setup*: frequência, color code, time slot e ID em letras grandes.
+- *Firmware update*: consulta a última versão e instala.
+- O brilho fica salvo; *Battery saver* escurece a tela na bateria.
+
+**Atualização**
+
+- Atualização online pelo próprio hotspot (knob, página web *Firmware*, `update` no console), com
+  verificação da placa e progresso na tela. Cada build leva a sua versão.
+
+**Bateria**
+
+- Estimativa do tempo restante na bateria; avisos em 15 % e 5 % (tela, log, MQTT).
+
+**Interface web**
+
+- Em inglês, espanhol, português, italiano, francês e japonês: seletor no canto superior direito,
+  ou o idioma do navegador.
+
+**Configuração**
+
+- Improv Wi-Fi pelo USB: o instalador online pede o Wi-Fi logo depois de gravar.
+
+**Console**
+
+- `today`, `update [check|install]`, `wifi use <slot>`; a lista de Wi-Fi fica oculta no modo
+  privacidade.
+
 ## Community Edition, atualização do knob (dezembro de 2026)
 
 **Tela**

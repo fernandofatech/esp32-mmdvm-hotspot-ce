@@ -33,6 +33,19 @@ Toutes les langues sont les bienvenues. Joindre la sortie de `diag` (console USB
     Les versions antérieures à la mise à jour de la molette pouvaient aussi rester noires après un démarrage
     à froid jusqu'au cycle d'alimentation suivant : mettez le firmware à jour.
 
+??? question "Comment mettre à jour le firmware ?"
+    Depuis le hotspot lui-même, sans ordinateur : appuyez sur la molette → *Firmware update*, ou la page
+    web *Firmware*, ou `update install` sur la console. Voir [Mise à jour](update.md).
+
+??? question "La page web peut-elle être dans ma langue ?"
+    Oui : anglais, espagnol, portugais, italien, français et japonais. Utilisez le sélecteur en haut à
+    droite de chaque page ; par défaut, elle suit la langue du navigateur.
+
+??? question "Comment passer de mon Wi-Fi maison à mon téléphone ?"
+    Enregistrez les deux (page web *WiFi Config*, console `wifi add` ou l'installateur). Dans la rue, le
+    hotspot trouve tout seul celui qui est à portée ; pour en forcer un, appuyez sur la molette →
+    *Wi-Fi networks* et appuyez sur le réseau.
+
 ??? question "Fonctionnera-t-il avec ma radio ?"
     Avec toute radio DMR (Tier II). Programmez un canal simplex avec la fréquence du hotspot, le
     même color code et le **time slot 2**.

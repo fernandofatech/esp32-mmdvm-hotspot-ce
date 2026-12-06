@@ -21,7 +21,8 @@ python3 tools/console.py status diag
 | `diag` | Controllo leggibile: Wi-Fi, DNS, master, latenza, audio, modem, memoria |
 | `log on` / `log off` | Mostra o nasconde il log in tempo reale su questa porta |
 | `logs [n]` | Le ultime *n* righe di log (40 di default) |
-| `wifi list` | Reti salvate (senza password) |
+| `wifi list` | Reti salvate (senza password); `*` indica quella in uso |
+| `wifi use <slot>` | Si collega subito alla rete salvata in quello slot |
 | `wifi scan` | Reti nel raggio di ricezione, con segnale e canale |
 | `wifi add <ssid> [password]` | Salva una rete nel primo slot libero. Usa le virgolette per i nomi con spazi |
 | `wifi del <slot>` | Svuota lo slot 0–5 |
@@ -31,6 +32,8 @@ python3 tools/console.py status diag
 | `unlink` | Scollega i talkgroup dinamici (4000) |
 | `fav [list\|add <tg> [name]\|del <tg>]` | Talkgroup preferiti |
 | `power [performance\|balanced\|saver]` | Profilo di alimentazione |
+| `today` | Chiamate, tempo in aria e talkgroup più attivi di oggi, in JSON |
+| `update [check\|install]` | Aggiornamento online: stato, interroga GitHub, installa l'ultima release ([Aggiornamento](update.md)) |
 | `txtest` | Trasmissione di prova di 2 s (il tuo ID verso TG 9, TS2) |
 | `screen next\|prev\|push\|hold` | Scorre le pagine dello schermo come la manopola: ruota a destra, ruota a sinistra, premi, tieni premuto |
 | `screenshot` | Lo schermo come RGB565 in base64 (`tools/screenshot.py` crea un PNG) |

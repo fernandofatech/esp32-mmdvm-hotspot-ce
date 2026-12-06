@@ -64,6 +64,5 @@ Les deux firmwares lisent la même zone de réglages (NVS), donc le Wi-Fi et l'i
 
 ## Mise à jour
 
-- **Page web :** *Firmware* dans l'interface web du hotspot (par liaison radio, OTA).
-- **Installateur du navigateur :** appuyez de nouveau sur le bouton d'installation et choisissez de *ne pas* effacer : les réglages sont conservés.
-- **Fichiers de version :** `write_flash 0x10000 <board>-app.bin`.
+Une fois installé, le hotspot se met à jour tout seul : menu de la molette → *Firmware update*, la page
+web *Firmware* ou `update install` sur la console. Voir [Mise à jour](update.md).

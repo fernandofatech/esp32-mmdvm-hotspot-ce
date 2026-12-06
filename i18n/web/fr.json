@@ -1162,5 +1162,13 @@
 "IT",
 "FR",
 "JA",
-"Lier envoie un court appel sans audio au talkgroup, comme un passage en émission depuis la radio. Avec \"un talkgroup à la fois\" le hotspot envoie d'abord le 4000, ainsi seul le nouveau reste lié. Sur le hotspot : appuyez sur le bouton rotatif pour le menu (Talkgroups, Déconnecter le TG ou Lier le TG de la station entendue). Console:"
+"Lier envoie un court appel sans audio au talkgroup, comme un passage en émission depuis la radio. Avec \"un talkgroup à la fois\" le hotspot envoie d'abord le 4000, ainsi seul le nouveau reste lié. Sur le hotspot : appuyez sur le bouton rotatif pour le menu (Talkgroups, Déconnecter le TG ou Lier le TG de la station entendue). Console:",
+"La mise à jour va dans l'autre partition du firmware et remplace ce qui s'y trouve. Vos réglages sont conservés.",
+"Vérification sur GitHub...",
+"Mise à jour disponible :",
+"Vérification impossible :",
+"Téléchargement, ne pas éteindre :",
+"Échec de la mise à jour :",
+"Redémarrage sur",
+"Pas encore vérifié"
 ]

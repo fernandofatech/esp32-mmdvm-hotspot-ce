@@ -21,7 +21,8 @@ python3 tools/console.py status diag
 | `diag` | Verificação legível: Wi-Fi, DNS, master, latência, áudio, modem, memória |
 | `log on` / `log off` | Mostra ou oculta o log ao vivo nesta porta |
 | `logs [n]` | As últimas *n* linhas do log (padrão 40) |
-| `wifi list` | Redes salvas (sem senhas) |
+| `wifi list` | Redes salvas (sem senhas); `*` marca a que está em uso |
+| `wifi use <slot>` | Conecta agora à rede salva nesse slot |
 | `wifi scan` | Redes ao alcance, com sinal e canal |
 | `wifi add <ssid> [password]` | Salva uma rede no primeiro slot livre. Use aspas em nomes com espaços |
 | `wifi del <slot>` | Limpa o slot 0–5 |
@@ -31,6 +32,8 @@ python3 tools/console.py status diag
 | `unlink` | Desconecta os talkgroups dinâmicos (4000) |
 | `fav [list\|add <tg> [name]\|del <tg>]` | Talkgroups favoritos |
 | `power [performance\|balanced\|saver]` | Perfil de energia |
+| `today` | Chamadas, tempo no ar e talkgroups mais movimentados de hoje, em JSON |
+| `update [check\|install]` | Atualização online: estado, consulta o GitHub, instala a última versão ([Atualização](update.md)) |
 | `txtest` | Transmissão de teste de 2 s (seu ID para o TG 9, TS2) |
 | `screen next\|prev\|push\|hold` | Percorre as páginas da tela igual ao knob: girar para a direita, girar para a esquerda, apertar, segurar |
 | `screenshot` | A tela em RGB565 base64 (`tools/screenshot.py` gera um PNG) |

@@ -1162,5 +1162,13 @@
 "IT",
 "FR",
 "JA",
-"Enlazar envía una llamada corta sin audio al talkgroup, como si pulsaras PTT en él desde la radio. Con \"un talkgroup a la vez\" el hotspot envía primero el 4000, así solo queda enlazado el nuevo. En el hotspot: pulsa el knob para abrir el menú (Talkgroups, Desconectar TG o Enlazar el TG de la estación recién escuchada). Consola:"
+"Enlazar envía una llamada corta sin audio al talkgroup, como si pulsaras PTT en él desde la radio. Con \"un talkgroup a la vez\" el hotspot envía primero el 4000, así solo queda enlazado el nuevo. En el hotspot: pulsa el knob para abrir el menú (Talkgroups, Desconectar TG o Enlazar el TG de la estación recién escuchada). Consola:",
+"La actualización se graba en la otra partición de firmware y reemplaza lo que haya allí. Su configuración se mantiene.",
+"Consultando GitHub...",
+"Actualización disponible:",
+"No se pudo consultar:",
+"Descargando, no apague:",
+"La actualización falló:",
+"Reiniciando en",
+"Aún no consultado"
 ]

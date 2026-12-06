@@ -46,6 +46,18 @@ void initLogger()
   Serial.println("[Logger] Initialized - capturing last 50 messages");
 }
 
+// Echo a log line to the USB serial port only if it fits in the port's buffer right now. With a
+// computer attached but nothing reading the port, Serial.println() could wait there; every task
+// that logs (Wi-Fi, network, DMR) then stopped and the hotspot fell off the network until someone
+// opened the port. A line that does not fit is dropped from the port (it stays in the web log).
+static void echoLine(const String &message)
+{
+  if (!logSerialEcho) return;
+  size_t need = message.length() + 2;
+  if ((size_t)Serial.availableForWrite() < need) return;
+  Serial.println(message);
+}
+
 /*
  * Add a log message to circular buffer (thread-safe)
  */
@@ -54,7 +66,7 @@ void addLogMessage(const String &message)
   if (logMutex == NULL)
   {
     // If mutex not ready, just print to serial
-    if (logSerialEcho) Serial.println(message);
+    echoLine(message);
     return;
   }
 
@@ -71,7 +83,7 @@ void addLogMessage(const String &message)
     }
 
     // Print to Serial while holding mutex (prevents interleaved output)
-    if (logSerialEcho) Serial.println(message);
+    echoLine(message);
 
     // Release mutex
     xSemaphoreGive(logMutex);

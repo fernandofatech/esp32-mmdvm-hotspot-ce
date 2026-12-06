@@ -33,6 +33,8 @@ USB の**データ**ケーブルを使ってください。
 <p><esp-web-install-button id="wi-button"><button slot="activate" class="md-button md-button--primary">接続してインストール</button></esp-web-install-button></p>
 
 ポートを選び、初回インストール時（または復元時）は **Erase device** を選んで、1 分ほど待ちます。
+
+Community Edition では、続いてインストーラーが **Wi-Fi**（Improv）を尋ねます。ネットワークを選んでパスワードを入力すると、ホットスポットがすぐに接続し、*Visit device* でその Web ページが開きます。省略して、手順 3 かホットスポット自身のセットアップ用ネットワークを使うこともできます。
 手順 3 に進む前に、インストーラーのウィンドウを閉じてください。
 
 !!! warning "市販のデバイスを上書きする前に"

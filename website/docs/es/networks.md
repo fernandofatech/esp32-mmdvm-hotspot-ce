@@ -24,7 +24,7 @@ master deja de responder, consulta la página de la propia red.
 *Fallback server* recibe un segundo master **de la misma red**. Cuando los reintentos de inicio de sesión
 en el primero fallan, el hotspot pasa al segundo y lo registra. Déjalo vacío para quedarte en uno solo.
 
-## Opciones (RPTO)
+## Opciones (RPTO) { #options-rpto }
 
 El campo *Options* se envía después del inicio de sesión, exactamente como lo escribes (como máximo 255 caracteres). Así
 FreeDMR, ADN, DMR+ y SystemX definen talkgroups estáticos, el reflector por defecto, el idioma de
@@ -36,7 +36,7 @@ Ejemplo para FreeDMR, TG 91 estático en la ranura 2, un solo talkgroup a la vez
 TS2=91;SINGLE=1;TIMER=10
 ```
 
-## Problemas de inicio de sesión
+## Problemas de inicio de sesión { #login-problems }
 
 Cuando el master rechaza al hotspot responde *NAK*; la consola (`diag`) y el registro indican en qué
 paso y qué suele significar:

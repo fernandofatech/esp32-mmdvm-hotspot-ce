@@ -1162,5 +1162,13 @@
 "IT",
 "FR",
 "JA",
-"Conectar manda uma chamada curta sem áudio ao talkgroup, como apertar o PTT nele pelo rádio. Com \"um talkgroup por vez\" o hotspot manda o 4000 antes, então só o novo fica conectado. No hotspot: aperte o knob para abrir o menu (Talkgroups, Desconectar TG ou Conectar o TG da estação que acabou de falar). Console:"
+"Conectar manda uma chamada curta sem áudio ao talkgroup, como apertar o PTT nele pelo rádio. Com \"um talkgroup por vez\" o hotspot manda o 4000 antes, então só o novo fica conectado. No hotspot: aperte o knob para abrir o menu (Talkgroups, Desconectar TG ou Conectar o TG da estação que acabou de falar). Console:",
+"A atualização vai para a outra partição de firmware, substituindo o que estiver lá. Suas configurações continuam.",
+"Consultando o GitHub...",
+"Atualização disponível:",
+"Não foi possível consultar:",
+"Baixando, não desligue:",
+"A atualização falhou:",
+"Reiniciando na",
+"Ainda não consultado"
 ]
