@@ -17,7 +17,8 @@ audio and much deeper diagnostics.
     original software goes to PD2EMC & PD8JO. Report problems with this edition in
     [our issues](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/issues), not to the original authors.
 
-[Install from the browser](install.md){ .md-button .md-button--primary }
+[Online installer](web-installer.md){ .md-button .md-button--primary }
+[Install](install.md){ .md-button }
 [First setup](setup.md){ .md-button }
 
 ## What you get

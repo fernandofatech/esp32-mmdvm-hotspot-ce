@@ -66,10 +66,16 @@ plugins:
         - {locale: fr, name: Français, build: true}
         - {locale: ja, name: 日本語, build: true}
 
+extra_css:
+  - assets/css/extra.css
+extra_javascript:
+  - assets/js/web-installer.js
+
 nav:
   - index.md
   - Getting started:
       - install.md
+      - web-installer.md
       - setup.md
       - screens.md
   - Using it:

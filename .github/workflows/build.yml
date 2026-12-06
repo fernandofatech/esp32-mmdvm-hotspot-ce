@@ -64,9 +64,43 @@ jobs:
       - name: Python tools
         run: python3 -m py_compile tools/*.py
 
+  original:
+    name: Original firmware (${{ matrix.env }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        env: [tdisplay-s3, eth-elite]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: javastraat/esp32_mmdvm_hotspot
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: pio-${{ runner.os }}-${{ hashFiles('platformio.ini') }}
+      - run: pip install platformio
+      - name: Case fix for Linux only (no functional change)
+        run: grep -rl '#include <ESP.h>' src | xargs -r sed -i 's/#include <ESP.h>/#include <Esp.h>/'
+      - run: pio run -e ${{ matrix.env }}
+      - name: Collect
+        run: |
+          mkdir out
+          cp .pio/build/${{ matrix.env }}/firmware.factory.bin out/original-${{ matrix.env }}-factory.bin
+          echo "original $(git rev-parse --short HEAD)" > out/original-${{ matrix.env }}.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firmware-original-${{ matrix.env }}
+          path: out/*
+
   site:
     name: Website
-    needs: [firmware]
+    needs: [firmware, original]
+    if: always() && needs.firmware.result == 'success'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -81,6 +115,12 @@ jobs:
           pattern: firmware-*
           merge-multiple: true
           path: fw
+      - name: Factory image of the commercial TFT hotspot (restore)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download v20260801 -R fernandofatech/esp32-mmdvm-tft-firmware-fabrica -p '*16MB.bin' -D stock
+          mv stock/*.bin fw/stock-tdisplay-s3-16MB.bin
       - name: Build the site
         run: |
           VERSION=$(git describe --tags --always)

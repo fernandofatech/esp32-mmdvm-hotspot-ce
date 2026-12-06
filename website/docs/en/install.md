@@ -5,6 +5,9 @@ that came with a commercial hotspot.
 
 ## 1. From the browser (recommended)
 
+The [online installer](web-installer.md) does this and also sets up callsign, network and Wi-Fi,
+or puts back the original or the factory firmware. The quick buttons:
+
 Use **Chrome or Edge** on a computer (Web Serial is not available in Firefox or Safari, nor on
 phones). Connect the hotspot with a USB **data** cable and press the button for your board:
 
