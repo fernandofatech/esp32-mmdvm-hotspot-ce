@@ -63,6 +63,7 @@ POCSAG protocol task (initPocsagTask)
 */
 
 // Configuration
+#include <driver/gpio.h>
 #include "include/config.h"
 #include <Preferences.h>
 #include <nvs_flash.h>
@@ -1036,9 +1037,11 @@ void setup()
   // modem wakeup serial (TX idles high). Until that serial starts the pin floated, so after a cold
   // start the panel was initialised without power and stayed dark. Drive it high from the very first
   // moment; the wakeup serial takes the pin over later and keeps it high when idle.
+  // Set it through ESP-IDF, not pinMode(): pinMode() makes the Arduino pin manager own the pin as a
+  // GPIO, and then the wakeup serial could not attach to it (the modem never woke up: "no modem").
   if (BOARD.tftPowerPin >= 0) {
-    pinMode(BOARD.tftPowerPin, OUTPUT);
-    digitalWrite(BOARD.tftPowerPin, HIGH);
+    gpio_set_direction((gpio_num_t)BOARD.tftPowerPin, GPIO_MODE_OUTPUT);
+    gpio_set_level((gpio_num_t)BOARD.tftPowerPin, 1);
   }
   Serial.begin(115200);
   initConsole();                         // before the first log line: TX buffer and non-blocking writes

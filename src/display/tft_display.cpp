@@ -1350,14 +1350,15 @@ static void drawUpdatePage() {
   CeUpdateState st = ceUpdateState();
   printFit(String("This firmware: ") + ceVersion(), 8, 30, 1, C_MUTED, 50);
   String latest = ceUpdateLatest();
-  String l1, l2, hint = "push: back";
+  String l1, l2, l3, hint = "push: back";
   uint16_t c = RGB565_WHITE;
   switch (st) {
     case CEU_IDLE: case CEU_CHECKING: l1 = "Checking GitHub..."; c = C_MUTED; break;
     case CEU_UP_TO_DATE: l1 = "Up to date"; l2 = "Latest release: " + latest; c = C_GREEN; hint = "push: back"; break;
     case CEU_AVAILABLE:
       l1 = "Update available"; c = C_GREEN;
-      l2 = "New version " + latest + ". It goes to the other slot, settings stay";
+      l2 = "New version: " + latest;
+      l3 = "Written to the other slot; settings stay";
       hint = updateArmed ? "PUSH AGAIN TO INSTALL   hold: back" : "push: install   hold: back";
       break;
     case CEU_CHECK_FAILED: l1 = "Could not check"; l2 = ceUpdateError(); c = C_ORANGE; hint = "push: try again   hold: back"; break;
@@ -1367,7 +1368,8 @@ static void drawUpdatePage() {
   }
   printFit(l1, 8, 58, 2, c, 25);
   printFit(l2, 8, 86, 1, C_MUTED, 50);
-  if (WiFi.status() != WL_CONNECTED) printFit("Needs internet: connect the hotspot to Wi-Fi", 8, 104, 1, C_ORANGE, 50);
+  printFit(l3, 8, 100, 1, C_MUTED, 50);
+  if (WiFi.status() != WL_CONNECTED) printFit("Needs internet: connect the hotspot to Wi-Fi", 8, 116, 1, C_ORANGE, 50);
   if (hint.length()) centerText(hint, g->height() - 24, 1, updateArmed ? C_ORANGE : C_DIM);
   drawFooter();
   flush();
