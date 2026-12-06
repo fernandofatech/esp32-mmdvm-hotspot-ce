@@ -32,7 +32,7 @@ python3 tools/console.py status diag
 | `fav [list\|add <tg> [name]\|del <tg>]` | Talkgroups favoris |
 | `power [performance\|balanced\|saver]` | Profil d'alimentation |
 | `txtest` | Émission de test de 2 s (votre ID vers TG 9, TS2) |
-| `screen next\|prev\|push` | Parcourir les pages d'écran comme avec les boutons |
+| `screen next\|prev\|push` | Parcourir les pages d'écran comme la molette : tourner à droite, tourner à gauche, appuyer |
 | `screenshot` | L'écran en RGB565 base64 (`tools/screenshot.py` produit un PNG) |
 | `demo [0-3]` | Afficher un exemple d'appel à l'écran (stations fictives), pour les photos |
 | `reboot` | Redémarrer |

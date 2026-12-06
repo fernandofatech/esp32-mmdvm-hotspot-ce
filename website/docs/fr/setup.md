@@ -61,5 +61,5 @@ contact en appel privé **4000** si vous voulez aussi libérer les talkgroups de
 
 ## L'écran est à l'envers
 
-Les boîtiers commerciaux montent l'écran dans un sens ou dans l'autre. Retournez-le avec `set flip 1` sur la console ou
-*Rotate screen 180°* sur le tableau de bord web. Le changement est immédiat et persiste après un redémarrage.
+Les boîtiers commerciaux montent l'écran dans un sens ou dans l'autre. Retournez-le depuis le menu de la molette
+(*Rotate screen*), avec `set flip 1` sur la console ou *Rotate screen 180°* sur le tableau de bord web. Le changement est immédiat et persiste après un redémarrage.

@@ -36,7 +36,7 @@
 
 ??? question "Ho dimenticato la password web"
     Usa la console: tutto si può impostare da lì, senza il login web. Come ultima risorsa,
-    premi tre volte il pulsante 1 durante la schermata di avvio e conferma con altre tre pressioni:
+    premi tre volte la manopola durante la schermata di avvio e conferma con altre tre pressioni:
     questo **cancella tutte le impostazioni** (si torna a admin / pi-star, senza Wi-Fi).
 
 ??? question "Tornare al firmware di fabbrica"

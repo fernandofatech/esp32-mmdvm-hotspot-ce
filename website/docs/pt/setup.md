@@ -61,5 +61,5 @@ você também pode fazer isso pelo hotspot: veja [Talkgroups](talkgroups.md).
 
 ## A tela está de cabeça para baixo
 
-As caixas comerciais montam o display dos dois jeitos. Gire com `set flip 1` no console ou
-*Rotate screen 180°* no painel web. A mudança é imediata e continua após reiniciar.
+As caixas comerciais montam o display dos dois jeitos. Gire pelo menu do knob
+(*Rotate screen*), com `set flip 1` no console ou *Rotate screen 180°* no painel web. A mudança é imediata e continua após reiniciar.

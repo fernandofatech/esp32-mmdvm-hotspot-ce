@@ -7,7 +7,7 @@ só então transmitir no novo. Esta edição deixa o **hotspot** fazer isso.
 
 | Onde | Como |
 |---|---|
-| Tela | Vá em **TALKGROUPS** (botão 2 / girar o knob), **aperte** para escolher, gire para mover, **aperte** de novo para conectar |
+| Tela | **Aperte o knob** → *Talkgroups*, gire até o que quiser, **aperte** para conectar |
 | Página web | *DMR Mode → Talkgroups*: aperte **Link** em um favorito, digite um número ou navegue pela lista |
 | Console | `tg 91` |
 
@@ -19,7 +19,7 @@ talkgroup podem ver seu indicativo por um instante.
 
 | Onde | Como |
 |---|---|
-| Tela | **Segure o botão 2** em qualquer tela |
+| Tela | **Aperte o knob** → *Disconnect TG (4000)* → **aperte** |
 | Página web | **Disconnect talkgroups (4000)** |
 | Console | `unlink` |
 

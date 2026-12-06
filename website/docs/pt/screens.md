@@ -1,7 +1,7 @@
 # Telas
 
-O hotspot de bolso com TFT tem cinco páginas. O **botão 2** (ou girar o knob) vai para a próxima,
-o **botão 1** muda o brilho. Todas as imagens abaixo foram tiradas de um dispositivo real com
+O hotspot de bolso tem uma chave liga/desliga e um **knob**: **gire** para mover entre as cinco
+páginas, **aperte** para abrir o menu, **segure** para voltar. Todas as imagens abaixo foram tiradas de um dispositivo real com
 `tools/screenshot.py`, usando estações de exemplo (`set privacy 1` e `demo`).
 
 ## Durante uma chamada
@@ -38,8 +38,22 @@ Estado da conexão e master, os modos ligados, rede Wi-Fi, sinal e endereço.
 |---|---|---|
 | ![TG list](../assets/screens/tft-tg-list.png) | ![Choose](../assets/screens/tft-choose-tg.png) | ![Linked](../assets/screens/tft-linked.png) |
 
-**Aperte** para escolher, gire para mover, **aperte** para conectar. A bolinha verde marca o talkgroup conectado.
-**Segure o botão 2** em qualquer tela para desconectar (4000). Veja [Talkgroups](talkgroups.md).
+Knob → menu → *Talkgroups*: gire para mover, **aperte** para conectar. A bolinha verde marca o talkgroup
+conectado. Para soltar todos: menu → *Disconnect TG (4000)*. Veja [Talkgroups](talkgroups.md).
+
+## Menu do knob
+
+![Menu](../assets/screens/tft-menu.png){ width="480" }
+
+| Item | O que faz |
+|---|---|
+| Talkgroups | Escolhe um favorito e conecta |
+| Disconnect TG (4000) | Solta os talkgroups dinâmicos |
+| Brightness | cheio, médio, baixo (aperte de novo para mudar) |
+| Screen off | Apaga a luz de fundo; gire ou aperte o knob para acordar |
+| Rotate screen | Gira a imagem 180° (fica salvo) |
+| Send CW ID | Seu indicativo em Morse na frequência do hotspot |
+| Back | Fecha o menu (ou segure o knob) |
 
 ## Interface web
 

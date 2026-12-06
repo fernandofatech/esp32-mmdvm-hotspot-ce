@@ -1,7 +1,7 @@
 # Schermate
 
-L'hotspot tascabile con TFT ha cinque pagine. Il **pulsante 2** (o girare la manopola) passa alla successiva,
-il **pulsante 1** cambia la luminosità. Tutte le immagini qui sotto sono state scattate da un dispositivo reale con
+L'hotspot tascabile ha un interruttore di accensione e una **manopola**: **ruotala** per spostarti tra le cinque
+pagine, **premila** per aprire il menu, **tienila premuta** per tornare indietro. Tutte le immagini qui sotto sono state scattate da un dispositivo reale con
 `tools/screenshot.py`, usando stazioni di esempio (`set privacy 1` e `demo`).
 
 ## Durante una chiamata
@@ -38,8 +38,22 @@ Stato della connessione e master, i modi attivi, rete Wi-Fi, segnale e indirizzo
 |---|---|---|
 | ![TG list](../assets/screens/tft-tg-list.png) | ![Choose](../assets/screens/tft-choose-tg.png) | ![Linked](../assets/screens/tft-linked.png) |
 
-**Premi** per scegliere, ruota per spostarti, **premi** per collegare. Il punto verde indica il talkgroup collegato.
-**Tieni premuto il pulsante 2** in qualsiasi schermata per scollegare (4000). Vedi [Talkgroup](talkgroups.md).
+Manopola → menu → *Talkgroups*: ruota per spostarti, **premi** per collegare. Il punto verde indica il talkgroup
+collegato. Per scollegarli tutti: menu → *Disconnect TG (4000)*. Vedi [Talkgroup](talkgroups.md).
+
+## Menu della manopola
+
+![Menu](../assets/screens/tft-menu.png){ width="480" }
+
+| Voce | Cosa fa |
+|---|---|
+| Talkgroups | Sceglie un preferito e lo collega |
+| Disconnect TG (4000) | Scollega i talkgroup dinamici |
+| Brightness | pieno, medio, basso (premi di nuovo per cambiare) |
+| Screen off | Spegne la retroilluminazione; ruota o premi la manopola per riaccenderla |
+| Rotate screen | Ruota l'immagine di 180° (viene salvato) |
+| Send CW ID | Il tuo nominativo in Morse sulla frequenza dell'hotspot |
+| Back | Chiude il menu (o tieni premuta la manopola) |
 
 ## Interfaccia web
 

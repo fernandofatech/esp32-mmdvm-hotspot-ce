@@ -32,7 +32,7 @@ python3 tools/console.py status diag
 | `fav [list\|add <tg> [name]\|del <tg>]` | Favourite talkgroups |
 | `power [performance\|balanced\|saver]` | Power profile |
 | `txtest` | 2 s test transmission (your ID to TG 9, TS2) |
-| `screen next\|prev\|push` | Move through the screen pages like the buttons |
+| `screen next\|prev\|push` | Same as the knob: turn right, turn left, push |
 | `screenshot` | The screen as base64 RGB565 (`tools/screenshot.py` makes a PNG) |
 | `demo [0-3]` | Show a sample call on the screen (fictitious stations), for photos |
 | `reboot` | Restart |

@@ -36,7 +36,7 @@
 
 ??? question "I forgot the web password"
     Use the console: everything can be set there, without the web login. As a last resort,
-    press button 1 three times during the boot screen and confirm with three more presses:
+    push the knob three times during the boot screen and confirm with three more presses:
     this **clears all settings** (back to admin / pi-star, no Wi-Fi).
 
 ??? question "Back to the factory firmware"

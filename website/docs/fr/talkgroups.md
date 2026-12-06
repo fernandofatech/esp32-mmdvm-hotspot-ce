@@ -7,7 +7,7 @@ Avec une radio à canal unique, changer de talkgroup voulait dire composer le 40
 
 | Où | Comment |
 |---|---|
-| Écran | Allez sur **TALKGROUPS** (bouton 2 / tournez la molette), **appuyez** pour choisir, tournez pour vous déplacer, **appuyez** de nouveau pour lier |
+| Écran | **Appuyez sur la molette** → *Talkgroups*, tournez jusqu'à celui voulu, **appuyez** pour lier |
 | Page web | *DMR Mode → Talkgroups* : appuyez sur **Link** sur un favori, saisissez un numéro, ou parcourez la liste |
 | Console | `tg 91` |
 
@@ -19,7 +19,7 @@ peuvent voir votre indicatif un instant.
 
 | Où | Comment |
 |---|---|
-| Écran | **Maintenez le bouton 2** sur n'importe quel écran |
+| Écran | **Appuyez sur la molette** → *Disconnect TG (4000)* → **appuyez** |
 | Page web | **Disconnect talkgroups (4000)** |
 | Console | `unlink` |
 

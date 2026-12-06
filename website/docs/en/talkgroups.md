@@ -7,7 +7,7 @@ then keying up on the new one. This edition lets the **hotspot** do it.
 
 | Where | How |
 |---|---|
-| Screen | Go to **TALKGROUPS** (button 2 / turn the knob), **push** to choose, turn to move, **push** again to link |
+| Screen | **Push the knob** → *Talkgroups*, turn to the one you want, **push** to link |
 | Web page | *DMR Mode → Talkgroups*: press **Link** on a favourite, type a number, or browse the list |
 | Console | `tg 91` |
 
@@ -19,7 +19,7 @@ may see your callsign for a moment.
 
 | Where | How |
 |---|---|
-| Screen | **Hold button 2** on any screen |
+| Screen | **Push the knob** → *Disconnect TG (4000)* → **push** |
 | Web page | **Disconnect talkgroups (4000)** |
 | Console | `unlink` |
 

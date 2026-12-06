@@ -16,6 +16,6 @@ the hotspot is idle.
 
 ## More battery
 
-- Screen: turn the brightness down (button 1) and set a *screen timeout* on the web dashboard.
+- Screen: knob menu → *Brightness* (full, medium, low) or *Screen off* (turn or push the knob to wake it), and a *screen timeout* on the web dashboard.
 - Services you do not use (MQTT, DAPNET, Telegram, WireGuard): leave them off.
 - RF power: the lowest value that reaches your radio is plenty for a pocket hotspot.

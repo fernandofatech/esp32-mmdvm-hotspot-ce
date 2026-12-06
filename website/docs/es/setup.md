@@ -61,5 +61,5 @@ edición también puedes hacerlo desde el hotspot: ver [Talkgroups](talkgroups.m
 
 ## La pantalla está al revés
 
-Las cajas comerciales montan la pantalla de ambas maneras. Gírala con `set flip 1` en la consola o
-*Rotate screen 180°* en el panel web. Cambia al instante y se conserva después de reiniciar.
+Las cajas comerciales montan la pantalla de ambas maneras. Gírala desde el menú de la perilla
+(*Rotate screen*), con `set flip 1` en la consola o *Rotate screen 180°* en el panel web. Cambia al instante y se conserva después de reiniciar.

@@ -39,7 +39,7 @@ Qualquer idioma é bem-vindo. Anexar a saída do `diag` (console USB, ou **Run d
 
 ??? question "Como troco os talkgroups sem o rádio?"
     Na tela (página TALKGROUPS), na página web, ou com `tg 91` no console. Para soltar tudo,
-    segure o botão 2. Veja [Talkgroups](talkgroups.md).
+    aperte o knob → *Disconnect TG (4000)*. Veja [Talkgroups](talkgroups.md).
 
 ??? question "Vinculei um talkgroup e ele ficou mudo depois de um tempo"
     Talkgroups dinâmicos expiram depois de um tempo sem você transmitir neles (a rede decide

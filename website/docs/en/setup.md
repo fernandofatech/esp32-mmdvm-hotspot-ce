@@ -61,5 +61,5 @@ edition you can also do that from the hotspot: see [Talkgroups](talkgroups.md).
 
 ## The screen is upside down
 
-Commercial cases mount the display both ways. Turn it with `set flip 1` on the console or
-*Rotate screen 180°* on the web dashboard. It changes at once and stays after a reboot.
+Commercial cases mount the display both ways. Turn it from the knob menu
+(*Rotate screen*), with `set flip 1` on the console or *Rotate screen 180°* on the web dashboard. It changes at once and stays after a reboot.

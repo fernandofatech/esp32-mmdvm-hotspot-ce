@@ -34,7 +34,7 @@
     状況は[元のプロジェクト](https://github.com/javastraat/esp32_mmdvm_hotspot)でご確認ください。
 
 ??? question "無線機を使わずにトークグループを切り替えるには?"
-    画面(TALKGROUPSページ)、Webページ、またはコンソールで `tg 91` を実行してください。すべて解除するには、ボタン2を長押しします。
+    画面(TALKGROUPSページ)、Webページ、またはコンソールで `tg 91` を実行してください。すべて解除するには、ノブを押して「Disconnect TG (4000)」を選びます。
     [Talkgroups](talkgroups.md)をご覧ください。
 
 ??? question "トークグループをリンクしたのに、しばらくすると無音になりました"

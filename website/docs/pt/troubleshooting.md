@@ -36,7 +36,7 @@
 
 ??? question "Esqueci a senha da web"
     Use o console: tudo pode ser configurado por lá, sem o login da web. Como último recurso,
-    aperte o botão 1 três vezes durante a tela de boot e confirme com mais três apertos:
+    aperte o knob três vezes durante a tela de boot e confirme com mais três apertos:
     isso **apaga todas as configurações** (volta para admin / pi-star, sem Wi-Fi).
 
 ??? question "Voltar ao firmware de fábrica"

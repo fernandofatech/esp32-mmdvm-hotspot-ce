@@ -1,7 +1,7 @@
 # Screens
 
-The TFT pocket hotspot has five pages. **Button 2** (or turning the knob) moves to the next one,
-**button 1** changes the brightness. All pictures below were taken from a real device with
+The pocket hotspot has a power switch and one **knob**: **turn** it to move between the five
+pages, **push** it to open the menu, **hold** it to go back. All pictures below were taken from a real device with
 `tools/screenshot.py`, using sample stations (`set privacy 1` and `demo`).
 
 ## During a call
@@ -38,8 +38,22 @@ Connection state and master, the modes that are on, Wi-Fi network, signal and ad
 |---|---|---|
 | ![TG list](../assets/screens/tft-tg-list.png) | ![Choose](../assets/screens/tft-choose-tg.png) | ![Linked](../assets/screens/tft-linked.png) |
 
-**Push** to choose, turn to move, **push** to link. The green dot marks the linked talkgroup.
-**Hold button 2** anywhere to disconnect (4000). See [Talkgroups](talkgroups.md).
+Knob menu → *Talkgroups*: turn to move, **push** to link. The green dot marks the linked
+talkgroup. To drop them all: menu → *Disconnect TG (4000)*. See [Talkgroups](talkgroups.md).
+
+## Knob menu
+
+![Menu](../assets/screens/tft-menu.png){ width="480" }
+
+| Item | What it does |
+|---|---|
+| Talkgroups | Choose a favourite and link it |
+| Disconnect TG (4000) | Drop the dynamic talkgroups |
+| Brightness | full, medium, low (push again to change) |
+| Screen off | Backlight off; turn or push the knob to wake it |
+| Rotate screen | Turn the picture 180° (saved) |
+| Send CW ID | Your callsign in Morse on the hotspot frequency |
+| Back | Close the menu (or hold the knob) |
 
 ## Web interface
 

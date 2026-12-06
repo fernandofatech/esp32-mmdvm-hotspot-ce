@@ -37,7 +37,7 @@ Any language is welcome. Attaching the output of `diag` (USB console, or **Run d
 
 ??? question "How do I change talkgroups without the radio?"
     On the screen (TALKGROUPS page), on the web page, or with `tg 91` on the console. To drop
-    everything, hold button 2. See [Talkgroups](talkgroups.md).
+    everything: push the knob → *Disconnect TG (4000)*. See [Talkgroups](talkgroups.md).
 
 ??? question "I linked a talkgroup and it went quiet after a while"
     Dynamic talkgroups expire after some time without you transmitting on them (the network

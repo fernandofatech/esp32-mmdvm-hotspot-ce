@@ -892,8 +892,7 @@ static void drawRecentCallsPage() {
   flush();
 }
 
-// Page 4: favourite talkgroups. Push = choose mode; then the encoder / button 2 moves, push links,
-// hold leaves. Hold button 2 on any page drops the talkgroups (4000).
+// Page 4: favourite talkgroups. Choose mode (from the knob menu): turn moves, push links, hold leaves.
 static bool tgSelectMode = false;
 static int tgSel = 0;
 static unsigned long tgSelectMs = 0;
@@ -917,7 +916,7 @@ static void drawTalkgroupsPage() {
       printFit(dmrFavorites[i].name, 90, y, 1, sel ? RGB565_WHITE : C_MUTED, 36);
     }
   }
-  centerText(tgSelectMode ? "turn: move   push: link   hold: back" : "push: choose   hold button 2: disconnect",
+  centerText(tgSelectMode ? "turn: move   push: link   hold: back" : "push: menu",
              g->height() - 26, 1, C_DIM);
   drawFooter();
   flush();
@@ -1027,6 +1026,43 @@ static bool drawVoiceActivityScreen(int pulse) {
   return false;
 }
 
+// ---- Knob menu ----------------------------------------------------------------------------------
+// The commercial pocket hotspot has only the power switch and the rotary knob (turn + push), so
+// everything is reachable from here: push opens the menu, turn moves, push confirms, hold goes back.
+enum MenuItem : uint8_t { MI_TALKGROUPS, MI_UNLINK, MI_BRIGHTNESS, MI_SCREEN_OFF, MI_ROTATE, MI_CWID, MI_BACK, MI_COUNT };
+static bool menuMode = false;
+static int menuSel = 0;
+static unsigned long menuMs = 0;
+
+static String menuLabel(int i) {
+  extern bool tftFlip;
+  static const char *const LEVEL[] = {"full", "medium", "low", "off"};
+  switch (i) {
+    case MI_TALKGROUPS: return "Talkgroups";
+    case MI_UNLINK:     return "Disconnect TG (4000)";
+    case MI_BRIGHTNESS: return String("Brightness: ") + LEVEL[min(brightnessStep, 3)];
+    case MI_SCREEN_OFF: return "Screen off";
+    case MI_ROTATE:     return String("Rotate screen: ") + (tftFlip ? "180" : "normal");
+    case MI_CWID:       return "Send CW ID";
+    default:            return "Back";
+  }
+}
+
+static void drawMenuPage() {
+  g->fillScreen(C_BG);
+  drawHeader("MENU", true);
+  const int rowH = 18;
+  for (int i = 0; i < MI_COUNT; i++) {
+    int16_t y = 26 + i * rowH;
+    bool sel = i == menuSel;
+    if (sel) g->fillRoundRect(2, y - 4, g->width() - 4, rowH, 3, C_BAR);
+    printFit(menuLabel(i), 14, y, 1, sel ? RGB565_WHITE : (i == MI_UNLINK ? C_ORANGE : C_MUTED), 48);
+  }
+  centerText("turn: move   push: select   hold: back", g->height() - 22, 1, C_DIM);
+  drawFooter();
+  flush();
+}
+
 // ------------------------------------------ Task -----------------------------------------------
 
 // Pages (button 2 cycles): main (live call / last heard), recent calls, status, system
@@ -1040,6 +1076,7 @@ static bool appliedFlip = false;   // rotation currently set on the panel (setti
 static void drawPage() {
   // display off: no need to draw, unless the web interface asks for a frame (live view keeps working)
   if (BRIGHTNESS_STEPS[brightnessStep] == 0 && !snapshotRequested) return;
+  if (menuMode) { drawMenuPage(); return; }
   switch (page) {
     case 0: {                                             // main: live call, or last heard
       DmrCallInfo call = getDmrCallInfo();
@@ -1174,6 +1211,7 @@ static void tftTask(void *) {
     pinMode(BOARD.tftPowerPin, OUTPUT);
     digitalWrite(BOARD.tftPowerPin, HIGH);
   }
+  delay(150);                                   // let the panel supply settle after a cold start
   button1.pin = BOARD.buttonPin;
   button2.pin = BOARD.button2Pin;
   if (button1.pin >= 0) pinMode(button1.pin, INPUT_PULLUP);
@@ -1252,13 +1290,61 @@ static void tftTask(void *) {
     uint8_t ev;
     while (inputQueue && xQueueReceive(inputQueue, &ev, 0) == pdTRUE) {
       if (wakeScreen()) { lastDraw = 0; continue; }   // asleep: the first input only wakes the screen
-      if (page == PAGE_TALKGROUPS && ev != EV_RIGHT_LONG &&
-          (tgSelectMode || (ev == EV_PUSH && dmrFavoriteCount > 0))) {
-        if (!tgSelectMode) {                            // enter choose mode at the linked TG
-          tgSelectMode = true;
-          tgSel = 0;
-          for (int i = 0; i < dmrFavoriteCount; i++) if (dmrFavorites[i].tg == dmrLinkedTg[2]) tgSel = i;
-        } else if (ev == EV_RIGHT) {
+      if (BRIGHTNESS_STEPS[brightnessStep] == 0 && ev != EV_RIGHT_LONG) {   // screen off: any input turns it on
+        brightnessStep = lastOnStep;
+        setBacklight(BRIGHTNESS_STEPS[brightnessStep]);
+        lastButtonMs = millis(); lastDraw = 0;
+        continue;
+      }
+      if (menuMode) {
+        menuMs = millis();
+        if (ev == EV_RIGHT) menuSel = (menuSel + 1) % MI_COUNT;
+        else if (ev == EV_LEFT) menuSel = (menuSel + MI_COUNT - 1) % MI_COUNT;
+        else if (ev == EV_PUSH_LONG || ev == EV_RIGHT_LONG) menuMode = false;
+        else if (ev == EV_PUSH) {
+          extern bool tftFlip;
+          switch (menuSel) {
+            case MI_TALKGROUPS:
+              menuMode = false; page = PAGE_TALKGROUPS;
+              if (dmrFavoriteCount > 0) {                   // choose mode at the linked TG
+                tgSelectMode = true; tgSelectMs = millis(); tgSel = 0;
+                for (int i = 0; i < dmrFavoriteCount; i++) if (dmrFavorites[i].tg == dmrLinkedTg[2]) tgSel = i;
+              }
+              break;
+            case MI_UNLINK:
+              menuMode = false;
+              dmrUnlinkRequested = true;
+              addLogMessage("[TFT Task] Unlink (4000) from the knob menu");
+              break;
+            case MI_BRIGHTNESS:                           // full -> medium -> low (off has its own item)
+              brightnessStep = (brightnessStep + 1) % ((int)sizeof(BRIGHTNESS_STEPS) - 1);
+              lastOnStep = brightnessStep;
+              setBacklight(BRIGHTNESS_STEPS[brightnessStep]);
+              break;
+            case MI_SCREEN_OFF:
+              menuMode = false;
+              brightnessStep = (int)sizeof(BRIGHTNESS_STEPS) - 1;
+              setBacklight(BRIGHTNESS_STEPS[brightnessStep]);
+              addLogMessage("[TFT Task] Screen off from the menu (turn or push the knob to wake)");
+              break;
+            case MI_ROTATE:
+              tftFlip = !tftFlip;                           // applied by this task, saved for next boot
+              { extern void saveSettings(); saveSettings(); }
+              break;
+            case MI_CWID:
+              menuMode = false;
+              cwidTestRequested = true;
+              addLogMessage("[TFT Task] CW ID from the knob menu");
+              break;
+            default:
+              menuMode = false;
+          }
+        }
+        lastButtonMs = millis(); lastDraw = 0;
+        continue;
+      }
+      if (page == PAGE_TALKGROUPS && tgSelectMode && ev != EV_RIGHT_LONG) {
+        if (ev == EV_RIGHT) {
           tgSel = (tgSel + 1) % dmrFavoriteCount;
         } else if (ev == EV_LEFT) {
           tgSel = (tgSel + dmrFavoriteCount - 1) % dmrFavoriteCount;
@@ -1274,15 +1360,11 @@ static void tftTask(void *) {
         continue;
       }
       switch (ev) {
-        case EV_PUSH:                                  // brightness full → mid → dim → off
-          brightnessStep = (brightnessStep + 1) % (int)sizeof(BRIGHTNESS_STEPS);
-          if (BRIGHTNESS_STEPS[brightnessStep] != 0) lastOnStep = brightnessStep;
-          setBacklight(BRIGHTNESS_STEPS[brightnessStep]);
-          addLogMessage("[TFT Task] Backlight " + String(BRIGHTNESS_STEPS[brightnessStep]));
+        case EV_PUSH:                                  // knob push: menu
+          menuMode = true; menuSel = 0; menuMs = millis();
           break;
-        case EV_PUSH_LONG:                             // CW ID (same as the OLED button)
-          cwidTestRequested = true;
-          addLogMessage("[TFT Task] CW ID triggered by button hold");
+        case EV_PUSH_LONG:                             // hold on a page: back to the main screen
+          page = 0;
           break;
         case EV_RIGHT:                                 // next screen (manual mode for 15 s)
           page = (page + 1) % PAGE_COUNT;
@@ -1303,6 +1385,7 @@ static void tftTask(void *) {
     // MANUAL_HOLD_MS without buttons. Then automatic again: back to the main screen, and calls /
     // pages take over the screen. System messages (updates, reboot) always take over.
     if (tgSelectMode && millis() - tgSelectMs > 10000) { tgSelectMode = false; lastDraw = 0; }
+    if (menuMode && millis() - menuMs > 15000) { menuMode = false; lastDraw = 0; }
     bool manual = lastButtonMs != 0 && millis() - lastButtonMs < MANUAL_HOLD_MS;
     if (wasManual && !manual) {
       page = 0;

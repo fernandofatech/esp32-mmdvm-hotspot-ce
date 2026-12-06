@@ -36,7 +36,7 @@
 
 ??? question "Olvidé la contraseña web"
     Usa la consola: todo se puede configurar allí, sin el inicio de sesión web. Como último recurso,
-    pulsa el botón 1 tres veces durante la pantalla de arranque y confirma con tres pulsaciones más:
+    pulsa la perilla tres veces durante la pantalla de arranque y confirma con tres pulsaciones más:
     esto **borra todos los ajustes** (vuelve a admin / pi-star, sin Wi-Fi).
 
 ??? question "Volver al firmware de fábrica"

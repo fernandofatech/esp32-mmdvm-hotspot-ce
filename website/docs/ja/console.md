@@ -32,7 +32,7 @@ python3 tools/console.py status diag
 | `fav [list\|add <tg> [name]\|del <tg>]` | お気に入りのトークグループ |
 | `power [performance\|balanced\|saver]` | 電源プロファイル |
 | `txtest` | 2 秒間のテスト送信（あなたの ID で TG 9、TS2） |
-| `screen next\|prev\|push` | ボタンと同じように画面ページを移動 |
+| `screen next\|prev\|push` | ノブと同じ操作: 右に回す、左に回す、押す |
 | `screenshot` | 画面を base64 の RGB565 で出力（`tools/screenshot.py` で PNG にできます） |
 | `demo [0-3]` | サンプルのコールを画面に表示（架空の局）。写真撮影用 |
 | `reboot` | 再起動 |

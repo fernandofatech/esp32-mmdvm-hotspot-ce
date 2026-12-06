@@ -7,7 +7,7 @@ poi trasmettere sul nuovo. Questa edizione lo fa fare all'**hotspot**.
 
 | Dove | Come |
 |---|---|
-| Schermo | Vai a **TALKGROUPS** (pulsante 2 / ruota la manopola), **premi** per scegliere, ruota per spostarti, **premi** di nuovo per collegare |
+| Schermo | **Premi la manopola** → *Talkgroups*, ruota fino a quello che vuoi, **premi** per collegare |
 | Pagina web | *DMR Mode → Talkgroups*: premi **Link** su un preferito, digita un numero oppure sfoglia l'elenco |
 | Console | `tg 91` |
 
@@ -19,7 +19,7 @@ possono vedere per un momento il tuo nominativo.
 
 | Dove | Come |
 |---|---|
-| Schermo | **Tieni premuto il pulsante 2** in qualsiasi schermata |
+| Schermo | **Premi la manopola** → *Disconnect TG (4000)* → **premi** |
 | Pagina web | **Disconnect talkgroups (4000)** |
 | Console | `unlink` |
 

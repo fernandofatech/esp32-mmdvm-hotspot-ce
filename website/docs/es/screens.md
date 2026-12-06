@@ -1,7 +1,7 @@
 # Pantallas
 
-El hotspot de bolsillo con TFT tiene cinco páginas. El **botón 2** (o girar la perilla) pasa a la siguiente,
-el **botón 1** cambia el brillo. Todas las imágenes de abajo se tomaron de un dispositivo real con
+El hotspot de bolsillo tiene un interruptor de encendido y una **perilla**: **gírala** para moverte entre las cinco
+páginas, **púlsala** para abrir el menú, **mantenla pulsada** para volver. Todas las imágenes de abajo se tomaron de un dispositivo real con
 `tools/screenshot.py`, usando estaciones de ejemplo (`set privacy 1` y `demo`).
 
 ## Durante una llamada
@@ -38,8 +38,22 @@ Estado de la conexión y master, los modos activos, red Wi-Fi, señal y direcci�
 |---|---|---|
 | ![TG list](../assets/screens/tft-tg-list.png) | ![Choose](../assets/screens/tft-choose-tg.png) | ![Linked](../assets/screens/tft-linked.png) |
 
-**Pulsa** para elegir, gira para moverte, **pulsa** para enlazar. El punto verde marca el talkgroup enlazado.
-**Mantén pulsado el botón 2** en cualquier lugar para desconectar (4000). Ver [Talkgroups](talkgroups.md).
+Perilla → menú → *Talkgroups*: gira para moverte, **pulsa** para enlazar. El punto verde marca el talkgroup
+enlazado. Para soltarlos todos: menú → *Disconnect TG (4000)*. Ver [Talkgroups](talkgroups.md).
+
+## Menú de la perilla
+
+![Menu](../assets/screens/tft-menu.png){ width="480" }
+
+| Elemento | Qué hace |
+|---|---|
+| Talkgroups | Elige un favorito y lo enlaza |
+| Disconnect TG (4000) | Suelta los talkgroups dinámicos |
+| Brightness | completo, medio, bajo (pulsa de nuevo para cambiar) |
+| Screen off | Apaga la retroiluminación; gira o pulsa la perilla para despertarla |
+| Rotate screen | Gira la imagen 180° (se guarda) |
+| Send CW ID | Tu indicativo en Morse en la frecuencia del hotspot |
+| Back | Cierra el menú (o mantén pulsada la perilla) |
 
 ## Interfaz web
 

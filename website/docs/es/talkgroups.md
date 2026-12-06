@@ -7,7 +7,7 @@ luego transmitir en el nuevo. Esta edición permite que lo haga el **hotspot**.
 
 | Dónde | Cómo |
 |---|---|
-| Pantalla | Ve a **TALKGROUPS** (botón 2 / girar la perilla), **pulsa** para elegir, gira para moverte, **pulsa** de nuevo para enlazar |
+| Pantalla | **Pulsa la perilla** → *Talkgroups*, gira hasta el que quieras, **pulsa** para enlazar |
 | Página web | *DMR Mode → Talkgroups*: pulsa **Link** en un favorito, escribe un número o explora la lista |
 | Consola | `tg 91` |
 
@@ -19,7 +19,7 @@ pueden ver tu indicativo por un momento.
 
 | Dónde | Cómo |
 |---|---|
-| Pantalla | **Mantén pulsado el botón 2** en cualquier pantalla |
+| Pantalla | **Pulsa la perilla** → *Disconnect TG (4000)* → **pulsa** |
 | Página web | **Disconnect talkgroups (4000)** |
 | Consola | `unlink` |
 

@@ -1026,6 +1026,14 @@ void saveSettings()
  */
 void setup()
 {
+  // Display power first. On the commercial TFT hotspot GPIO 15 powers the display AND may also be the
+  // modem wakeup serial (TX idles high). Until that serial starts the pin floated, so after a cold
+  // start the panel was initialised without power and stayed dark. Drive it high from the very first
+  // moment; the wakeup serial takes the pin over later and keeps it high when idle.
+  if (BOARD.tftPowerPin >= 0) {
+    pinMode(BOARD.tftPowerPin, OUTPUT);
+    digitalWrite(BOARD.tftPowerPin, HIGH);
+  }
   Serial.begin(115200);
   initConsole();                         // before the first log line: TX buffer and non-blocking writes
   delay(1000);

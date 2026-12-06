@@ -36,7 +36,7 @@
 
 ??? question "J'ai oublié le mot de passe web"
     Utilisez la console : tout peut y être réglé, sans la connexion web. En dernier recours,
-    appuyez trois fois sur le bouton 1 pendant l'écran de démarrage et confirmez par trois nouvelles pressions :
+    appuyez trois fois sur la molette pendant l'écran de démarrage et confirmez par trois nouvelles pressions :
     cela **efface tous les réglages** (retour à admin / pi-star, sans Wi-Fi).
 
 ??? question "Retour au firmware d'origine"

@@ -1,7 +1,7 @@
 # Écrans
 
-Le hotspot de poche TFT a cinq pages. Le **bouton 2** (ou un tour de molette) passe à la suivante,
-le **bouton 1** change la luminosité. Toutes les images ci-dessous proviennent d'un vrai appareil avec
+Le hotspot de poche a un interrupteur d'alimentation et une **molette** : **tournez-la** pour passer d'une des cinq
+pages à l'autre, **appuyez** pour ouvrir le menu, **maintenez** pour revenir en arrière. Toutes les images ci-dessous proviennent d'un vrai appareil avec
 `tools/screenshot.py`, avec des stations d'exemple (`set privacy 1` et `demo`).
 
 ## Pendant un appel
@@ -38,8 +38,22 @@ La dernière station entendue reste à l'écran avec l'heure à laquelle elle a 
 |---|---|---|
 | ![TG list](../assets/screens/tft-tg-list.png) | ![Choose](../assets/screens/tft-choose-tg.png) | ![Linked](../assets/screens/tft-linked.png) |
 
-**Appuyez** pour choisir, tournez pour vous déplacer, **appuyez** pour lier. Le point vert marque le talkgroup lié.
-**Maintenez le bouton 2** n'importe où pour déconnecter (4000). Voir [Talkgroups](talkgroups.md).
+Molette → menu → *Talkgroups* : tournez pour vous déplacer, **appuyez** pour lier. Le point vert marque le talkgroup
+lié. Pour tout délier : menu → *Disconnect TG (4000)*. Voir [Talkgroups](talkgroups.md).
+
+## Menu de la molette
+
+![Menu](../assets/screens/tft-menu.png){ width="480" }
+
+| Élément | Ce qu'il fait |
+|---|---|
+| Talkgroups | Choisit un favori et le lie |
+| Disconnect TG (4000) | Libère les talkgroups dynamiques |
+| Brightness | fort, moyen, faible (appuyez encore pour changer) |
+| Screen off | Éteint le rétroéclairage ; tournez ou appuyez sur la molette pour le rallumer |
+| Rotate screen | Retourne l'image de 180° (enregistré) |
+| Send CW ID | Votre indicatif en morse sur la fréquence du hotspot |
+| Back | Ferme le menu (ou maintenez la molette) |
 
 ## Interface web
 
