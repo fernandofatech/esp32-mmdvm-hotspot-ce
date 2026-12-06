@@ -22,6 +22,32 @@
 
 extern String mqttNtpTaskTopic;
 
+// Time settings from the web page / NVS (esp32_mmdvm_hotspot.ino). The task used to call configTime()
+// with the compile-time defaults only, so a saved offset, NTP server or sync interval never took effect
+// (a hotspot in UTC-3 kept showing UTC+1).
+extern String ntpServer;
+extern int32_t ntpGmtOffsetSec;
+extern int32_t ntpDaylightOffsetSec;
+extern uint32_t ntpSyncIntervalMs;
+
+// Last values handed to configTime(), so changes saved on the web page are applied without a reboot
+static String ntpAppliedServer;
+static int32_t ntpAppliedGmt = 0, ntpAppliedDst = 0;
+
+static void ntpApplyConfig()
+{
+  ntpAppliedServer = ntpServer.length() ? ntpServer : String(NTP_SERVER);
+  ntpAppliedGmt = ntpGmtOffsetSec;
+  ntpAppliedDst = ntpDaylightOffsetSec;
+  configTime(ntpAppliedGmt, ntpAppliedDst, ntpAppliedServer.c_str());
+}
+
+static bool ntpConfigChanged()
+{
+  String srv = ntpServer.length() ? ntpServer : String(NTP_SERVER);
+  return srv != ntpAppliedServer || ntpGmtOffsetSec != ntpAppliedGmt || ntpDaylightOffsetSec != ntpAppliedDst;
+}
+
 // NTP status variables
 volatile bool ntpSynced = false;
 time_t lastSyncTime = 0;
@@ -70,7 +96,7 @@ void ntpTask(void *parameter)
   publishMqtt(mqttNtpTaskTopic.c_str(), "{\"event\":\"network_ready\"}");
 
   // Configure NTP with timezone and DST
-  configTime(NTP_GMT_OFFSET_SEC, NTP_DAYLIGHT_OFFSET_SEC, NTP_SERVER);
+  ntpApplyConfig();
 
   // Wait for first time sync — keep retrying every 5s until success (no hard limit)
   struct tm timeinfo;
@@ -79,7 +105,7 @@ void ntpTask(void *parameter)
     addLogMessage("[NTP Task] Waiting for time sync...");
     vTaskDelay(5000 / portTICK_PERIOD_MS);
     // Re-call configTime if network changed (handles late DHCP / reconnect)
-    configTime(NTP_GMT_OFFSET_SEC, NTP_DAYLIGHT_OFFSET_SEC, NTP_SERVER);
+    ntpApplyConfig();
   }
 
   ntpSynced = true;
@@ -90,7 +116,19 @@ void ntpTask(void *parameter)
   // Periodic re-sync loop (hourly)
   while (true)
   {
-    vTaskDelay(NTP_SYNC_INTERVAL_MS / portTICK_PERIOD_MS);
+    // Wait for the configured interval, checking every second for new time settings from the web page
+    uint32_t waitedMs = 0;
+    uint32_t intervalMs = ntpSyncIntervalMs >= 60000 ? ntpSyncIntervalMs : NTP_SYNC_INTERVAL_MS;
+    while (waitedMs < intervalMs && !ntpConfigChanged())
+    {
+      vTaskDelay(1000 / portTICK_PERIOD_MS);
+      waitedMs += 1000;
+    }
+    if (ntpConfigChanged())
+    {
+      ntpApplyConfig();
+      addLogMessage("[NTP Task] Time settings applied: " + ntpAppliedServer + ", offset " + String(ntpAppliedGmt) + " s, DST " + String(ntpAppliedDst) + " s");
+    }
 
     if (WiFi.status() == WL_CONNECTED || ethConnected)
     {
