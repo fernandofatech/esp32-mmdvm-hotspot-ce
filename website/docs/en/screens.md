@@ -1,7 +1,8 @@
 # Screens
 
 The pocket hotspot has a power switch and one **knob**: **turn** it to move between the five
-pages, **push** it to open the menu, **hold** it to go back. All pictures below were taken from a real device with
+pages, **push** it to open the menu, **hold** it to go back. The dots at the bottom show which of the
+five pages is on screen. All pictures below were taken from a real device with
 `tools/screenshot.py`, using sample stations (`set privacy 1` and `demo`).
 
 ## During a call
@@ -48,12 +49,25 @@ talkgroup. To drop them all: menu → *Disconnect TG (4000)*. See [Talkgroups](t
 | Item | What it does |
 |---|---|
 | Talkgroups | Choose a favourite and link it |
-| Disconnect TG (4000) | Drop the dynamic talkgroups |
-| Brightness | full, medium, low (push again to change) |
+| Disconnect TG (4000) | Drop the dynamic talkgroups (shows the linked one, e.g. *Disconnect TG 724*) |
+| Web page (QR code) | Shows a QR code: point the phone camera at it to open the dashboard |
+| Brightness | high, medium, low (push again to change) |
 | Screen off | Backlight off; turn or push the knob to wake it |
+| Screen timeout | never, 1, 5, 15 or 30 minutes without use (saved) |
 | Rotate screen | Turn the picture 180° (saved) |
 | Send CW ID | Your callsign in Morse on the hotspot frequency |
+| Restart hotspot | Push twice to confirm |
 | Back | Close the menu (or hold the knob) |
+
+The menu scrolls; the bar on the right shows where you are. It opens on the item you used last and
+closes by itself after 15 seconds without use.
+
+## Web page QR code
+
+![QR code](../assets/screens/tft-qr.png){ width="480" }
+
+No IP address to type: open the menu, choose *Web page (QR code)* and point the phone camera at the
+screen. When the hotspot is in its own access point (first setup), join its Wi-Fi first.
 
 ## Web interface
 

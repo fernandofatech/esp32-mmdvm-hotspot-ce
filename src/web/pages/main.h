@@ -255,9 +255,10 @@ String getMainPageHTML(int requestCount, float cpuUsage, uint32_t heapSize)
   // Remote control: same as the rotary encoder (turn left / push / turn right)
   html += "<div style='display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;'>";
   html += "<span style='font-size:0.85em;color:var(--text-secondary);'>Control</span>";
-  html += "<button onclick='tftInput(\"left\")' title='Turn left: previous screen' style='padding:3px 12px;border-radius:6px;border:1px solid #555;cursor:pointer;'>&#9664;</button>";
-  html += "<button onclick='tftInput(\"push\")' title='Push: brightness' style='padding:3px 12px;border-radius:6px;border:1px solid #555;cursor:pointer;'>&#9679;</button>";
-  html += "<button onclick='tftInput(\"right\")' title='Turn right: next screen' style='padding:3px 12px;border-radius:6px;border:1px solid #555;cursor:pointer;'>&#9654;</button>";
+  html += "<button onclick='tftInput(\"left\")' title='Turn left: previous screen / move up' style='padding:3px 12px;border-radius:6px;border:1px solid #555;cursor:pointer;'>&#9664;</button>";
+  html += "<button onclick='tftInput(\"push\")' title='Push: menu / select' style='padding:3px 12px;border-radius:6px;border:1px solid #555;cursor:pointer;'>&#9679;</button>";
+  html += "<button onclick='tftInput(\"right\")' title='Turn right: next screen / move down' style='padding:3px 12px;border-radius:6px;border:1px solid #555;cursor:pointer;'>&#9654;</button>";
+  html += "<button onclick='tftInput(\"hold\")' title='Hold: back' style='padding:3px 10px;border-radius:6px;border:1px solid #555;cursor:pointer;'>&#8617;</button>";
   html += "</div>";
   html += "</div>";
 

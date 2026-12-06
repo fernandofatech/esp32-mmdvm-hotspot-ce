@@ -24,6 +24,15 @@ Any language is welcome. Attaching the output of `diag` (USB console, or **Run d
     No. It is a community edition built on the work of PD2EMC & PD8JO, who are not responsible for
     it. Problems with this edition go to our issues, not to them.
 
+??? question "How do I open the dashboard without knowing the IP address?"
+    Push the knob → *Web page (QR code)* and point the phone camera at the screen. The address is
+    also on the Status page (turn the knob) and at `http://<hostname>.local/`.
+
+??? question "The screen is dark after switching on"
+    Turn or push the knob: the screen may be off (menu → *Screen off*) or asleep (*Screen timeout*).
+    Versions before the knob update could also stay dark after a cold start until the next power
+    cycle: update the firmware.
+
 ??? question "Will it work with my radio?"
     Any DMR (Tier II) radio. Program a simplex channel with the hotspot's frequency, the same
     color code and **time slot 2**.

@@ -398,7 +398,7 @@ void webServerTask(void *parameter) {
   // Test input without an encoder: same events as encoder / buttons (left, right, push)
   server.on("/api/tft-input", HTTP_POST, []() {
     String key = server.arg("key");
-    if (key != "left" && key != "right" && key != "push") { server.send(400, "text/plain", "key must be left|right|push"); return; }
+    if (key != "left" && key != "right" && key != "push" && key != "hold") { server.send(400, "text/plain", "key must be left|right|push|hold"); return; }
     tftInputEvent(key.c_str());
     server.send(200, "text/plain", "OK");
   });

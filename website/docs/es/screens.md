@@ -1,7 +1,7 @@
 # Pantallas
 
 El hotspot de bolsillo tiene un interruptor de encendido y una **perilla**: **gírala** para moverte entre las cinco
-páginas, **púlsala** para abrir el menú, **mantenla pulsada** para volver. Todas las imágenes de abajo se tomaron de un dispositivo real con
+páginas, **púlsala** para abrir el menú, **mantenla pulsada** para volver. Los puntos de la parte inferior indican cuál de las cinco páginas se muestra. Todas las imágenes de abajo se tomaron de un dispositivo real con
 `tools/screenshot.py`, usando estaciones de ejemplo (`set privacy 1` y `demo`).
 
 ## Durante una llamada
@@ -48,12 +48,25 @@ enlazado. Para soltarlos todos: menú → *Disconnect TG (4000)*. Ver [Talkgroup
 | Elemento | Qué hace |
 |---|---|
 | Talkgroups | Elige un favorito y lo enlaza |
-| Disconnect TG (4000) | Suelta los talkgroups dinámicos |
-| Brightness | completo, medio, bajo (pulsa de nuevo para cambiar) |
+| Disconnect TG (4000) | Suelta los talkgroups dinámicos (muestra el enlazado, p. ej. *Disconnect TG 724*) |
+| Web page (QR code) | Muestra un código QR: apunta la cámara del teléfono para abrir el panel web |
+| Brightness | alto, medio, bajo (pulsa de nuevo para cambiar) |
 | Screen off | Apaga la retroiluminación; gira o pulsa la perilla para despertarla |
+| Screen timeout | nunca, 1, 5, 15 o 30 minutos sin uso (se guarda) |
 | Rotate screen | Gira la imagen 180° (se guarda) |
 | Send CW ID | Tu indicativo en Morse en la frecuencia del hotspot |
+| Restart hotspot | Pulsa dos veces para confirmar |
 | Back | Cierra el menú (o mantén pulsada la perilla) |
+
+El menú se desplaza; la barra de la derecha muestra dónde estás. Se abre en el último elemento que usaste y
+se cierra solo tras 15 segundos sin uso.
+
+## Código QR de la página web
+
+![QR code](../assets/screens/tft-qr.png){ width="480" }
+
+Sin teclear ninguna dirección IP: abre el menú, elige *Web page (QR code)* y apunta la cámara del teléfono a la
+pantalla. Si el hotspot está en su propio punto de acceso (primera configuración), conéctate antes a su Wi-Fi.
 
 ## Interfaz web
 

@@ -16,6 +16,6 @@ hotspot está inactivo.
 
 ## Más batería
 
-- Pantalla: menú de la perilla → *Brightness* (completo, medio, bajo) o *Screen off* (gira o pulsa la perilla para despertarla), y un *screen timeout* en el panel web.
+- Pantalla: menú de la perilla → *Brightness* (alto, medio, bajo), *Screen off* (gira o pulsa la perilla para despertarla) o *Screen timeout* (también en el panel web).
 - Servicios que no uses (MQTT, DAPNET, Telegram, WireGuard): déjalos apagados.
 - Potencia RF: el valor más bajo que llegue a tu radio es más que suficiente para un hotspot de bolsillo.

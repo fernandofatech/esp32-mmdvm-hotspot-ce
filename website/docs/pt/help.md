@@ -24,6 +24,15 @@ Qualquer idioma é bem-vindo. Anexar a saída do `diag` (console USB, ou **Run d
     Não. É uma edição da comunidade construída sobre o trabalho de PD2EMC e PD8JO, que não são
     responsáveis por ela. Problemas desta edição vão para os nossos issues, não para eles.
 
+??? question "Como abro o painel web sem saber o endereço IP?"
+    Aperte o knob → *Web page (QR code)* e aponte a câmera do celular para a tela. O endereço também
+    está na página Status (gire o knob) e em `http://<hostname>.local/`.
+
+??? question "A tela está escura depois de ligar"
+    Gire ou aperte o knob: a tela pode estar apagada (menu → *Screen off*) ou em repouso (*Screen timeout*).
+    As versões anteriores à atualização do knob também podiam ficar escuras depois de uma partida a frio
+    até o próximo ciclo de energia: atualize o firmware.
+
 ??? question "Vai funcionar com o meu rádio?"
     Com qualquer rádio DMR (Tier II). Programe um canal simplex com a frequência do hotspot, o
     mesmo color code e o **time slot 2**.

@@ -108,6 +108,7 @@ static const uint16_t C_DIM    = RGB565(80, 95, 105);
 // Backlight brightness steps (same idea as the OLED contrast steps: full, mid, dim, off)
 static const uint8_t BRIGHTNESS_STEPS[] = {255, 102, 26, 0};
 static int brightnessStep = 0;
+static int footerDots = -1;          // page indicator: index of the page on screen, -1 = none
 static volatile int requestedStep = -1;   // from the web interface, applied by the TFT task
 static int lastOnStep = 0;                // brightness to return to when switched on again
 
@@ -502,6 +503,13 @@ static void drawHeader(const String &title, bool withBadge = false) {
 }
 
 static void drawFooter() {
+  if (footerDots >= 0) {                // five pages: where am I, for knob navigation
+    const int n = 5, gap = 10;
+    int x0 = g->width() / 2 - (n - 1) * gap / 2;
+    for (int i = 0; i < n; i++)
+      if (i == footerDots) g->fillCircle(x0 + i * gap, g->height() - 7, 3, C_GREEN);
+      else g->fillCircle(x0 + i * gap, g->height() - 7, 2, RGB565(60, 80, 90));
+  }
   g->setTextSize(1);
   g->setTextColor(C_DIM);
   g->setCursor(6, g->height() - 11);
@@ -826,7 +834,15 @@ static void drawCallView(const CallView &v, int pulse) {
   extern String dmrServer;
   String foot = dmrNetworkName(dmrNetStats.server.length() ? dmrNetStats.server : dmrServer);
   if (dmrLinkedTg[2]) foot += "  -  TG " + String(dmrLinkedTg[2]) + " linked";
-  printFit(foot, 6, g->height() - 11, 1, C_DIM, 50);
+  printFit(foot, 6, g->height() - 11, 1, C_DIM, footerDots >= 0 ? 40 : 50);
+  if (footerDots >= 0) {                        // page indicator, right side (the left is the network)
+    for (int i = 0; i < 5; i++) {
+      int x = g->width() - 50 + i * 10;
+      if (i == footerDots) g->fillCircle(x, g->height() - 7, 3, C_GREEN);
+      else g->fillCircle(x, g->height() - 7, 2, RGB565(60, 80, 90));
+    }
+  }
+  footerDots = -1;
   flush();
 }
 
@@ -1029,21 +1045,31 @@ static bool drawVoiceActivityScreen(int pulse) {
 // ---- Knob menu ----------------------------------------------------------------------------------
 // The commercial pocket hotspot has only the power switch and the rotary knob (turn + push), so
 // everything is reachable from here: push opens the menu, turn moves, push confirms, hold goes back.
-enum MenuItem : uint8_t { MI_TALKGROUPS, MI_UNLINK, MI_BRIGHTNESS, MI_SCREEN_OFF, MI_ROTATE, MI_CWID, MI_BACK, MI_COUNT };
+enum MenuItem : uint8_t { MI_TALKGROUPS, MI_UNLINK, MI_QR, MI_BRIGHTNESS, MI_SCREEN_OFF, MI_TIMEOUT,
+                         MI_ROTATE, MI_CWID, MI_RESTART, MI_BACK, MI_COUNT };
 static bool menuMode = false;
 static int menuSel = 0;
 static unsigned long menuMs = 0;
+static bool restartArmed = false;     // restart needs a second push
+static bool qrMode = false;           // "Web page" QR screen
+extern uint8_t tftScreenTimeoutMin;
+static const uint8_t TIMEOUT_STEPS[] = {0, 1, 5, 15, 30};
 
 static String menuLabel(int i) {
   extern bool tftFlip;
-  static const char *const LEVEL[] = {"full", "medium", "low", "off"};
+  static const char *const LEVEL[] = {"high", "medium", "low", "off"};
   switch (i) {
     case MI_TALKGROUPS: return "Talkgroups";
-    case MI_UNLINK:     return "Disconnect TG (4000)";
+    case MI_UNLINK:     return dmrLinkedTg[2] ? "Disconnect TG " + String(dmrLinkedTg[2]) + " (4000)"
+                                              : String("Disconnect TG (4000)");
+    case MI_QR:         return "Web page (QR code)";
     case MI_BRIGHTNESS: return String("Brightness: ") + LEVEL[min(brightnessStep, 3)];
     case MI_SCREEN_OFF: return "Screen off";
+    case MI_TIMEOUT:    return tftScreenTimeoutMin ? "Screen timeout: " + String(tftScreenTimeoutMin) + " min"
+                                                   : String("Screen timeout: never");
     case MI_ROTATE:     return String("Rotate screen: ") + (tftFlip ? "180" : "normal");
     case MI_CWID:       return "Send CW ID";
+    case MI_RESTART:    return restartArmed ? "Push again to restart" : "Restart hotspot";
     default:            return "Back";
   }
 }
@@ -1051,14 +1077,71 @@ static String menuLabel(int i) {
 static void drawMenuPage() {
   g->fillScreen(C_BG);
   drawHeader("MENU", true);
-  const int rowH = 18;
-  for (int i = 0; i < MI_COUNT; i++) {
-    int16_t y = 26 + i * rowH;
+  const int rowH = 19, rows = 6;
+  int first = menuSel - rows / 2;
+  first = max(0, min(first, (int)MI_COUNT - rows));
+  for (int i = first; i < first + rows; i++) {
+    int16_t y = 28 + (i - first) * rowH;
     bool sel = i == menuSel;
-    if (sel) g->fillRoundRect(2, y - 4, g->width() - 4, rowH, 3, C_BAR);
-    printFit(menuLabel(i), 14, y, 1, sel ? RGB565_WHITE : (i == MI_UNLINK ? C_ORANGE : C_MUTED), 48);
+    if (sel) g->fillRoundRect(2, y - 5, g->width() - 12, rowH, 3, C_BAR);
+    uint16_t c = sel ? RGB565_WHITE : (i == MI_UNLINK || i == MI_RESTART ? C_ORANGE : C_MUTED);
+    if (i == MI_RESTART && restartArmed) c = RGB565_RED;
+    printFit(menuLabel(i), 12, y, 1, c, 48);
   }
-  centerText("turn: move   push: select   hold: back", g->height() - 22, 1, C_DIM);
+  // scrollbar
+  int barH = (g->height() - 60) * rows / MI_COUNT;
+  int barY = 24 + (g->height() - 60 - barH) * first / (MI_COUNT - rows);
+  g->fillRoundRect(g->width() - 6, 24, 3, g->height() - 60, 1, RGB565(30, 50, 60));
+  g->fillRoundRect(g->width() - 6, barY, 3, barH, 1, C_GREEN);
+  centerText("turn: move   push: select   hold: back", g->height() - 24, 1, C_DIM);
+  drawFooter();
+  flush();
+}
+
+// ---- Web page QR code: point the phone camera at the screen, no IP to type ----------------
+#include <qrcode.h>
+static uint8_t qrBits[57 * 57 / 8 + 1];
+static int qrSize = 0;
+static void qrCapture(esp_qrcode_handle_t q) {
+  qrSize = esp_qrcode_get_size(q);
+  memset(qrBits, 0, sizeof(qrBits));
+  for (int y = 0; y < qrSize; y++)
+    for (int x = 0; x < qrSize; x++)
+      if (esp_qrcode_get_module(q, x, y)) { int k = y * qrSize + x; qrBits[k >> 3] |= 1 << (k & 7); }
+}
+
+static void drawQrPage() {
+  extern String mdnsHostname;
+  bool ap = !(WiFi.getMode() & WIFI_MODE_STA) || WiFi.status() != WL_CONNECTED;
+  String ip = tftPrivacy ? String("192.168.1.50") : (ap ? WiFi.softAPIP() : WiFi.localIP()).toString();
+  String url = "http://" + ip + "/";
+  esp_qrcode_config_t cfg = ESP_QRCODE_CONFIG_DEFAULT();
+  cfg.display_func = qrCapture;
+  cfg.max_qrcode_version = 10;
+  qrSize = 0;
+  esp_qrcode_generate(&cfg, url.c_str());
+  g->fillScreen(C_BG);
+  drawHeader("WEB PAGE", false);
+  if (qrSize > 0) {
+    int scale = min(4, 130 / (qrSize + 4));
+    int side = (qrSize + 4) * scale, x0 = 8, y0 = 26;
+    g->fillRect(x0, y0, side, side, RGB565_WHITE);
+    for (int y = 0; y < qrSize; y++)
+      for (int x = 0; x < qrSize; x++) {
+        int k = y * qrSize + x;
+        if (qrBits[k >> 3] & (1 << (k & 7))) g->fillRect(x0 + (x + 2) * scale, y0 + (y + 2) * scale, scale, scale, RGB565_BLACK);
+      }
+    int tx = x0 + side + 12;
+    g->setTextSize(1); g->setTextColor(C_MUTED);
+    g->setCursor(tx, 36); g->print("Scan with the phone");
+    g->setCursor(tx, 48); g->print("camera to open the");
+    g->setCursor(tx, 60); g->print("dashboard:");
+    g->setTextColor(C_GREEN); g->setCursor(tx, 80); g->print(ip);
+    g->setTextColor(C_DIM); g->setCursor(tx, 96);
+    g->print(tftPrivacy ? String("hotspot.local") : mdnsHostname + ".local");
+    if (ap) { g->setTextColor(C_ORANGE); g->setCursor(tx, 112); g->print("Join its Wi-Fi first"); }
+  }
+  centerText("push: close", g->height() - 24, 1, C_DIM);
   drawFooter();
   flush();
 }
@@ -1076,7 +1159,10 @@ static bool appliedFlip = false;   // rotation currently set on the panel (setti
 static void drawPage() {
   // display off: no need to draw, unless the web interface asks for a frame (live view keeps working)
   if (BRIGHTNESS_STEPS[brightnessStep] == 0 && !snapshotRequested) return;
+  footerDots = -1;
+  if (qrMode) { drawQrPage(); return; }
   if (menuMode) { drawMenuPage(); return; }
+  footerDots = page;
   switch (page) {
     case 0: {                                             // main: live call, or last heard
       DmrCallInfo call = getDmrCallInfo();
@@ -1152,7 +1238,8 @@ enum InputEvent : uint8_t { EV_LEFT = 1, EV_RIGHT, EV_PUSH, EV_PUSH_LONG, EV_RIG
 static QueueHandle_t inputQueue = nullptr;
 
 void tftInputEvent(const char *key) {                  // web interface: "left", "right", "push"
-  uint8_t ev = !strcmp(key, "left") ? EV_LEFT : !strcmp(key, "right") ? EV_RIGHT : !strcmp(key, "push") ? EV_PUSH : 0;
+  uint8_t ev = !strcmp(key, "left") ? EV_LEFT : !strcmp(key, "right") ? EV_RIGHT : !strcmp(key, "push") ? EV_PUSH
+             : !strcmp(key, "hold") ? EV_PUSH_LONG : 0;
   if (ev && inputQueue) xQueueSend(inputQueue, &ev, 0);
 }
 
@@ -1296,10 +1383,16 @@ static void tftTask(void *) {
         lastButtonMs = millis(); lastDraw = 0;
         continue;
       }
+      if (qrMode) {                                     // any input closes the QR screen
+        qrMode = false; menuMode = true; menuMs = millis();
+        lastButtonMs = millis(); lastDraw = 0;
+        continue;
+      }
       if (menuMode) {
         menuMs = millis();
-        if (ev == EV_RIGHT) menuSel = (menuSel + 1) % MI_COUNT;
-        else if (ev == EV_LEFT) menuSel = (menuSel + MI_COUNT - 1) % MI_COUNT;
+        if (ev != EV_PUSH) restartArmed = false;
+        if (ev == EV_RIGHT) menuSel = min(menuSel + 1, (int)MI_COUNT - 1);
+        else if (ev == EV_LEFT) menuSel = max(menuSel - 1, 0);
         else if (ev == EV_PUSH_LONG || ev == EV_RIGHT_LONG) menuMode = false;
         else if (ev == EV_PUSH) {
           extern bool tftFlip;
@@ -1315,6 +1408,25 @@ static void tftTask(void *) {
               menuMode = false;
               dmrUnlinkRequested = true;
               addLogMessage("[TFT Task] Unlink (4000) from the knob menu");
+              break;
+            case MI_QR:
+              qrMode = true; menuMode = false;
+              break;
+            case MI_TIMEOUT: {
+              int k = 0;
+              for (int i = 0; i < (int)sizeof(TIMEOUT_STEPS); i++) if (TIMEOUT_STEPS[i] == tftScreenTimeoutMin) k = i;
+              tftScreenTimeoutMin = TIMEOUT_STEPS[(k + 1) % sizeof(TIMEOUT_STEPS)];
+              { extern void saveSettings(); saveSettings(); }
+              break;
+            }
+            case MI_RESTART:
+              if (!restartArmed) { restartArmed = true; break; }
+              restartArmed = false; menuMode = false;
+              addLogMessage("[TFT Task] Restart from the knob menu");
+              rebootPending = true;
+              drawSystemMessageScreen(); flush();
+              delay(1200);
+              ESP.restart();
               break;
             case MI_BRIGHTNESS:                           // full -> medium -> low (off has its own item)
               brightnessStep = (brightnessStep + 1) % ((int)sizeof(BRIGHTNESS_STEPS) - 1);
@@ -1360,8 +1472,8 @@ static void tftTask(void *) {
         continue;
       }
       switch (ev) {
-        case EV_PUSH:                                  // knob push: menu
-          menuMode = true; menuSel = 0; menuMs = millis();
+        case EV_PUSH:                                  // knob push: menu (opens where it was left)
+          menuMode = true; restartArmed = false; menuMs = millis();
           break;
         case EV_PUSH_LONG:                             // hold on a page: back to the main screen
           page = 0;
@@ -1385,7 +1497,9 @@ static void tftTask(void *) {
     // MANUAL_HOLD_MS without buttons. Then automatic again: back to the main screen, and calls /
     // pages take over the screen. System messages (updates, reboot) always take over.
     if (tgSelectMode && millis() - tgSelectMs > 10000) { tgSelectMode = false; lastDraw = 0; }
-    if (menuMode && millis() - menuMs > 15000) { menuMode = false; lastDraw = 0; }
+    if ((menuMode || qrMode) && millis() - menuMs > (qrMode ? 60000UL : 15000UL)) {
+      menuMode = qrMode = false; restartArmed = false; menuSel = 0; lastDraw = 0;
+    }
     bool manual = lastButtonMs != 0 && millis() - lastButtonMs < MANUAL_HOLD_MS;
     if (wasManual && !manual) {
       page = 0;

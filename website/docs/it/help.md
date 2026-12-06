@@ -24,6 +24,15 @@ Qualsiasi lingua è benvenuta. Allegare l'output di `diag` (console USB, oppure 
     No. È un'edizione della community costruita sul lavoro di PD2EMC e PD8JO, che non ne sono
     responsabili. I problemi di questa edizione vanno ai nostri issue, non a loro.
 
+??? question "Come apro la dashboard senza conoscere l'indirizzo IP?"
+    Premi la manopola → *Web page (QR code)* e inquadra lo schermo con la fotocamera del telefono.
+    L'indirizzo è anche nella pagina Status (ruota la manopola) e su `http://<hostname>.local/`.
+
+??? question "Lo schermo è buio dopo l'accensione"
+    Ruota o premi la manopola: lo schermo potrebbe essere spento (menu → *Screen off*) o in standby (*Screen timeout*).
+    Le versioni precedenti all'aggiornamento della manopola potevano restare buie dopo un avvio a freddo
+    fino al ciclo di alimentazione successivo: aggiorna il firmware.
+
 ??? question "Funzionerà con la mia radio?"
     Con qualsiasi radio DMR (Tier II). Programma un canale simplex con la frequenza dell'hotspot,
     lo stesso color code e il **time slot 2**.

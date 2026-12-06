@@ -32,7 +32,7 @@ python3 tools/console.py status diag
 | `fav [list\|add <tg> [name]\|del <tg>]` | Talkgroup preferiti |
 | `power [performance\|balanced\|saver]` | Profilo di alimentazione |
 | `txtest` | Trasmissione di prova di 2 s (il tuo ID verso TG 9, TS2) |
-| `screen next\|prev\|push` | Scorre le pagine dello schermo come la manopola: ruota a destra, ruota a sinistra, premi |
+| `screen next\|prev\|push\|hold` | Scorre le pagine dello schermo come la manopola: ruota a destra, ruota a sinistra, premi, tieni premuto |
 | `screenshot` | Lo schermo come RGB565 in base64 (`tools/screenshot.py` crea un PNG) |
 | `demo [0-3]` | Mostra una chiamata di esempio sullo schermo (stazioni fittizie), per le foto |
 | `reboot` | Riavvia |

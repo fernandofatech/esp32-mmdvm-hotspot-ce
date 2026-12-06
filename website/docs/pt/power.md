@@ -16,6 +16,6 @@ está em repouso.
 
 ## Mais bateria
 
-- Tela: menu do knob → *Brightness* (cheio, médio, baixo) ou *Screen off* (gire ou aperte o knob para acordar), e um *screen timeout* no painel web.
+- Tela: menu do knob → *Brightness* (alto, médio, baixo), *Screen off* (gire ou aperte o knob para acordar) ou *Screen timeout* (também no painel web).
 - Serviços que você não usa (MQTT, DAPNET, Telegram, WireGuard): deixe desligados.
 - Potência de RF: o menor valor que alcança o seu rádio é mais que suficiente para um hotspot de bolso.

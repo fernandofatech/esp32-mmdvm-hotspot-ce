@@ -1,7 +1,7 @@
 # Écrans
 
 Le hotspot de poche a un interrupteur d'alimentation et une **molette** : **tournez-la** pour passer d'une des cinq
-pages à l'autre, **appuyez** pour ouvrir le menu, **maintenez** pour revenir en arrière. Toutes les images ci-dessous proviennent d'un vrai appareil avec
+pages à l'autre, **appuyez** pour ouvrir le menu, **maintenez** pour revenir en arrière. Les points en bas indiquent laquelle des cinq pages est à l'écran. Toutes les images ci-dessous proviennent d'un vrai appareil avec
 `tools/screenshot.py`, avec des stations d'exemple (`set privacy 1` et `demo`).
 
 ## Pendant un appel
@@ -48,12 +48,25 @@ lié. Pour tout délier : menu → *Disconnect TG (4000)*. Voir [Talkgroups](tal
 | Élément | Ce qu'il fait |
 |---|---|
 | Talkgroups | Choisit un favori et le lie |
-| Disconnect TG (4000) | Libère les talkgroups dynamiques |
+| Disconnect TG (4000) | Libère les talkgroups dynamiques (affiche celui qui est lié, par ex. *Disconnect TG 724*) |
+| Web page (QR code) | Affiche un QR code : visez-le avec l'appareil photo du téléphone pour ouvrir le tableau de bord |
 | Brightness | fort, moyen, faible (appuyez encore pour changer) |
 | Screen off | Éteint le rétroéclairage ; tournez ou appuyez sur la molette pour le rallumer |
+| Screen timeout | jamais, 1, 5, 15 ou 30 minutes sans utilisation (enregistré) |
 | Rotate screen | Retourne l'image de 180° (enregistré) |
 | Send CW ID | Votre indicatif en morse sur la fréquence du hotspot |
+| Restart hotspot | Appuyez deux fois pour confirmer |
 | Back | Ferme le menu (ou maintenez la molette) |
+
+Le menu défile ; la barre à droite indique où vous en êtes. Il s'ouvre sur le dernier élément utilisé et
+se ferme tout seul après 15 secondes sans utilisation.
+
+## QR code de la page web
+
+![QR code](../assets/screens/tft-qr.png){ width="480" }
+
+Pas d'adresse IP à saisir : ouvrez le menu, choisissez *Web page (QR code)* et visez l'écran avec
+l'appareil photo du téléphone. Si le hotspot est dans son propre point d'accès (première configuration), rejoignez d'abord son Wi-Fi.
 
 ## Interface web
 

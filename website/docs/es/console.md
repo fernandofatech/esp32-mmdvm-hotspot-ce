@@ -32,7 +32,7 @@ python3 tools/console.py status diag
 | `fav [list\|add <tg> [name]\|del <tg>]` | Talkgroups favoritos |
 | `power [performance\|balanced\|saver]` | Perfil de energía |
 | `txtest` | Transmisión de prueba de 2 s (tu ID al TG 9, TS2) |
-| `screen next\|prev\|push` | Moverse por las páginas de la pantalla igual que la perilla: giro a la derecha, giro a la izquierda, pulsar |
+| `screen next\|prev\|push\|hold` | Moverse por las páginas de la pantalla igual que la perilla: giro a la derecha, giro a la izquierda, pulsar, mantener pulsada |
 | `screenshot` | La pantalla como RGB565 en base64 (`tools/screenshot.py` genera un PNG) |
 | `demo [0-3]` | Muestra una llamada de ejemplo en la pantalla (estaciones ficticias), para fotos |
 | `reboot` | Reiniciar |

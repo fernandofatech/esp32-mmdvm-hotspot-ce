@@ -200,7 +200,7 @@ static void cmdHelp()
       "  fav [list|add <tg> [name]|del <tg>]  favourite talkgroups\n"
       "  power [performance|balanced|saver]  power profile\n"
       "  txtest                  2 s test transmission on the radio (own ID to TG 9, TS2)\n"
-      "  screen next|prev|push   move through the TFT screens like the buttons\n"
+      "  screen next|prev|push|hold   use the TFT like the knob (turn, push, hold)\n"
       "  screenshot              TFT picture as base64 RGB565 (tools/screenshot.py makes a PNG)\n"
       "  demo [n]                show sample call n (0-3) on the screen, for photos and docs\n"
       "  reboot\n"
@@ -398,7 +398,7 @@ static void runLine(char *line)
 #if BOARD_HAS_TFT
   else if (cmd == "screen" && argc > 1) {
     String k = argv[1];
-    tftInputEvent(k == "prev" ? "left" : k == "push" ? "push" : "right");
+    tftInputEvent(k == "prev" ? "left" : k == "push" ? "push" : k == "hold" ? "hold" : "right");
     Serial.println(F("ok"));
   }
   else if (cmd == "screenshot") {

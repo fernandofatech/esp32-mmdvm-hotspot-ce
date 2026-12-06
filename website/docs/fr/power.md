@@ -16,6 +16,6 @@ le hotspot est au repos.
 
 ## Plus d'autonomie
 
-- Écran : menu de la molette → *Brightness* (fort, moyen, faible) ou *Screen off* (tournez ou appuyez sur la molette pour le rallumer), et un *screen timeout* sur le tableau de bord web.
+- Écran : menu de la molette → *Brightness* (fort, moyen, faible), *Screen off* (tournez ou appuyez sur la molette pour le rallumer) ou *Screen timeout* (aussi sur le tableau de bord web).
 - Services que vous n'utilisez pas (MQTT, DAPNET, Telegram, WireGuard) : laissez-les désactivés.
 - Puissance RF : la valeur la plus faible qui atteint votre radio est largement suffisante pour un hotspot de poche.

@@ -3,6 +3,20 @@
 Os números de versão seguem a data do firmware original (`YYYYMMDD`); as versões desta edição são
 marcadas como `vYYYY.MM.DD` no GitHub.
 
+## Community Edition, atualização do knob (dezembro de 2026)
+
+**Tela**
+
+- Tudo funciona só com o knob (o hotspot de bolso não tem outro botão): girar muda de
+  página, apertar abre o menu, segurar volta.
+- Menu: Talkgroups, Disconnect TG, Web page QR code, Brightness, Screen off, Screen timeout,
+  Rotate screen, Send CW ID, Restart. Ele rola e lembra o último item.
+- QR code com o endereço do painel web: sem digitar o IP no celular.
+- As bolinhas na parte de baixo mostram em que página você está.
+- Correção: a tela ficava escura depois de uma partida a frio até o próximo ciclo de energia (o pino
+  de alimentação do display ficava flutuando até a serial de despertar do modem começar).
+- Painel web: a tela ao vivo ganha um botão *hold* (voltar); console `screen hold`.
+
 ## Community Edition, primeira versão (dezembro de 2026)
 
 Baseada no firmware original `20261206_ESP32_BETA`.

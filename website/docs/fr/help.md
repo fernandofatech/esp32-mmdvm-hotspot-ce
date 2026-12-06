@@ -24,6 +24,15 @@ Toutes les langues sont les bienvenues. Joindre la sortie de `diag` (console USB
     Non. C'est une édition communautaire construite sur le travail de PD2EMC et PD8JO, qui n'en
     sont pas responsables. Les problèmes de cette édition vont dans nos issues, pas chez eux.
 
+??? question "Comment ouvrir le tableau de bord sans connaître l'adresse IP ?"
+    Appuyez sur la molette → *Web page (QR code)* et visez l'écran avec l'appareil photo du téléphone.
+    L'adresse figure aussi sur la page Status (tournez la molette) et sur `http://<hostname>.local/`.
+
+??? question "L'écran est noir à l'allumage"
+    Tournez ou appuyez sur la molette : l'écran est peut-être éteint (menu → *Screen off*) ou en veille (*Screen timeout*).
+    Les versions antérieures à la mise à jour de la molette pouvaient aussi rester noires après un démarrage
+    à froid jusqu'au cycle d'alimentation suivant : mettez le firmware à jour.
+
 ??? question "Fonctionnera-t-il avec ma radio ?"
     Avec toute radio DMR (Tier II). Programmez un canal simplex avec la fréquence du hotspot, le
     même color code et le **time slot 2**.

@@ -1,7 +1,7 @@
 # Telas
 
 O hotspot de bolso tem uma chave liga/desliga e um **knob**: **gire** para mover entre as cinco
-páginas, **aperte** para abrir o menu, **segure** para voltar. Todas as imagens abaixo foram tiradas de um dispositivo real com
+páginas, **aperte** para abrir o menu, **segure** para voltar. As bolinhas na parte de baixo mostram qual das cinco páginas está na tela. Todas as imagens abaixo foram tiradas de um dispositivo real com
 `tools/screenshot.py`, usando estações de exemplo (`set privacy 1` e `demo`).
 
 ## Durante uma chamada
@@ -48,12 +48,25 @@ conectado. Para soltar todos: menu → *Disconnect TG (4000)*. Veja [Talkgroups]
 | Item | O que faz |
 |---|---|
 | Talkgroups | Escolhe um favorito e conecta |
-| Disconnect TG (4000) | Solta os talkgroups dinâmicos |
-| Brightness | cheio, médio, baixo (aperte de novo para mudar) |
+| Disconnect TG (4000) | Solta os talkgroups dinâmicos (mostra o conectado, por exemplo *Disconnect TG 724*) |
+| Web page (QR code) | Mostra um QR code: aponte a câmera do celular para abrir o painel web |
+| Brightness | alto, médio, baixo (aperte de novo para mudar) |
 | Screen off | Apaga a luz de fundo; gire ou aperte o knob para acordar |
+| Screen timeout | nunca, 1, 5, 15 ou 30 minutos sem uso (fica salvo) |
 | Rotate screen | Gira a imagem 180° (fica salvo) |
 | Send CW ID | Seu indicativo em Morse na frequência do hotspot |
+| Restart hotspot | Aperte duas vezes para confirmar |
 | Back | Fecha o menu (ou segure o knob) |
+
+O menu rola; a barra à direita mostra onde você está. Ele abre no último item que você usou e
+fecha sozinho depois de 15 segundos sem uso.
+
+## QR code da página web
+
+![QR code](../assets/screens/tft-qr.png){ width="480" }
+
+Sem digitar endereço IP: abra o menu, escolha *Web page (QR code)* e aponte a câmera do celular para a
+tela. Se o hotspot estiver no próprio ponto de acesso (primeira configuração), conecte-se antes ao Wi-Fi dele.
 
 ## Interface web
 

@@ -16,6 +16,6 @@ l'hotspot è a riposo.
 
 ## Più autonomia
 
-- Schermo: menu della manopola → *Brightness* (pieno, medio, basso) oppure *Screen off* (ruota o premi la manopola per riaccenderlo), e un *screen timeout* nella dashboard web.
+- Schermo: menu della manopola → *Brightness* (alto, medio, basso), *Screen off* (ruota o premi la manopola per riaccenderlo) oppure *Screen timeout* (anche nella dashboard web).
 - Servizi che non usi (MQTT, DAPNET, Telegram, WireGuard): lasciali spenti.
 - Potenza RF: il valore più basso che raggiunge il tuo ricetrasmettitore è più che sufficiente per un hotspot tascabile.

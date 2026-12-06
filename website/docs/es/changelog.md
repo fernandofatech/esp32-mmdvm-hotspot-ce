@@ -3,6 +3,21 @@
 Los números de versión siguen la fecha del firmware original (`YYYYMMDD`); las versiones de esta edición se etiquetan
 como `vYYYY.MM.DD` en GitHub.
 
+## Community Edition, actualización de la perilla (diciembre de 2026)
+
+**Pantalla**
+
+- Todo funciona solo con la perilla (el hotspot de bolsillo no tiene otro botón): girar cambia de
+  página, pulsar abre el menú, mantener pulsada vuelve.
+- Menú: Talkgroups, Disconnect TG, Web page QR code, Brightness, Screen off, Screen timeout,
+  Rotate screen, Send CW ID, Restart. Se desplaza y recuerda el último elemento.
+- Código QR con la dirección del panel web: sin teclear la IP en el teléfono.
+- Los puntos de la parte inferior muestran en qué página estás.
+- Corrección: la pantalla se quedaba oscura tras un arranque en frío hasta el siguiente ciclo de
+  encendido (el pin de alimentación de la pantalla quedaba flotando hasta que arrancaba la serie de
+  despertar del módem).
+- Panel web: la pantalla en vivo tiene un botón *hold* (volver); consola `screen hold`.
+
 ## Community Edition, primera versión (diciembre de 2026)
 
 Basada en el firmware original `20261206_ESP32_BETA`.

@@ -24,6 +24,15 @@ Cualquier idioma es bienvenido. Adjuntar la salida de `diag` (consola USB, o **R
     No. Es una edición de la comunidad construida sobre el trabajo de PD2EMC y PD8JO, que no son
     responsables de ella. Los problemas de esta edición van a nuestros issues, no a ellos.
 
+??? question "¿Cómo abro el panel web sin saber la dirección IP?"
+    Pulsa la perilla → *Web page (QR code)* y apunta la cámara del teléfono a la pantalla. La dirección
+    también está en la página Status (gira la perilla) y en `http://<hostname>.local/`.
+
+??? question "La pantalla está oscura al encender"
+    Gira o pulsa la perilla: la pantalla puede estar apagada (menú → *Screen off*) o dormida (*Screen timeout*).
+    Las versiones anteriores a la actualización de la perilla también podían quedarse oscuras tras un arranque
+    en frío hasta el siguiente ciclo de encendido: actualiza el firmware.
+
 ??? question "¿Funcionará con mi radio?"
     Con cualquier radio DMR (Tier II). Programa un canal símplex con la frecuencia del hotspot, el
     mismo color code y **time slot 2**.

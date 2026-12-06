@@ -1,7 +1,7 @@
 # Schermate
 
 L'hotspot tascabile ha un interruttore di accensione e una **manopola**: **ruotala** per spostarti tra le cinque
-pagine, **premila** per aprire il menu, **tienila premuta** per tornare indietro. Tutte le immagini qui sotto sono state scattate da un dispositivo reale con
+pagine, **premila** per aprire il menu, **tienila premuta** per tornare indietro. I puntini in basso indicano quale delle cinque pagine è sullo schermo. Tutte le immagini qui sotto sono state scattate da un dispositivo reale con
 `tools/screenshot.py`, usando stazioni di esempio (`set privacy 1` e `demo`).
 
 ## Durante una chiamata
@@ -48,12 +48,25 @@ collegato. Per scollegarli tutti: menu → *Disconnect TG (4000)*. Vedi [Talkgro
 | Voce | Cosa fa |
 |---|---|
 | Talkgroups | Sceglie un preferito e lo collega |
-| Disconnect TG (4000) | Scollega i talkgroup dinamici |
-| Brightness | pieno, medio, basso (premi di nuovo per cambiare) |
+| Disconnect TG (4000) | Scollega i talkgroup dinamici (mostra quello collegato, ad es. *Disconnect TG 724*) |
+| Web page (QR code) | Mostra un codice QR: inquadralo con la fotocamera del telefono per aprire la dashboard |
+| Brightness | alto, medio, basso (premi di nuovo per cambiare) |
 | Screen off | Spegne la retroilluminazione; ruota o premi la manopola per riaccenderla |
+| Screen timeout | mai, 1, 5, 15 o 30 minuti senza uso (viene salvato) |
 | Rotate screen | Ruota l'immagine di 180° (viene salvato) |
 | Send CW ID | Il tuo nominativo in Morse sulla frequenza dell'hotspot |
+| Restart hotspot | Premi due volte per confermare |
 | Back | Chiude il menu (o tieni premuta la manopola) |
+
+Il menu scorre; la barra a destra mostra dove ti trovi. Si apre sull'ultima voce usata e
+si chiude da solo dopo 15 secondi senza uso.
+
+## Codice QR della pagina web
+
+![QR code](../assets/screens/tft-qr.png){ width="480" }
+
+Nessun indirizzo IP da digitare: apri il menu, scegli *Web page (QR code)* e inquadra lo schermo con la
+fotocamera del telefono. Se l'hotspot è nel proprio access point (prima configurazione), collegati prima al suo Wi-Fi.
 
 ## Interfaccia web
 
