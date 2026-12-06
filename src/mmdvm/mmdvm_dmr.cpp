@@ -305,7 +305,13 @@ static void sendRfToNet(uint8_t flags, const uint8_t *burst) {
 // FreeDMR, ADN and SystemX route "OFF: [4000]" as a group call to TG 4000 on TS2.
 volatile bool dmrUnlinkRequested = false;
 bool dmrSingleTg = false;                 // NVS "dmr_single": unlink before the radio opens another TG
-uint32_t dmrLinkedTg[3] = {0, 0, 0};      // last group the user's radio called per slot (0 = none)
+uint32_t dmrLinkedTg[3] = {0, 0, 0};
+static uint32_t rfRelinkTg[3] = {0, 0, 0};   // one TG at a time: relink this TG when the RF call ends
+
+// Talkgroups that are not "linked" on the network: local, parrot, unlink, reflector control
+static bool isLinkableTg(uint32_t tg) {
+  return tg != 0 && tg != 9 && tg != 4000 && tg != 9990 && !(tg >= 4001 && tg <= 4026);
+}
 
 static bool unlinkAsGroupCall() {
   String n = dmrNetworkName(dmrActiveServer.length() ? dmrActiveServer : dmrServer);
@@ -329,29 +335,70 @@ static void sendNetFrame(uint8_t slot, uint32_t src, uint32_t dst, bool group, u
   dmrLastNetTxMs = millis();
 }
 
-static bool sendNetUnlink(uint8_t slot) {
+// A short key-up from the hotspot itself (no audio): 3 headers, two superframes of silence and the
+// terminator, paced at 60 ms like a radio (about one second). The master ignores a call that arrives
+// as a burst. Calls wait in a small queue, so "unlink, then link" goes out in order.
+struct NetShortCall { uint8_t slot; uint32_t dst; bool group; };
+static NetShortCall shortCallQueue[4];
+static uint8_t shortCallCount = 0;
+static bool shortCallActive = false;
+static NetShortCall shortCallCur;
+static uint32_t shortCallStream = 0;
+static uint8_t shortCallSeq = 0, shortCallStep = 0;
+static unsigned long shortCallLastMs = 0;
+static bool shortCallEmb[128];
+
+static bool sendNetShortCall(uint8_t slot, uint32_t dst, bool group) {
   if (dmrServerEspNow || !dmrLoggedIn || dmrState != DMR_STATE::CONNECTED) {
-    addLogMessage("[DMR] Unlink refused: not connected to a network");
+    addLogMessage("[DMR] Network call refused: not connected to a network");
     return false;
   }
-  const uint32_t dst = 4000;
-  bool group = unlinkAsGroupCall();
-  uint32_t stream = esp_random(), src = userDmrId;
-  uint8_t seq = 0, lc[12], burst[33];
-  bool emb[128];
-  // Voice LC header, one superframe of silence, terminator: a complete short "key up", as a radio
-  // sends it. The master acts on the header; the rest keeps its call bookkeeping tidy.
-  dmrBuildFullLc(DMR_DT_VOICE_LC_HEADER, src, dst, group, lc);
-  dmrBuildDataBurst(DMR_DT_VOICE_LC_HEADER, dmrColorCode, lc, burst);
-  for (int i = 0; i < 2; i++) sendNetFrame(slot, src, dst, group, stream, seq, 0x20 | DMR_DT_VOICE_LC_HEADER, burst);
-  dmrBuildEmbeddedLc(src, dst, group, emb);
-  for (uint8_t n = 0; n < 6; n++) {
-    dmrBuildVoiceBurst(n, dmrColorCode, emb, burst);
-    sendNetFrame(slot, src, dst, group, stream, seq, n == 0 ? 0x10 : n, burst);
+  if (shortCallCount >= sizeof(shortCallQueue) / sizeof(shortCallQueue[0])) return false;
+  shortCallQueue[shortCallCount++] = {slot, dst, group};
+  return true;
+}
+
+static bool netShortCallBusy() { return shortCallActive || shortCallCount > 0; }
+
+static void netShortCallTick() {
+  if (!shortCallActive) {
+    if (shortCallCount == 0) return;
+    shortCallCur = shortCallQueue[0];
+    for (uint8_t i = 1; i < shortCallCount; i++) shortCallQueue[i - 1] = shortCallQueue[i];
+    shortCallCount--;
+    shortCallActive = true;
+    shortCallStream = esp_random();
+    shortCallSeq = 0;
+    shortCallStep = 0;
+    shortCallLastMs = 0;
+    dmrBuildEmbeddedLc(userDmrId, shortCallCur.dst, shortCallCur.group, shortCallEmb);
   }
-  dmrBuildFullLc(DMR_DT_TERMINATOR_WITH_LC, src, dst, group, lc);
-  dmrBuildDataBurst(DMR_DT_TERMINATOR_WITH_LC, dmrColorCode, lc, burst);
-  sendNetFrame(slot, src, dst, group, stream, seq, 0x20 | DMR_DT_TERMINATOR_WITH_LC, burst);
+  if (shortCallLastMs && millis() - shortCallLastMs < 60) return;
+  shortCallLastMs = millis();
+  const NetShortCall &c = shortCallCur;
+  uint8_t lc[12], burst[33];
+  const uint8_t HEADERS = 3, VOICE = 12;
+  if (shortCallStep < HEADERS) {
+    dmrBuildFullLc(DMR_DT_VOICE_LC_HEADER, userDmrId, c.dst, c.group, lc);
+    dmrBuildDataBurst(DMR_DT_VOICE_LC_HEADER, dmrColorCode, lc, burst);
+    sendNetFrame(c.slot, userDmrId, c.dst, c.group, shortCallStream, shortCallSeq, 0x20 | DMR_DT_VOICE_LC_HEADER, burst);
+  } else if (shortCallStep < HEADERS + VOICE) {
+    uint8_t n = (shortCallStep - HEADERS) % 6;
+    dmrBuildVoiceBurst(n, dmrColorCode, shortCallEmb, burst);
+    sendNetFrame(c.slot, userDmrId, c.dst, c.group, shortCallStream, shortCallSeq, n == 0 ? 0x10 : n, burst);
+  } else {
+    dmrBuildFullLc(DMR_DT_TERMINATOR_WITH_LC, userDmrId, c.dst, c.group, lc);
+    dmrBuildDataBurst(DMR_DT_TERMINATOR_WITH_LC, dmrColorCode, lc, burst);
+    sendNetFrame(c.slot, userDmrId, c.dst, c.group, shortCallStream, shortCallSeq, 0x20 | DMR_DT_TERMINATOR_WITH_LC, burst);
+    shortCallActive = false;
+    return;
+  }
+  shortCallStep++;
+}
+
+static bool sendNetUnlink(uint8_t slot) {
+  bool group = unlinkAsGroupCall();
+  if (!sendNetShortCall(slot, 4000, group)) return false;
   addLogMessage("[DMR] Unlink: " + String(group ? "TG " : "private call ") + "4000 on TS" + String(slot) +
                 " to " + dmrNetworkName(dmrActiveServer) +
                 (dmrLinkedTg[slot] ? " (was TG " + String(dmrLinkedTg[slot]) + ")" : String("")));
@@ -359,19 +406,70 @@ static bool sendNetUnlink(uint8_t slot) {
   return true;
 }
 
-// Talkgroups that are not "linked" on the network: local, parrot, unlink, reflector control
-static bool isLinkableTg(uint32_t tg) {
-  return tg != 0 && tg != 9 && tg != 4000 && tg != 9990 && !(tg >= 4001 && tg <= 4026);
+// ===== Link a talkgroup from the hotspot (web, console, TFT favourites) =====
+// A short group call to the TG makes the master add it as a dynamic subscription on that slot, the same
+// as keying up on it from the radio. Others on the TG see a brief call with no audio.
+volatile uint32_t dmrLinkTgRequested = 0;
+DmrFavorite dmrFavorites[DMR_MAX_FAVORITES];
+int dmrFavoriteCount = 0;
+
+void dmrFavoritesFromString(const String &s) {
+  dmrFavoriteCount = 0;
+  int from = 0;
+  while (from < (int)s.length() && dmrFavoriteCount < DMR_MAX_FAVORITES) {
+    int end = s.indexOf(';', from);
+    if (end < 0) end = s.length();
+    String item = s.substring(from, end);
+    from = end + 1;
+    int eq = item.indexOf('=');
+    uint32_t tg = (eq < 0 ? item : item.substring(0, eq)).toInt();
+    if (tg == 0 || tg > 16776415) continue;
+    DmrFavorite &f = dmrFavorites[dmrFavoriteCount++];
+    f.tg = tg;
+    strlcpy(f.name, eq < 0 ? "" : item.substring(eq + 1).c_str(), sizeof(f.name));
+  }
+}
+
+String dmrFavoritesToString() {
+  String s;
+  for (int i = 0; i < dmrFavoriteCount; i++) {
+    if (i) s += ';';
+    s += String(dmrFavorites[i].tg);
+    if (dmrFavorites[i].name[0]) { s += '='; s += dmrFavorites[i].name; }
+  }
+  return s;
+}
+
+const char *dmrFavoriteName(uint32_t tg) {
+  for (int i = 0; i < dmrFavoriteCount; i++)
+    if (dmrFavorites[i].tg == tg) return dmrFavorites[i].name;
+  return "";
+}
+
+static void linkTalkgroup(uint32_t tg) {
+  const uint8_t slot = 2;                          // simplex hotspots use TS2
+  bool xlxModule = tg >= 4001 && tg <= 4026;       // XLX: private call to 4001-4026 picks module A-Z
+  if (dmrSingleTg && !xlxModule && dmrLinkedTg[slot] && dmrLinkedTg[slot] != tg) sendNetUnlink(slot);
+  bool ok = sendNetShortCall(slot, tg, !xlxModule);
+  if (ok) {
+    if (isLinkableTg(tg)) dmrLinkedTg[slot] = tg;
+    addLogMessage("[DMR] Linked TG " + String(tg) + " on TS2 from the hotspot");
+  }
+#if BOARD_HAS_TFT
+  String line = "TG " + String(tg);
+  tftNotify("TALKGROUP", ok ? line.c_str() : "Not connected", ok ? dmrFavoriteName(tg) : "", 2500);
+#endif
 }
 
 static void startRfToNet(uint8_t slot) {
   // One talkgroup at a time: the radio opens a new group, the hotspot first drops the old ones
+  // (One TG at a time is done when this call ends: see endRfToNet)
   if (rfCallGroup[slot]) {
     uint32_t tg = rfCallDst[slot];
-    if (dmrSingleTg && !dmrServerEspNow && isLinkableTg(tg) && dmrLinkedTg[slot] && dmrLinkedTg[slot] != tg)
-      sendNetUnlink(slot);
-    if (isLinkableTg(tg)) dmrLinkedTg[slot] = tg;
-    else if (tg == 4000) dmrLinkedTg[slot] = 0;
+    if (isLinkableTg(tg)) {
+      if (dmrSingleTg && !dmrServerEspNow && dmrLinkedTg[slot] && dmrLinkedTg[slot] != tg) rfRelinkTg[slot] = tg;
+      dmrLinkedTg[slot] = tg;
+    } else if (tg == 4000) dmrLinkedTg[slot] = 0;
   } else if (rfCallDst[slot] == 4000) {
     dmrLinkedTg[slot] = 0;                       // the user unlinked from the radio
   }
@@ -393,6 +491,15 @@ static void startRfToNet(uint8_t slot) {
 static void endRfToNet(const char *reason) {
   if (!rfNetActive) return;
   rfNetActive = false;
+  // One talkgroup at a time: the radio just opened another TG. The call went through as it was; now
+  // drop everything (4000) and link the new TG again, so only that one stays.
+  uint32_t relink = rfRelinkTg[rfNetSlot];
+  if (relink) {
+    rfRelinkTg[rfNetSlot] = 0;
+    sendNetUnlink(rfNetSlot);
+    if (sendNetShortCall(rfNetSlot, relink, true)) dmrLinkedTg[rfNetSlot] = relink;
+    addLogMessage("[DMR] One TG at a time: TG " + String(relink) + " stays, the others were dropped");
+  }
   addLogMessage("[DMR] RF→Net ended: " + String(rfCallSrc[rfNetSlot]) + "→" + String(rfCallDst[rfNetSlot]) +
                 " (" + String(rfNetFrames) + " frames" + (reason ? String(", ") + reason : String("")) + ")");
   publishMqtt(mqttDmrTaskTopic.c_str(),
@@ -1357,6 +1464,15 @@ void dmrTask(void *parameter)
         tftNotify("TALKGROUPS", ok ? "Disconnected (4000)" : "Not connected", "", 2500);
 #endif
       }
+    }
+
+    if (!rfNetActive) netShortCallTick();          // hotspot's own short calls (link / unlink)
+
+    if (dmrLinkTgRequested) {
+      uint32_t tg = dmrLinkTgRequested;
+      dmrLinkTgRequested = 0;
+      if (rfCallBusy() || rfNetActive) addLogMessage("[DMR] Link refused: your radio is transmitting");
+      else linkTalkgroup(tg);
     }
 
     // ===== 4b. DMR test transmission (requested from the web interface) =====

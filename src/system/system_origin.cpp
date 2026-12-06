@@ -61,6 +61,7 @@ void printOriginInfo() {
   Serial.println("==========================================");
   Serial.println(ORIGIN_PROJECT);
   Serial.println(ORIGIN_COPYRIGHT);
+  Serial.println("Main contributor: " ORIGIN_CONTRIBUTOR);
   Serial.println(ORIGIN_LICENSE);
   Serial.println("Free for licensed radio amateurs.");
   Serial.println("No commercial use without written consent of the authors.");

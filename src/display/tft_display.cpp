@@ -366,10 +366,10 @@ static void drawBootScreen(const char *line) {
     drawTftLogo();
     g->fillRect(0, g->height() - 20, g->width(), 20, C_BG);   // two lines of 8 px in the 20 px strip
     if (line[0]) {
-      centerText(String("PD2EMC & PD8JO  ") + firmwareVersion, g->height() - 19, 1, C_ORANGE);
+      centerText(String("PD2EMC & PD8JO, PU2TQF  ") + firmwareVersion, g->height() - 19, 1, C_ORANGE);
       centerText(line, g->height() - 9, 1, C_MUTED);
     } else {
-      centerText(String("PD2EMC & PD8JO  ") + firmwareVersion, g->height() - 14, 1, C_ORANGE);
+      centerText(String("PD2EMC & PD8JO, PU2TQF  ") + firmwareVersion, g->height() - 14, 1, C_ORANGE);
     }
   } else if (loadBootLogo()) {                       // 2. OLED logo (1 bit) at 2x
     const int16_t ox = (g->width() - 256) / 2, oy = 4;
@@ -377,11 +377,12 @@ static void drawBootScreen(const char *line) {
       for (int x = 0; x < 128; x++)
         if (bootLogo[y * 16 + (x >> 3)] & (0x80 >> (x & 7)))
           g->fillRect(ox + x * 2, oy + y * 2, 2, 2, RGB565_WHITE);
-    centerText("PD2EMC & PD8JO  " + firmwareVersion, 140, 1, C_ORANGE);
+    centerText("PD2EMC & PD8JO, PU2TQF  " + firmwareVersion, 140, 1, C_ORANGE);
     centerText(line, 156, 1, C_DIM);
   } else {                                           // 3. text boot screen
     centerText("ESP32 MMDVM Hotspot", 30, 2, RGB565_WHITE);
     centerText("PD2EMC & PD8JO", 62, 2, C_ORANGE);
+    centerText("Main contributor: PU2TQF", 84, 1, C_ORANGE);
     centerText(firmwareVersion, 100, 1, C_MUTED);
     centerText(String(BOARD.name), 116, 1, C_MUTED);
     centerText(line, 146, 1, C_DIM);
@@ -817,11 +818,11 @@ static void drawCallView(const CallView &v, int pulse) {
     printFit(v.bottomLine, 202, 136, 1, v.live ? C_GREEN : C_DIM, 18);
   }
 
-  // Footer
-  g->setTextSize(1);
-  g->setTextColor(C_DIM);
-  g->setCursor(42, g->height() - 11);
-  g->print("ESP32 MMDVM Hotspot - PD2EMC & PD8JO");
+  // Footer: network and the talkgroup linked from this hotspot (credits: boot screen, web, "about")
+  extern String dmrServer;
+  String foot = dmrNetworkName(dmrNetStats.server.length() ? dmrNetStats.server : dmrServer);
+  if (dmrLinkedTg[2]) foot += "  -  TG " + String(dmrLinkedTg[2]) + " linked";
+  printFit(foot, 6, g->height() - 11, 1, C_DIM, 50);
   flush();
 }
 
@@ -883,6 +884,37 @@ static void drawRecentCallsPage() {
       y += 16;
     }
   }
+  drawFooter();
+  flush();
+}
+
+// Page 4: favourite talkgroups. Push = choose mode; then the encoder / button 2 moves, push links,
+// hold leaves. Hold button 2 on any page drops the talkgroups (4000).
+static bool tgSelectMode = false;
+static int tgSel = 0;
+static unsigned long tgSelectMs = 0;
+
+static void drawTalkgroupsPage() {
+  g->fillScreen(C_BG);
+  drawHeader(tgSelectMode ? "CHOOSE TALKGROUP" : "TALKGROUPS", true);
+  const int rows = 7, rowH = 16;
+  if (dmrFavoriteCount == 0) {
+    centerText("No favourites yet", 70, 1, C_MUTED);
+    centerText("Add them on the web page (DMR)", 90, 1, C_DIM);
+  } else {
+    int first = tgSel >= rows ? tgSel - rows + 1 : 0;
+    for (int i = first; i < dmrFavoriteCount && i < first + rows; i++) {
+      int16_t y = 26 + (i - first) * rowH;
+      bool sel = tgSelectMode && i == tgSel;
+      bool linked = dmrFavorites[i].tg == dmrLinkedTg[2];
+      if (sel) g->fillRoundRect(2, y - 3, g->width() - 4, rowH, 3, C_BAR);
+      g->fillCircle(10, y + 4, 3, linked ? C_GREEN : C_ICON_OFF);
+      printFit("TG " + String(dmrFavorites[i].tg), 20, y, 1, sel ? RGB565_WHITE : C_ORANGE, 10);
+      printFit(dmrFavorites[i].name, 90, y, 1, sel ? RGB565_WHITE : C_MUTED, 36);
+    }
+  }
+  centerText(tgSelectMode ? "turn: move   push: link   hold: back" : "push: choose   hold button 2: disconnect",
+             g->height() - 26, 1, C_DIM);
   drawFooter();
   flush();
 }
@@ -994,7 +1026,8 @@ static bool drawVoiceActivityScreen(int pulse) {
 // ------------------------------------------ Task -----------------------------------------------
 
 // Pages (button 2 cycles): main (live call / last heard), recent calls, status, system
-static const int PAGE_COUNT = 4;
+static const int PAGE_COUNT = 5;
+static const int PAGE_TALKGROUPS = 4;
 static int page = 0;
 
 static int pulsePhase = 0;
@@ -1012,6 +1045,7 @@ static void drawPage() {
     }
     case 1:  drawRecentCallsPage(); break;
     case 2:  drawStatusPage(); break;
+    case PAGE_TALKGROUPS: drawTalkgroupsPage(); break;
     default: drawSystemPage(); break;
   }
 }
@@ -1214,6 +1248,27 @@ static void tftTask(void *) {
     uint8_t ev;
     while (inputQueue && xQueueReceive(inputQueue, &ev, 0) == pdTRUE) {
       if (wakeScreen()) { lastDraw = 0; continue; }   // asleep: the first input only wakes the screen
+      if (page == PAGE_TALKGROUPS && ev != EV_RIGHT_LONG &&
+          (tgSelectMode || (ev == EV_PUSH && dmrFavoriteCount > 0))) {
+        if (!tgSelectMode) {                            // enter choose mode at the linked TG
+          tgSelectMode = true;
+          tgSel = 0;
+          for (int i = 0; i < dmrFavoriteCount; i++) if (dmrFavorites[i].tg == dmrLinkedTg[2]) tgSel = i;
+        } else if (ev == EV_RIGHT) {
+          tgSel = (tgSel + 1) % dmrFavoriteCount;
+        } else if (ev == EV_LEFT) {
+          tgSel = (tgSel + dmrFavoriteCount - 1) % dmrFavoriteCount;
+        } else if (ev == EV_PUSH) {
+          dmrLinkTgRequested = dmrFavorites[tgSel].tg;
+          tgSelectMode = false;
+        } else {
+          tgSelectMode = false;                         // hold: back without linking
+        }
+        tgSelectMs = millis();
+        lastButtonMs = millis();
+        lastDraw = 0;
+        continue;
+      }
       switch (ev) {
         case EV_PUSH:                                  // brightness full → mid → dim → off
           brightnessStep = (brightnessStep + 1) % (int)sizeof(BRIGHTNESS_STEPS);
@@ -1243,6 +1298,7 @@ static void tftTask(void *) {
     // Manual mode: after a button press the chosen screen stays, also during calls, until
     // MANUAL_HOLD_MS without buttons. Then automatic again: back to the main screen, and calls /
     // pages take over the screen. System messages (updates, reboot) always take over.
+    if (tgSelectMode && millis() - tgSelectMs > 10000) { tgSelectMode = false; lastDraw = 0; }
     bool manual = lastButtonMs != 0 && millis() - lastButtonMs < MANUAL_HOLD_MS;
     if (wasManual && !manual) {
       page = 0;

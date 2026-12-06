@@ -44,7 +44,7 @@ String getFooter() {
   footer += " | ";
   footer += "<a href='" + String(FOOTER_LINK4_URL) + "' target='_blank'>" + String(FOOTER_LINK4_TEXT) + "</a>";
   footer += "</div>";
-  footer += "<div class='copyright'>" + String(COPYRIGHT_TEXT) +
+  footer += "<div class='copyright'>" + String(COPYRIGHT_TEXT) + " &middot; Main contributor: PU2TQF" +
             " &middot; <a href='/license'>Non-commercial amateur radio license</a></div>";
   return footer;
 }

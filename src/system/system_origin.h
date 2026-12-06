@@ -24,6 +24,7 @@
 
 #define ORIGIN_PROJECT     "ESP32 MMDVM Hotspot"
 #define ORIGIN_AUTHORS     "PD2EMC & PD8JO"
+#define ORIGIN_CONTRIBUTOR "PU2TQF"          // main contributor of this edition
 #define ORIGIN_COPYRIGHT   "Copyright (c) 2025-2026 PD2EMC & PD8JO"
 #define ORIGIN_LICENSE     "Amateur Radio Non-Commercial License"
 #define ORIGIN_URL         "https://github.com/javastraat/esp32_mmdvm_hotspot"

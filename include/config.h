@@ -175,6 +175,9 @@ const int WEB_SERVER_PORT = 80;
 #ifndef DMR_SERVER2
 #define DMR_SERVER2 ""    // optional fallback master of the same network
 #endif
+#ifndef DMR_FAVORITES
+#define DMR_FAVORITES "91=World-wide"   // favourite talkgroups, editable on the web
+#endif
 #ifndef DMR_OPTIONS
 #define DMR_OPTIONS ""    // RPTO options text (FreeDMR/ADN/DMR+), empty = not sent
 #endif

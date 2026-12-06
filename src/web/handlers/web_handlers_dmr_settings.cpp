@@ -58,6 +58,7 @@ extern String dmrApiUrl;
 extern bool   modeDmrEnabled;
 extern volatile bool dmrTestTxRequested;
 extern volatile bool dmrUnlinkRequested;
+#include "src/mmdvm/mmdvm_dmr.h"
 extern bool dmrSingleTg;
 extern String qrzLookupUrl;
 extern void saveSettings();
@@ -199,6 +200,30 @@ void registerDmrSettingsRoutes()
     dmrUnlinkRequested = true;
     server.send(200, "text/plain", "Disconnect (4000) sent");
   });
+  // Link a talkgroup from the hotspot (short key-up on TS2)
+  server.on("/api/dmr-link", HTTP_POST, []() {
+    long tg = server.arg("tg").toInt();
+    if (tg < 1 || tg > 16776415) { server.send(400, "text/plain", "Invalid talkgroup"); return; }
+    dmrLinkTgRequested = tg;
+    server.send(200, "text/plain", "Linking TG " + String(tg));
+  });
+  // Favourite talkgroups: GET = list + linked TG, POST favs=91=World-wide;724=Brazil
+  server.on("/api/tg-favs", HTTP_GET, []() {
+    String j = "{\"linked\":" + String(dmrLinkedTg[2]) + ",\"single\":" + (dmrSingleTg ? "true" : "false") + ",\"favs\":[";
+    for (int i = 0; i < dmrFavoriteCount; i++) {
+      if (i) j += ',';
+      String n = dmrFavorites[i].name;
+      n.replace("\\", "\\\\"); n.replace("\"", "\\\"");
+      j += "{\"tg\":" + String(dmrFavorites[i].tg) + ",\"name\":\"" + n + "\"}";
+    }
+    server.send(200, "application/json", j + "]}");
+  });
+  server.on("/api/tg-favs", HTTP_POST, []() {
+    dmrFavoritesFromString(server.arg("favs"));
+    saveSettings();
+    server.send(200, "text/plain", "Saved " + String(dmrFavoriteCount) + " favourites");
+  });
+
   // One talkgroup at a time: unlink automatically before the radio opens another one
   server.on("/api/dmr-single", HTTP_POST, []() {
     dmrSingleTg = server.arg("on") == "1";

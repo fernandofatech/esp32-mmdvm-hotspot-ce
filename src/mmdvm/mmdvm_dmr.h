@@ -96,6 +96,16 @@ extern volatile bool dmrTestTxRequested;
 extern volatile bool dmrUnlinkRequested;     // send a 4000 (drop dynamic talkgroups) from the DMR task
 extern bool dmrSingleTg;                     // unlink automatically before the radio opens another TG
 extern uint32_t dmrLinkedTg[3];              // last group called from the radio per slot (0 = none)
+extern volatile uint32_t dmrLinkTgRequested; // link this TG from the hotspot (a short key-up), 0 = none
+
+// Favourite talkgroups (NVS "tg_favs": "91=World-wide;724=Brazil")
+#define DMR_MAX_FAVORITES 16
+struct DmrFavorite { uint32_t tg; char name[24]; };
+extern DmrFavorite dmrFavorites[DMR_MAX_FAVORITES];
+extern int dmrFavoriteCount;
+void dmrFavoritesFromString(const String &s);
+String dmrFavoritesToString();
+const char *dmrFavoriteName(uint32_t tg);
 
 // millis() of the last DMRD packet sent to / received from the network (0 = none yet), for the
 // TFT data arrows. Keepalives and login packets do not count.

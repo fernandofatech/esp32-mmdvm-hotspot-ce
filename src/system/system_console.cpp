@@ -192,6 +192,8 @@ static void cmdHelp()
       "  set <key> <value>       same keys, plus password; saved at once\n"
       "  reconnect               log in to the DMR network again\n"
       "  unlink                  drop the dynamic talkgroups (sends 4000)\n"
+      "  tg <number>             link a talkgroup from the hotspot\n"
+      "  fav [list|add <tg> [name]|del <tg>]  favourite talkgroups\n"
       "  power [performance|balanced|saver]  power profile\n"
       "  txtest                  2 s test transmission on the radio (own ID to TG 9, TS2)\n"
       "  screen next|prev|push   move through the TFT screens like the buttons\n"
@@ -401,6 +403,37 @@ static void runLine(char *line)
 #endif
   }
 #endif
+  else if (cmd == "tg" && argc > 1) {
+    long tg = atol(argv[1]);
+    if (tg < 1 || tg > 16776415) { Serial.println(F("tg: talkgroup number")); return; }
+    dmrLinkTgRequested = tg;
+    Serial.printf("link TG %ld requested\n", tg);
+  }
+  else if (cmd == "fav") {
+    String sub = argc > 1 ? String(argv[1]) : "list";
+    if (sub == "add" && argc > 2) {
+      String name;
+      for (int i = 3; i < argc; i++) { if (name.length()) name += ' '; name += argv[i]; }
+      String list = dmrFavoritesToString();
+      if (dmrFavoriteCount >= DMR_MAX_FAVORITES) { Serial.println(F("favourites full")); return; }
+      list += (list.length() ? ";" : "") + String(atol(argv[2])) + (name.length() ? "=" + name : String(""));
+      dmrFavoritesFromString(list);
+      saveSettings();
+    } else if (sub == "del" && argc > 2) {
+      uint32_t tg = atol(argv[2]);
+      String list;
+      for (int i = 0; i < dmrFavoriteCount; i++) {
+        if (dmrFavorites[i].tg == tg) continue;
+        if (list.length()) list += ';';
+        list += String(dmrFavorites[i].tg) + (dmrFavorites[i].name[0] ? "=" + String(dmrFavorites[i].name) : String(""));
+      }
+      dmrFavoritesFromString(list);
+      saveSettings();
+    }
+    for (int i = 0; i < dmrFavoriteCount; i++)
+      Serial.printf("  TG %-8lu %s%s\n", (unsigned long)dmrFavorites[i].tg, dmrFavorites[i].name,
+                    dmrFavorites[i].tg == dmrLinkedTg[2] ? "  (linked)" : "");
+  }
   else if (cmd == "unlink") { dmrUnlinkRequested = true; Serial.println(F("disconnect (4000) requested")); }
   else if (cmd == "txtest") { dmrTestTxRequested = true; Serial.println(F("test transmission requested")); }
   else if (cmd == "reboot") { Serial.println(F("rebooting")); Serial.flush(); delay(200); ESP.restart(); }

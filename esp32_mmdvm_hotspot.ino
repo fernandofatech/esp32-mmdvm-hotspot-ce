@@ -408,6 +408,7 @@ void loadSettings()
     dmrOptions = preferences.getString("dmr_opts", DMR_OPTIONS);
     powerMode = preferences.getUChar("pwr_mode", 1);
     dmrSingleTg = preferences.getBool("dmr_single", false);
+    dmrFavoritesFromString(preferences.getString("tg_favs", DMR_FAVORITES));
     dmrHistorySize = preferences.getUShort("dmr_hist_size", DMR_HISTORY_SIZE);
     dmrActivityTimeout = preferences.getUShort("dmr_act_tout", DMR_ACTIVITY_TIMEOUT);
     dmrUserCacheSize = preferences.getUShort("dmr_usr_cache", DMR_USER_CACHE_SIZE);
@@ -830,6 +831,7 @@ void saveSettings()
   nvsPutString("dmr_opts", dmrOptions);
   nvsCheck(preferences.putUChar("pwr_mode", powerMode), "pwr_mode");
   nvsCheck(preferences.putBool("dmr_single", dmrSingleTg), "dmr_single");
+  nvsPutString("tg_favs", dmrFavoritesToString());
   nvsCheck(preferences.putUShort("dmr_hist_size", dmrHistorySize), "dmr_hist_size");
   nvsCheck(preferences.putUShort("dmr_act_tout", dmrActivityTimeout), "dmr_act_tout");
   nvsCheck(preferences.putUShort("dmr_usr_cache", dmrUserCacheSize), "dmr_usr_cache");

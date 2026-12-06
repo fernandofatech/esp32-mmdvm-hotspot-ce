@@ -130,22 +130,97 @@ String getModeDmrPageHTML()
   html += "<div id='network-status' style='margin-top:10px;padding:10px;display:none;'></div>";
   html += "</div>";
 
-  // Card: talkgroups (drop dynamic TGs without a 4000 contact on the radio)
-  html += "<div class='card'>";
-  html += "<h3>Talkgroups</h3>";
-  html += "<p>Last talkgroup called from your radio: <b>" +
-          String(dmrLinkedTg[2] ? "TG " + String(dmrLinkedTg[2]) : String("none")) + "</b></p>";
-  html += "<p>Disconnect drops the dynamic talkgroups on the network, the same as calling 4000 from the radio. "
-          "Also: hold button 2 on the hotspot, or type <code>unlink</code> on the serial console.</p>";
-  html += "<div class='action-buttons-vertical'>";
-  html += "<button class='btn btn-danger' type='button' onclick='dmrUnlink()'>Disconnect talkgroups (4000)</button>";
-  html += "</div>";
-  html += "<div class='metric' style='margin-top:12px;'><span class='metric-label'>One talkgroup at a time:</span>";
-  html += "<label class='switch'><input type='checkbox' id='dmr-single'" + String(dmrSingleTg ? " checked" : "") +
-          " onchange='dmrSingle(this.checked)'><span class='slider'></span></label></div>";
-  html += "<p style='font-size:0.85em;opacity:0.8;'>When your radio calls a different talkgroup, the hotspot sends 4000 first, "
-          "so only the new one stays linked.</p>";
-  html += "</div>";
+  // Card: talkgroups. Link / drop talkgroups from the hotspot, favourites, BrandMeister catalogue
+  html += R"TGCARD(
+<div class='card'>
+<h3>Talkgroups</h3>
+<p>Linked from this hotspot: <b id='tg-linked'>-</b></p>
+<div id='tg-favs'></div>
+<div class='metric'><input id='tg-num' type='text' inputmode='numeric' maxlength='8' placeholder='TG number' style='width:40%'>
+<button class='btn btn-success' type='button' onclick='tgLink(tgNum())'>Link</button>
+<button class='btn btn-primary' type='button' onclick='tgFav(tgNum(),"")'>&#9733; Add</button></div>
+<details id='tg-browse' ontoggle='tgBrowse()'><summary>Browse BrandMeister talkgroups</summary>
+<div class='metric'><select id='tg-country' onchange='tgFilter()' style='width:48%'><option value=''>All countries</option></select>
+<input id='tg-q' type='text' placeholder='Search name or number' oninput='tgFilter()' style='width:48%'></div>
+<div id='tg-results' style='max-height:320px;overflow:auto'></div></details>
+<div class='action-buttons-vertical' style='margin-top:12px'>
+<button class='btn btn-danger' type='button' onclick='dmrUnlink()'>Disconnect talkgroups (4000)</button></div>
+<div class='metric' style='margin-top:12px'><span class='metric-label'>One talkgroup at a time:</span>
+<label class='switch'><input type='checkbox' id='dmr-single' onchange='dmrSingle(this.checked)'><span class='slider'></span></label></div>
+<p style='font-size:0.85em;opacity:0.8'>Linking sends a short call with no audio to the talkgroup, like keying up on it from the radio.
+With "one talkgroup at a time" the hotspot sends 4000 first, so only the new one stays linked.
+On the hotspot: Talkgroups screen (push to choose), hold button 2 to disconnect. Console: <code>tg 91</code>, <code>unlink</code>.</p>
+</div>
+<script>
+var tgFavs = [], tgCat = null;
+function tgNum() { return parseInt(document.getElementById('tg-num').value, 10) || 0; }
+function tgEl(tag, text, cls) { var e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; }
+function tgBtn(text, cls, fn) { var b = tgEl('button', text, 'btn ' + cls); b.type = 'button'; b.style.margin = '2px'; b.onclick = fn; return b; }
+function tgRow(tg, name, linked, buttons) {
+  var r = tgEl('div', '', 'metric');
+  var t = tgEl('span', (linked ? '● ' : '') + 'TG ' + tg + (name ? '  ' + name : ''), 'metric-label');
+  if (linked) t.style.color = '#6ee696';
+  r.appendChild(t); buttons.forEach(function(b) { r.appendChild(b); }); return r;
+}
+function tgLoad() {
+  fetch('/api/tg-favs').then(function(r) { return r.json(); }).then(function(d) {
+    tgFavs = d.favs;
+    document.getElementById('tg-linked').textContent = d.linked ? 'TG ' + d.linked : 'none';
+    document.getElementById('dmr-single').checked = d.single;
+    var box = document.getElementById('tg-favs'); box.innerHTML = '';
+    tgFavs.forEach(function(f, i) {
+      box.appendChild(tgRow(f.tg, f.name, f.tg == d.linked, [
+        tgBtn('Link', 'btn-success', function() { tgLink(f.tg); }),
+        tgBtn('✕', 'btn-danger', function() { tgFavs.splice(i, 1); tgSaveFavs(); })]));
+    });
+  });
+}
+function tgSaveFavs() {
+  var s = tgFavs.map(function(f) { return f.tg + (f.name ? '=' + f.name.replace(/[;=]/g, ' ').slice(0, 23) : ''); }).join(';');
+  fetch('/api/tg-favs', {method: 'POST', headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+    body: 'favs=' + encodeURIComponent(s)}).then(tgLoad);
+}
+function tgFav(tg, name) {
+  if (!tg) return;
+  if (!name && tgCat && tgCat[tg]) name = tgCat[tg];
+  if (tgFavs.some(function(f) { return f.tg == tg; })) return;
+  tgFavs.push({tg: tg, name: name || ''}); tgSaveFavs();
+}
+function tgLink(tg) {
+  if (!tg) return;
+  fetch('/api/dmr-link?tg=' + tg, {method: 'POST'}).then(function(r) { return r.text(); })
+    .then(function(t) { showAlert(t); setTimeout(tgLoad, 1500); });
+}
+function tgBrowse() {
+  if (tgCat || !document.getElementById('tg-browse').open) return;
+  document.getElementById('tg-results').textContent = 'Loading...';
+  fetch('https://api.brandmeister.network/v2/talkgroup').then(function(r) { return r.json(); }).then(function(c) {
+    tgCat = c;
+    var sel = document.getElementById('tg-country');
+    Object.keys(c).filter(function(k) { return k.length == 3 && +k >= 200; })
+      .sort(function(a, b) { return c[a].localeCompare(c[b]); })
+      .forEach(function(k) { var o = tgEl('option', c[k] + ' (' + k + ')'); o.value = k; sel.appendChild(o); });
+    tgFilter();
+  }).catch(function() { document.getElementById('tg-results').textContent = 'Could not load the list (internet?)'; });
+}
+function tgFilter() {
+  if (!tgCat) return;
+  var mcc = document.getElementById('tg-country').value, q = document.getElementById('tg-q').value.trim().toLowerCase();
+  var keys = Object.keys(tgCat).filter(function(k) {
+    if (mcc && k.indexOf(mcc) != 0) return false;
+    return !q || k.indexOf(q) == 0 || tgCat[k].toLowerCase().indexOf(q) >= 0;
+  }).sort(function(a, b) { return a - b; });
+  var box = document.getElementById('tg-results'); box.innerHTML = '';
+  keys.slice(0, 80).forEach(function(k) {
+    box.appendChild(tgRow(k, tgCat[k], false, [
+      tgBtn('Link', 'btn-success', function() { tgLink(+k); }),
+      tgBtn('★', 'btn-primary', function() { tgFav(+k, tgCat[k]); })]));
+  });
+  if (keys.length > 80) box.appendChild(tgEl('p', (keys.length - 80) + ' more: narrow the search'));
+}
+tgLoad();
+</script>
+)TGCARD";
 
   // Card 3: test transmission (TX path check without a network call)
   html += "<div class='card'>";
