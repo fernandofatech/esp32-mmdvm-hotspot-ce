@@ -1,9 +1,56 @@
-# ESP32 MMDVM Hotspot: Community Edition
+<div align="center">
 
-[![Latest release](https://img.shields.io/github/v/release/fernandofatech/esp32-mmdvm-hotspot-ce?label=release)](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/releases/latest)
-[![Build](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/actions/workflows/build.yml/badge.svg)](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/actions/workflows/build.yml)
-[![Docs](https://img.shields.io/badge/docs-6%20languages-2ea44f)](https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/)
-[![License](https://img.shields.io/badge/license-amateur%20radio%2C%20non--commercial-blue)](LICENSE)
+<a href="https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/"><img src="website/docs/assets/logo.png" width="150" alt="ESP32 MMDVM Hotspot logo"></a>
+
+# ESP32 MMDVM Hotspot · Community Edition
+
+**A pocket DMR hotspot that does everything from one knob.**<br>
+Every Homebrew network · talkgroups from the hotspot · online updates · web interface in six languages
+
+<p>
+<a href="https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/fernandofatech/esp32-mmdvm-hotspot-ce?label=release&color=2ea44f&style=flat-square"></a>
+<a href="https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/actions/workflows/build.yml"><img alt="Build" src="https://img.shields.io/github/actions/workflow/status/fernandofatech/esp32-mmdvm-hotspot-ce/build.yml?branch=main&label=build?style=flat-square"></a>
+<a href="https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/"><img alt="docs: 6 languages" src="https://img.shields.io/badge/docs-6%20languages-2ea44f?style=flat-square&logo=materialformkdocs&logoColor=white"></a>
+<a href="https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/fernandofatech/esp32-mmdvm-hotspot-ce/total?color=blue&style=flat-square"></a>
+<a href="https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/commits/main"><img alt="Last commit" src="https://img.shields.io/github/last-commit/fernandofatech/esp32-mmdvm-hotspot-ce/main?style=flat-square"></a>
+<a href="https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/fernandofatech/esp32-mmdvm-hotspot-ce?style=flat-square&color=yellow"></a>
+</p>
+<p>
+<img alt="ESP32-S3: LilyGO T-Display-S3" src="https://img.shields.io/badge/ESP32--S3-LilyGO%20T--Display--S3-E7352C?style=flat-square&logo=espressif&logoColor=white">
+<img alt="modem: MMDVM_HS · ADF7021" src="https://img.shields.io/badge/modem-MMDVM__HS%20·%20ADF7021-555555?style=flat-square">
+<a href="https://platformio.org/"><img alt="PlatformIO: Arduino" src="https://img.shields.io/badge/PlatformIO-Arduino-F5822A?style=flat-square&logo=platformio&logoColor=white"></a>
+<a href="LICENSE"><img alt="license: amateur radio · non-commercial" src="https://img.shields.io/badge/license-amateur%20radio%20·%20non--commercial-blue?style=flat-square"></a>
+</p>
+<p>
+<img alt="BrandMeister: ✓" src="https://img.shields.io/badge/BrandMeister-✓-1f6feb?style=flat-square">
+<img alt="TGIF: ✓" src="https://img.shields.io/badge/TGIF-✓-1f6feb?style=flat-square">
+<img alt="FreeDMR: ✓" src="https://img.shields.io/badge/FreeDMR-✓-1f6feb?style=flat-square">
+<img alt="ADN Systems: ✓" src="https://img.shields.io/badge/ADN%20Systems-✓-1f6feb?style=flat-square">
+<img alt="DMR+: ✓" src="https://img.shields.io/badge/DMR%2B-✓-1f6feb?style=flat-square">
+<img alt="SystemX: ✓" src="https://img.shields.io/badge/SystemX-✓-1f6feb?style=flat-square">
+<img alt="XLX: ✓" src="https://img.shields.io/badge/XLX-✓-1f6feb?style=flat-square">
+</p>
+<p>
+<a href="https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/">🇬🇧 English</a> ·
+<a href="https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/es/">🇪🇸 Español</a> ·
+<a href="https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/pt/">🇧🇷 Português</a> ·
+<a href="https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/it/">🇮🇹 Italiano</a> ·
+<a href="https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/fr/">🇫🇷 Français</a> ·
+<a href="https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/ja/">🇯🇵 日本語</a>
+</p>
+
+<h3>
+<a href="https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/web-installer/">⚡ Install from the browser</a> ·
+<a href="https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/videos/">▶️ Videos</a> ·
+<a href="https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/">📖 Docs</a> ·
+<a href="https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/releases/latest">📦 Download</a>
+</h3>
+
+<img src="website/docs/assets/screens/tft-call.png" width="32%" alt="Call on the TFT screen">
+<img src="website/docs/assets/screens/tft-menu.png" width="32%" alt="Knob menu">
+<img src="website/docs/assets/screens/tft-today.png" width="32%" alt="Today page">
+
+</div>
 
 A DMR hotspot that fits in a pocket: an ESP32-S3 with an MMDVM_HS hat (ADF7021), Wi-Fi, a battery
 and a 1.9" screen driven by a single knob. This **community edition** builds on the
@@ -11,32 +58,16 @@ and a 1.9" screen driven by a single knob. This **community edition** builds on 
 and adds every Homebrew DMR network, talkgroup control from the hotspot itself, online updates,
 clean network audio, deep diagnostics and a web interface in six languages.
 
-<p align="center">
-  <img src="website/docs/assets/screens/tft-call.png" width="32%" alt="Call on the TFT screen">
-  <img src="website/docs/assets/screens/tft-menu.png" width="32%" alt="Knob menu">
-  <img src="website/docs/assets/screens/tft-today.png" width="32%" alt="Today page">
-</p>
-
 > **Not the official version.** This edition is maintained by the community, mainly for the
 > commercial pocket hotspot with a 1.9" TFT (LilyGO T-Display-S3 inside). It is based on, and keeps
 > following, the original project. All credit for the original software goes to PD2EMC & PD8JO.
 > Please report problems with this edition **here**, not to the original authors.
 > Main contributor: PU2TQF.
 
-**[Website and docs](https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/)** ·
-**[Online installer](https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/web-installer/)** ·
-**[Videos](https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/videos/)** ·
-**[FAQ](https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/help/)** ·
-**[Changelog](https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/changelog/)** ·
+**[FAQ](https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/help/)** · **[Changelog](https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/changelog/)** ·
 **[Questions](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/discussions/categories/q-a)** ·
-**[Report a bug](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/issues/new/choose)**
-
-Docs: [English](https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/) ·
-[Español](https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/es/) ·
-[Português](https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/pt/) ·
-[Italiano](https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/it/) ·
-[Français](https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/fr/) ·
-[日本語](https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/ja/)
+**[Report a bug](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/issues/new/choose)** ·
+**[Contributing](CONTRIBUTING.md)**
 
 ## Contents
 
