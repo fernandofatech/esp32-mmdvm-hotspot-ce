@@ -15,6 +15,7 @@
 #ifndef WEB_UTILS_H
 #define WEB_UTILS_H
 
+#include "../../system/system_ceupdate.h"
 #include <Arduino.h>
 
 // Footer HTML - uses FOOTER_LINK defines from config.h
@@ -44,7 +45,7 @@ String getFooter() {
   footer += " | ";
   footer += "<a href='" + String(FOOTER_LINK4_URL) + "' target='_blank'>" + String(FOOTER_LINK4_TEXT) + "</a>";
   footer += "</div>";
-  footer += "<div class='copyright'>" + String(COPYRIGHT_TEXT) + " &middot; Main contributor: PU2TQF" +
+  footer += "<div class='copyright'>" + String(COPYRIGHT_TEXT) + " &middot; Community Edition " + String(ceVersion()) + " &middot; Main contributor: PU2TQF" +
             " &middot; <a href='/license'>Non-commercial amateur radio license</a></div>";
   footer += "<div class='copyright'>In memory of Gustavo, <a href='https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/in-memory/' target='_blank'>PU4BLA</a>, Silent Key 2024. 73, friend.</div>";
   return footer;

@@ -159,5 +159,6 @@
  "Credits": "Créditos",
  "CREDITS": "CRÉDITOS",
  "Original firmware": "Firmware original",
- "Modem firmware": "Firmware del módem"
+ "Modem firmware": "Firmware del módem",
+ "Version: %s": "Versión: %s"
 }

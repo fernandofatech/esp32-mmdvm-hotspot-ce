@@ -517,27 +517,26 @@ static void drawBootScreen(const char *line) {
   g->fillScreen(C_BG);
   if (loadTftLogo()) {                               // 1. colour logo, full screen + bottom strip
     drawTftLogo();
-    g->fillRect(0, g->height() - 20, g->width(), 20, C_BG);   // two lines of 8 px in the 20 px strip
-    if (line[0]) {
-      centerText(String("PD2EMC & PD8JO, PU2TQF  ") + firmwareVersion, g->height() - 19, 1, C_ORANGE);
-      centerText(line, g->height() - 9, 1, C_MUTED);
-    } else {
-      centerText(String("PD2EMC & PD8JO, PU2TQF  ") + firmwareVersion, g->height() - 14, 1, C_ORANGE);
-    }
+    // bottom strip: the version in large type (what users quote in bug reports), credits, hint
+    g->fillRect(0, g->height() - 38, g->width(), 38, C_BG);
+    centerText(String(ceVersion()), g->height() - 36, 2, RGB565_WHITE);
+    centerText("PD2EMC & PD8JO, PU2TQF", g->height() - (line[0] ? 18 : 14), 1, C_ORANGE);
+    if (line[0]) centerText(line, g->height() - 9, 1, C_MUTED);
   } else if (loadBootLogo()) {                       // 2. OLED logo (1 bit) at 2x
     const int16_t ox = (g->width() - 256) / 2, oy = 4;
     for (int y = 0; y < 64; y++)
       for (int x = 0; x < 128; x++)
         if (bootLogo[y * 16 + (x >> 3)] & (0x80 >> (x & 7)))
           g->fillRect(ox + x * 2, oy + y * 2, 2, 2, RGB565_WHITE);
-    centerText("PD2EMC & PD8JO, PU2TQF  " + firmwareVersion, 140, 1, C_ORANGE);
-    centerText(line, 156, 1, C_DIM);
+    centerText(String(ceVersion()), 134, 2, RGB565_WHITE);
+    centerText("PD2EMC & PD8JO, PU2TQF", 152, 1, C_ORANGE);
+    centerText(line, 162, 1, C_DIM);
   } else {                                           // 3. text boot screen
     centerText("ESP32 MMDVM Hotspot", 30, 2, RGB565_WHITE);
     centerText("PD2EMC & PD8JO", 62, 2, C_ORANGE);
     centerText("Main contributor: PU2TQF", 84, 1, C_ORANGE);
-    centerText(firmwareVersion, 100, 1, C_MUTED);
-    centerText(String(BOARD.name), 116, 1, C_MUTED);
+    centerText(String(ceVersion()), 100, 2, RGB565_WHITE);
+    centerText(String(BOARD.name), 124, 1, C_MUTED);
     centerText(line, 146, 1, C_DIM);
   }
   flush();
@@ -661,7 +660,7 @@ static void drawFooter() {
   g->setTextSize(1);
   g->setTextColor(C_DIM);
   g->setCursor(6, g->height() - 11);
-  g->print(firmwareVersion);
+  g->print(ceVersion());                  // the Community Edition release, as users report it
   drawBattery(g->width() - 6, g->height() - 11);
 }
 
@@ -1773,13 +1772,14 @@ static void drawUpdatePage() {
 static void drawCreditsPage() {
   g->fillScreen(C_BG);
   drawHeader(TR("CREDITS"), true);
-  int y = 30;
+  int y = 28;
+  printFit(TRF("Version: %s", String(ceVersion())), 12, y, 1, C_GREEN, 50); y += 13;
   printFit(String(TR("Original firmware")) + ": PD2EMC & PD8JO", 12, y, 1, RGB565_WHITE, 50); y += 13;
   printFit(String(TR("Modem firmware")) + ": CA6JAU", 12, y, 1, C_MUTED, 50); y += 13;
-  printFit("Community Edition: PU2TQF", 12, y, 1, C_MUTED, 50); y += 16;
-  g->drawFastHLine(40, y, g->width() - 80, C_DIM); y += 9;
-  centerText(TR("In memory of"), y, 1, C_MUTED); y += 12;
-  centerText("PU4BLA", y, 3, C_ORANGE); y += 27;
+  printFit("Community Edition: PU2TQF", 12, y, 1, C_MUTED, 50); y += 13;
+  g->drawFastHLine(40, y, g->width() - 80, C_DIM); y += 6;
+  centerText(TR("In memory of"), y, 1, C_MUTED); y += 11;
+  centerText("PU4BLA", y, 2, C_ORANGE); y += 19;
   centerText("Gustavo, Silent Key 2024", y, 1, RGB565_WHITE); y += 12;
   centerText(TR("He taught so many of us DMR"), y, 1, C_MUTED); y += 12;
   centerText(TR("73, friend."), y, 1, C_ORANGE);

@@ -120,6 +120,7 @@ static void printJson(const char *tag, JsonDocument &doc)
 
 static void fillStatus(JsonDocument &doc)
 {
+  doc["version"] = ceVersion();           // Community Edition release (what users report)
   doc["fw"] = firmwareVersion;
   doc["board"] = BOARD.id;
   doc["uptime_s"] = (uint32_t)(millis() / 1000);
@@ -205,6 +206,7 @@ static void cmdHelp()
 {
   Serial.println(F(
       "Commands:\n"
+      "  version                 Community Edition version of this firmware\n"
       "  status                  one-line JSON status (@status)\n"
       "  stats                   network and audio counters (@stats)\n"
       "  diag                    readable diagnosis: Wi-Fi, DNS, master, latency, audio\n"
@@ -402,6 +404,7 @@ static void runLine(char *line)
   cmd.toLowerCase();
 
   if (cmd == "help" || cmd == "?") cmdHelp();
+  else if (cmd == "version") Serial.println(String("Community Edition ") + ceVersion() + " (" + firmwareVersion + ")");
   else if (cmd == "status") { JsonDocument d; fillStatus(d); printJson("status", d); }
   else if (cmd == "stats") { JsonDocument d; fillStats(d); printJson("stats", d); }
   else if (cmd == "diag") cmdDiag();

@@ -12,6 +12,7 @@
  * system_origin.cpp - Copyright, license and origin information
  */
 
+#include "system_ceupdate.h"
 #include "src/system/system_origin.h"
 #include "src/system/fw_board_check.h"
 #include "src/system/system_logger.h"
@@ -66,6 +67,7 @@ void printOriginInfo() {
   Serial.println("Free for licensed radio amateurs.");
   Serial.println("No commercial use without written consent of the authors.");
   Serial.println(ORIGIN_URL);
+  Serial.println(String("Version:     Community Edition ") + ceVersion());
   Serial.println("Firmware:    " + firmwareVersion);
   Serial.println("Build:       " __DATE__ " " __TIME__);
   Serial.println("Fingerprint: " ORIGIN_FINGERPRINT);

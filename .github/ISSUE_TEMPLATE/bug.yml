@@ -11,7 +11,7 @@ body:
     id: version
     attributes:
       label: Firmware version
-      description: First line of `status`, or the web footer
+      description: "e.g. v2026.12.07.2. Shown in large type when the hotspot starts, in the bottom-left corner of the screen, in Menu > Credits, in the footer of the web page, or with the console command `version`"
     validations: {required: true}
   - type: dropdown
     id: board

@@ -16,6 +16,7 @@ python3 tools/console.py status diag
 | Command | What it does |
 |---|---|
 | `help` | List of commands |
+| `version` | The Community Edition version of this firmware (quote it in bug reports) |
 | `status` | One line of JSON: firmware, memory, Wi-Fi, network, frequencies, battery |
 | `stats` | Network and audio counters as JSON (see [Diagnostics](diagnostics.md)) |
 | `diag` | Readable check: Wi-Fi, DNS, master, latency, audio, modem, memory |

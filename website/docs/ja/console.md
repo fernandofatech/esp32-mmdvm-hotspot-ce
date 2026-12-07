@@ -16,6 +16,7 @@ python3 tools/console.py status diag
 | コマンド | 内容 |
 |---|---|
 | `help` | コマンド一覧 |
+| `version` | このファームウェアの Community Edition のバージョン（不具合の報告時に記載してください） |
 | `status` | JSON 1 行: ファームウェア、メモリ、Wi-Fi、ネットワーク、周波数、バッテリー |
 | `stats` | ネットワークと音声のカウンターを JSON で表示（[診断](diagnostics.md)を参照） |
 | `diag` | 読みやすいチェック: Wi-Fi、DNS、マスター、レイテンシー、音声、モデム、メモリ |
