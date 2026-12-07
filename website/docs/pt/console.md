@@ -40,6 +40,7 @@ python3 tools/console.py status diag
 | `screen next\|prev\|push\|hold` | Percorre as páginas da tela igual ao knob: girar para a direita, girar para a esquerda, apertar, segurar |
 | `screenshot` | A tela em RGB565 base64 (`tools/screenshot.py` gera um PNG) |
 | `demo [0-3]` | Mostra uma chamada de exemplo na tela (estações fictícias), para fotos |
+| `bootlogo reset` | Remove a sua tela de inicialização e volta à padrão ([Telas](screens.md#tela-de-inicializacao-personalizada)) |
 | `reboot` | Reinicia |
 | `about` | Projeto, autores e licença |
 

@@ -40,6 +40,7 @@ python3 tools/console.py status diag
 | `screen next\|prev\|push\|hold` | Same as the knob: turn right, turn left, push, hold |
 | `screenshot` | The screen as base64 RGB565 (`tools/screenshot.py` makes a PNG) |
 | `demo [0-3]` | Show a sample call on the screen (fictitious stations), for photos |
+| `bootlogo reset` | Remove your own boot screen and go back to the default ([Screens](screens.md#custom-boot-screen)) |
 | `reboot` | Restart |
 | `about` | Project, authors and license |
 

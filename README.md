@@ -69,9 +69,11 @@ clean network audio, deep diagnostics and a web interface in six languages.
 **[Report a bug](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/issues/new/choose)** ·
 **[Contributing](CONTRIBUTING.md)**
 
-> **New in v2026.12.07.1, at the request of users:** join a new Wi-Fi network with only the knob.
-> Search for the networks in reach, type the password on the on-screen keyboard and the hotspot
-> connects and saves it. See [Join a new Wi-Fi network from the knob](#join-a-new-wi-fi-network-from-the-knob).
+> **New in v2026.12.07.3, the first official release, at the request of users:** every BrandMeister
+> talkgroup on the screen (the official list, by region), type a talkgroup with the knob, private
+> call mode (not tested on air yet) and your own boot screen from the web page. The version now
+> shows at boot, in the menus, in *Credits* and on the web page. See [Talkgroups](#talkgroups).
+> The Wi-Fi keyboard from v2026.12.07.1 is in [Join a new Wi-Fi network from the knob](#join-a-new-wi-fi-network-from-the-knob).
 
 ## In memory of PU4BLA
 
@@ -135,8 +137,10 @@ same page.
 | Area | What you get |
 |---|---|
 | Networks | BrandMeister, TGIF, FreeDMR, ADN Systems, DMR+ (IPSC2), SystemX and XLX: master list, port and public password per network, RPTO options, fallback master |
-| Talkgroups | Link and drop talkgroups **from the hotspot** (knob, web, serial console). Link the talkgroup of the station you are hearing with two pushes. Favourites, the BrandMeister catalogue by country, "one talkgroup at a time" |
-| Knob menu | Everything from the single knob: talkgroups, disconnect, Wi-Fi networks, QR code of the web page, Today, Radio setup, brightness, screen off and timeout, battery saver, rotate, language, CW ID, firmware update, restart |
+| Talkgroups | Link and drop talkgroups **from the hotspot** (knob, web, serial console). Link the talkgroup of the station you are hearing with two pushes. On the screen: favourites, the whole BrandMeister list by region (1,851 talkgroups, downloaded by the hotspot), type a talkgroup with the knob, and private call mode to one station by callsign or DMR ID (requested by users; private call not tested on air yet). On the web page: the BrandMeister catalogue by country, "one talkgroup at a time" |
+| Knob menu | Everything from the single knob: talkgroups, disconnect, Wi-Fi networks, QR code of the web page, Today, Radio setup, brightness, screen off and timeout, battery saver, rotate, language, CW ID, firmware update, credits, restart |
+| Boot screen | Your own picture or callsign on the boot screen, with a live preview, from the web page (*Settings → Hardware Settings*); the version and the credits stay at the bottom (requested by users) |
+| Version | Shown in large type at boot, at the bottom of the menus, in *Menu → Credits*, in the footer of the web page and with `version` on the console: quote it in bug reports |
 | Online update | The hotspot downloads the latest release from GitHub, checks it is for its board, writes it to the other slot and restarts: no computer, settings kept |
 | Wi-Fi | Up to 6 saved networks tried in order, switch from the knob with automatic fall back, search for a new network and type its password with the knob (requested by users), a setup network when none answers, Improv Wi-Fi in the online installer |
 | Screen language | The screen in English, Spanish, Portuguese, Italian, French or Japanese, picked in the knob menu (requested by users) |
@@ -242,10 +246,15 @@ Step by step: [First setup](https://fernandofatech.github.io/esp32-mmdvm-hotspot
 | ![Network](website/docs/assets/screens/tft-network.png) | ![Talkgroups](website/docs/assets/screens/tft-tg-list.png) | ![QR code](website/docs/assets/screens/tft-qr.png) |
 | **Recent calls** | **System** | **Idle** |
 | ![Recent calls](website/docs/assets/screens/tft-recent.png) | ![System](website/docs/assets/screens/tft-system.png) | ![Idle](website/docs/assets/screens/tft-idle.png) |
+| **Talkgroups menu** | **All BrandMeister talkgroups** | **Type a talkgroup** |
+| ![Talkgroups menu](website/docs/assets/screens/tft-tg-menu.png) | ![BrandMeister regions](website/docs/assets/screens/tft-tg-bm-regions.png) | ![Type a talkgroup](website/docs/assets/screens/tft-tg-type.png) |
+| **Private call** | **Credits** | **Your own boot screen** |
+| ![Private call](website/docs/assets/screens/tft-tg-private.png) | ![Credits](website/docs/assets/screens/tft-credits.png) | ![Custom boot screen](website/docs/assets/screens/tft-bootlogo.png) |
 
-Menu items: Link TG (while a station is heard), Talkgroups, Disconnect TG (4000), Wi-Fi networks,
-Web page (QR code), Today, Radio setup, Brightness, Screen off, Screen timeout, Battery saver,
-Rotate screen, Send CW ID, Firmware update, Restart, Back. Every screen explained:
+Menu items: Link TG (while a station is heard), Talkgroups, Cancel private call (while private call
+mode is on), Disconnect TG (4000), Wi-Fi networks, Web page (QR code), Today, Radio setup,
+Brightness, Screen off, Screen timeout, Battery saver, Rotate screen, Language, Send CW ID, Firmware
+update, Credits, Restart, Back. Every screen explained:
 [Screens](https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/screens/).
 
 ### Join a new Wi-Fi network from the knob
@@ -295,12 +304,19 @@ has been tested with BrandMeister so far; reports from the other networks are we
 
 ## Talkgroups
 
-- **From the hotspot:** push during a call to link the talkgroup you hear, or pick a favourite under
-  *Talkgroups*. *Disconnect TG* sends the 4000 call for you.
+- **From the hotspot** (requested by users): push during a call to link the talkgroup you hear.
+  *Talkgroups* opens a chooser: *Favourites*, *All BrandMeister talkgroups* (the official list of
+  1,851 talkgroups, grouped by region, your country first; the hotspot downloads it and keeps a
+  copy), *Type a talkgroup* (digit keyboard, the name shows while you type) and *Private call*.
+  *Disconnect TG* sends the 4000 call for you.
+- **Private call mode** (requested by users, not tested on air yet): type a callsign or DMR ID, the
+  hotspot looks it up on radioid.net, and what you say on the radio goes to that station as a
+  private call. **PRIV** shows on the screen; it ends with *Cancel private call* in the menu or
+  after 10 minutes without a call. Console: `private <call>`, `private off`.
 - **From the web page:** link any number, browse the BrandMeister catalogue by country, keep
   favourites, and turn on *one talkgroup at a time* (the hotspot drops the old one before linking
   the new one).
-- **From the console:** `tg 91`, `unlink`, `fav add 3100 USA`.
+- **From the console:** `tg 91`, `unlink`, `fav add 3100 USA`, `private PU2XYZ`, `private off`.
 
 Details: [Talkgroups](https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/talkgroups/).
 
@@ -331,10 +347,13 @@ ever printed back.
 | Command | What it does |
 |---|---|
 | `help` | List of commands |
+| `version` | The firmware version (quote it in bug reports) |
 | `status`, `diag`, `stats` | Status as JSON, readable health check, network and audio counters |
 | `wifi list`, `wifi use <slot>`, `wifi scan`, `wifi add <ssid> [password]`, `wifi del <slot>` | Wi-Fi networks |
 | `get <key>`, `set <key> <value>` | Read or change a setting (saved at once) |
 | `tg <number>`, `unlink`, `fav ...` | Talkgroups |
+| `private <call>`, `private <id>`, `private off` | Private call mode |
+| `bootlogo reset` | Back to the default boot screen |
 | `today` | Today's calls, airtime and busiest talkgroups |
 | `update [check\|install]` | Online update |
 | `power [performance\|balanced\|saver]` | Power profile |

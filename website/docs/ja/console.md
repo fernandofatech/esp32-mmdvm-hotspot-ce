@@ -40,6 +40,7 @@ python3 tools/console.py status diag
 | `screen next\|prev\|push\|hold` | ノブと同じ操作: 右に回す、左に回す、押す、長押し |
 | `screenshot` | 画面を base64 の RGB565 で出力（`tools/screenshot.py` で PNG にできます） |
 | `demo [0-3]` | サンプルのコールを画面に表示（架空の局）。写真撮影用 |
+| `bootlogo reset` | 自分の起動画面を削除し、デフォルトに戻す（[画面](screens.md)） |
 | `reboot` | 再起動 |
 | `about` | プロジェクト、作者、ライセンス |
 

@@ -40,6 +40,7 @@ python3 tools/console.py status diag
 | `screen next\|prev\|push\|hold` | Scorre le pagine dello schermo come la manopola: ruota a destra, ruota a sinistra, premi, tieni premuto |
 | `screenshot` | Lo schermo come RGB565 in base64 (`tools/screenshot.py` crea un PNG) |
 | `demo [0-3]` | Mostra una chiamata di esempio sullo schermo (stazioni fittizie), per le foto |
+| `bootlogo reset` | Rimuove la tua schermata di avvio e torna a quella predefinita ([Schermate](screens.md#schermata-di-avvio-personalizzata)) |
 | `reboot` | Riavvia |
 | `about` | Progetto, autori e licenza |
 

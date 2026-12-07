@@ -34,6 +34,12 @@ update check      # consulta GitHub ahora
 update install    # descarga e instala la última versión
 ```
 
+## ¿Qué versión tengo?
+
+La versión (por ejemplo *v2026.12.07.3*) aparece en letra grande cada vez que arranca el hotspot,
+abajo a la izquierda en los menús de la perilla, en *Menú → Créditos*, en el pie de cada página web
+y con `version` en la consola serie. Indícala cuando reportes un problema.
+
 ## Qué ocurre y qué es seguro
 
 - El firmware se graba en el slot de aplicación **otro**; el que está en marcha no se toca hasta que el

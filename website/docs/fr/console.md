@@ -40,6 +40,7 @@ python3 tools/console.py status diag
 | `screen next\|prev\|push\|hold` | Parcourir les pages d'écran comme la molette : tourner à droite, tourner à gauche, appuyer, maintenir |
 | `screenshot` | L'écran en RGB565 base64 (`tools/screenshot.py` produit un PNG) |
 | `demo [0-3]` | Afficher un exemple d'appel à l'écran (stations fictives), pour les photos |
+| `bootlogo reset` | Supprimer votre écran de démarrage et revenir à celui par défaut ([Écrans](screens.md#ecran-de-demarrage-personnalise)) |
 | `reboot` | Redémarrer |
 | `about` | Projet, auteurs et licence |
 

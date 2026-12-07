@@ -32,11 +32,37 @@ L'hotspot scarica l'elenco BrandMeister (circa 45 KB) la prima volta che lo apri
 memoria e ne salva una copia nella flash, così resta anche dopo un riavvio; dopo sette giorni viene
 scaricato di nuovo. Senza internet lo schermo lo dice: **premi** per riprovare.
 
+| Menu Talkgroups | Tutti i talkgroup BrandMeister | Elenco di una regione |
+|---|---|---|
+| ![Menu Talkgroups](../assets/screens/tft-tg-menu.png) | ![Regioni BrandMeister](../assets/screens/tft-tg-bm-regions.png) | ![Elenco BrandMeister](../assets/screens/tft-tg-bm-list.png) |
+
+Sullo schermo il menu riporta *Preferiti (3)* (il numero indica quanti preferiti hai salvato),
+*Tutti i talkgroup BrandMeister*, *Scrivi un talkgroup* e *Chiamata privata*. Le regioni mostrano
+quanti talkgroup ha ciascuna; dentro una regione la riga in basso dice
+*premi: collega   tieni: indietro*.
+
+![Scrivi un talkgroup](../assets/screens/tft-tg-type.png){ width="480" }
+
+*Scrivi un talkgroup*: ruota fino a una cifra e **premi** per scriverla, *del* cancella, **OK**
+collega. Il nome compare sopra il numero appena corrisponde all'elenco BrandMeister (qui 724,
+*Brazil Nacional*).
+
 ## Modalità chiamata privata (nuova)
+
+!!! warning "Non ancora provata in aria"
+    *Richiesto dagli utenti.* La modalità chiamata privata è nuova nella v2026.12.07.3 e non è ancora
+    stata provata in aria. Se la usi, raccontaci com'è andata in [Aiuto](help.md).
 
 Chiama una stazione in privato da una radio che ha solo canali di talkgroup. **Premi la manopola** →
 *Talkgroups* → *Chiamata privata*, scrivi il nominativo (o il DMR ID) e scegli **OK**: l'hotspot lo
 cerca su radioid.net e mostra nome, città e ID. **Premi** per attivarla, **tieni premuto** per annullare.
+
+| Nominativo o DMR ID | PRIV sullo schermo |
+|---|---|
+| ![Tastiera chiamata privata](../assets/screens/tft-tg-private.png) | ![Indicatore PRIV](../assets/screens/tft-tg-priv-marker.png) |
+
+La tastiera dice *Nominativo o DMR ID, OK lo cerca*: ruota fino a un tasto, **premi** per scriverlo,
+*del* cancella, **OK** cerca la stazione.
 
 Finché è attiva:
 

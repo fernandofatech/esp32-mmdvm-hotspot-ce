@@ -31,7 +31,9 @@ Cualquier idioma es bienvenido. Adjuntar la salida de `diag` (consola USB, o **R
 ??? question "La pantalla está oscura al encender"
     Gira o pulsa la perilla: la pantalla puede estar apagada (menú → *Screen off*) o dormida (*Screen timeout*).
     Las versiones anteriores a la actualización de la perilla también podían quedarse oscuras tras un arranque
-    en frío hasta el siguiente ciclo de encendido: actualiza el firmware.
+    en frío hasta el siguiente ciclo de encendido: actualiza el firmware. Si la pantalla se pone negra
+    mientras el hotspot sigue funcionando, ver [Solución de problemas](troubleshooting.md) (corregido
+    en la v2026.12.07.3).
 
 ??? question "¿Cómo actualizo el firmware?"
     Desde el propio hotspot, sin ordenador: pulsa la perilla → *Firmware update*, o la página web

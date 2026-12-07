@@ -40,6 +40,7 @@ python3 tools/console.py status diag
 | `screen next\|prev\|push\|hold` | Moverse por las páginas de la pantalla igual que la perilla: giro a la derecha, giro a la izquierda, pulsar, mantener pulsada |
 | `screenshot` | La pantalla como RGB565 en base64 (`tools/screenshot.py` genera un PNG) |
 | `demo [0-3]` | Muestra una llamada de ejemplo en la pantalla (estaciones ficticias), para fotos |
+| `bootlogo reset` | Quita tu pantalla de arranque y vuelve a la predeterminada ([Pantallas](screens.md#pantalla-de-arranque-personalizada)) |
 | `reboot` | Reiniciar |
 | `about` | Proyecto, autores y licencia |
 

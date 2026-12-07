@@ -31,7 +31,8 @@ Qualquer idioma é bem-vindo. Anexar a saída do `diag` (console USB, ou **Run d
 ??? question "A tela está escura depois de ligar"
     Gire ou aperte o knob: a tela pode estar apagada (menu → *Screen off*) ou em repouso (*Screen timeout*).
     As versões anteriores à atualização do knob também podiam ficar escuras depois de uma partida a frio
-    até o próximo ciclo de energia: atualize o firmware.
+    até o próximo ciclo de energia: atualize o firmware. Se a tela ficar preta com o hotspot
+    funcionando, veja [Solução de problemas](troubleshooting.md) (corrigido na v2026.12.07.3).
 
 ??? question "Como atualizo o firmware?"
     Pelo próprio hotspot, sem computador: aperte o knob → *Firmware update*, ou a página web

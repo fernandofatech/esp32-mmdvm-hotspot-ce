@@ -35,6 +35,12 @@ update check      # interroger GitHub maintenant
 update install    # télécharger et installer la dernière version
 ```
 
+## Quelle version ai-je ?
+
+La version (par exemple *v2026.12.07.3*) s'affiche en grand à chaque démarrage du hotspot, en bas à
+gauche des menus de la molette, dans *Menu → Crédits*, en pied de chaque page web et avec `version`
+sur la console série. Indiquez-la quand vous signalez un problème.
+
 ## Ce qui se passe, et ce qui est sûr
 
 - Le firmware est écrit dans l'**autre** slot d'application ; celui qui tourne n'est pas touché tant que

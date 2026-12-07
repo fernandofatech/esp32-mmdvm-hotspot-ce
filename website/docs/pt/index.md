@@ -20,8 +20,8 @@ melhor e diagnósticos muito mais completos.
     software original é de PD2EMC & PD8JO. Relate problemas desta edição em
     [nossas issues](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/issues), não aos autores originais.
 
-!!! tip "Novo na v2026.12.07.1, conforme a solicitação dos usuários"
-    Conectar numa rede Wi-Fi nova só com o knob: busque as redes ao alcance e digite a senha na tela. Veja [Telas](screens.md).
+!!! tip "Novo na v2026.12.07.3, a primeira versão oficial, conforme a solicitação dos usuários"
+    Todos os talkgroups do BrandMeister na tela, digitar um talkgroup com o knob e o modo chamada privada (ainda não testado no ar): veja [Talkgroups](talkgroups.md). A sua própria tela de inicialização pela página web: veja [Telas](screens.md#tela-de-inicializacao-personalizada).
 
 [Instalador online](web-installer.md){ .md-button .md-button--primary }
 [Instalar](install.md){ .md-button }
@@ -47,8 +47,9 @@ As novidades e um vídeo curto por função: [Vídeos](videos.md).
 
 -   :material-swap-horizontal: **Talkgroups sem usar o rádio**
 
-    Conecte e desconecte talkgroups pelo hotspot: favoritos na tela, a lista completa da BrandMeister
-    por país na página web, e "um talkgroup de cada vez".
+    Conecte e desconecte talkgroups pelo hotspot: favoritos e a lista completa do BrandMeister na
+    tela, digitar um talkgroup com o knob, o modo chamada privada, a lista por país na página web, e
+    "um talkgroup de cada vez".
 
 -   :material-waveform: **Áudio de rede limpo**
 
@@ -71,6 +72,10 @@ As novidades e um vídeo curto por função: [Vídeos](videos.md).
 -   :material-knob: **Tudo pelo knob**
 
     Talkgroups, ligar a estação que você ouve, redes Wi-Fi, Hoje, Configurar rádio, QR code do painel, brilho e mais.
+
+-   :material-image-edit: **Sua própria tela de inicialização**
+
+    Seu indicativo ou uma imagem quando o hotspot liga, configurado pela página web (pedido dos usuários).
 
 -   :material-cloud-download: **Atualização online**
 

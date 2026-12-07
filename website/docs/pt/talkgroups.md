@@ -34,13 +34,37 @@ ela é baixada de novo. Sem internet a tela avisa: **aperte** para tentar de nov
 
 | Menu Talkgroups | Todos da BrandMeister | Digitar um talkgroup | Chamada privada |
 |---|---|---|---|
-| ![Menu Talkgroups](../assets/screens/tg-menu-pt.png) | ![Lista da BrandMeister](../assets/screens/tg-bm-list-pt.png) | ![Digitar um talkgroup](../assets/screens/tg-type-pt.png) | ![Chamada privada](../assets/screens/tg-private-pt.png) |
+| ![Menu Talkgroups](../assets/screens/tft-tg-menu-pt.png) | ![Lista da BrandMeister](../assets/screens/tft-tg-bm-list-pt.png) | ![Digitar um talkgroup](../assets/screens/tft-tg-type-pt.png) | ![Chamada privada](../assets/screens/tft-tg-private-pt.png) |
+
+Na tela o menu mostra *Favoritos (3)* (o número é quantos favoritos você salvou), *Todos os
+talkgroups do BrandMeister*, *Digitar um talkgroup* e *Chamada privada*. Dentro de uma região a
+linha de baixo diz *apertar: conectar   segurar: voltar*.
+
+![Regiões do BrandMeister](../assets/screens/tft-tg-bm-regions-pt.png){ width="480" }
+
+As regiões mostram quantos talkgroups cada uma tem: primeiro o seu país, depois *Mundial*, depois
+os outros países em ordem alfabética.
+
+Em *Digitar um talkgroup*, gire até um dígito e **aperte** para digitar, *del* apaga, **OK**
+conecta. O nome aparece acima do número assim que ele bate com a lista do BrandMeister (por exemplo
+724, *Brazil Nacional*).
 
 ## Modo chamada privada (novo)
+
+!!! warning "Ainda não testado no ar"
+    *Pedido pelos usuários.* O modo chamada privada é novo na v2026.12.07.3 e ainda não foi testado
+    no ar. Se você usar, conte como foi na [Ajuda](help.md).
 
 Chame uma estação em privado com um rádio que só tem canais de talkgroup. **Aperte o knob** →
 *Talkgroups* → *Chamada privada*, digite o indicativo (ou o DMR ID) e escolha **OK**: o hotspot
 procura no radioid.net e mostra o nome, a cidade e o ID. **Aperte** para ativar, **segure** para cancelar.
+
+O teclado diz *Indicativo ou DMR ID, OK procura*: gire até uma tecla, **aperte** para digitar,
+*del* apaga, **OK** procura a estação.
+
+| PRIV na tela | Cancelar pelo menu |
+|---|---|
+| ![Marca PRIV](../assets/screens/tft-tg-priv-marker-pt.png) | ![Cancelar chamada privada](../assets/screens/tft-tg-menu-priv-pt.png) |
 
 Enquanto estiver ativo:
 

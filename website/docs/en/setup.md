@@ -63,3 +63,10 @@ edition you can also do that from the hotspot: see [Talkgroups](talkgroups.md).
 
 Commercial cases mount the display both ways. Turn it from the knob menu
 (*Rotate screen*), with `set flip 1` on the console or *Rotate screen 180°* on the web dashboard. It changes at once and stays after a reboot.
+
+## Screen language and version
+
+Until you choose a language (knob menu → *Language*, or `set lang` on the console), the screen
+uses the language of the browser you used for the first setup. The version of the firmware shows
+in large type every time the hotspot starts; see [Updating](update.md#which-version-do-i-have) for
+the other places to find it.

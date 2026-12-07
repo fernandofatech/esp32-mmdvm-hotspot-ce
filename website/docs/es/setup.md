@@ -63,3 +63,10 @@ edición también puedes hacerlo desde el hotspot: ver [Talkgroups](talkgroups.m
 
 Las cajas comerciales montan la pantalla de ambas maneras. Gírala desde el menú de la perilla
 (*Rotate screen*), con `set flip 1` en la consola o *Rotate screen 180°* en el panel web. Cambia al instante y se conserva después de reiniciar.
+
+## Idioma de la pantalla y versión
+
+Hasta que elijas un idioma (menú de la perilla → *Language*, o `set lang` en la consola), la
+pantalla usa el idioma del navegador con el que hiciste la primera configuración. La versión del
+firmware aparece en letra grande cada vez que arranca el hotspot; los otros lugares donde verla
+están en [Actualización](update.md#que-version-tengo).

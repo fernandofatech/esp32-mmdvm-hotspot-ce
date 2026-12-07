@@ -31,7 +31,9 @@ Toutes les langues sont les bienvenues. Joindre la sortie de `diag` (console USB
 ??? question "L'écran est noir à l'allumage"
     Tournez ou appuyez sur la molette : l'écran est peut-être éteint (menu → *Screen off*) ou en veille (*Screen timeout*).
     Les versions antérieures à la mise à jour de la molette pouvaient aussi rester noires après un démarrage
-    à froid jusqu'au cycle d'alimentation suivant : mettez le firmware à jour.
+    à froid jusqu'au cycle d'alimentation suivant : mettez le firmware à jour. Si l'écran devient noir
+    alors que le hotspot fonctionne, voir [Dépannage](troubleshooting.md) (corrigé dans la
+    v2026.12.07.3).
 
 ??? question "Comment mettre à jour le firmware ?"
     Depuis le hotspot lui-même, sans ordinateur : appuyez sur la molette → *Firmware update*, ou la page

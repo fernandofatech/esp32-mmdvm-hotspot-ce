@@ -34,6 +34,12 @@ update check      # ask GitHub now
 update install    # download and install the latest release
 ```
 
+## Quale versione ho?
+
+La versione (per esempio *v2026.12.07.3*) compare in grande a ogni avvio dell'hotspot, in basso a
+sinistra nei menu della manopola, in *Menu → Crediti*, nel piè di pagina di ogni pagina web e con
+`version` sulla console seriale. Indicala quando segnali un problema.
+
 ## Cosa succede e cosa è sicuro
 
 - Il firmware viene scritto nell'**altro** slot applicativo; quello in esecuzione non viene toccato

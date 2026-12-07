@@ -31,6 +31,16 @@
     Se instaló el firmware de las placas OLED en una placa TFT. Instala la compilación `tdisplay-s3`
     desde la [página de instalación](install.md).
 
+??? question "La pantalla se puso negra mientras el hotspot seguía funcionando"
+    Corregido en la v2026.12.07.3: el hotspot ahora refresca el panel cada pocos segundos y después
+    de cada llamada, y el primer giro de la perilla tras un minuto sin tocarla reinicia el panel. Con
+    una versión anterior, [actualiza](update.md).
+
+    Si aún pasa: gira la perilla una vez y espera un segundo. Si la pantalla sigue negra,
+    [abre un issue](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/issues/new/choose) con
+    la versión (pie de la página web, o `version` en la consola) y qué estaba haciendo el hotspot en
+    ese momento.
+
 ??? question "La pantalla está al revés"
     `set flip 1` en la consola, o *Rotate screen 180°* en el panel web.
 
@@ -43,3 +53,7 @@
     Si instalaste con `tools/flash-app1.sh`: `tools/slot.py app0`. Si borraste el dispositivo:
     graba tu copia de seguridad (`esptool write_flash 0 backup-16MB.bin`). Sin copia de seguridad, consulta el
     [archivo del firmware de fábrica](https://github.com/fernandofatech/esp32-mmdvm-tft-firmware-fabrica).
+
+Cuando reportes un problema, indica la versión: está abajo en los menús, en *Menú → Créditos*, en
+el pie de la página web y en la respuesta a `version` en la consola. Agrega también la salida de
+`diag`.

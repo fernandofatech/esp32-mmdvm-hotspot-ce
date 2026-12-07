@@ -20,8 +20,8 @@ audio and much deeper diagnostics.
     original software goes to PD2EMC & PD8JO. Report problems with this edition in
     [our issues](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/issues), not to the original authors.
 
-!!! tip "New in v2026.12.07.1, requested by users"
-    Join a new Wi-Fi network with only the knob: search for the networks in reach and type the password on the screen. See [Screens](screens.md).
+!!! tip "New in v2026.12.07.3, the first official release, requested by users"
+    Every BrandMeister talkgroup on the screen, type a talkgroup with the knob, and private call mode (not tested on air yet): see [Talkgroups](talkgroups.md). Your own boot screen from the web page: see [Screens](screens.md#custom-boot-screen).
 
 [Online installer](web-installer.md){ .md-button .md-button--primary }
 [Install](install.md){ .md-button }
@@ -47,8 +47,9 @@ The new features, and one short video per feature: [Videos](videos.md).
 
 -   :material-swap-horizontal: **Talkgroups without the radio**
 
-    Link and drop talkgroups from the hotspot: favourites on the screen, the full BrandMeister list
-    by country on the web page, and "one talkgroup at a time".
+    Link and drop talkgroups from the hotspot: favourites and the whole BrandMeister list on the
+    screen, type a talkgroup with the knob, private call mode, the list by country on the web page,
+    and "one talkgroup at a time".
 
 -   :material-waveform: **Clean network audio**
 
@@ -71,6 +72,10 @@ The new features, and one short video per feature: [Videos](videos.md).
 -   :material-knob: **Everything from the knob**
 
     Talkgroups, link the station you hear, Wi-Fi networks, Today, Radio setup, QR code of the web page, brightness and more.
+
+-   :material-image-edit: **Your own boot screen**
+
+    Your callsign or a picture when the hotspot starts, set from the web page (requested by users).
 
 -   :material-cloud-download: **Online update**
 

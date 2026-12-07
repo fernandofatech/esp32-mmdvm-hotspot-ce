@@ -31,7 +31,8 @@ Any language is welcome. Attaching the output of `diag` (USB console, or **Run d
 ??? question "The screen is dark after switching on"
     Turn or push the knob: the screen may be off (menu → *Screen off*) or asleep (*Screen timeout*).
     Versions before the knob update could also stay dark after a cold start until the next power
-    cycle: update the firmware.
+    cycle: update the firmware. If the screen goes black while the hotspot keeps working, see
+    [Troubleshooting](troubleshooting.md) (fixed in v2026.12.07.3).
 
 ??? question "How do I update the firmware?"
     From the hotspot itself, no computer needed: push the knob → *Firmware update*, or the web

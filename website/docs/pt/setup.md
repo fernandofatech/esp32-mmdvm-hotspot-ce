@@ -63,3 +63,10 @@ você também pode fazer isso pelo hotspot: veja [Talkgroups](talkgroups.md).
 
 As caixas comerciais montam o display dos dois jeitos. Gire pelo menu do knob
 (*Rotate screen*), com `set flip 1` no console ou *Rotate screen 180°* no painel web. A mudança é imediata e continua após reiniciar.
+
+## Idioma da tela e versão
+
+Até você escolher um idioma (menu do knob → *Language*, ou `set lang` no console), a tela usa o
+idioma do navegador com que você fez a primeira configuração. A versão do firmware aparece em letra
+grande toda vez que o hotspot liga; os outros lugares onde ela aparece estão em
+[Atualização](update.md#qual-versao-eu-tenho).

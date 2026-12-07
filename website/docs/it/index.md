@@ -20,8 +20,8 @@ diagnostica molto più approfondita.
     software originale va a PD2EMC & PD8JO. Segnala i problemi di questa edizione nelle
     [nostre issue](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/issues), non agli autori originali.
 
-!!! tip "Novità della v2026.12.07.1, su richiesta degli utenti"
-    Collegati a una nuova rete Wi-Fi solo con la manopola: cerca le reti a portata e scrivi la password sullo schermo. Vedi [Schermate](screens.md).
+!!! tip "Novità della v2026.12.07.3, la prima versione ufficiale, su richiesta degli utenti"
+    Tutti i talkgroup BrandMeister sullo schermo, scrivere un talkgroup con la manopola e la modalità chiamata privata (non ancora provata in aria): vedi [Talkgroup](talkgroups.md). La tua schermata di avvio dalla pagina web: vedi [Schermate](screens.md#schermata-di-avvio-personalizzata).
 
 [Installer online](web-installer.md){ .md-button .md-button--primary }
 [Installa](install.md){ .md-button }
@@ -47,8 +47,9 @@ Le novità e un breve video per funzione: [Video](videos.md).
 
 -   :material-swap-horizontal: **Talkgroup senza il ricetrasmettitore**
 
-    Collega e scollega i talkgroup dall'hotspot: preferiti sullo schermo, l'elenco completo di BrandMeister
-    per paese nella pagina web, e "un talkgroup alla volta".
+    Collega e scollega i talkgroup dall'hotspot: preferiti e l'elenco completo di BrandMeister sullo
+    schermo, scrivere un talkgroup con la manopola, la modalità chiamata privata, l'elenco per paese
+    nella pagina web, e "un talkgroup alla volta".
 
 -   :material-waveform: **Audio di rete pulito**
 
@@ -71,6 +72,10 @@ Le novità e un breve video per funzione: [Video](videos.md).
 -   :material-knob: **Tutto dalla manopola**
 
     Talkgroup, collegare la stazione che ascolti, reti Wi-Fi, Oggi, Impostazione radio, codice QR del pannello, luminosità e altro.
+
+-   :material-image-edit: **La tua schermata di avvio**
+
+    Il tuo nominativo o un'immagine all'accensione dell'hotspot, dalla pagina web (richiesto dagli utenti).
 
 -   :material-cloud-download: **Aggiornamento online**
 

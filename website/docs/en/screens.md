@@ -35,12 +35,16 @@ Connection state and master, the modes that are on, Wi-Fi network, signal and ad
 
 ## Talkgroups
 
+![Talkgroups menu](../assets/screens/tft-tg-menu.png){ width="480" }
+
 | List | Choosing | Linked |
 |---|---|---|
 | ![TG list](../assets/screens/tft-tg-list.png) | ![Choose](../assets/screens/tft-choose-tg.png) | ![Linked](../assets/screens/tft-linked.png) |
 
-Knob menu → *Talkgroups*: turn to move, **push** to link. The green dot marks the linked
-talkgroup. To drop them all: menu → *Disconnect TG (4000)*. See [Talkgroups](talkgroups.md).
+Knob menu → *Talkgroups* opens a chooser: *Favourites*, *All BrandMeister talkgroups* (the whole
+official list, by region), *Type a talkgroup* and *Private call*. In a list, turn to move and
+**push** to link; the green dot marks the linked talkgroup. To drop them all: menu →
+*Disconnect TG (4000)*. Every option, with pictures: [Talkgroups](talkgroups.md#on-the-screen-the-talkgroups-menu).
 
 ## Knob menu
 
@@ -51,7 +55,8 @@ talkgroup. To drop them all: menu → *Disconnect TG (4000)*. See [Talkgroups](t
 | Item | What it does |
 |---|---|
 | Link TG *n* (*callsign*) | Appears while a station is talking (or just talked) on a talkgroup you are not linked to: one push links it. The menu opens on this item during a call |
-| Talkgroups | Choose a favourite and link it |
+| Talkgroups | Favourites, every BrandMeister talkgroup by region, type a number, or a private call (see [Talkgroups](talkgroups.md)) |
+| Cancel private call *callsign* | Appears only while private call mode is on: ends it |
 | Disconnect TG (4000) | Drop the dynamic talkgroups (shows the linked one, e.g. *Disconnect TG 724*) |
 | Wi-Fi networks | Your saved networks with their signal; push one to switch to it, or search for a new network and type its password with the knob |
 | Web page (QR code) | Shows a QR code: point the phone camera at it to open the dashboard |
@@ -65,7 +70,7 @@ talkgroup. To drop them all: menu → *Disconnect TG (4000)*. See [Talkgroups](t
 | Language | The screen language: English, Español, Português, Italiano, Français, 日本語. Each push moves to the next one (saved) |
 | Send CW ID | Your callsign in Morse on the hotspot frequency |
 | Firmware update | Checks for a new release and installs it (see [Updating](update.md)). Reads *Firmware update: vX ready* when one is waiting |
-| Credits | Who made the firmware, and the tribute to Gustavo, PU4BLA (see [In memory of PU4BLA](in-memory.md)) |
+| Credits | The version, who made the firmware, and the tribute to Gustavo, PU4BLA (see [Credits](#credits)) |
 | Restart hotspot | Push twice to confirm |
 | Back | Close the menu (or hold the knob) |
 
@@ -96,6 +101,10 @@ Until you choose a language, the screen follows the language of the browser used
 !!! tip "Requested by users"
     Put your own picture or callsign on the boot screen, straight from the web interface: **Settings →
     Hardware Settings**, card **Boot screen** (boards with a screen only).
+
+| On the web page | On the hotspot |
+|---|---|
+| ![Boot screen card](../assets/screens/web/bootlogo.png) | ![Custom boot screen](../assets/screens/tft-bootlogo.png) |
 
 - **Image**: choose a PNG, JPG, GIF or WebP file. It is fitted into the screen with a background
   colour (taken from the top-left corner of the picture, you can change it); *crop to fill* covers the
@@ -177,6 +186,20 @@ talkgroup to start with, and your DMR ID. Handy when programming a radio away fr
 Opening the page checks GitHub for the latest release. When there is a newer one, push once to arm
 and once more to install; the progress shows on the screen and the hotspot restarts by itself. See
 [Updating](update.md).
+
+## Credits
+
+![Credits](../assets/screens/tft-credits.png){ width="480" }
+
+Menu → *Credits*: the version, the original firmware by PD2EMC & PD8JO, the modem firmware by
+CA6JAU, the Community Edition by PU2TQF, and the tribute to Gustavo, PU4BLA (Silent Key 2024). See
+[In memory of PU4BLA](in-memory.md).
+
+### Where to see the version
+
+The version (for example *v2026.12.07.3*) is in large type on the boot screen, at the bottom left
+of the menus and lists, in *Credits*, in the footer of the web page, and with `version` on the
+serial console. Please quote it when you report a problem.
 
 ## Web interface
 

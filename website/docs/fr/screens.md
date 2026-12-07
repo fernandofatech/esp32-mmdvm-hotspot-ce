@@ -34,12 +34,17 @@ La dernière station entendue reste à l'écran avec l'heure à laquelle elle a 
 
 ## Talkgroups
 
+![Menu Talkgroups](../assets/screens/tft-tg-menu.png){ width="480" }
+
 | Liste | Choix | Lié |
 |---|---|---|
 | ![TG list](../assets/screens/tft-tg-list.png) | ![Choose](../assets/screens/tft-choose-tg.png) | ![Linked](../assets/screens/tft-linked.png) |
 
-Molette → menu → *Talkgroups* : tournez pour vous déplacer, **appuyez** pour lier. Le point vert marque le talkgroup
-lié. Pour tout délier : menu → *Disconnect TG (4000)*. Voir [Talkgroups](talkgroups.md).
+Molette → menu → *Talkgroups* ouvre un menu de choix : *Favoris*, *Tous les talkgroups BrandMeister*
+(toute la liste officielle, par région), *Taper un talkgroup* et *Appel privé*. Dans une liste,
+tournez pour vous déplacer et **appuyez** pour lier ; le point vert marque le talkgroup lié. Pour
+tout délier : menu → *Disconnect TG (4000)*. Chaque option, en images :
+[Talkgroups](talkgroups.md#a-lecran-le-menu-talkgroups).
 
 ## Menu de la molette
 
@@ -50,7 +55,8 @@ lié. Pour tout délier : menu → *Disconnect TG (4000)*. Voir [Talkgroups](tal
 | Élément | Ce qu'il fait |
 |---|---|
 | Link TG *n* (*callsign*) | Apparaît pendant qu'une station parle (ou vient de parler) sur un talkgroup auquel vous n'êtes pas lié : un appui le lie. Pendant un appel, le menu s'ouvre sur cet élément |
-| Talkgroups | Choisit un favori et le lie |
+| Talkgroups | Favoris, tous les talkgroups BrandMeister par région, taper un numéro ou un appel privé (voir [Talkgroups](talkgroups.md)) |
+| Annuler l'appel privé *indicatif* | N'apparaît que lorsque le mode appel privé est actif : l'arrête |
 | Disconnect TG (4000) | Libère les talkgroups dynamiques (affiche celui qui est lié, par ex. *Disconnect TG 724*) |
 | Wi-Fi networks | Vos réseaux enregistrés avec leur signal ; appuyez sur l'un d'eux pour basculer dessus, ou cherchez un nouveau réseau et tapez son mot de passe avec le bouton |
 | Web page (QR code) | Affiche un QR code : visez-le avec l'appareil photo du téléphone pour ouvrir le tableau de bord |
@@ -64,7 +70,7 @@ lié. Pour tout délier : menu → *Disconnect TG (4000)*. Voir [Talkgroups](tal
 | Language | La langue de l'écran : English, Español, Português, Italiano, Français, 日本語. Chaque appui passe à la suivante (enregistré) |
 | Send CW ID | Votre indicatif en morse sur la fréquence du hotspot |
 | Firmware update | Cherche une nouvelle version et l'installe (voir [Mise à jour](update.md)). Affiche *Firmware update: vX ready* quand une version attend |
-| Credits | Qui a fait le firmware, et l'hommage à Gustavo, PU4BLA (voir [En mémoire de PU4BLA](in-memory.md)) |
+| Credits | La version, qui a fait le firmware, et l'hommage à Gustavo, PU4BLA (voir [Crédits](#credits)) |
 | Restart hotspot | Appuyez deux fois pour confirmer |
 | Back | Ferme le menu (ou maintenez la molette) |
 
@@ -95,6 +101,10 @@ Tant que vous n'avez pas choisi de langue, l'écran suit la langue du navigateur
 !!! tip "Demandé par les utilisateurs"
     Mettez votre image ou votre indicatif sur l'écran de démarrage, directement depuis l'interface web :
     **Paramètres → Paramètres matériels**, carte **Écran de démarrage** (cartes avec écran uniquement).
+
+| Sur la page web | Sur le hotspot |
+|---|---|
+| ![Carte Écran de démarrage](../assets/screens/web/bootlogo.png) | ![Écran de démarrage personnalisé](../assets/screens/tft-bootlogo.png) |
 
 - **Image** : choisissez un fichier PNG, JPG, GIF ou WebP. Elle est ajustée à l'écran sur une couleur de
   fond (prise dans le coin en haut à gauche de l'image, modifiable) ; *recadrer pour remplir* couvre
@@ -177,6 +187,20 @@ un talkgroup pour commencer et votre DMR ID. Pratique pour programmer une radio 
 L'ouverture de la page cherche la dernière version sur GitHub. Quand il y en a une plus récente,
 appuyez une fois pour armer et une autre fois pour installer ; la progression s'affiche à l'écran et
 le hotspot redémarre tout seul. Voir [Mise à jour](update.md).
+
+## Crédits
+
+![Crédits](../assets/screens/tft-credits.png){ width="480" }
+
+Menu → *Crédits* : la version, le firmware original de PD2EMC & PD8JO, le firmware du modem de
+CA6JAU, la Community Edition de PU2TQF, et l'hommage à Gustavo, PU4BLA (Silent Key 2024). Voir
+[En mémoire de PU4BLA](in-memory.md).
+
+### Où voir la version
+
+La version (par exemple *v2026.12.07.3*) s'affiche en grand sur l'écran de démarrage, en bas à
+gauche des menus et des listes, dans *Crédits*, en pied de la page web et avec `version` sur la
+console série. Indiquez-la quand vous signalez un problème.
 
 ## Interface web
 

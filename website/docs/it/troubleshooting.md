@@ -31,6 +31,16 @@
     Il firmware per le schede OLED è stato installato su una scheda TFT. Installa la build `tdisplay-s3`
     dalla [pagina di installazione](install.md).
 
+??? question "Lo schermo è diventato nero mentre l'hotspot continuava a funzionare"
+    Corretto nella v2026.12.07.3: ora l'hotspot aggiorna il pannello ogni pochi secondi e dopo ogni
+    chiamata, e la prima rotazione della manopola dopo un minuto senza toccarla riavvia il pannello.
+    Con una versione precedente, [aggiorna](update.md).
+
+    Se succede ancora: ruota la manopola una volta e aspetta un secondo. Se lo schermo resta nero,
+    [apri una issue](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/issues/new/choose) con
+    la versione (piè di pagina della pagina web, oppure `version` sulla console) e cosa stava facendo
+    l'hotspot in quel momento.
+
 ??? question "Lo schermo è capovolto"
     `set flip 1` sulla console, oppure *Rotate screen 180°* nella dashboard web.
 
@@ -43,3 +53,7 @@
     Se hai installato con `tools/flash-app1.sh`: `tools/slot.py app0`. Se hai cancellato il dispositivo:
     scrivi il tuo backup (`esptool write_flash 0 backup-16MB.bin`). Senza backup, vedi
     l'[archivio del firmware di fabbrica](https://github.com/fernandofatech/esp32-mmdvm-tft-firmware-fabrica).
+
+Quando segnali un problema, indica la versione: è in basso nei menu, in *Menu → Crediti*, nel piè
+di pagina della pagina web e nella risposta a `version` sulla console. Aggiungi anche l'output di
+`diag`.

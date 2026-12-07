@@ -31,6 +31,16 @@
     The firmware for OLED boards was installed on a TFT board. Install the `tdisplay-s3` build
     from the [install page](install.md).
 
+??? question "The screen went black while the hotspot kept working"
+    Fixed in v2026.12.07.3: the hotspot now refreshes the panel every few seconds and after every
+    call, and the first turn of the knob after a minute untouched restarts the panel. On an older
+    version, [update](update.md).
+
+    If it still happens: turn the knob once and wait a second. If the screen stays black, please
+    [open an issue](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/issues/new/choose) with
+    the version (footer of the web page, or `version` on the console) and what the hotspot was
+    doing at the time.
+
 ??? question "The screen is upside down"
     `set flip 1` on the console, or *Rotate screen 180°* on the web dashboard.
 
@@ -43,3 +53,7 @@
     If you installed with `tools/flash-app1.sh`: `tools/slot.py app0`. If you erased the device:
     write your backup (`esptool write_flash 0 backup-16MB.bin`). Without a backup, see the
     [factory firmware archive](https://github.com/fernandofatech/esp32-mmdvm-tft-firmware-fabrica).
+
+When you report a problem, quote the version: it is at the bottom of the menus, in
+*Menu → Credits*, in the footer of the web page and in the answer to `version` on the console.
+Add the output of `diag` too.

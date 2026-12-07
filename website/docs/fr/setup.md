@@ -63,3 +63,10 @@ contact en appel privé **4000** si vous voulez aussi libérer les talkgroups de
 
 Les boîtiers commerciaux montent l'écran dans un sens ou dans l'autre. Retournez-le depuis le menu de la molette
 (*Rotate screen*), avec `set flip 1` sur la console ou *Rotate screen 180°* sur le tableau de bord web. Le changement est immédiat et persiste après un redémarrage.
+
+## Langue de l'écran et version
+
+Tant que vous n'avez pas choisi de langue (menu de la molette → *Language*, ou `set lang` sur la
+console), l'écran utilise la langue du navigateur avec lequel vous avez fait la première
+configuration. La version du firmware s'affiche en grand à chaque démarrage du hotspot ; les autres
+endroits où la trouver sont dans [Mise à jour](update.md#quelle-version-ai-je).

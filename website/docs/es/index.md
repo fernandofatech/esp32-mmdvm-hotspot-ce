@@ -20,8 +20,8 @@ de red y diagnóstico mucho más profundo.
     software original es de PD2EMC & PD8JO. Reporta los problemas de esta edición en
     [nuestros issues](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/issues), no a los autores originales.
 
-!!! tip "Nuevo en v2026.12.07.1, a pedido de los usuarios"
-    Conéctate a una red Wi-Fi nueva solo con la perilla: busca las redes al alcance y escribe la contraseña en la pantalla. Ver [Pantallas](screens.md).
+!!! tip "Nuevo en v2026.12.07.3, la primera versión oficial, a pedido de los usuarios"
+    Todos los talkgroups de BrandMeister en la pantalla, escribir un talkgroup con la perilla y el modo llamada privada (aún no probado en el aire): ver [Talkgroups](talkgroups.md). Tu propia pantalla de arranque desde la página web: ver [Pantallas](screens.md#pantalla-de-arranque-personalizada).
 
 [Instalador en línea](web-installer.md){ .md-button .md-button--primary }
 [Instalar](install.md){ .md-button }
@@ -47,8 +47,9 @@ Las novedades y un video corto por función: [Videos](videos.md).
 
 -   :material-swap-horizontal: **Talkgroups sin la radio**
 
-    Enlaza y suelta talkgroups desde el hotspot: favoritos en la pantalla, la lista completa de BrandMeister
-    por país en la página web, y "un talkgroup a la vez".
+    Enlaza y suelta talkgroups desde el hotspot: favoritos y la lista completa de BrandMeister en la
+    pantalla, escribir un talkgroup con la perilla, el modo llamada privada, la lista por país en la
+    página web, y "un talkgroup a la vez".
 
 -   :material-waveform: **Audio de red limpio**
 
@@ -71,6 +72,10 @@ Las novedades y un video corto por función: [Videos](videos.md).
 -   :material-knob: **Todo desde la perilla**
 
     Talkgroups, enlazar la estación que escucha, redes Wi-Fi, Hoy, Configurar radio, código QR del panel, brillo y más.
+
+-   :material-image-edit: **Tu propia pantalla de arranque**
+
+    Tu indicativo o una imagen al encender el hotspot, desde la página web (pedido por los usuarios).
 
 -   :material-cloud-download: **Actualización en línea**
 

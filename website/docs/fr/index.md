@@ -20,8 +20,8 @@ réseau et des diagnostics bien plus poussés.
     logiciel d'origine revient à PD2EMC & PD8JO. Signalez les problèmes de cette édition dans
     [nos issues](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/issues), et non aux auteurs d'origine.
 
-!!! tip "Nouveau dans la v2026.12.07.1, à la demande des utilisateurs"
-    Rejoignez un nouveau réseau Wi-Fi avec le seul bouton : cherchez les réseaux à portée et tapez le mot de passe à l'écran. Voir [Écrans](screens.md).
+!!! tip "Nouveau dans la v2026.12.07.3, la première version officielle, à la demande des utilisateurs"
+    Tous les talkgroups BrandMeister à l'écran, taper un talkgroup avec la molette, et le mode appel privé (pas encore testé en l'air) : voir [Talkgroups](talkgroups.md). Votre propre écran de démarrage depuis la page web : voir [Écrans](screens.md#ecran-de-demarrage-personnalise).
 
 [Installateur en ligne](web-installer.md){ .md-button .md-button--primary }
 [Installer](install.md){ .md-button }
@@ -47,8 +47,9 @@ Les nouveautés et une courte vidéo par fonction : [Vidéos](videos.md).
 
 -   :material-swap-horizontal: **Des talkgroups sans la radio**
 
-    Liez et libérez des talkgroups depuis le hotspot : favoris à l'écran, la liste complète BrandMeister
-    par pays sur la page web, et « un talkgroup à la fois ».
+    Liez et libérez des talkgroups depuis le hotspot : favoris et toute la liste BrandMeister à
+    l'écran, taper un talkgroup avec la molette, le mode appel privé, la liste par pays sur la page
+    web, et « un talkgroup à la fois ».
 
 -   :material-waveform: **Un audio réseau propre**
 
@@ -71,6 +72,10 @@ Les nouveautés et une courte vidéo par fonction : [Vidéos](videos.md).
 -   :material-knob: **Tout au bouton rotatif**
 
     Talkgroups, lier la station entendue, réseaux Wi-Fi, Aujourd'hui, Réglage radio, code QR de la page web, luminosité et plus.
+
+-   :material-image-edit: **Votre écran de démarrage**
+
+    Votre indicatif ou une image au démarrage du hotspot, réglé depuis la page web (demandé par les utilisateurs).
 
 -   :material-cloud-download: **Mise à jour en ligne**
 

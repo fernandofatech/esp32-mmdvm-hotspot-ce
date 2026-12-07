@@ -32,11 +32,35 @@ The hotspot downloads the BrandMeister list (about 45 KB) the first time you ope
 memory and saves a copy in its flash, so it is there after a restart; after seven days it is
 downloaded again. Without internet the screen says so: **push** to try again.
 
+| Talkgroups menu | All BrandMeister talkgroups | A region's list |
+|---|---|---|
+| ![Talkgroups menu](../assets/screens/tft-tg-menu.png) | ![BrandMeister regions](../assets/screens/tft-tg-bm-regions.png) | ![BrandMeister list](../assets/screens/tft-tg-bm-list.png) |
+
+On the screen the chooser reads *Favourites (3)* (the number is how many favourites you saved),
+*All BrandMeister talkgroups*, *Type a talkgroup* and *Private call*. The regions show how many
+talkgroups each one has; inside a region the bottom line reads *push: link   hold: back*.
+
+![Type a talkgroup](../assets/screens/tft-tg-type.png){ width="480" }
+
+*Type a talkgroup*: turn to a digit and **push** to type it, *del* erases, **OK** links. The name
+shows above the number as soon as it matches the BrandMeister list (here 724, *Brazil Nacional*).
+
 ## Private call mode (new)
+
+!!! warning "Not tested on air yet"
+    *Requested by users.* Private call mode is new in v2026.12.07.3 and has not been tested on the air
+    yet. If you try it, please tell us how it went in [Help](help.md).
 
 Call one station privately from a radio that only has talkgroup channels. **Push the knob** →
 *Talkgroups* → *Private call*, type the callsign (or the DMR ID) and choose **OK**: the hotspot looks
 it up on radioid.net and shows the name, the city and the ID. **Push** to start, **hold** to cancel.
+
+| Callsign or DMR ID | PRIV on the screen |
+|---|---|
+| ![Private call keyboard](../assets/screens/tft-tg-private.png) | ![PRIV marker](../assets/screens/tft-tg-priv-marker.png) |
+
+The keyboard says *Callsign or DMR ID, OK looks it up*: turn to a key, **push** to type it, *del*
+erases, **OK** looks the station up.
 
 While it is on:
 

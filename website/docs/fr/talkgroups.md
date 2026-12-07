@@ -33,12 +33,38 @@ garde en mémoire et en enregistre une copie dans sa flash, elle est donc encore
 redémarrage ; au bout de sept jours elle est téléchargée à nouveau. Sans internet, l'écran le dit :
 **appuyez** pour réessayer.
 
+| Menu Talkgroups | Tous les talkgroups BrandMeister | Liste d'une région |
+|---|---|---|
+| ![Menu Talkgroups](../assets/screens/tft-tg-menu.png) | ![Régions BrandMeister](../assets/screens/tft-tg-bm-regions.png) | ![Liste BrandMeister](../assets/screens/tft-tg-bm-list.png) |
+
+À l'écran, le menu affiche *Favoris (3)* (le nombre de favoris enregistrés), *Tous les talkgroups
+BrandMeister*, *Taper un talkgroup* et *Appel privé*. Les régions indiquent combien de talkgroups
+chacune contient ; dans une région, la ligne du bas dit *appui : lier   maintien : retour*.
+
+![Taper un talkgroup](../assets/screens/tft-tg-type.png){ width="480" }
+
+*Taper un talkgroup* : tournez jusqu'à un chiffre et **appuyez** pour le taper, *del* efface,
+**OK** lie. Le nom s'affiche au-dessus du numéro dès qu'il correspond à la liste BrandMeister (ici
+724, *Brazil Nacional*).
+
 ## Mode appel privé (nouveau)
+
+!!! warning "Pas encore testé en l'air"
+    *Demandé par les utilisateurs.* Le mode appel privé est nouveau dans la v2026.12.07.3 et n'a pas
+    encore été testé en l'air. Si vous l'essayez, dites-nous comment ça s'est passé dans
+    [Aide](help.md).
 
 Appelez une station en privé depuis une radio qui n'a que des canaux de talkgroup. **Appuyez sur la
 molette** → *Talkgroups* → *Appel privé*, tapez l'indicatif (ou le DMR ID) et choisissez **OK** : le
 hotspot le cherche sur radioid.net et affiche le nom, la ville et l'ID. **Appuyez** pour l'activer,
 **maintenez** pour annuler.
+
+| Indicatif ou DMR ID | PRIV à l'écran |
+|---|---|
+| ![Clavier d'appel privé](../assets/screens/tft-tg-private.png) | ![Marque PRIV](../assets/screens/tft-tg-priv-marker.png) |
+
+Le clavier indique *Indicatif ou DMR ID, OK le cherche* : tournez jusqu'à une touche, **appuyez**
+pour la taper, *del* efface, **OK** cherche la station.
 
 Tant qu'il est actif :
 

@@ -31,6 +31,14 @@
     OLED ボード用のファームウェアが TFT ボードにインストールされています。
     [インストールのページ](install.md)から `tdisplay-s3` ビルドをインストールしてください。
 
+??? question "ホットスポットは動いているのに画面が真っ暗になった"
+    v2026.12.07.3 で修正しました。ホットスポットは数秒ごとと各コールの後にパネルを更新し、1 分以上操作しなかった後の
+    最初のノブ回転でパネルを再起動します。古いバージョンの場合は[アップデート](update.md)してください。
+
+    それでも起きる場合は、ノブを一度回して 1 秒ほど待ちます。画面が暗いままなら、バージョン（Web ページのフッター、
+    またはコンソールの `version`）と、そのときホットスポットが何をしていたかを添えて
+    [issue を作成](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/issues/new/choose)してください。
+
 ??? question "画面が上下逆になっている"
     コンソールで `set flip 1`、または Web ダッシュボードの *Rotate screen 180°*。
 
@@ -43,3 +51,6 @@
     `tools/flash-app1.sh` でインストールした場合: `tools/slot.py app0`。デバイスを消去した場合は、
     バックアップを書き込みます（`esptool write_flash 0 backup-16MB.bin`）。バックアップがない場合は、
     [工場出荷時ファームウェアのアーカイブ](https://github.com/fernandofatech/esp32-mmdvm-tft-firmware-fabrica)を参照してください。
+
+不具合を報告するときはバージョンを記載してください。メニューの下部、「メニュー → クレジット」、Web ページのフッター、
+コンソールの `version` の応答で確認できます。`diag` の出力も添えてください。

@@ -34,6 +34,12 @@ update check      # ask GitHub now
 update install    # download and install the latest release
 ```
 
+## Which version do I have?
+
+The version (for example *v2026.12.07.3*) shows in large type every time the hotspot starts, at the
+bottom left of the knob menus, in *Menu → Credits*, in the footer of every web page, and with
+`version` on the serial console. Quote it when you report a problem.
+
 ## What happens, and what is safe
 
 - The firmware is written to the **other** application slot; the running one is untouched until

@@ -31,7 +31,9 @@ Qualsiasi lingua è benvenuta. Allegare l'output di `diag` (console USB, oppure 
 ??? question "Lo schermo è buio dopo l'accensione"
     Ruota o premi la manopola: lo schermo potrebbe essere spento (menu → *Screen off*) o in standby (*Screen timeout*).
     Le versioni precedenti all'aggiornamento della manopola potevano restare buie dopo un avvio a freddo
-    fino al ciclo di alimentazione successivo: aggiorna il firmware.
+    fino al ciclo di alimentazione successivo: aggiorna il firmware. Se lo schermo diventa nero mentre
+    l'hotspot continua a funzionare, vedi [Risoluzione dei problemi](troubleshooting.md) (corretto
+    nella v2026.12.07.3).
 
 ??? question "Come aggiorno il firmware?"
     Dall'hotspot stesso, senza computer: premi la manopola → *Firmware update*, oppure la pagina

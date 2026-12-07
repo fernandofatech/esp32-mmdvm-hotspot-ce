@@ -63,3 +63,10 @@ edizione puoi farlo anche dall'hotspot: vedi [Talkgroup](talkgroups.md).
 
 I contenitori commerciali montano il display in entrambi i versi. Giralo dal menu della manopola
 (*Rotate screen*), con `set flip 1` sulla console oppure *Rotate screen 180°* nella dashboard web. Cambia subito e resta dopo un riavvio.
+
+## Lingua dello schermo e versione
+
+Finché non scegli una lingua (menu della manopola → *Language*, oppure `set lang` sulla console),
+lo schermo usa la lingua del browser con cui hai fatto la prima configurazione. La versione del
+firmware compare in grande a ogni avvio dell'hotspot; gli altri punti dove trovarla sono in
+[Aggiornamento](update.md#quale-versione-ho).

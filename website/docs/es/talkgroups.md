@@ -32,12 +32,38 @@ El hotspot descarga la lista de BrandMeister (unos 45 KB) la primera vez que la 
 memoria y una copia en su flash, así que sigue ahí tras reiniciar; a los siete días se descarga de
 nuevo. Sin internet la pantalla lo indica: **pulsa** para reintentar.
 
+| Menú Talkgroups | Todos los talkgroups de BrandMeister | Lista de una región |
+|---|---|---|
+| ![Menú Talkgroups](../assets/screens/tft-tg-menu.png) | ![Regiones de BrandMeister](../assets/screens/tft-tg-bm-regions.png) | ![Lista de BrandMeister](../assets/screens/tft-tg-bm-list.png) |
+
+En la pantalla el menú dice *Favoritos (3)* (el número es cuántos favoritos guardaste),
+*Todos los talkgroups de BrandMeister*, *Escribir un talkgroup* y *Llamada privada*. Las regiones
+muestran cuántos talkgroups tiene cada una; dentro de una región la línea de abajo dice
+*pulsar: conectar   mantener: volver*.
+
+![Escribir un talkgroup](../assets/screens/tft-tg-type.png){ width="480" }
+
+*Escribir un talkgroup*: gira hasta un dígito y **pulsa** para escribirlo, *del* borra, **OK**
+enlaza. El nombre aparece encima del número en cuanto coincide con la lista de BrandMeister (aquí
+724, *Brazil Nacional*).
+
 ## Modo llamada privada (nuevo)
+
+!!! warning "Aún no probado en el aire"
+    *Pedido por los usuarios.* El modo llamada privada es nuevo en la v2026.12.07.3 y todavía no se ha
+    probado en el aire. Si lo usas, cuéntanos cómo fue en [Ayuda](help.md).
 
 Llama a una estación en privado desde una radio que solo tiene canales de talkgroup. **Pulsa la
 perilla** → *Talkgroups* → *Llamada privada*, escribe el indicativo (o el DMR ID) y elige **OK**: el
 hotspot lo busca en radioid.net y muestra el nombre, la ciudad y el ID. **Pulsa** para activarlo,
 **mantén** para cancelar.
+
+| Indicativo o DMR ID | PRIV en la pantalla |
+|---|---|
+| ![Teclado de llamada privada](../assets/screens/tft-tg-private.png) | ![Marca PRIV](../assets/screens/tft-tg-priv-marker.png) |
+
+El teclado dice *Indicativo o DMR ID, OK lo busca*: gira hasta una tecla, **pulsa** para escribirla,
+*del* borra, **OK** busca la estación.
 
 Mientras está activo:
 
