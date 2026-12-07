@@ -65,6 +65,7 @@ talkgroup. To drop them all: menu → *Disconnect TG (4000)*. See [Talkgroups](t
 | Language | The screen language: English, Español, Português, Italiano, Français, 日本語. Each push moves to the next one (saved) |
 | Send CW ID | Your callsign in Morse on the hotspot frequency |
 | Firmware update | Checks for a new release and installs it (see [Updating](update.md)). Reads *Firmware update: vX ready* when one is waiting |
+| Credits | Who made the firmware, and the tribute to Gustavo, PU4BLA (see [In memory of PU4BLA](in-memory.md)) |
 | Restart hotspot | Push twice to confirm |
 | Back | Close the menu (or hold the knob) |
 

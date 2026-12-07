@@ -6,6 +6,7 @@ title: PU4BLA を偲んで
 
 <div style="text-align:center;margin:1.5em 0">
 <span style="font-size:3em;font-weight:800;letter-spacing:.08em;color:#f2b84b">PU4BLA</span><br>
+<span style="font-size:1.4em">Gustavo</span><br>
 <span style="opacity:.75">Silent Key, 2024</span>
 </div>
 
@@ -17,7 +18,7 @@ title: PU4BLA を偲んで
 
 ## どんな人だったか
 
-PU4BLA は 1974 年に **PY1WBY** および **PX1-1998** としてアマチュア無線を始めました。長いブランクの後、
+Gustavo（PU4BLA）は 1974 年に **PY1WBY** および **PX1-1998** としてアマチュア無線を始めました。長いブランクの後、
 2020 年に **PU4BLA** のコールサインで復帰し、2021 年には DMR とデジタルモードを公開の場で学ぶため、
 YouTube チャンネル [PU4BLA - MMDVM - HOTSPOT - DMR - HAM RADIO](https://www.youtube.com/@pu4bla-mmdvm-hotspot-dmr-h949) を開設しました。
 「まだ勉強中で、学んでいるところだ」と語り、みんなと一緒に学びながら、多くの人に教えました。
@@ -35,7 +36,7 @@ YouTube チャンネル [PU4BLA - MMDVM - HOTSPOT - DMR - HAM RADIO](https://www
 >
 > **PU2TQF**
 
-ホットスポットは起動するたびに「PU4BLA を偲んで」の画面を表示し、Web ページのフッターには
+ホットスポットでは、ノブのメニューの最後の **クレジット** にこの追悼があり、Web ページのフッターには
 このページへのリンクとともに彼のコールサインが載っています。
 
 ## このホットスポットにも当てはまる、彼の助言

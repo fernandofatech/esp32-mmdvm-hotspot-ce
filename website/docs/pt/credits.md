@@ -2,7 +2,7 @@
 
 ## Em memória de PU4BLA
 
-Esta edição é dedicada ao PU4BLA (Silent Key, 2024), cujos vídeos ensinaram uma geração de radioamadores do Brasil a montar hotspots MMDVM e a usar o DMR. [Leia a homenagem](in-memory.md).
+Esta edição é dedicada ao Gustavo, PU4BLA (Silent Key, 2024), cujos vídeos ensinaram uma geração de radioamadores do Brasil a montar hotspots MMDVM e a usar o DMR. [Leia a homenagem](in-memory.md).
 
 ## Software original
 

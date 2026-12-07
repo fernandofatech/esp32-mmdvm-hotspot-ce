@@ -6,6 +6,7 @@ title: In memoria di PU4BLA
 
 <div style="text-align:center;margin:1.5em 0">
 <span style="font-size:3em;font-weight:800;letter-spacing:.08em;color:#f2b84b">PU4BLA</span><br>
+<span style="font-size:1.4em">Gustavo</span><br>
 <span style="opacity:.75">Silent Key, 2024</span>
 </div>
 
@@ -17,7 +18,7 @@ title: In memoria di PU4BLA
 
 ## Chi era
 
-PU4BLA è entrato nel radiantismo nel 1974, come **PY1WBY** e **PX1-1998**. Dopo molti anni di
+Gustavo, PU4BLA, è entrato nel radiantismo nel 1974, come **PY1WBY** e **PX1-1998**. Dopo molti anni di
 assenza è tornato nel 2020 con il nominativo **PU4BLA**, e nel 2021 ha aperto il canale YouTube
 [PU4BLA - MMDVM - HOTSPOT - DMR - HAM RADIO](https://www.youtube.com/@pu4bla-mmdvm-hotspot-dmr-h949) per studiare il DMR e i modi digitali alla luce
 del sole. Diceva di stare ancora studiando e imparando, ed è così, imparando insieme agli altri,
@@ -35,7 +36,7 @@ costruire, programmare e configurare un hotspot MMDVM, e come muovere i primi pa
 >
 > **PU2TQF**
 
-L'hotspot mostra una schermata "In memoria di PU4BLA" a ogni accensione, e il piè di pagina della
+Sull'hotspot, l'omaggio è in fondo al menu della manopola, in **Crediti**, e il piè di pagina della
 sua pagina web riporta il suo nominativo con un link a questa pagina.
 
 ## Il suo consiglio, valido anche per questo hotspot

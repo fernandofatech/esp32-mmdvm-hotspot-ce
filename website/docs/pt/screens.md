@@ -64,6 +64,7 @@ conectado. Para soltar todos: menu → *Disconnect TG (4000)*. Veja [Talkgroups]
 | Language | O idioma da tela: English, Español, Português, Italiano, Français, 日本語. Cada aperto passa para o próximo (fica salvo) |
 | Send CW ID | Seu indicativo em Morse na frequência do hotspot |
 | Firmware update | Verifica se há uma versão nova e instala (veja [Atualização](update.md)). Mostra *Firmware update: vX ready* quando há uma esperando |
+| Credits | Quem fez o firmware e a homenagem ao Gustavo, PU4BLA (veja [Em memória de PU4BLA](in-memory.md)) |
 | Restart hotspot | Aperte duas vezes para confirmar |
 | Back | Fecha o menu (ou segure o knob) |
 

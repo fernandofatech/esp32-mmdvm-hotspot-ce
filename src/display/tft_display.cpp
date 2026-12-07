@@ -552,20 +552,6 @@ static void drawRecoveryScreen(const char *l1, const char *l2, const char *l3) {
   flush();
 }
 
-// Tribute card shown for 3 s after the boot screen: PU4BLA (Silent Key, 2024), whose YouTube channel on
-// MMDVM hotspots and DMR taught so many Brazilian hams, and inspired this edition. See docs: in-memory.
-static void drawTributeScreen() {
-  g->fillScreen(C_BG);
-  centerText(TR("In memory of"), 22, 2, C_MUTED);
-  centerText("PU4BLA", 52, 4, C_ORANGE);
-  centerText(TR("He taught so many of us DMR"), 98, 1, RGB565_WHITE);
-  centerText(TR("and hotspots, and inspired this one."), 112, 1, RGB565_WHITE);
-  centerText("Silent Key, 2024", 134, 1, C_MUTED);
-  centerText(TR("73, friend."), 150, 1, C_ORANGE);
-  flush();
-  vTaskDelay(pdMS_TO_TICKS(3000));
-}
-
 // Boot screen (4 s). Three presses of button 1 → confirmation → three presses → clear settings.
 // Same behaviour as the OLED boot logo.
 static void bootScreenWithRecovery() {
@@ -600,7 +586,6 @@ static void bootScreenWithRecovery() {
     }
     vTaskDelay(pdMS_TO_TICKS(20));
   }
-  drawTributeScreen();
 }
 
 // State badge centred in the top bar (Pi-Star style). Returns its left x.
@@ -1244,8 +1229,8 @@ static bool drawVoiceActivityScreen(int pulse) {
 // The list is built each time: "Link TG <heard>" only shows when there is a talkgroup to link.
 enum MenuItem : uint8_t { MI_LINK_HEARD, MI_TALKGROUPS, MI_UNLINK, MI_WIFI, MI_QR, MI_TODAY, MI_RADIO,
                           MI_BRIGHTNESS, MI_SCREEN_OFF, MI_TIMEOUT, MI_BATSAVER, MI_ROTATE, MI_LANG, MI_CWID,
-                          MI_UPDATE, MI_RESTART, MI_BACK, MI_COUNT };
-enum SubPage : uint8_t { SUB_NONE, SUB_QR, SUB_WIFI, SUB_TODAY, SUB_RADIO, SUB_UPDATE };
+                          MI_UPDATE, MI_CREDITS, MI_RESTART, MI_BACK, MI_COUNT };
+enum SubPage : uint8_t { SUB_NONE, SUB_QR, SUB_WIFI, SUB_TODAY, SUB_RADIO, SUB_UPDATE, SUB_CREDITS };
 static bool menuMode = false;
 static int menuSel = 0;                 // index in the list below
 static unsigned long menuMs = 0;
@@ -1307,6 +1292,7 @@ static String menuLabel(uint8_t item) {
     case MI_CWID:       return TR("Send CW ID");
     case MI_UPDATE:     return ceUpdateState() == CEU_AVAILABLE ? TRF("Firmware update: %s ready", ceUpdateLatest())
                                                                 : String(TR("Firmware update"));
+    case MI_CREDITS:    return TR("Credits");
     case MI_RESTART:    return restartArmed ? TR("Push again to restart") : TR("Restart hotspot");
     default:            return TR("Back");
   }
@@ -1782,12 +1768,32 @@ static void drawUpdatePage() {
   flush();
 }
 
+// Credits, last item of the menu: the authors, and the tribute to PU4BLA (Gustavo, Silent Key 2024),
+// whose YouTube channel on MMDVM hotspots and DMR taught so many hams and inspired this edition.
+static void drawCreditsPage() {
+  g->fillScreen(C_BG);
+  drawHeader(TR("CREDITS"), true);
+  int y = 30;
+  printFit(String(TR("Original firmware")) + ": PD2EMC & PD8JO", 12, y, 1, RGB565_WHITE, 50); y += 13;
+  printFit(String(TR("Modem firmware")) + ": CA6JAU", 12, y, 1, C_MUTED, 50); y += 13;
+  printFit("Community Edition: PU2TQF", 12, y, 1, C_MUTED, 50); y += 16;
+  g->drawFastHLine(40, y, g->width() - 80, C_DIM); y += 9;
+  centerText(TR("In memory of"), y, 1, C_MUTED); y += 12;
+  centerText("PU4BLA", y, 3, C_ORANGE); y += 27;
+  centerText("Gustavo, Silent Key 2024", y, 1, RGB565_WHITE); y += 12;
+  centerText(TR("He taught so many of us DMR"), y, 1, C_MUTED); y += 12;
+  centerText(TR("73, friend."), y, 1, C_ORANGE);
+  drawFooter();
+  flush();
+}
+
 static void drawSubPage() {
   switch (subPage) {
     case SUB_QR: drawQrPage(); break;
     case SUB_WIFI: drawWifiPage(); break;
     case SUB_TODAY: drawTodayPage(); break;
     case SUB_RADIO: drawRadioPage(); break;
+    case SUB_CREDITS: drawCreditsPage(); break;
     default: drawUpdatePage(); break;
   }
 }
@@ -2224,6 +2230,7 @@ static void tftTask(void *) {
             case MI_QR:    menuMode = false; subPage = SUB_QR; break;
             case MI_TODAY: menuMode = false; subPage = SUB_TODAY; break;
             case MI_RADIO: menuMode = false; subPage = SUB_RADIO; break;
+            case MI_CREDITS: menuMode = false; subPage = SUB_CREDITS; break;
             case MI_UPDATE:
               menuMode = false; subPage = SUB_UPDATE; updateArmed = false;
               if (ceUpdateState() != CEU_DOWNLOADING) ceUpdateRequestCheck();

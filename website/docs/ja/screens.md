@@ -64,6 +64,7 @@
 | Language | 画面の言語: English、Español、Português、Italiano、Français、日本語。押すたびに次の言語に切り替わります（保存されます） |
 | Send CW ID | ホットスポットの周波数でコールサインをモールスで送信します |
 | Firmware update | 新しいリリースを確認してインストールします（[アップデート](update.md)を参照）。新しいものがあるときは *Firmware update: vX ready* と表示されます |
+| Credits | ファームウェアの作者と、Gustavo（PU4BLA）への追悼（[PU4BLA を偲んで](in-memory.md)を参照） |
 | Restart hotspot | 確認のため 2 回押します |
 | Back | メニューを閉じます（ノブの長押しでも閉じられます） |
 

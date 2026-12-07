@@ -13,7 +13,7 @@ suporte a todas as redes DMR Homebrew, controle de talkgroups pelo próprio hots
 melhor e diagnósticos muito mais completos.
 
 !!! note "Em memória de PU4BLA"
-    Esta edição é dedicada ao PU4BLA (Silent Key, 2024), cujos vídeos ensinaram uma geração de radioamadores do Brasil a montar hotspots MMDVM e a usar o DMR. [Leia a homenagem](in-memory.md).
+    Esta edição é dedicada ao Gustavo, PU4BLA (Silent Key, 2024), cujos vídeos ensinaram uma geração de radioamadores do Brasil a montar hotspots MMDVM e a usar o DMR. [Leia a homenagem](in-memory.md).
 
 !!! info "Não é a versão oficial"
     Esta edição é mantida pela comunidade (principal colaborador: PU2TQF). Todo o crédito pelo

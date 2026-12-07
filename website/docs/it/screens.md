@@ -64,6 +64,7 @@ collegato. Per scollegarli tutti: menu → *Disconnect TG (4000)*. Vedi [Talkgro
 | Language | La lingua dello schermo: English, Español, Português, Italiano, Français, 日本語. Ogni pressione passa alla successiva (viene salvato) |
 | Send CW ID | Il tuo nominativo in Morse sulla frequenza dell'hotspot |
 | Firmware update | Cerca una nuova release e la installa (vedi [Aggiornamento](update.md)). Mostra *Firmware update: vX ready* quando ce n'è una in attesa |
+| Credits | Chi ha fatto il firmware e l'omaggio a Gustavo, PU4BLA (vedi [In memoria di PU4BLA](in-memory.md)) |
 | Restart hotspot | Premi due volte per confermare |
 | Back | Chiude il menu (o tieni premuta la manopola) |
 
