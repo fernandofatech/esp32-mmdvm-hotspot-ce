@@ -15,6 +15,7 @@ var K=__K__,T=__T__;
 var L=localStorage.getItem('lang')||(navigator.language||'en').slice(0,2).toLowerCase();
 var s=document.getElementById('langSel');if(s)s.value=T[L]?L:'en';
 if(!T[L])return;
+if(window.TFT_LANG_AUTO){window.TFT_LANG_AUTO=0;fetch('/api/setup/tft-lang-auto?lang='+L,{method:'POST'}).catch(function(){});}
 document.documentElement.lang=L;
 var M=new Map(),t=T[L];
 for(var i=0;i<K.length;i++)if(t[i]&&t[i]!==K[i])M.set(K[i],t[i]);

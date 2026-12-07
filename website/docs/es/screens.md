@@ -88,6 +88,25 @@ se cierra solo tras 15 segundos sin uso (las páginas de abajo, tras 60 segundos
 |---|---|---|
 | ![it](../assets/screens/tft-lang-it.png) | ![fr](../assets/screens/tft-lang-fr.png) | ![ja](../assets/screens/tft-lang-ja.png) |
 
+Mientras no elijas un idioma, la pantalla sigue el idioma del navegador usado en la primera configuración (la página web se lo indica al hotspot una vez); después de cualquier elección con la perilla o la consola, se queda como la dejaste.
+
+## Pantalla de arranque personalizada
+
+!!! tip "Pedido por los usuarios"
+    Pon tu propia imagen o tu indicativo en la pantalla de arranque, directamente desde la interfaz web:
+    **Ajustes → Ajustes de hardware**, tarjeta **Pantalla de arranque** (solo placas con pantalla).
+
+- **Imagen**: elige un archivo PNG, JPG, GIF o WebP. Se ajusta a la pantalla sobre un color de fondo
+  (tomado de la esquina superior izquierda de la imagen, puedes cambiarlo); *recortar para llenar*
+  cubre toda el área.
+- **Texto**: un indicativo (hasta 16 caracteres) y una segunda línea opcional más pequeña, con colores
+  de texto y de fondo. El texto se hace tan grande como cabe.
+
+La vista previa muestra exactamente lo que mostrará la pantalla, con la franja inferior: la versión y
+los créditos de los autores siempre quedan allí. **Guardar en el hotspot** la guarda y el hotspot la
+muestra 3 segundos de inmediato y luego en cada arranque. **Volver al predeterminado** la quita
+(también `bootlogo reset` en la consola serie).
+
 ## Código QR de la página web
 
 ![QR code](../assets/screens/tft-qr.png){ width="480" }

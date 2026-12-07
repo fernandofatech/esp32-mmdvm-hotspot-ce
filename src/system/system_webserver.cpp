@@ -73,6 +73,7 @@
 #include "src/web/handlers/web_handlers_nvs.h"
 #include "src/web/handlers/web_handlers_dmr_settings.h"
 #include "src/web/handlers/web_handlers_setup.h"
+#include "src/web/handlers/web_handlers_tft.h"
 #include "src/web/handlers/web_handlers_mqtt_settings.h"
 #include "src/web/handlers/web_handlers_wg_settings.h"
 #include "src/web/handlers/web_handlers_network_settings.h"
@@ -483,6 +484,7 @@ void webServerTask(void *parameter) {
   registerNvsRoutes();
   registerSnapshotRoutes();
   registerBootlogosRoutes();
+  registerTftRoutes();
 
   // Captive portal detection endpoints (iOS, Android, Windows, Firefox).
   // When in AP mode these redirect the device's portal-check to the main page,

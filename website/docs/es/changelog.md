@@ -5,6 +5,8 @@ como `vYYYY.MM.DD` en GitHub.
 
 ## Community Edition, próxima versión (en pruebas)
 
+- **Nuevo, a pedido de los usuarios:** tu propia pantalla de arranque desde la interfaz web (*Ajustes → Ajustes de hardware → Pantalla de arranque*): una imagen o tu indicativo, con vista previa en vivo; la versión y los créditos quedan abajo. Ver [Pantallas](screens.md).
+- El idioma de la pantalla sigue el idioma del navegador usado en la primera configuración, hasta que elijas uno con la perilla o la consola.
 - **Nuevo, a pedido de los usuarios:** *Menú → Talkgroups* llega a cualquier talkgroup: tus favoritos, todos los talkgroups de BrandMeister por región (la lista oficial, descargada por el hotspot) o escribe un número en la pantalla. Ver [Talkgroups](talkgroups.md).
 - **Nuevo, a pedido de los usuarios:** modo de llamada privada. Escribe un indicativo o DMR ID en la pantalla (se busca en radioid.net) y lo que digas en la radio va a esa estación como llamada privada, hasta que lo canceles o tras 10 minutos sin llamadas. También `private <indicativo>` en la consola serie. Aún no probado en el aire.
 - La versión es fácil de encontrar para reportar errores: en letra grande al encender, al pie de los menús, en *Menú → Créditos*, en el pie de la página web y con el comando `version` de la consola.

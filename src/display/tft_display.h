@@ -47,6 +47,9 @@ void tftInputEvent(const char *key);
 // Short notice over the current screen (any task), e.g. "TALKGROUPS / Disconnected". The texts are
 // translated to the screen language when they are marked with TFT_N().
 void tftNotify(const char *title, const char *line1, const char *line2, uint32_t ms);
+// Colour boot logo (/bootlogo_tft.bin) changed or removed: the TFT task reads it again; preview =
+// show the boot screen for 3 s right away. Any task.
+void tftReloadBootLogo(bool preview);
 // Screen language: 0 English, then es, pt, it, fr, ja (same order as the web interface)
 int tftLangCount();
 const char *tftLangCode(int i);

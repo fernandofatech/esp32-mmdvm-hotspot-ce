@@ -89,6 +89,25 @@ closes by itself after 15 seconds without use (the pages below after 60 seconds)
 |---|---|---|
 | ![it](../assets/screens/tft-lang-it.png) | ![fr](../assets/screens/tft-lang-fr.png) | ![ja](../assets/screens/tft-lang-ja.png) |
 
+Until you choose a language, the screen follows the language of the browser used for the first setup (the web page tells the hotspot once); after any choice on the knob or the console, it stays as you set it.
+
+## Custom boot screen
+
+!!! tip "Requested by users"
+    Put your own picture or callsign on the boot screen, straight from the web interface: **Settings →
+    Hardware Settings**, card **Boot screen** (boards with a screen only).
+
+- **Image**: choose a PNG, JPG, GIF or WebP file. It is fitted into the screen with a background
+  colour (taken from the top-left corner of the picture, you can change it); *crop to fill* covers the
+  whole area instead.
+- **Text**: a callsign (up to 16 characters) and an optional smaller second line, with text and
+  background colours. The text is made as large as it fits.
+
+The preview shows exactly what the screen will show, with the strip at the bottom: the version and
+the credits of the authors always stay there. **Save to hotspot** stores it and the hotspot shows it
+for 3 seconds at once, then at every start. **Back to the default** removes it (also `bootlogo reset`
+on the serial console).
+
 ## Web page QR code
 
 ![QR code](../assets/screens/tft-qr.png){ width="480" }

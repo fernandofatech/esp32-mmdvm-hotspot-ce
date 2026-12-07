@@ -129,6 +129,10 @@ String getNavigation(String currentPage = "home", String currentTime = "") {
   nav += "<select id='langSel' class='lang-select' title='Language' data-noi18n onchange=\"localStorage.setItem('lang',this.value);location.reload()\">"
          "<option value='en'>EN</option><option value='es'>ES</option><option value='pt'>PT</option>"
          "<option value='it'>IT</option><option value='fr'>FR</option><option value='ja'>JA</option></select>";
+#if BOARD_HAS_TFT
+  // Screen language never chosen: /i18n.js sends the language of this page once (/api/setup/tft-lang-auto)
+  { extern bool tftLangChosen; if (!tftLangChosen) nav += "<script>window.TFT_LANG_AUTO=1</script>"; }
+#endif
   nav += "<script src='/i18n.js?v=" + String(CE_VERSION) + "' defer></script>";
   // Theme toggle button
   nav += "<button class='theme-toggle' onclick='toggleTheme()' title='Toggle Dark/Light Mode'>";

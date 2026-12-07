@@ -5,6 +5,8 @@ Les numéros de version suivent la date du firmware d'origine (`YYYYMMDD`) ; les
 
 ## Community Edition, prochaine version (en test)
 
+- **Nouveau, à la demande des utilisateurs :** votre propre écran de démarrage depuis l'interface web (*Paramètres → Paramètres matériels → Écran de démarrage*) : une image ou votre indicatif, avec aperçu en direct ; la version et les crédits restent en bas. Voir [Écrans](screens.md).
+- La langue de l'écran suit la langue du navigateur utilisé pour la première configuration, jusqu'à ce que vous en choisissiez une au bouton ou à la console.
 - **Nouveau, à la demande des utilisateurs :** *Menu → Talkgroups* atteint n'importe quel talkgroup : vos favoris, tous les talkgroups BrandMeister par région (la liste officielle, téléchargée par le hotspot) ou tapez un numéro à l'écran. Voir [Talkgroups](talkgroups.md).
 - **Nouveau, à la demande des utilisateurs :** mode appel privé. Tapez un indicatif ou un DMR ID à l'écran (recherché sur radioid.net) et ce que vous dites à la radio part vers cette station en appel privé, jusqu'à l'annulation ou après 10 minutes sans appel. Aussi `private <indicatif>` sur la console série. Pas encore testé sur l'air.
 - La version est facile à trouver pour signaler un bug : en grand au démarrage, en bas des menus, dans *Menu → Crédits*, en pied de la page web et avec la commande `version` de la console.

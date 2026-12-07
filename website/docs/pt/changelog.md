@@ -5,6 +5,8 @@ marcadas como `vYYYY.MM.DD` no GitHub.
 
 ## Community Edition, próxima versão (em teste)
 
+- **Novo, a pedido dos usuários:** sua própria tela de inicialização pela interface web (*Configurações → Configurações de hardware → Tela de inicialização*): uma imagem ou seu indicativo, com prévia ao vivo; a versão e os créditos ficam embaixo. Veja [Telas](screens.md).
+- O idioma da tela segue o idioma do navegador usado na primeira configuração, até você escolher um no botão giratório ou no console.
 - **Novo, a pedido dos usuários:** *Menu → Talkgroups* chega a qualquer talkgroup: seus favoritos, todos os talkgroups da BrandMeister por região (a lista oficial, baixada pelo hotspot) ou digite um número na tela. Veja [Talkgroups](talkgroups.md).
 - **Novo, a pedido dos usuários:** modo de chamada privada. Digite um indicativo ou DMR ID na tela (buscado no radioid.net) e o que você falar no rádio vai para essa estação como chamada privada, até cancelar ou depois de 10 minutos sem chamada. Também `private <indicativo>` no console serial. Ainda não testado no ar.
 - A versão ficou fácil de achar, para relatar bugs: em letra grande ao ligar, no rodapé dos menus, em *Menu → Créditos*, no rodapé da página web e com o comando `version` do console.

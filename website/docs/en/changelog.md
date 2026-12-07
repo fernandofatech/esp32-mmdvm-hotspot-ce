@@ -5,6 +5,8 @@ Version numbers follow the original firmware date (`YYYYMMDD`); this edition's r
 
 ## Community Edition, next release (in testing)
 
+- **New, at the request of users:** your own boot screen from the web interface (*Settings → Hardware Settings → Boot screen*): a picture or your callsign, with a live preview; the version and the credits stay at the bottom. See [Screens](screens.md#custom-boot-screen).
+- The screen language follows the language of the browser used for the first setup, until you choose one on the knob or the console.
 - **New, at the request of users:** *Menu → Talkgroups* reaches any talkgroup: your favourites, every BrandMeister talkgroup by region (the official list, downloaded by the hotspot), or type a number on the screen. See [Talkgroups](talkgroups.md).
 - **New, at the request of users:** private call mode. Type a callsign or DMR ID on the screen (looked up on radioid.net) and what you say on the radio goes to that station as a private call, until you cancel it or after 10 minutes without a call. Also `private <call>` on the serial console. Not tested on air yet.
 - The version is easy to find, for bug reports: in large type when the hotspot starts, at the bottom of the menus, in *Menu → Credits*, in the footer of the web page and with the console command `version`.

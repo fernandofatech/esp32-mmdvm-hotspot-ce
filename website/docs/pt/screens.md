@@ -87,6 +87,24 @@ fecha sozinho depois de 15 segundos sem uso (as páginas abaixo, depois de 60 se
 |---|---|---|
 | ![it](../assets/screens/tft-lang-it.png) | ![fr](../assets/screens/tft-lang-fr.png) | ![ja](../assets/screens/tft-lang-ja.png) |
 
+Enquanto você não escolher um idioma, a tela segue o idioma do navegador usado na primeira configuração (a página web avisa o hotspot uma vez); depois de qualquer escolha no botão giratório ou no console, fica como você deixou.
+
+## Tela de inicialização personalizada
+
+!!! tip "Pedido dos usuários"
+    Coloque sua própria imagem ou seu indicativo na tela de inicialização, direto pela interface web:
+    **Configurações → Configurações de hardware**, cartão **Tela de inicialização** (só placas com tela).
+
+- **Imagem**: escolha um arquivo PNG, JPG, GIF ou WebP. Ela é encaixada na tela sobre uma cor de fundo
+  (tirada do canto superior esquerdo da imagem, dá para trocar); *cortar para preencher* cobre a área
+  inteira.
+- **Texto**: um indicativo (até 16 caracteres) e uma segunda linha opcional, menor, com cores de texto
+  e de fundo. O texto fica do maior tamanho que couber.
+
+A prévia mostra exatamente o que a tela vai mostrar, com a faixa de baixo: a versão e os créditos dos
+autores sempre ficam ali. **Salvar no hotspot** grava e o hotspot mostra por 3 segundos na hora e
+depois a cada inicialização. **Voltar ao padrão** remove (também `bootlogo reset` no console serial).
+
 ## QR code da página web
 
 ![QR code](../assets/screens/tft-qr.png){ width="480" }

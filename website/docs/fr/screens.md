@@ -88,6 +88,25 @@ se ferme tout seul après 15 secondes sans utilisation (les pages ci-dessous apr
 |---|---|---|
 | ![it](../assets/screens/tft-lang-it.png) | ![fr](../assets/screens/tft-lang-fr.png) | ![ja](../assets/screens/tft-lang-ja.png) |
 
+Tant que vous n'avez pas choisi de langue, l'écran suit la langue du navigateur utilisé pour la première configuration (la page web l'indique une fois au hotspot) ; après tout choix au bouton ou à la console, il reste comme vous l'avez réglé.
+
+## Écran de démarrage personnalisé
+
+!!! tip "Demandé par les utilisateurs"
+    Mettez votre image ou votre indicatif sur l'écran de démarrage, directement depuis l'interface web :
+    **Paramètres → Paramètres matériels**, carte **Écran de démarrage** (cartes avec écran uniquement).
+
+- **Image** : choisissez un fichier PNG, JPG, GIF ou WebP. Elle est ajustée à l'écran sur une couleur de
+  fond (prise dans le coin en haut à gauche de l'image, modifiable) ; *recadrer pour remplir* couvre
+  toute la zone.
+- **Texte** : un indicatif (jusqu'à 16 caractères) et une deuxième ligne facultative plus petite, avec
+  les couleurs du texte et du fond. Le texte est aussi grand que possible.
+
+L'aperçu montre exactement ce que l'écran affichera, avec la bande du bas : la version et les crédits
+des auteurs y restent toujours. **Enregistrer sur le hotspot** l'enregistre et le hotspot l'affiche
+3 secondes tout de suite, puis à chaque démarrage. **Revenir au défaut** la supprime (aussi
+`bootlogo reset` sur la console série).
+
 ## QR code de la page web
 
 ![QR code](../assets/screens/tft-qr.png){ width="480" }

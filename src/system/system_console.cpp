@@ -22,6 +22,7 @@
 #include <esp_heap_caps.h>
 #include <esp_system.h>
 #include <mbedtls/base64.h>
+#include <LittleFS.h>
 #if BOARD_HAS_TFT
 #include "src/display/tft_display.h"
 #endif
@@ -45,6 +46,7 @@ extern bool ethConnected;
 extern volatile bool logSerialEcho;
 extern bool tftFlip;
 extern uint8_t tftLang;   // screen language (TFT boards)
+extern bool tftLangChosen;   // the user chose it (the browser of the first setup no longer sets it)
 bool tftPrivacy = false;   // screen privacy mode (TFT uses it; harmless on OLED boards)
 void saveSettings();
 
@@ -231,6 +233,7 @@ static void cmdHelp()
       "  txtest                  2 s test transmission on the radio (own ID to TG 9, TS2)\n"
       "  screen next|prev|push|hold   use the TFT like the knob (turn, push, hold)\n"
       "  screenshot              TFT picture as base64 RGB565 (tools/screenshot.py makes a PNG)\n"
+      "  bootlogo reset          TFT: back to the default boot screen\n"
       "  demo [n]                show sample call n (0-3) on the screen, for photos and docs\n"
       "  today                   calls, airtime and busiest talkgroups of the day (JSON)\n"
       "  update [check|install]  online update from the latest Community Edition release\n"
@@ -339,6 +342,7 @@ static void cmdSet(const String &key, const String &val)
     int i = tftLangIndex(val.c_str());
     if (i < 0) { Serial.println(F("lang: en, es, pt, it, fr or ja")); return; }
     tftLang = i;
+    tftLangChosen = true;
   }
 #endif
   else if (key == "privacy") {
@@ -452,6 +456,12 @@ static void runLine(char *line)
     String k = argv[1];
     tftInputEvent(k == "prev" ? "left" : k == "push" ? "push" : k == "hold" ? "hold" : "right");
     Serial.println(F("ok"));
+  }
+  else if (cmd == "bootlogo" && argc > 1 && String(argv[1]) == "reset") {
+    if (LittleFS.exists("/bootlogo_tft.bin")) LittleFS.remove("/bootlogo_tft.bin");
+    tftReloadBootLogo(true);
+    addLogMessage("[TFT] Boot screen back to the default (console)");
+    Serial.println(F("ok: default boot screen"));
   }
   else if (cmd == "screenshot") {
     int w = 0, h = 0;

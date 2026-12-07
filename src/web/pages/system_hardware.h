@@ -21,6 +21,7 @@
 #include "src/web/include/navigation.h"
 #include "src/web/include/utils.h"
 #include "src/boards/board.h"
+#include "src/system/system_ceupdate.h"
 
 // --- MMDVM modem pins in use (Modem Settings, NVS; defaults from the board profile) ---
 extern int mmdvmRxPin;
@@ -51,7 +52,7 @@ extern int spiSclkPin;
 String getSystemHardwarePageHTML()
 {
   String html;
-  html.reserve(41000);
+  html.reserve(48000);
   html = "<!DOCTYPE html><html lang='en'><head>";
   html += "<meta charset='UTF-8'>";
   html += "<meta name='viewport' content='width=device-width, initial-scale=1.0'>";
@@ -99,6 +100,85 @@ String getSystemHardwarePageHTML()
   pinRow("Status LED:", BOARD.ledPin >= 0 ? pin(BOARD.ledPin) : String("none"));
   pinRow("Battery:", BOARD.hasBattery ? pin(BOARD.batteryPin) + " (ADC, 1:2 divider)" : String("none"));
   html += "</div>";
+
+  // Boot screen (requested by users): made in the browser (canvas), sent as a TL01 colour logo to
+  // /api/tft-bootlogo. The bottom 38 px stay the firmware's: version and the authors' credits.
+  html += "<div class='card' style='grid-column:1/-1;'>";
+  html += "<h3>Boot screen</h3>";
+  html += R"BL(<p style='font-size:0.85em;color:#666;margin-top:0;'>Your own picture or callsign on the boot screen. The strip at the bottom (version and credits) always stays.</p>
+<div style='display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start;'>
+<div style='flex:1;min-width:260px;'>
+<div class='metric'><span class='metric-label'>Show:</span><span>
+<label><input type='radio' name='blMode' value='img' checked onchange='blDraw()'> Image</label>
+<label style='margin-left:12px;'><input type='radio' name='blMode' value='txt' onchange='blDraw()'> Text</label></span></div>
+<div id='blImgBox'>
+<div class='metric'><span class='metric-label'>Image file:</span><input type='file' id='blFile' accept='image/png,image/jpeg,image/gif,image/webp' onchange='blLoad(this)'></div>
+<div class='metric'><span class='metric-label'>Background:</span><input type='color' id='blImgBg' value='#08141e' oninput='blDraw()'></div>
+<div class='metric'><span class='metric-label'>Fill the area:</span><span><input type='checkbox' id='blFill' onchange='blDraw()'> crop to fill (no borders)</span></div>
+</div>
+<div id='blTxtBox' style='display:none;'>
+<div class='metric'><span class='metric-label'>Text:</span><input type='text' id='blT1' maxlength='16' placeholder='Callsign' oninput='blDraw()' style='width:160px;'></div>
+<div class='metric'><span class='metric-label'>Second line:</span><input type='text' id='blT2' maxlength='24' placeholder='optional' oninput='blDraw()' style='width:160px;'></div>
+<div class='metric'><span class='metric-label'>Text colour:</span><input type='color' id='blFg' value='#ffffff' oninput='blDraw()'></div>
+<div class='metric'><span class='metric-label'>Background:</span><input type='color' id='blTxtBg' value='#08141e' oninput='blDraw()'></div>
+</div>
+<div class='action-buttons-vertical' style='margin-top:15px;'>
+<button class='btn btn-success' onclick='blSave()'>Save to hotspot</button>
+<button class='btn btn-danger' onclick='blReset()'>Back to the default</button>
+</div>
+<p id='blStatus' style='font-size:0.85em;margin-top:8px;'></p>
+</div>
+<div style='flex:0 1 640px;'>
+<div style='font-size:0.85em;color:#666;margin-bottom:4px;'>Preview (what the screen shows)</div>
+<canvas id='blPrev' width='320' height='170' style='width:100%;max-width:640px;image-rendering:pixelated;border:1px solid var(--border-color);border-radius:4px;'></canvas>
+</div></div>)BL";
+  html += "</div>";
+  html += "<script>var BLV='" + String(ceVersion()) + "';</script>";
+  html += R"BL(<script>
+var blImg=null,BW=320,BH=170,BA=132;
+var blLc=document.createElement('canvas');blLc.width=BW;blLc.height=BH;
+function blMode(){return document.querySelector('input[name=blMode]:checked').value;}
+function blLoad(el){var f=el.files&&el.files[0];if(!f)return;var im=new Image();
+im.onload=function(){blImg=im;var c=document.createElement('canvas');c.width=c.height=1;var x=c.getContext('2d');x.drawImage(im,0,0);
+var p=x.getImageData(0,0,1,1).data;document.getElementById('blImgBg').value='#'+[p[0],p[1],p[2]].map(function(v){return ('0'+v.toString(16)).slice(-2);}).join('');blDraw();};
+im.onerror=function(){document.getElementById('blStatus').textContent='This image could not be read.';};
+im.src=URL.createObjectURL(f);}
+function blFit(x,t,max,w){var s=max;x.font='bold '+s+'px sans-serif';while(s>8&&x.measureText(t).width>w){s--;x.font='bold '+s+'px sans-serif';}return s;}
+function blDraw(){var m=blMode();document.getElementById('blImgBox').style.display=m==='img'?'':'none';document.getElementById('blTxtBox').style.display=m==='txt'?'':'none';
+var x=blLc.getContext('2d');x.imageSmoothingQuality='high';
+if(m==='img'){x.fillStyle=document.getElementById('blImgBg').value;x.fillRect(0,0,BW,BH);
+if(blImg){var cov=document.getElementById('blFill').checked,iw=blImg.naturalWidth,ih=blImg.naturalHeight;
+var sc=cov?Math.max(BW/iw,BA/ih):Math.min(BW/iw,BA/ih),w=iw*sc,h=ih*sc;
+x.save();x.beginPath();x.rect(0,0,BW,BA);x.clip();x.drawImage(blImg,(BW-w)/2,(BA-h)/2,w,h);x.restore();}}
+else{x.fillStyle=document.getElementById('blTxtBg').value;x.fillRect(0,0,BW,BH);
+var t1=document.getElementById('blT1').value.trim(),t2=document.getElementById('blT2').value.trim();
+x.fillStyle=document.getElementById('blFg').value;x.textAlign='center';x.textBaseline='middle';
+if(t1){var s1=blFit(x,t1,t2?76:112,304);x.fillText(t1,BW/2,t2?BA*0.40:BA/2+2);}
+if(t2){blFit(x,t2,Math.min(30,t1?30:60),304);x.fillText(t2,BW/2,t1?BA*0.82:BA/2);}}
+var pv=document.getElementById('blPrev').getContext('2d');pv.drawImage(blLc,0,0);
+pv.fillStyle='rgb(8,20,30)';pv.fillRect(0,BH-38,BW,38);pv.textAlign='center';pv.textBaseline='top';
+pv.fillStyle='#fff';pv.font='bold 16px monospace';pv.fillText(BLV,BW/2,BH-36);
+pv.fillStyle='rgb(255,190,60)';pv.font='8px monospace';pv.fillText('PD2EMC & PD8JO, PU2TQF',BW/2,BH-14);}
+function blEncode(){var d=blLc.getContext('2d').getImageData(0,0,BW,BH).data,masks=[0xFFFF,0xF7DE,0xE79C,0xC718,0x8610],out;
+for(var q=0;q<masks.length;q++){var mk=masks[q];out=[84,76,48,49,BW&255,BW>>8,BH&255,BH>>8];var prev=-1,run=0;
+for(var i=0;i<BW*BH;i++){var c=(((d[i*4]>>3)<<11)|((d[i*4+1]>>2)<<5)|(d[i*4+2]>>3))&mk;
+if(c===prev&&run<255)run++;else{if(run)out.push(run,prev&255,prev>>8);prev=c;run=1;}}
+out.push(run,prev&255,prev>>8);if(out.length<118000)break;}
+return out.length<118000?new Uint8Array(out):null;}
+function blSave(){var st=document.getElementById('blStatus');
+if(blMode()==='img'&&!blImg){st.textContent='Choose an image first.';return;}
+if(blMode()==='txt'&&!document.getElementById('blT1').value.trim()){st.textContent='Type a text first.';return;}
+var b=blEncode();if(!b){st.textContent='This image has too much detail for the screen memory. Try a simpler image.';return;}
+var fd=new FormData();fd.append('file',new Blob([b],{type:'application/octet-stream'}),'bootlogo_tft.bin');
+st.textContent='Saving...';
+fetch('/api/tft-bootlogo',{method:'POST',body:fd}).then(function(r){return r.text().then(function(t){if(!r.ok)throw t;});})
+.then(function(){st.textContent='Saved. The hotspot shows it now for 3 seconds, and at every boot.';})
+.catch(function(e){st.textContent=String(e);});}
+function blReset(){var st=document.getElementById('blStatus');
+fetch('/api/tft-bootlogo/reset',{method:'POST'}).then(function(r){if(!r.ok)throw r.status;st.textContent='Default boot screen restored.';})
+.catch(function(e){st.textContent='Error: '+e;});}
+blDraw();
+</script>)BL";
 
   html += "<div class='card'>";
   html += "<h3>MMDVM Modem</h3>";

@@ -499,6 +499,25 @@ static bool loadTftLogo() {
   return tftLogoState == 1;
 }
 
+// New logo from the web interface (Hardware page, "Boot screen" card) or removed: the TFT task drops
+// the copy in PSRAM and reads the file again; with preview it shows the boot screen for 3 s.
+static volatile bool bootLogoReload = false;
+static volatile unsigned long bootPreviewUntil = 0;
+
+void tftReloadBootLogo(bool preview) {
+  bootLogoReload = true;                       // first: the task reloads before it shows the preview
+  if (preview) bootPreviewUntil = millis() + 3000;
+}
+
+static void applyBootLogoReload() {            // TFT task only (it owns the buffer and the display)
+  if (!bootLogoReload) return;
+  bootLogoReload = false;
+  if (tftLogo) free(tftLogo);
+  tftLogo = nullptr;
+  tftLogoLen = 0;
+  tftLogoState = -1;                           // read again at the next drawBootScreen()
+}
+
 static void drawTftLogo() {
   const int w = g->width(), total = g->width() * g->height();
   int px = 0;
@@ -1193,6 +1212,7 @@ void tftNotify(const char *title, const char *line1, const char *line2, uint32_t
 }
 
 static bool drawSystemMessageScreen() {
+  applyBootLogoReload();
   if (arduinoOtaUpdateActive) {
     drawProgressScreen("ARDUINO OTA", arduinoOtaProgress, TR("Do not power off"));
     return true;
@@ -1215,6 +1235,13 @@ static bool drawSystemMessageScreen() {
   if (firmwareReadyMessageActive) {
     drawMessageScreen(TR("FIRMWARE"), TR("Firmware ready"), TR("Reboot to install"));
     return true;
+  }
+  if (bootPreviewUntil) {                      // new boot screen from the web interface: show it
+    if ((long)(bootPreviewUntil - millis()) > 0) {
+      drawBootScreen("");
+      return true;
+    }
+    bootPreviewUntil = 0;
   }
   if (notifyUntil && (long)(notifyUntil - millis()) > 0) {
     drawMessageScreen(notifyTitle, notifyL1, notifyL2);
@@ -2734,6 +2761,7 @@ static void tftTask(void *) {
               break;
             case MI_LANG:                                   // next language; the menu redraws in it
               tftLang = (tftLang + 1) % TFT_LANG_COUNT;
+              { extern bool tftLangChosen; tftLangChosen = true; }
               addLogMessage(String("[TFT Task] Screen language: ") + TFT_LANG_CODE[tftLang]);
               { extern void saveSettings(); saveSettings(); }
               break;

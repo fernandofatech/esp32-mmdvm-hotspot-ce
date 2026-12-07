@@ -5,6 +5,8 @@ taggate `vYYYY.MM.DD` su GitHub.
 
 ## Community Edition, prossima versione (in prova)
 
+- **Novità, su richiesta degli utenti:** la tua schermata di avvio dall'interfaccia web (*Impostazioni → Impostazioni hardware → Schermata di avvio*): un'immagine o il tuo nominativo, con anteprima dal vivo; la versione e i crediti restano in basso. Vedi [Schermate](screens.md).
+- La lingua dello schermo segue la lingua del browser usato per la prima configurazione, finché non ne scegli una con la manopola o la console.
 - **Novità, su richiesta degli utenti:** *Menu → Talkgroups* raggiunge qualsiasi talkgroup: i tuoi preferiti, tutti i talkgroup BrandMeister per regione (l'elenco ufficiale, scaricato dall'hotspot) o digita un numero sullo schermo. Vedi [Talkgroup](talkgroups.md).
 - **Novità, su richiesta degli utenti:** modalità chiamata privata. Digita un nominativo o un DMR ID sullo schermo (cercato su radioid.net) e ciò che dici alla radio va a quella stazione come chiamata privata, finché non la annulli o dopo 10 minuti senza chiamate. Anche `private <nominativo>` sulla console seriale. Non ancora provata in aria.
 - La versione è facile da trovare per segnalare un bug: in grande all'accensione, in fondo ai menu, in *Menu → Crediti*, nel piè di pagina web e con il comando `version` della console.

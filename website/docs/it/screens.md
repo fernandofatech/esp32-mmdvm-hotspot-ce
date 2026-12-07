@@ -88,6 +88,25 @@ si chiude da solo dopo 15 secondi senza uso (le pagine qui sotto dopo 60 secondi
 |---|---|---|
 | ![it](../assets/screens/tft-lang-it.png) | ![fr](../assets/screens/tft-lang-fr.png) | ![ja](../assets/screens/tft-lang-ja.png) |
 
+Finché non scegli una lingua, lo schermo segue la lingua del browser usato per la prima configurazione (la pagina web la comunica all'hotspot una volta); dopo qualsiasi scelta con la manopola o la console, resta come l'hai impostata.
+
+## Schermata di avvio personalizzata
+
+!!! tip "Richiesto dagli utenti"
+    Metti la tua immagine o il tuo nominativo nella schermata di avvio, direttamente dall'interfaccia
+    web: **Impostazioni → Impostazioni hardware**, scheda **Schermata di avvio** (solo schede con schermo).
+
+- **Immagine**: scegli un file PNG, JPG, GIF o WebP. Viene adattata allo schermo su un colore di sfondo
+  (preso dall'angolo in alto a sinistra dell'immagine, si può cambiare); *ritaglia per riempire* copre
+  tutta l'area.
+- **Testo**: un nominativo (fino a 16 caratteri) e una seconda riga facoltativa più piccola, con i
+  colori del testo e dello sfondo. Il testo diventa grande quanto ci sta.
+
+L'anteprima mostra esattamente ciò che mostrerà lo schermo, con la striscia in basso: la versione e i
+crediti degli autori restano sempre lì. **Salva nell'hotspot** la memorizza e l'hotspot la mostra per
+3 secondi subito, poi a ogni avvio. **Torna al predefinito** la rimuove (anche `bootlogo reset` nella
+console seriale).
+
 ## Codice QR della pagina web
 
 ![QR code](../assets/screens/tft-qr.png){ width="480" }
