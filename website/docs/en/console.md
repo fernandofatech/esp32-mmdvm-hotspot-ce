@@ -30,6 +30,7 @@ python3 tools/console.py status diag
 | `get <key>` / `set <key> <value>` | Read or change a setting (saved at once) |
 | `reconnect` | Log in to the DMR network again |
 | `tg <number>` | Link a talkgroup |
+| `private <call>` · `private <id>` · `private off` | Private call mode: calls from your radio go to that station ([Talkgroups](talkgroups.md)) |
 | `unlink` | Drop the dynamic talkgroups (4000) |
 | `fav [list\|add <tg> [name]\|del <tg>]` | Favourite talkgroups |
 | `power [performance\|balanced\|saver]` | Power profile |

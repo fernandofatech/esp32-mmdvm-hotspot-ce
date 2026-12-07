@@ -7,13 +7,50 @@ poi trasmettere sul nuovo. Questa edizione lo fa fare all'**hotspot**.
 
 | Dove | Come |
 |---|---|
-| Schermo | **Premi la manopola** → *Talkgroups*, ruota fino a quello che vuoi, **premi** per collegare |
+| Schermo | **Premi la manopola** → *Talkgroups* → *Preferiti* (o un'altra opzione, [più sotto](#sullo-schermo-il-menu-talkgroups)), ruota fino a quello che vuoi, **premi** per collegare |
 | Pagina web | *DMR Mode → Talkgroups*: premi **Link** su un preferito, digita un numero oppure sfoglia l'elenco |
 | Console | `tg 91` |
 
 L'hotspot invia una breve chiamata (circa un secondo, senza audio) al talkgroup, esattamente come trasmettere
 su di esso dal ricetrasmettitore, e la rete lo aggiunge come talkgroup dinamico. Gli altri su quel talkgroup
 possono vedere per un momento il tuo nominativo.
+
+## Sullo schermo: il menu Talkgroups
+
+*Richiesto dagli utenti.* **Premi la manopola** → *Talkgroups* apre un piccolo menu di scelta:
+
+| Opzione | Cosa fa |
+|---|---|
+| *Preferiti* | I tuoi preferiti, come prima: ruota e **premi** per collegare |
+| *Tutti i talkgroup BrandMeister* | L'elenco completo di BrandMeister per regione: prima il tuo paese (le prime tre cifre del tuo DMR ID), poi *Mondiale* (numeri sotto 1000), poi tutti gli altri paesi. Aprine uno, ruota fino al talkgroup e **premi** per collegarlo |
+| *Scrivi un talkgroup* | Una tastiera numerica (fino a 7 cifre). Il nome compare quando il numero è nell'elenco BrandMeister; **OK** lo collega |
+| *Chiamata privata* | Scrivi un nominativo o un DMR ID: vedi la [modalità chiamata privata](#modalita-chiamata-privata-nuova) più sotto |
+
+**Tieni premuta** la manopola per tornare indietro di un passo. Ruotando velocemente in un elenco lungo, la selezione si sposta di cinque righe alla volta.
+
+L'hotspot scarica l'elenco BrandMeister (circa 45 KB) la prima volta che lo apri, lo tiene in
+memoria e ne salva una copia nella flash, così resta anche dopo un riavvio; dopo sette giorni viene
+scaricato di nuovo. Senza internet lo schermo lo dice: **premi** per riprovare.
+
+## Modalità chiamata privata (nuova)
+
+Chiama una stazione in privato da una radio che ha solo canali di talkgroup. **Premi la manopola** →
+*Talkgroups* → *Chiamata privata*, scrivi il nominativo (o il DMR ID) e scegli **OK**: l'hotspot lo
+cerca su radioid.net e mostra nome, città e ID. **Premi** per attivarla, **tieni premuto** per annullare.
+
+Finché è attiva:
+
+- ogni chiamata della tua radio va in rete come **chiamata privata a quella stazione**, qualunque sia
+  il talkgroup della radio. Le chiamate a 4000 (scollega) e 9990 (pappagallo) non cambiano;
+- lo schermo mostra **PRIV** e il nominativo in alto;
+- finisce da sola dopo **10 minuti** senza chiamate dalla tua radio, oppure con
+  *Annulla chiamata privata …* nel menu della manopola.
+
+Console: `private PU2XYZ`, `private 7241234`, `private off`, e `private` per vedere lo stato.
+
+!!! note
+    La radio continua a mostrare il talkgroup chiamato: l'hotspot cambia la destinazione lungo la
+    strada verso la rete. La risposta torna come chiamata privata al tuo DMR ID.
 
 ## Scollegare tutti i talkgroup (4000)
 
@@ -46,7 +83,7 @@ Fino a 16 talkgroup con un nome, mostrati nella schermata TALKGROUPS.
 
 Nella pagina web, apri **Browse BrandMeister talkgroups**: l'elenco ufficiale (circa 1.850
 talkgroup in 155 paesi) viene caricato dal tuo browser direttamente da
-`api.brandmeister.network`, quindi l'hotspot non ne tiene una copia in memoria. Scegli un paese, oppure cerca per
+`api.brandmeister.network` (lo schermo ne ha una copia propria, vedi sopra). Scegli un paese, oppure cerca per
 nome o numero, poi **Link** o **★**.
 
 !!! note

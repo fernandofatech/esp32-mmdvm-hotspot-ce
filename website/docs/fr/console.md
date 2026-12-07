@@ -30,6 +30,7 @@ python3 tools/console.py status diag
 | `get <key>` / `set <key> <value>` | Lire ou modifier un paramètre (enregistré immédiatement) |
 | `reconnect` | Se reconnecter au réseau DMR |
 | `tg <number>` | Lier un talkgroup |
+| `private <call>` · `private <id>` · `private off` | Mode appel privé : les appels de votre radio vont à cette station ([Talkgroups](talkgroups.md)) |
 | `unlink` | Libérer les talkgroups dynamiques (4000) |
 | `fav [list\|add <tg> [name]\|del <tg>]` | Talkgroups favoris |
 | `power [performance\|balanced\|saver]` | Profil d'alimentation |

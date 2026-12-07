@@ -30,6 +30,7 @@ python3 tools/console.py status diag
 | `get <key>` / `set <key> <value>` | 設定の読み取りまたは変更（すぐに保存されます） |
 | `reconnect` | DMR ネットワークへ再ログイン |
 | `tg <number>` | トークグループを接続 |
+| `private <call>` · `private <id>` · `private off` | 個別呼出モード：無線機の送信をその局へ（[トークグループ](talkgroups.md)） |
 | `unlink` | ダイナミックトークグループを切断（4000） |
 | `fav [list\|add <tg> [name]\|del <tg>]` | お気に入りのトークグループ |
 | `power [performance\|balanced\|saver]` | 電源プロファイル |

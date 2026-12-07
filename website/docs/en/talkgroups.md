@@ -7,13 +7,50 @@ then keying up on the new one. This edition lets the **hotspot** do it.
 
 | Where | How |
 |---|---|
-| Screen | **Push the knob** → *Talkgroups*, turn to the one you want, **push** to link |
+| Screen | **Push the knob** → *Talkgroups* → *Favourites* (or another option, [below](#on-the-screen-the-talkgroups-menu)), turn to the one you want, **push** to link |
 | Web page | *DMR Mode → Talkgroups*: press **Link** on a favourite, type a number, or browse the list |
 | Console | `tg 91` |
 
 The hotspot sends a short call (about one second, no audio) to the talkgroup, exactly like keying
 up on it from the radio, and the network adds it as a dynamic talkgroup. Others on that talkgroup
 may see your callsign for a moment.
+
+## On the screen: the Talkgroups menu
+
+*Requested by users.* **Push the knob** → *Talkgroups* opens a small chooser:
+
+| Option | What it does |
+|---|---|
+| *Favourites* | Your favourites, as before: turn, **push** to link |
+| *All BrandMeister talkgroups* | The whole BrandMeister list by region: your own country first (the first three digits of your DMR ID), then *Worldwide* (numbers below 1000), then every other country. Open one, turn to a talkgroup, **push** to link it |
+| *Type a talkgroup* | A number keyboard (up to 7 digits). The name shows when the number is in the BrandMeister list; **OK** links it |
+| *Private call* | Type a callsign or a DMR ID: see [private call mode](#private-call-mode-new) below |
+
+**Hold** the knob to go back one step. Turning quickly through a long list moves five rows at a time.
+
+The hotspot downloads the BrandMeister list (about 45 KB) the first time you open it, keeps it in
+memory and saves a copy in its flash, so it is there after a restart; after seven days it is
+downloaded again. Without internet the screen says so: **push** to try again.
+
+## Private call mode (new)
+
+Call one station privately from a radio that only has talkgroup channels. **Push the knob** →
+*Talkgroups* → *Private call*, type the callsign (or the DMR ID) and choose **OK**: the hotspot looks
+it up on radioid.net and shows the name, the city and the ID. **Push** to start, **hold** to cancel.
+
+While it is on:
+
+- every call from your radio goes to the network as a **private call to that station**, whatever
+  talkgroup the radio is set to. Calls to 4000 (disconnect) and 9990 (parrot) are not changed;
+- the screen shows **PRIV** and the callsign at the top;
+- it ends by itself after **10 minutes** without a call from your radio, or with
+  *Cancel private call …* in the knob menu.
+
+Console: `private PU2XYZ`, `private 7241234`, `private off`, and `private` to see the state.
+
+!!! note
+    Your radio still shows the talkgroup it called: the hotspot changes the destination on the way
+    to the network. The answer comes back as a private call to your own DMR ID.
 
 ## Drop all talkgroups (4000)
 
@@ -46,7 +83,7 @@ Up to 16 talkgroups with a name, shown on the TALKGROUPS screen.
 
 On the web page, open **Browse BrandMeister talkgroups**: the official list (around 1,850
 talkgroups in 155 countries) is loaded by your browser straight from
-`api.brandmeister.network`, so the hotspot keeps no copy in memory. Choose a country, or search by
+`api.brandmeister.network` (the screen keeps its own copy, see above). Choose a country, or search by
 name or number, then **Link** or **★**.
 
 !!! note
