@@ -3,6 +3,10 @@
 I numeri di versione seguono la data del firmware originale (`YYYYMMDD`); le release di questa edizione sono
 taggate `vYYYY.MM.DD` su GitHub.
 
+## Community Edition, v2026.12.06.9 (dicembre 2026)
+
+- La rotazione della manopola funziona su ogni hotspot: il profilo della scheda non aveva i pin della manopola, quindi salvando le impostazioni restava "nessuno" e la manopola faceva solo clic. I pin della scheda commerciale (A = GPIO 2, B = GPIO 1) sono ora il valore predefinito, e gli hotspot che avevano salvato "nessuno" vengono corretti all'avvio.
+
 ## Community Edition, v2026.12.06.8 (dicembre 2026)
 
 - Audio pulito sulla radio: il modem trasmetteva con quasi il doppio della deviazione normale (livello TX 255 invece di 128), quindi le radio decodificavano male l'hotspot, con audio a scatti e senza mostrare chi parla. Ora viene usato il livello TX delle impostazioni del modem (128 di default, come il firmware di fabbrica).

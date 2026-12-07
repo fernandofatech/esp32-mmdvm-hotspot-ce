@@ -385,6 +385,13 @@ void loadSettings()
     tftBatterySaver = preferences.getBool("tft_batsave", true);
     encoderAPin = preferences.getInt("enc_a", BOARD.encoderAPin);
     encoderBPin = preferences.getInt("enc_b", BOARD.encoderBPin);
+    // Earlier builds had no knob pins in the board profile, so every save stored -1 ("none") and the
+    // knob only clicked, never turned. Until the pins were saved by a build that knows them
+    // (enc_chk), -1 falls back to the board's knob pins; after that, -1 is the user's choice.
+    if (encoderAPin < 0 && !preferences.getBool("enc_chk", false)) {
+      encoderAPin = BOARD.encoderAPin;
+      encoderBPin = BOARD.encoderBPin;
+    }
     pocsagFrequency = preferences.getUInt("pocsag_freq", POCSAG_FREQUENCY);
     pocsagServerEspNow = preferences.getBool("pocsag_espnow", POCSAG_SERVER_ESPNOW);
     dapnetServer    = getStringNonEmpty("dapnet_server", DAPNET_SERVER);
@@ -818,6 +825,7 @@ void saveSettings()
   nvsCheck(preferences.putBool("tft_batsave", tftBatterySaver), "tft_batsave");
   nvsCheck(preferences.putInt("enc_a", encoderAPin), "enc_a");
   nvsCheck(preferences.putInt("enc_b", encoderBPin), "enc_b");
+  preferences.putBool("enc_chk", true);
   nvsCheck(preferences.putUInt("pocsag_freq", pocsagFrequency), "pocsag_freq");
   nvsCheck(preferences.putBool("pocsag_espnow", pocsagServerEspNow), "pocsag_espnow");
   nvsPutString("dapnet_server", dapnetServer);

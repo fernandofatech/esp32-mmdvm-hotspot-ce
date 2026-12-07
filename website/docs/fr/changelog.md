@@ -3,6 +3,10 @@
 Les numéros de version suivent la date du firmware d'origine (`YYYYMMDD`) ; les versions de cette édition sont
 étiquetées `vYYYY.MM.DD` sur GitHub.
 
+## Community Edition, v2026.12.06.9 (décembre 2026)
+
+- Tourner le bouton fonctionne sur tous les hotspots : le profil de la carte n'avait pas les broches du bouton, donc l'enregistrement des réglages gardait « aucun » et le bouton ne faisait que cliquer. Les broches de la carte commerciale (A = GPIO 2, B = GPIO 1) sont maintenant la valeur par défaut, et les hotspots qui avaient enregistré « aucun » sont corrigés au démarrage.
+
 ## Community Edition, v2026.12.06.8 (décembre 2026)
 
 - Audio propre sur la radio : le modem émettait avec presque le double de la déviation normale (niveau TX 255 au lieu de 128), donc les radios décodaient mal le hotspot, avec un son haché et sans afficher qui parle. Le niveau TX des réglages du modem (128 par défaut, comme le firmware d'usine) est maintenant utilisé.

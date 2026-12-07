@@ -3,6 +3,10 @@
 Os números de versão seguem a data do firmware original (`YYYYMMDD`); as versões desta edição são
 marcadas como `vYYYY.MM.DD` no GitHub.
 
+## Community Edition, v2026.12.06.9 (dezembro de 2026)
+
+- Girar o knob funciona em todos os hotspots: o perfil da placa não tinha os pinos do knob, então ao salvar os ajustes ficava "nenhum" e o knob só clicava. Os pinos da placa comercial (A = GPIO 2, B = GPIO 1) agora são o padrão, e os hotspots que salvaram "nenhum" são corrigidos no boot.
+
 ## Community Edition, v2026.12.06.8 (dezembro de 2026)
 
 - Áudio limpo no rádio: o modem transmitia com quase o dobro do desvio normal (nível de TX 255 em vez de 128), então os rádios decodificavam mal o hotspot, com áudio picotado e sem mostrar quem fala. Agora vale o nível de TX dos ajustes do modem (128 por padrão, igual ao firmware de fábrica).

@@ -3,6 +3,10 @@
 Version numbers follow the original firmware date (`YYYYMMDD`); this edition's releases are tagged
 `vYYYY.MM.DD` on GitHub.
 
+## Community Edition, v2026.12.06.9 (December 2026)
+
+- Turning the knob works on every hotspot: the board profile had no knob pins, so a saved setting stored "none" and the knob only clicked. The commercial board's knob pins (A = GPIO 2, B = GPIO 1) are now the default, and hotspots that saved "none" are fixed at boot.
+
 ## Community Edition, v2026.12.06.8 (December 2026)
 
 - Clear audio on the radio: the modem transmitted with almost twice the normal deviation (TX level 255 instead of 128), so radios decoded the hotspot badly, with choppy audio and no caller shown. The TX level from Modem Settings (default 128, the same as the factory firmware) is now used.
