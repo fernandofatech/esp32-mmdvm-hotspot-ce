@@ -1900,14 +1900,38 @@ static void panelRestart(const char *why) {
   addLogMessage(String("[TFT Task] Panel initialised again (") + why + ")");
 }
 
+// Panel keep-alive. Users saw the screen go dark at random moments while the hotspot kept running:
+// the ST7789 can lose its state (sleep, display off, colour mode) from a glitch on its supply or bus,
+// e.g. right next to the modem transmitting. Every few seconds and after every call the TFT task
+// sends the "awake, display on, 16-bit colour, normal mode" commands again, puts back the rotation,
+// rewrites the frame and the backlight. Harmless when the panel is fine (no reset, no flicker).
+static void panelRefresh() {
+  if (!panel || !bus) return;
+  bus->beginWrite();
+  bus->writeCommand(0x11);                 // SLPOUT: no-op when already awake
+  bus->endWrite();
+  delay(6);                                // the ST7789 needs 5 ms after SLPOUT before the next command
+  bus->beginWrite();
+  bus->writeC8D8(0x3A, 0x55);              // COLMOD: 16-bit colour
+  bus->writeCommand(0x21);                 // INVON: IPS panel
+  bus->writeCommand(0x13);                 // NORON
+  bus->writeCommand(0x29);                 // DISPON
+  bus->endWrite();
+  panel->setRotation(panel->getRotation());   // MADCTL again
+  if (canvas) canvas->flush();
+}
+
 static unsigned long lastInputMs = 0;    // 0 = no knob/button input since boot
 
 static bool wakeScreen(bool fromInput = false) {   // returns true when it was asleep
   lastUserActivity = millis();
+  // First input, or the first one after a minute untouched (someone picked the hotspot up, maybe
+  // because the screen looks dark): a full panel restart, which also clears a panel that hung.
   bool firstInput = fromInput && lastInputMs == 0;
+  bool freshInput = fromInput && (firstInput || millis() - lastInputMs > 60000UL);
   if (fromInput) lastInputMs = millis() | 1;
   if (!screenAsleep) {
-    if (firstInput) { panelRestart("first input"); applyBacklight(); }
+    if (freshInput) { panelRestart(firstInput ? "first input" : "input after a pause"); applyBacklight(); }
     return false;
   }
   screenAsleep = false;
@@ -2401,6 +2425,17 @@ static void tftTask(void *) {
     }
     batteryReport();
     screenTimeoutCheck();
+    {                                                // panel keep-alive: every 5 s and after each call
+      static unsigned long lastRefreshMs = 0;
+      static bool wasActivity = false;
+      bool callEnded = wasActivity && !activityShown;
+      wasActivity = activityShown;
+      if (callEnded || millis() - lastRefreshMs > 5000) {
+        lastRefreshMs = millis();
+        panelRefresh();
+        if (!screenAsleep) applyBacklight();
+      }
+    }
     if (snapshotRequested && !activityShown) lastDraw = 0;   // web wants a frame: draw now
     // idle page: once per second, faster while DMRD packets flow (so the data arrows light up)
     unsigned long pageInterval = (dataFlowing(dmrLastNetTxMs) || dataFlowing(dmrLastNetRxMs)) ? 150 : 1000;
