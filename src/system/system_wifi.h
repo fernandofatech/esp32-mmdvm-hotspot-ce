@@ -42,11 +42,16 @@ extern volatile uint8_t wifiSwitchResult;
 // WiFi task function
 void wifiTask(void *parameter);
 
-// One-off try of new credentials (Improv Wi-Fi from the web flasher). The WiFi task connects with
-// them; only when that works they become slot 0 (Default) and are saved to NVS, otherwise the old
-// settings stay. wifiRequestTry() returns false while an earlier try is still running.
+// One-off try of new credentials (Improv Wi-Fi from the web flasher, or a network picked and typed
+// on the screen). The WiFi task connects with them; only when that works they are saved to NVS,
+// otherwise the old settings stay. saveSlot 0 = slot 0 (Default, Improv); WIFI_SAVE_ANY = the slot
+// wifiSlotFor() picks (same name, else a free one). wifiRequestTry() returns false while an earlier
+// try is still running.
 enum WifiTryState : uint8_t { WIFI_TRY_IDLE, WIFI_TRY_REQUESTED, WIFI_TRY_BUSY, WIFI_TRY_OK, WIFI_TRY_FAILED };
-bool         wifiRequestTry(const String &ssid, const String &pass);
+#define WIFI_SAVE_ANY -1
+bool         wifiRequestTry(const String &ssid, const String &pass, int saveSlot = 0);
+int          wifiSlotFor(const String &ssid, bool *replaces = nullptr);   // where a new network is saved
+int          wifiTrySavedSlot();   // slot the last successful try was saved in, -1 = none
 WifiTryState wifiTryState();
 void         wifiTryClear();   // back to idle after the result was reported
 

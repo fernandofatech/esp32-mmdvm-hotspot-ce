@@ -48,16 +48,38 @@ extern void saveSettings();
 static std::atomic<uint8_t> tryState{WIFI_TRY_IDLE};
 static char trySsid[33];
 static char tryPass[65];
+static int trySaveSlot = 0;        // 0 = Default (Improv), WIFI_SAVE_ANY = wifiSlotFor()
+static int trySavedSlot = -1;
 
-bool wifiRequestTry(const String &ssid, const String &pass)
+bool wifiRequestTry(const String &ssid, const String &pass, int saveSlot)
 {
   uint8_t st = tryState.load();
   if (st == WIFI_TRY_REQUESTED || st == WIFI_TRY_BUSY)
     return false;
   strlcpy(trySsid, ssid.c_str(), sizeof(trySsid));
   strlcpy(tryPass, pass.c_str(), sizeof(tryPass));
+  trySaveSlot = saveSlot;
+  trySavedSlot = -1;
   tryState.store(WIFI_TRY_REQUESTED);
   return true;
+}
+
+int wifiTrySavedSlot() { return trySavedSlot; }
+
+// Where a network typed on the screen is saved: the slot that already has this name (new password),
+// else the first free one, else the last slot that is neither Default (0) nor the network in use.
+int wifiSlotFor(const String &ssid, bool *replaces)
+{
+  if (replaces) *replaces = false;
+  for (int i = 0; i < WIFI_SLOT_COUNT; i++)
+    if (wifiSlotUsed(wifiSlotSsid[i]) && wifiSlotSsid[i] == ssid) return i;
+  for (int i = 1; i < WIFI_SLOT_COUNT; i++)
+    if (!wifiSlotUsed(wifiSlotSsid[i])) return i;
+  if (!wifiSlotUsed(wifiSlotSsid[0])) return 0;
+  if (replaces) *replaces = true;
+  for (int i = WIFI_SLOT_COUNT - 1; i > 0; i--)
+    if (WiFi.status() != WL_CONNECTED || WiFi.SSID() != wifiSlotSsid[i]) return i;
+  return WIFI_SLOT_COUNT - 1;
 }
 
 WifiTryState wifiTryState() { return (WifiTryState)tryState.load(); }
@@ -260,7 +282,7 @@ static void handleTryRequest()
   String pass = tryPass;
   memset(tryPass, 0, sizeof(tryPass));
 
-  addLogMessage("[WiFi Task] Trying new WiFi settings (Improv): " + ssid);
+  addLogMessage(String("[WiFi Task] Trying new WiFi settings (") + (trySaveSlot == 0 ? "Improv" : "screen") + "): " + ssid);
   publishMqtt(mqttWifiTaskTopic.c_str(), "{\"event\":\"improv_connecting\",\"ssid\":\"" + ssid + "\"}");
   if (!softAPActive)
     WiFi.mode(WIFI_STA);
@@ -280,11 +302,16 @@ static void handleTryRequest()
     return;
   }
 
-  // Works: becomes slot 0 (Default) and is saved
-  wifiSlotSsid[0] = ssid;
-  wifiSlotPass[0] = pass;
+  // Works: saved (Improv: slot 0 / Default; screen: same name, else a free slot)
+  int slot = trySaveSlot == WIFI_SAVE_ANY ? wifiSlotFor(ssid) : trySaveSlot;
+  if (slot < 0 || slot >= WIFI_SLOT_COUNT) slot = 0;
+  bool replaced = !wifiSlotSsid[slot].isEmpty() && wifiSlotSsid[slot] != ssid;
+  wifiSlotSsid[slot] = ssid;
+  wifiSlotPass[slot] = pass;
+  if (replaced && slot != 0) wifiSlotLabel[slot] = "";  // old label belonged to the network replaced
   saveSettings();
-  addLogMessage("[WiFi Task] New WiFi settings saved as slot 0 (Default)");
+  trySavedSlot = slot;
+  addLogMessage("[WiFi Task] New WiFi settings saved as slot " + String(slot) + (slot == 0 ? " (Default)" : ""));
 
   if (softAPActive)
   {
@@ -400,7 +427,7 @@ void wifiTask(void *parameter)
     }
 
     // Check every 5 seconds (sooner when a network was chosen on the screen)
-    for (int w = 0; w < WIFI_CHECK_INTERVAL / 250 && wifiSwitchSlot < 0; w++)
+    for (int w = 0; w < WIFI_CHECK_INTERVAL / 250 && wifiSwitchSlot < 0 && !tryRequested(); w++)
       vTaskDelay(250 / portTICK_PERIOD_MS);
   }
 }
