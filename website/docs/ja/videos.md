@@ -5,6 +5,8 @@ PU2TQFによる日本語ナレーション、字幕付きです。すべての�
 ## すべての機能
 
 すべての機能を 1 本の動画で紹介します（英語ナレーション）。仕組み、インストール、設定、ネットワーク、トークグループ、画面、ノブでの Wi-Fi 設定、画面の 6 言語対応、オンラインアップデート、バッテリー、診断、自作の方法。
+v2026.12.07.3 に合わせて更新: BrandMeister の全リスト、トークグループの入力、個別呼び出し、独自の起動画面、クレジット画面。
+
 
 <video controls preload="none" poster="../assets/video/completo-poster-en.jpg" style="width:100%;max-width:960px;border-radius:8px" src="../assets/video/completo-en.mp4"></video>
 

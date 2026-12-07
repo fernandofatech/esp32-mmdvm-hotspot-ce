@@ -55,9 +55,9 @@ Call one station privately from a radio that only has talkgroup channels. **Push
 *Talkgroups* → *Private call*, type the callsign (or the DMR ID) and choose **OK**: the hotspot looks
 it up on radioid.net and shows the name, the city and the ID. **Push** to start, **hold** to cancel.
 
-| Callsign or DMR ID | PRIV on the screen |
-|---|---|
-| ![Private call keyboard](../assets/screens/tft-tg-private.png) | ![PRIV marker](../assets/screens/tft-tg-priv-marker.png) |
+| Callsign or DMR ID | PRIV on the screen | Cancel private call |
+|---|---|---|
+| ![Private call keyboard](../assets/screens/tft-tg-private.png) | ![PRIV marker](../assets/screens/tft-tg-priv-marker.png) | ![Cancel private call](../assets/screens/tft-tg-menu-priv.png) |
 
 The keyboard says *Callsign or DMR ID, OK looks it up*: turn to a key, **push** to type it, *del*
 erases, **OK** looks the station up.

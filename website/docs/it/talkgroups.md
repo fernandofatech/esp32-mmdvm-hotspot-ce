@@ -57,9 +57,9 @@ Chiama una stazione in privato da una radio che ha solo canali di talkgroup. **P
 *Talkgroups* → *Chiamata privata*, scrivi il nominativo (o il DMR ID) e scegli **OK**: l'hotspot lo
 cerca su radioid.net e mostra nome, città e ID. **Premi** per attivarla, **tieni premuto** per annullare.
 
-| Nominativo o DMR ID | PRIV sullo schermo |
-|---|---|
-| ![Tastiera chiamata privata](../assets/screens/tft-tg-private.png) | ![Indicatore PRIV](../assets/screens/tft-tg-priv-marker.png) |
+| Nominativo o DMR ID | PRIV sullo schermo | Annulla chiamata privata |
+|---|---|---|
+| ![Tastiera chiamata privata](../assets/screens/tft-tg-private.png) | ![Indicatore PRIV](../assets/screens/tft-tg-priv-marker.png) | ![Annulla chiamata privata](../assets/screens/tft-tg-menu-priv.png) |
 
 La tastiera dice *Nominativo o DMR ID, OK lo cerca*: ruota fino a un tasto, **premi** per scriverlo,
 *del* cancella, **OK** cerca la stazione.

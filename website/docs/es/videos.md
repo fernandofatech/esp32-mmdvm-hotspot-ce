@@ -5,6 +5,8 @@ Narrados por PU2TQF en español, con subtítulos. Todos los videos también est�
 ## Todo lo que hace
 
 Todas las funciones en un video (narrado en inglés): cómo funciona, instalación, configuración, redes, talkgroups, pantallas, Wi-Fi con la perilla, los seis idiomas de la pantalla, actualización en línea, batería, diagnóstico y cómo armar el tuyo.
+Actualizado para la v2026.12.07.3: toda la lista de BrandMeister, escribir un talkgroup, llamada privada, tu propia pantalla de inicio y la pantalla de Créditos.
+
 
 <video controls preload="none" poster="../assets/video/completo-poster-en.jpg" style="width:100%;max-width:960px;border-radius:8px" src="../assets/video/completo-en.mp4"></video>
 

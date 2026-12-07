@@ -5,6 +5,8 @@ Narrated by PU2TQF in English, with captions. Every video is also available in S
 ## Everything it does
 
 Every feature in one video: how it works, install, setup, networks, talkgroups, the screens, Wi-Fi from the knob, the six screen languages, online update, battery, diagnostics and how to build your own.
+Updated for v2026.12.07.3: the whole BrandMeister list, typing a talkgroup, private call, your own boot screen and the Credits screen.
+
 
 <video controls preload="none" poster="../assets/video/completo-poster-en.jpg" style="width:100%;max-width:960px;border-radius:8px" src="../assets/video/completo-en.mp4"></video>
 

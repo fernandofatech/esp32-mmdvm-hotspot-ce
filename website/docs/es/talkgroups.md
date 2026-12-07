@@ -58,9 +58,9 @@ perilla** → *Talkgroups* → *Llamada privada*, escribe el indicativo (o el DM
 hotspot lo busca en radioid.net y muestra el nombre, la ciudad y el ID. **Pulsa** para activarlo,
 **mantén** para cancelar.
 
-| Indicativo o DMR ID | PRIV en la pantalla |
-|---|---|
-| ![Teclado de llamada privada](../assets/screens/tft-tg-private.png) | ![Marca PRIV](../assets/screens/tft-tg-priv-marker.png) |
+| Indicativo o DMR ID | PRIV en la pantalla | Cancelar llamada privada |
+|---|---|---|
+| ![Teclado de llamada privada](../assets/screens/tft-tg-private.png) | ![Marca PRIV](../assets/screens/tft-tg-priv-marker.png) | ![Cancelar llamada privada](../assets/screens/tft-tg-menu-priv.png) |
 
 El teclado dice *Indicativo o DMR ID, OK lo busca*: gira hasta una tecla, **pulsa** para escribirla,
 *del* borra, **OK** busca la estación.

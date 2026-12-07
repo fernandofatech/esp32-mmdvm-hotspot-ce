@@ -59,9 +59,9 @@ molette** → *Talkgroups* → *Appel privé*, tapez l'indicatif (ou le DMR ID) 
 hotspot le cherche sur radioid.net et affiche le nom, la ville et l'ID. **Appuyez** pour l'activer,
 **maintenez** pour annuler.
 
-| Indicatif ou DMR ID | PRIV à l'écran |
-|---|---|
-| ![Clavier d'appel privé](../assets/screens/tft-tg-private.png) | ![Marque PRIV](../assets/screens/tft-tg-priv-marker.png) |
+| Indicatif ou DMR ID | PRIV à l'écran | Annuler l'appel privé |
+|---|---|---|
+| ![Clavier d'appel privé](../assets/screens/tft-tg-private.png) | ![Marque PRIV](../assets/screens/tft-tg-priv-marker.png) | ![Annuler l'appel privé](../assets/screens/tft-tg-menu-priv.png) |
 
 Le clavier indique *Indicatif ou DMR ID, OK le cherche* : tournez jusqu'à une touche, **appuyez**
 pour la taper, *del* efface, **OK** cherche la station.

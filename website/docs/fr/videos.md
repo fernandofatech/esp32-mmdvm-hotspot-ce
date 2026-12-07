@@ -5,6 +5,8 @@ Commentées par PU2TQF en français, avec sous-titres. Toutes les vidéos existe
 ## Tout ce qu'il fait
 
 Toutes les fonctions en une vidéo (en anglais) : fonctionnement, installation, configuration, réseaux, talkgroups, écrans, Wi-Fi avec le bouton, les six langues de l'écran, mise à jour en ligne, batterie, diagnostic et comment construire le vôtre.
+Mis à jour pour la v2026.12.07.3 : toute la liste BrandMeister, taper un talkgroup, l'appel privé, votre propre écran de démarrage et l'écran Crédits.
+
 
 <video controls preload="none" poster="../assets/video/completo-poster-en.jpg" style="width:100%;max-width:960px;border-radius:8px" src="../assets/video/completo-en.mp4"></video>
 

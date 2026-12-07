@@ -55,9 +55,9 @@ BrandMeister のリスト（約 45 KB）は、初めて開いたときにホッ�
 「Talkgroups」→「個別呼出」を選び、コールサイン（または DMR ID）を入力して **OK** を選ぶと、
 ホットスポットが radioid.net で検索し、名前・都市・ID を表示します。**押す**と開始、**長押し**で取り消し。
 
-| コールサインまたは DMR ID | 画面の PRIV 表示 |
-|---|---|
-| ![個別呼出のキーボード](../assets/screens/tft-tg-private.png) | ![PRIV 表示](../assets/screens/tft-tg-priv-marker.png) |
+| コールサインまたは DMR ID | 画面の PRIV 表示 | 個別呼出を取り消す |
+|---|---|---|
+| ![個別呼出のキーボード](../assets/screens/tft-tg-private.png) | ![PRIV 表示](../assets/screens/tft-tg-priv-marker.png) | ![個別呼出を取り消す](../assets/screens/tft-tg-menu-priv.png) |
 
 キーボードには「コールサインかDMR ID OKで検索」と表示されます。回してキーを選び、**押して**入力します。
 *del* で消去、**OK** で局を検索します。
