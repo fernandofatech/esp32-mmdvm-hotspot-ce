@@ -109,6 +109,10 @@ armar y otra para instalar; el progreso se ve en la pantalla y el hotspot se rei
 
 ## Interfaz web
 
+![Dashboard](../assets/screens/web/dashboard.png)
+
+*Panel*: la pantalla del hotspot en vivo con los mismos controles que la perilla, las últimas llamadas y el estado de cada modo y servicio.
+
 ![DMR page](../assets/screens/web/dmr.png)
 
 *DMR Mode*: red, puerto, contraseña (nunca se vuelve a mostrar una vez guardada), master de respaldo, opciones,

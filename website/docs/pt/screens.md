@@ -110,6 +110,10 @@ Veja [Atualização](update.md).
 
 ## Interface web
 
+![Dashboard](../assets/screens/web/dashboard.png)
+
+*Painel*: a tela do hotspot ao vivo, com os mesmos controles do knob, as últimas chamadas e o estado de cada modo e serviço.
+
 ![DMR page](../assets/screens/web/dmr.png)
 
 *DMR Mode*: rede, porta, senha (nunca mostrada de novo depois de salva), master de reserva, opções,

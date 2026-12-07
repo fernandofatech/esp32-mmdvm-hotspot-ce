@@ -7,6 +7,7 @@ Version numbers follow the original firmware date (`YYYYMMDD`); this edition's r
 
 - The brightness chosen on the web dashboard is saved too (it was only saved from the knob).
 - New [Videos](videos.md) page: what's new, and one short video per feature.
+- Every video (what's new, the complete tutorial and the eight short clips) is now narrated in English, Spanish, Portuguese, Italian, French and Japanese, with captions in the same language. The README shows the screens and the web interface.
 
 ## Community Edition, v2026.12.06.5 (December 2026)
 

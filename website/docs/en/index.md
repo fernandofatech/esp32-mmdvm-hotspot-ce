@@ -24,9 +24,9 @@ audio and much deeper diagnostics.
 
 ## Video tutorial
 
-<video controls preload="none" poster="assets/video/tutorial-poster.png" style="width:100%;max-width:960px;border-radius:8px" src="assets/video/tutorial-pt.mp4"></video>
+<video controls preload="none" poster="assets/video/tutorial-poster-en.jpg" style="width:100%;max-width:960px;border-radius:8px" src="assets/video/tutorial-en.mp4"></video>
 
-Narrated in Portuguese, with English captions on screen.
+Narrated in English, with captions. Also in Spanish, Portuguese, Italian, French and Japanese.
 
 The new features, and one short video per feature: [Videos](videos.md).
 
@@ -61,6 +61,18 @@ The new features, and one short video per feature: [Videos](videos.md).
 -   :material-battery-charging: **Battery friendly**
 
     The CPU slows down and Wi-Fi sleeps while nothing happens.
+
+-   :material-knob: **Everything from the knob**
+
+    Talkgroups, link the station you hear, Wi-Fi networks, Today, Radio setup, QR code of the web page, brightness and more.
+
+-   :material-cloud-download: **Online update**
+
+    The hotspot installs the latest release by itself, from the knob or the web page, and keeps your settings.
+
+-   :material-translate: **Six languages**
+
+    Web interface and docs in English, Spanish, Portuguese, Italian, French and Japanese.
 
 </div>
 

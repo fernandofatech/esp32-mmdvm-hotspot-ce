@@ -7,6 +7,7 @@ marcadas como `vYYYY.MM.DD` no GitHub.
 
 - O brilho escolhido no painel web também fica salvo (antes só pelo knob).
 - Nova página [Vídeos](videos.md): novidades e um vídeo curto por função.
+- Todos os vídeos (novidades, tutorial completo e os oito clipes) agora são narrados em inglês, espanhol, português, italiano, francês e japonês, com legendas na mesma língua. O README mostra as telas e o painel web.
 
 ## Community Edition, v2026.12.06.5 (dezembro de 2026)
 

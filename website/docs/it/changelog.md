@@ -7,6 +7,7 @@ taggate `vYYYY.MM.DD` su GitHub.
 
 - Anche la luminosità scelta nel pannello web viene salvata (prima solo dalla manopola).
 - Nuova pagina [Video](videos.md): novità e un breve video per funzione.
+- Tutti i video (novità, tutorial completo e gli otto clip) ora sono narrati in inglese, spagnolo, portoghese, italiano, francese e giapponese, con sottotitoli nella stessa lingua. Il README mostra le schermate e il pannello web.
 
 ## Community Edition, v2026.12.06.5 (dicembre 2026)
 

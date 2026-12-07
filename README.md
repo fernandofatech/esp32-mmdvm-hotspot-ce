@@ -1,7 +1,21 @@
 # ESP32 MMDVM Hotspot: Community Edition
 
-A community edition of the **[ESP32 MMDVM Hotspot](https://github.com/javastraat/esp32_mmdvm_hotspot)**
-by **PD2EMC & PD8JO**: a DMR hotspot on an ESP32 with an MMDVM_HS hat (ADF7021).
+[![Latest release](https://img.shields.io/github/v/release/fernandofatech/esp32-mmdvm-hotspot-ce?label=release)](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/releases/latest)
+[![Build](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/actions/workflows/build.yml/badge.svg)](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/actions/workflows/build.yml)
+[![Docs](https://img.shields.io/badge/docs-6%20languages-2ea44f)](https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/)
+[![License](https://img.shields.io/badge/license-amateur%20radio%2C%20non--commercial-blue)](LICENSE)
+
+A DMR hotspot that fits in a pocket: an ESP32-S3 with an MMDVM_HS hat (ADF7021), Wi-Fi, a battery
+and a 1.9" screen driven by a single knob. This **community edition** builds on the
+**[ESP32 MMDVM Hotspot](https://github.com/javastraat/esp32_mmdvm_hotspot)** by **PD2EMC & PD8JO**
+and adds every Homebrew DMR network, talkgroup control from the hotspot itself, online updates,
+clean network audio, deep diagnostics and a web interface in six languages.
+
+<p align="center">
+  <img src="website/docs/assets/screens/tft-call.png" width="32%" alt="Call on the TFT screen">
+  <img src="website/docs/assets/screens/tft-menu.png" width="32%" alt="Knob menu">
+  <img src="website/docs/assets/screens/tft-today.png" width="32%" alt="Today page">
+</p>
 
 > **Not the official version.** This edition is maintained by the community, mainly for the
 > commercial pocket hotspot with a 1.9" TFT (LilyGO T-Display-S3 inside). It is based on, and keeps
@@ -10,60 +24,302 @@ by **PD2EMC & PD8JO**: a DMR hotspot on an ESP32 with an MMDVM_HS hat (ADF7021).
 > Main contributor: PU2TQF.
 
 **[Website and docs](https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/)** ·
-**[Online installer](https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/web-installer/)** (install, configure, or restore the original or factory firmware from the browser) ·
-**[Video tutorial](https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/#video-tutorial)** · **[Videos: what's new](https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/videos/)** ·
+**[Online installer](https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/web-installer/)** ·
+**[Videos](https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/videos/)** ·
 **[FAQ](https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/help/)** ·
-**[Questions](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/discussions/categories/q-a)**
+**[Changelog](https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/changelog/)** ·
+**[Questions](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/discussions/categories/q-a)** ·
+**[Report a bug](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/issues/new/choose)**
 
-Docs in English, Español, Português, Italiano, Français and 日本語.
+Docs: [English](https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/) ·
+[Español](https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/es/) ·
+[Português](https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/pt/) ·
+[Italiano](https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/it/) ·
+[Français](https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/fr/) ·
+[日本語](https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/ja/)
 
-## What this edition adds
+## Contents
+
+- [Videos](#videos)
+- [Features](#features)
+- [Supported hardware](#supported-hardware)
+- [Install](#install)
+- [First setup](#first-setup)
+- [Using the knob](#using-the-knob)
+- [Web interface](#web-interface)
+- [Networks](#networks)
+- [Talkgroups](#talkgroups)
+- [Updating](#updating)
+- [Battery and power](#battery-and-power)
+- [Serial console](#serial-console)
+- [Diagnostics and troubleshooting](#diagnostics-and-troubleshooting)
+- [Building from source](#building-from-source)
+- [Project layout](#project-layout)
+- [Contributing](#contributing)
+- [Credits and license](#credits-and-license)
+
+## Videos
+
+[![What's new: watch the video](website/docs/assets/video/novidades-poster-en.jpg)](https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/videos/)
+
+Narrated by PU2TQF, with captions, in six languages: every new feature of the knob menu, the online
+update, the web interface languages, the battery and Wi-Fi setup in the installer. Each page also
+has eight short clips, one per feature.
+
+| English | Español | Português | Italiano | Français | 日本語 |
+|---|---|---|---|---|---|
+| [Watch](https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/videos/) | [Ver](https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/es/videos/) | [Assistir](https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/pt/videos/) | [Guarda](https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/it/videos/) | [Regarder](https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/fr/videos/) | [見る](https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/ja/videos/) |
+
+The complete tutorial (install, setup, networks, talkgroups, screens and diagnostics) is on the
+same page.
+
+## Features
 
 | Area | What you get |
 |---|---|
-| Networks | BrandMeister, TGIF, FreeDMR, ADN Systems, DMR+ (IPSC2), SystemX, XLX: host list, port and public password per network, RPTO options, fallback master |
-| Talkgroups | Link and drop talkgroups **from the hotspot** (web, TFT screen, serial console), favourites, BrandMeister catalogue by country, "one talkgroup at a time" |
+| Networks | BrandMeister, TGIF, FreeDMR, ADN Systems, DMR+ (IPSC2), SystemX and XLX: master list, port and public password per network, RPTO options, fallback master |
+| Talkgroups | Link and drop talkgroups **from the hotspot** (knob, web, serial console). Link the talkgroup of the station you are hearing with two pushes. Favourites, the BrandMeister catalogue by country, "one talkgroup at a time" |
+| Knob menu | Everything from the single knob: talkgroups, disconnect, Wi-Fi networks, QR code of the web page, Today, Radio setup, brightness, screen off and timeout, battery saver, rotate, CW ID, firmware update, restart |
+| Online update | The hotspot downloads the latest release from GitHub, checks it is for its board, writes it to the other slot and restarts: no computer, settings kept |
+| Wi-Fi | Up to 6 saved networks tried in order, switch from the knob with automatic fall back, a setup network when none answers, Improv Wi-Fi in the online installer |
+| Web interface | English, Spanish, Portuguese, Italian, French and Japanese, following the browser or picked at the top |
+| Today | Calls, calls from your radio, airtime, the longest call and the busiest talkgroups since midnight |
+| Battery | Time left estimate, warnings at 15 % and 5 %, battery saver that dims the screen when unplugged, power profiles, brightness saved |
 | Audio | Network audio paced by the modem's own queue (no more choppy, robotic speech) and one network stream at a time |
-| Diagnostics | Ping time to the master, refusal reasons per login stage, audio underruns, `diag` and `stats` on the serial console |
-| Setup | Serial console (`help`): Wi-Fi, callsign, frequencies, network, without the web interface |
-| Battery | Power profiles: the CPU slows down and Wi-Fi sleeps when idle |
+| Diagnostics | Ping time to the master, the refusal reason for every login stage, audio underruns, Wi-Fi quality, memory: `diag` and `stats` |
+| Setup | Serial console over USB (`help`): Wi-Fi, callsign, frequencies, network, without the web interface |
+| Dual boot | Keep the seller's factory firmware in one slot and this one in the other, and switch at any time |
 | Size | SQLite user database only on boards with an SD card (390 KB less flash on the TFT board) |
-| Tools | Keep the seller's factory firmware: flash this one to the second slot and switch at any time |
+| Quality | Host unit tests for the DMR code and the update logic, both boards built on every push, translations checked in CI |
 
-## Quick start (commercial TFT hotspot)
+## Supported hardware
+
+| Board | Display | Build environment | Release files |
+|---|---|---|---|
+| Commercial pocket hotspot (LilyGO **T-Display-S3** inside, MMDVM_HS_Hat simplex, battery, knob) | 1.9" ST7789 TFT 320×170 | `tdisplay-s3` | `tdisplay-s3-app.bin`, `tdisplay-s3-factory.bin` |
+| ETH-Elite ESP32-S3 + JumboSPOT (MMDVM_HS) | 0.96" SSD1306 OLED | `eth-elite` | `eth-elite-app.bin`, `eth-elite-factory.bin` |
+
+Pin maps and board notes: [HARDWARE.md](HARDWARE.md).
+
+## Install
+
+### From the browser (recommended)
+
+Open the **[online installer](https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/web-installer/)**
+in Chrome or Edge on a computer, plug the hotspot in over USB and click *Install*. Right after
+flashing, the installer asks for your Wi-Fi (Improv) and the hotspot joins it at once. The same
+page installs the original PD2EMC & PD8JO firmware or restores the factory image.
+
+### Keep the factory firmware (dual boot)
+
+The commercial hotspot has two firmware slots. Write this edition to the second slot and keep the
+seller's firmware in the first:
 
 ```bash
 git clone https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce
 cd esp32-mmdvm-hotspot-ce
 pip install platformio esptool        # or: uv tool install platformio
 tools/flash-app1.sh                   # builds and writes to app1; the factory firmware stays in app0
+tools/slot.py app0                    # back to the factory firmware at any time
+tools/slot.py app1                    # and back to this edition
 ```
 
-Back to the factory firmware at any time: `tools/slot.py app0`.
+Details: [Install](https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/install/).
 
-Then open the serial console (115200 baud, any terminal) and type `help`:
+## First setup
 
-```
-wifi add "My WiFi" mypassword
+The hotspot needs a Wi-Fi network, your callsign and DMR ID, a frequency and a DMR network with its
+password. Three ways to give it that:
+
+- **Online installer:** Wi-Fi right after flashing, then the web page for the rest.
+- **Phone:** with no known Wi-Fi in reach the hotspot opens `MMDVM-Setup` (password `mmdvm1234`).
+  Join it and the setup page opens (`http://192.168.4.1`). Log in with `admin` / `pi-star` and
+  change that password at once.
+- **USB serial console** (115200 baud, any terminal, or `tools/console.py`):
+
+```text
+wifi add "Home WiFi" homepassword
+wifi add "My Phone" phonepassword
 set callsign N0CALL
 set id 1234567
-set server 7242.master.brandmeister.network
-set password <your BrandMeister hotspot password>
+set essid 1
+set rx 433050000
+set tx 433050000
+set cc 1
+set server 2001.master.brandmeister.network
+set password your-hotspot-password
 reboot
 ```
 
-Full documentation, the web installer and translations are coming to the project site.
+On your radio: the same frequency (simplex), the same color code, **time slot 2**, a talkgroup
+contact (for example TG 91) and, if you like, a private-call contact 4000 to drop talkgroups.
+Use a hotspot frequency allowed in your country, away from repeater inputs and satellites.
+Step by step: [First setup](https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/setup/).
+
+## Using the knob
+
+**Turn** to change screens, **push** for the menu, **hold** to go back.
+
+| Push during a call: Link TG | Menu | Wi-Fi networks |
+|---|---|---|
+| ![Link TG of the station heard](website/docs/assets/screens/tft-menu-heard.png) | ![Menu](website/docs/assets/screens/tft-menu.png) | ![Wi-Fi networks](website/docs/assets/screens/tft-wifi.png) |
+| **Today** | **Radio setup** | **Firmware update** |
+| ![Today](website/docs/assets/screens/tft-today.png) | ![Radio setup](website/docs/assets/screens/tft-radio.png) | ![Firmware update](website/docs/assets/screens/tft-update.png) |
+| **Network** | **Talkgroups** | **Web page QR code** |
+| ![Network](website/docs/assets/screens/tft-network.png) | ![Talkgroups](website/docs/assets/screens/tft-tg-list.png) | ![QR code](website/docs/assets/screens/tft-qr.png) |
+| **Recent calls** | **System** | **Idle** |
+| ![Recent calls](website/docs/assets/screens/tft-recent.png) | ![System](website/docs/assets/screens/tft-system.png) | ![Idle](website/docs/assets/screens/tft-idle.png) |
+
+Menu items: Link TG (while a station is heard), Talkgroups, Disconnect TG (4000), Wi-Fi networks,
+Web page (QR code), Today, Radio setup, Brightness, Screen off, Screen timeout, Battery saver,
+Rotate screen, Send CW ID, Firmware update, Restart, Back. Every screen explained:
+[Screens](https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/screens/).
+
+## Web interface
+
+Open `http://esp32-mmdvm.local`, the IP address shown on the screen, or scan the QR code from the
+menu.
+
+| Dashboard | DMR mode and talkgroups |
+|---|---|
+| ![Dashboard](website/docs/assets/screens/web/dashboard.png) | ![DMR page](website/docs/assets/screens/web/dmr.png) |
+| **System status** | **Firmware and online update** |
+| ![System status](website/docs/assets/screens/web/status.png) | ![Firmware page](website/docs/assets/screens/web/firmware.png) |
+| **Hotspot configuration** | **The firmware page in Japanese** |
+| ![Hotspot configuration](website/docs/assets/screens/web/hotspot.png) | ![Firmware page in Japanese](website/docs/assets/screens/web/firmware-ja.png) |
+
+The interface follows the browser language; the selector at the top (EN, ES, PT, IT, FR, JA)
+changes it and remembers the choice. The dashboard mirrors the TFT screen live and has the same
+controls as the knob.
+
+## Networks
+
+| Network | Port | Password | Options (RPTO) |
+|---|---|---|---|
+| BrandMeister | 62031 | Personal, from SelfCare → Hotspot Security | Not used: static talkgroups in SelfCare |
+| TGIF | 62031 | Personal, from tgif.network → User Security | Not used |
+| FreeDMR | 62031 | Public, filled in for you | `TS1=…;TS2=…;DIAL=…;SINGLE=1;TIMER=10` |
+| ADN Systems | 62031 | Public | Same syntax as FreeDMR |
+| DMR+ (IPSC2) | 55555 | Public | `StartRef=4013;RelinkTime=15;TS1_1=262;…` |
+| SystemX (FreeSTAR) | 62031 | Public | `TS2=23426,2350;PASS=…` |
+| XLX reflectors | 62030 | Public | Not used |
+
+Pick a master from the list on the web page and the port and public password are filled in. A
+*fallback server* of the same network takes over when the first one stops answering. Details:
+[Networks](https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/networks/). On the air this edition
+has been tested with BrandMeister so far; reports from the other networks are welcome.
+
+## Talkgroups
+
+- **From the hotspot:** push during a call to link the talkgroup you hear, or pick a favourite under
+  *Talkgroups*. *Disconnect TG* sends the 4000 call for you.
+- **From the web page:** link any number, browse the BrandMeister catalogue by country, keep
+  favourites, and turn on *one talkgroup at a time* (the hotspot drops the old one before linking
+  the new one).
+- **From the console:** `tg 91`, `unlink`, `fav add 3100 USA`.
+
+Details: [Talkgroups](https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/talkgroups/).
+
+## Updating
+
+Menu → **Firmware update**, *System → Firmware* on the web page, or `update install` on the console.
+The hotspot checks the latest release here on GitHub; push twice to install. It downloads to the
+other firmware slot, checks the image is for its board and restarts on the new version. Settings
+stay, and if anything fails the running firmware is untouched. Details:
+[Updating](https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/update/).
+
+## Battery and power
+
+- Battery charge on the status bar; after about 10 minutes on battery the *System* page shows an
+  estimate of the time left.
+- Warnings on the screen at 15 % and 5 %.
+- **Battery saver** (knob menu, on by default): *high* brightness becomes *medium* while unplugged.
+- Power profiles: `performance`, `balanced` (default) and `saver`, where Wi-Fi sleeps while idle.
+- Brightness, screen timeout and rotation are saved.
+
+Details: [Power](https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/power/).
+
+## Serial console
+
+Any terminal at 115200 baud, or `tools/console.py <command>` from this repository. Nothing secret is
+ever printed back.
+
+| Command | What it does |
+|---|---|
+| `help` | List of commands |
+| `status`, `diag`, `stats` | Status as JSON, readable health check, network and audio counters |
+| `wifi list`, `wifi use <slot>`, `wifi scan`, `wifi add <ssid> [password]`, `wifi del <slot>` | Wi-Fi networks |
+| `get <key>`, `set <key> <value>` | Read or change a setting (saved at once) |
+| `tg <number>`, `unlink`, `fav ...` | Talkgroups |
+| `today` | Today's calls, airtime and busiest talkgroups |
+| `update [check\|install]` | Online update |
+| `power [performance\|balanced\|saver]` | Power profile |
+| `txtest` | 2 s test transmission to TG 9 |
+| `screen next\|prev\|push\|hold`, `screenshot` | Drive the screen like the knob, capture it (`tools/screenshot.py`) |
+| `logs [n]`, `log on\|off`, `reboot`, `about` | Log, restart, credits |
+
+Full list and every `set` key: [Serial console](https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/console/).
+
+## Diagnostics and troubleshooting
+
+`diag` checks Wi-Fi, DNS, the master, latency, audio, the modem and memory in one go and says what
+is wrong in plain words. The web page shows the same, with the reason for every refused login.
+
+- [Diagnostics](https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/diagnostics/)
+- [Troubleshooting](https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/troubleshooting/)
+- [FAQ](https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/help/)
+
+## Building from source
+
+```bash
+pip install platformio                      # Python 3.10 to 3.14
+pio run -e tdisplay-s3                      # pocket TFT hotspot
+pio run -e eth-elite                        # ETH-Elite with OLED
+make -C test                                # host unit tests (DMR code, update logic)
+python3 tools/i18n_extract.py               # collect new web texts into i18n/web/en.json
+python3 tools/i18n_build.py --check         # translations compiled and up to date
+```
+
+In CI the firmware version comes from `git describe`. GitHub Actions builds both boards on every
+push, runs the tests, checks the translations, publishes the site and attaches the binaries to a
+release for every `v*` tag. More: [Building](https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/build/).
+
+## Project layout
+
+| Path | What is there |
+|---|---|
+| `esp32_mmdvm_hotspot.ino` | Setup and main loop |
+| `src/mmdvm/` | Modem protocol, DMR, network audio |
+| `src/display/` | TFT screens and knob menu, OLED |
+| `src/system/` | Wi-Fi, web server, console, logger, power, online update |
+| `src/web/` | Web pages; `src/web/include/i18n_js.h` is the generated translation bundle |
+| `i18n/web/` | Web translations, one JSON per language |
+| `website/` | MkDocs site in six languages, screenshots and videos |
+| `test/` | Host unit tests |
+| `tools/` | Flashing, slot switch, console, screenshots, translation tools |
 
 ## Contributing
 
-Issues and pull requests are welcome: bugs, new networks, translations, other boards. Fixes that
-also apply to the original project are sent upstream first.
+Issues and pull requests are welcome: bugs, new networks, translations, other boards, ideas. Read
+[CONTRIBUTING.md](CONTRIBUTING.md) first. Fixes that also apply to the original project are sent
+upstream first. Please follow the [Code of Conduct](CODE_OF_CONDUCT.md) and report security
+problems as described in [SECURITY.md](SECURITY.md).
 
-## License
+- [Open issues](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/issues)
+- [Discussions](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/discussions)
+- [How to contribute](https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/contributing/)
+
+## Credits and license
+
+Original software: **PD2EMC & PD8JO**,
+[ESP32 MMDVM Hotspot](https://github.com/javastraat/esp32_mmdvm_hotspot). MMDVM_HS modem firmware:
+CA6JAU. Community edition main contributor: PU2TQF. See
+[Credits](https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/credits/).
 
 Same license as the original: [Amateur Radio Non-Commercial License](LICENSE). Free for licensed
-radio amateurs, **no commercial use** without the written consent of PD2EMC and PD8JO. Third-party
-components: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+radio amateurs, **no commercial use** (selling devices with this firmware, charging for installation
+or support) without the written consent of PD2EMC and PD8JO. Third-party components:
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 The original project's README, including the authors' note on commercial use, is kept in
 [README.upstream.md](README.upstream.md).

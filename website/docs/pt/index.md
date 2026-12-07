@@ -24,9 +24,9 @@ melhor e diagnósticos muito mais completos.
 
 ## Vídeo tutorial
 
-<video controls preload="none" poster="../assets/video/tutorial-poster.png" style="width:100%;max-width:960px;border-radius:8px" src="../assets/video/tutorial-pt.mp4"></video>
+<video controls preload="none" poster="../assets/video/tutorial-poster-pt.jpg" style="width:100%;max-width:960px;border-radius:8px" src="../assets/video/tutorial-pt.mp4"></video>
 
-Narrado em português, com legendas em inglês na tela.
+Narrado em português, com legendas. Também em inglês, espanhol, italiano, francês e japonês.
 
 As novidades e um vídeo curto por função: [Vídeos](videos.md).
 
@@ -61,6 +61,18 @@ As novidades e um vídeo curto por função: [Vídeos](videos.md).
 -   :material-battery-charging: **Economiza bateria**
 
     A CPU desacelera e o Wi-Fi entra em repouso enquanto nada acontece.
+
+-   :material-knob: **Tudo pelo knob**
+
+    Talkgroups, ligar a estação que você ouve, redes Wi-Fi, Hoje, Configurar rádio, QR code do painel, brilho e mais.
+
+-   :material-cloud-download: **Atualização online**
+
+    O hotspot instala sozinho a última versão, pelo knob ou pela web, e mantém a sua configuração.
+
+-   :material-translate: **Seis línguas**
+
+    Painel web e documentação em inglês, espanhol, português, italiano, francês e japonês.
 
 </div>
 

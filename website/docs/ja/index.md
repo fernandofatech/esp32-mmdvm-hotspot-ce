@@ -24,9 +24,9 @@ hide:
 
 ## ビデオチュートリアル
 
-<video controls preload="none" poster="../assets/video/tutorial-poster.png" style="width:100%;max-width:960px;border-radius:8px" src="../assets/video/tutorial-pt.mp4"></video>
+<video controls preload="none" poster="../assets/video/tutorial-poster-ja.jpg" style="width:100%;max-width:960px;border-radius:8px" src="../assets/video/tutorial-ja.mp4"></video>
 
-ポルトガル語のナレーション、画面に英語字幕があります。
+日本語ナレーション、字幕付き。英語、スペイン語、ポルトガル語、イタリア語、フランス語版もあります。
 
 新機能と、機能ごとの短い動画: [動画](videos.md)。
 
@@ -61,6 +61,18 @@ hide:
 -   :material-battery-charging: **バッテリーにやさしい**
 
     何も起きていない間は CPU が低速になり、Wi-Fi がスリープします。
+
+-   :material-knob: **すべてノブで操作**
+
+    トークグループ、聞こえた局へのリンク、Wi-Fiネットワーク、今日、無線機の設定、WebページのQRコード、明るさなど。
+
+-   :material-cloud-download: **オンライン更新**
+
+    ノブやWebページから、ホットスポットが最新リリースを自分でインストールします。設定はそのままです。
+
+-   :material-translate: **6つの言語**
+
+    Webインターフェースとドキュメントは英語、スペイン語、ポルトガル語、イタリア語、フランス語、日本語に対応。
 
 </div>
 

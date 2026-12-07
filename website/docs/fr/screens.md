@@ -110,6 +110,10 @@ le hotspot redémarre tout seul. Voir [Mise à jour](update.md).
 
 ## Interface web
 
+![Dashboard](../assets/screens/web/dashboard.png)
+
+*Tableau de bord* : l'écran du hotspot en direct avec les mêmes commandes que le bouton rotatif, les derniers appels et l'état de chaque mode et service.
+
 ![DMR page](../assets/screens/web/dmr.png)
 
 *DMR Mode* : réseau, port, mot de passe (jamais réaffiché une fois enregistré), master de secours, options,

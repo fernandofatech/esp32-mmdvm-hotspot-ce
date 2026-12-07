@@ -24,9 +24,9 @@ réseau et des diagnostics bien plus poussés.
 
 ## Tutoriel vidéo
 
-<video controls preload="none" poster="../assets/video/tutorial-poster.png" style="width:100%;max-width:960px;border-radius:8px" src="../assets/video/tutorial-pt.mp4"></video>
+<video controls preload="none" poster="../assets/video/tutorial-poster-fr.jpg" style="width:100%;max-width:960px;border-radius:8px" src="../assets/video/tutorial-fr.mp4"></video>
 
-Narré en portugais, avec sous-titres anglais à l'écran.
+Commenté en français, avec sous-titres. Aussi en anglais, espagnol, portugais, italien et japonais.
 
 Les nouveautés et une courte vidéo par fonction : [Vidéos](videos.md).
 
@@ -61,6 +61,18 @@ Les nouveautés et une courte vidéo par fonction : [Vidéos](videos.md).
 -   :material-battery-charging: **Économe en batterie**
 
     Le processeur ralentit et le Wi-Fi se met en veille tant que rien ne se passe.
+
+-   :material-knob: **Tout au bouton rotatif**
+
+    Talkgroups, lier la station entendue, réseaux Wi-Fi, Aujourd'hui, Réglage radio, code QR de la page web, luminosité et plus.
+
+-   :material-cloud-download: **Mise à jour en ligne**
+
+    Le hotspot installe tout seul la dernière version, au bouton ou depuis le web, et garde vos réglages.
+
+-   :material-translate: **Six langues**
+
+    Interface web et documentation en anglais, espagnol, portugais, italien, français et japonais.
 
 </div>
 

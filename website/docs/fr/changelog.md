@@ -7,6 +7,7 @@ Les numéros de version suivent la date du firmware d'origine (`YYYYMMDD`) ; les
 
 - La luminosité choisie dans le tableau de bord web est aussi enregistrée (avant, seulement depuis le bouton rotatif).
 - Nouvelle page [Vidéos](videos.md) : nouveautés et une courte vidéo par fonction.
+- Toutes les vidéos (nouveautés, tutoriel complet et les huit clips) sont désormais commentées en anglais, espagnol, portugais, italien, français et japonais, avec des sous-titres dans la même langue. Le README montre les écrans et l'interface web.
 
 ## Community Edition, v2026.12.06.5 (décembre 2026)
 

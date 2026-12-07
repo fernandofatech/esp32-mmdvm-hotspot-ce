@@ -24,9 +24,9 @@ diagnostica molto più approfondita.
 
 ## Video tutorial
 
-<video controls preload="none" poster="../assets/video/tutorial-poster.png" style="width:100%;max-width:960px;border-radius:8px" src="../assets/video/tutorial-pt.mp4"></video>
+<video controls preload="none" poster="../assets/video/tutorial-poster-it.jpg" style="width:100%;max-width:960px;border-radius:8px" src="../assets/video/tutorial-it.mp4"></video>
 
-Narrato in portoghese, con didascalie in inglese sullo schermo.
+Narrato in italiano, con sottotitoli. Anche in inglese, spagnolo, portoghese, francese e giapponese.
 
 Le novità e un breve video per funzione: [Video](videos.md).
 
@@ -61,6 +61,18 @@ Le novità e un breve video per funzione: [Video](videos.md).
 -   :material-battery-charging: **Risparmio batteria**
 
     La CPU rallenta e il Wi-Fi va in sleep quando non succede nulla.
+
+-   :material-knob: **Tutto dalla manopola**
+
+    Talkgroup, collegare la stazione che ascolti, reti Wi-Fi, Oggi, Impostazione radio, codice QR del pannello, luminosità e altro.
+
+-   :material-cloud-download: **Aggiornamento online**
+
+    L'hotspot installa da solo l'ultima versione, dalla manopola o dal web, e mantiene le impostazioni.
+
+-   :material-translate: **Sei lingue**
+
+    Interfaccia web e documentazione in inglese, spagnolo, portoghese, italiano, francese e giapponese.
 
 </div>
 

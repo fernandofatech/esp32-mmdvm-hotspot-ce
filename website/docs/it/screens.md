@@ -110,6 +110,10 @@ solo. Vedi [Aggiornamento](update.md).
 
 ## Interfaccia web
 
+![Dashboard](../assets/screens/web/dashboard.png)
+
+*Dashboard*: lo schermo dell'hotspot dal vivo con gli stessi comandi della manopola, le ultime chiamate e lo stato di ogni modo e servizio.
+
 ![DMR page](../assets/screens/web/dmr.png)
 
 *DMR Mode*: rete, porta, password (non viene più mostrata una volta salvata), master di riserva, opzioni,

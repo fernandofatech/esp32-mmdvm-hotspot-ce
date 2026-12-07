@@ -111,6 +111,10 @@ and once more to install; the progress shows on the screen and the hotspot resta
 
 ## Web interface
 
+![Dashboard](../assets/screens/web/dashboard.png)
+
+*Dashboard*: the live screen of the hotspot with the same controls as the knob, the last calls, and the state of every mode and service.
+
 ![DMR page](../assets/screens/web/dmr.png)
 
 *DMR Mode*: network, port, password (never shown again once saved), fallback master, options,

@@ -24,9 +24,9 @@ de red y diagnóstico mucho más profundo.
 
 ## Video tutorial
 
-<video controls preload="none" poster="../assets/video/tutorial-poster.png" style="width:100%;max-width:960px;border-radius:8px" src="../assets/video/tutorial-pt.mp4"></video>
+<video controls preload="none" poster="../assets/video/tutorial-poster-es.jpg" style="width:100%;max-width:960px;border-radius:8px" src="../assets/video/tutorial-es.mp4"></video>
 
-Narrado en portugués, con subtítulos en inglés en pantalla.
+Narrado en español, con subtítulos. También en inglés, portugués, italiano, francés y japonés.
 
 Las novedades y un video corto por función: [Videos](videos.md).
 
@@ -61,6 +61,18 @@ Las novedades y un video corto por función: [Videos](videos.md).
 -   :material-battery-charging: **Cuida la batería**
 
     La CPU baja su velocidad y el Wi-Fi entra en reposo mientras no pasa nada.
+
+-   :material-knob: **Todo desde la perilla**
+
+    Talkgroups, enlazar la estación que escucha, redes Wi-Fi, Hoy, Configurar radio, código QR del panel, brillo y más.
+
+-   :material-cloud-download: **Actualización en línea**
+
+    El hotspot instala solo la última versión, desde la perilla o la web, y mantiene su configuración.
+
+-   :material-translate: **Seis idiomas**
+
+    Panel web y documentación en inglés, español, portugués, italiano, francés y japonés.
 
 </div>
 

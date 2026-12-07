@@ -1,49 +1,49 @@
 # Video
 
-Narrati in portoghese da PU2TQF, con sottotitoli in inglese.
+Narrati da PU2TQF in italiano, con sottotitoli. Tutti i video sono anche in inglese, spagnolo, portoghese, francese e giapponese: cambia la lingua del sito in alto.
 
 ## Novità
 
 Ogni novità del menu della manopola, l'aggiornamento online, l'interfaccia web in sei lingue, la batteria e il Wi-Fi nell'installer.
 
-<video controls preload="none" poster="../../assets/video/novidades-poster.png" style="width:100%;max-width:960px;border-radius:8px" src="../../assets/video/novidades-pt.mp4"></video>
+<video controls preload="none" poster="../../assets/video/novidades-poster-it.jpg" style="width:100%;max-width:960px;border-radius:8px" src="../../assets/video/novidades-it.mp4"></video>
 
 ## Tutorial completo
 
 Installazione, configurazione, reti, talkgroup, schermate e diagnostica.
 
-<video controls preload="none" poster="../../assets/video/tutorial-poster.png" style="width:100%;max-width:960px;border-radius:8px" src="../../assets/video/tutorial-pt.mp4"></video>
+<video controls preload="none" poster="../../assets/video/tutorial-poster-it.jpg" style="width:100%;max-width:960px;border-radius:8px" src="../../assets/video/tutorial-it.mp4"></video>
 
 ## Una funzione alla volta
 
 ### Collegare il talkgroup che ascolti
 
-<video controls preload="none" poster="../../assets/video/clips/n02-ligar-tg.png" style="width:100%;max-width:640px;border-radius:8px" src="../../assets/video/clips/n02-ligar-tg.mp4"></video>
+<video controls preload="none" poster="../../assets/video/clips/it/n02-ligar-tg.jpg" style="width:100%;max-width:640px;border-radius:8px" src="../../assets/video/clips/it/n02-ligar-tg.mp4"></video>
 
 ### Reti Wi-Fi
 
-<video controls preload="none" poster="../../assets/video/clips/n03-wifi.png" style="width:100%;max-width:640px;border-radius:8px" src="../../assets/video/clips/n03-wifi.mp4"></video>
+<video controls preload="none" poster="../../assets/video/clips/it/n03-wifi.jpg" style="width:100%;max-width:640px;border-radius:8px" src="../../assets/video/clips/it/n03-wifi.mp4"></video>
 
 ### Oggi
 
-<video controls preload="none" poster="../../assets/video/clips/n04-hoje.png" style="width:100%;max-width:640px;border-radius:8px" src="../../assets/video/clips/n04-hoje.mp4"></video>
+<video controls preload="none" poster="../../assets/video/clips/it/n04-hoje.jpg" style="width:100%;max-width:640px;border-radius:8px" src="../../assets/video/clips/it/n04-hoje.mp4"></video>
 
 ### Impostazione radio
 
-<video controls preload="none" poster="../../assets/video/clips/n05-radio.png" style="width:100%;max-width:640px;border-radius:8px" src="../../assets/video/clips/n05-radio.mp4"></video>
+<video controls preload="none" poster="../../assets/video/clips/it/n05-radio.jpg" style="width:100%;max-width:640px;border-radius:8px" src="../../assets/video/clips/it/n05-radio.mp4"></video>
 
 ### Aggiornamento firmware online
 
-<video controls preload="none" poster="../../assets/video/clips/n06-atualizar.png" style="width:100%;max-width:640px;border-radius:8px" src="../../assets/video/clips/n06-atualizar.mp4"></video>
+<video controls preload="none" poster="../../assets/video/clips/it/n06-atualizar.jpg" style="width:100%;max-width:640px;border-radius:8px" src="../../assets/video/clips/it/n06-atualizar.mp4"></video>
 
 ### Web: aggiornamento e 6 lingue
 
-<video controls preload="none" poster="../../assets/video/clips/n07-web.png" style="width:100%;max-width:640px;border-radius:8px" src="../../assets/video/clips/n07-web.mp4"></video>
+<video controls preload="none" poster="../../assets/video/clips/it/n07-web.jpg" style="width:100%;max-width:640px;border-radius:8px" src="../../assets/video/clips/it/n07-web.mp4"></video>
 
 ### Batteria
 
-<video controls preload="none" poster="../../assets/video/clips/n08-bateria.png" style="width:100%;max-width:640px;border-radius:8px" src="../../assets/video/clips/n08-bateria.mp4"></video>
+<video controls preload="none" poster="../../assets/video/clips/it/n08-bateria.jpg" style="width:100%;max-width:640px;border-radius:8px" src="../../assets/video/clips/it/n08-bateria.mp4"></video>
 
 ### Wi-Fi subito dopo l'installazione
 
-<video controls preload="none" poster="../../assets/video/clips/n09-instalador.png" style="width:100%;max-width:640px;border-radius:8px" src="../../assets/video/clips/n09-instalador.mp4"></video>
+<video controls preload="none" poster="../../assets/video/clips/it/n09-instalador.jpg" style="width:100%;max-width:640px;border-radius:8px" src="../../assets/video/clips/it/n09-instalador.mp4"></video>
