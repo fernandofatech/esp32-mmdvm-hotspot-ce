@@ -3,6 +3,11 @@
 Os números de versão seguem a data do firmware original (`YYYYMMDD`); as versões desta edição são
 marcadas como `vYYYY.MM.DD` no GitHub.
 
+## Community Edition, v2026.12.06.7 (dezembro de 2026)
+
+- De novo em dia com o firmware original: o novo assistente de configuração (indicativo, busca do DMR ID, local e fuso horário numa página só), uma lista de fusos nos ajustes de hora com horário de verão automático, a página de chamadas recentes com linhas maiores e o nome de quem fala, e a correção das listas de chamadas com caracteres de controle.
+- Os textos do assistente de configuração estão traduzidos nas seis línguas.
+
 ## Community Edition, v2026.12.06.6 (dezembro de 2026)
 
 - O brilho escolhido no painel web também fica salvo (antes só pelo knob).

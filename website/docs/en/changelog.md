@@ -3,6 +3,11 @@
 Version numbers follow the original firmware date (`YYYYMMDD`); this edition's releases are tagged
 `vYYYY.MM.DD` on GitHub.
 
+## Community Edition, v2026.12.06.7 (December 2026)
+
+- Up to date with the original firmware again: the new setup wizard (callsign, DMR ID lookup, location and time zone on one page), a time zone list in the time settings with summer time by itself, the Recent Calls page with bigger rows and the caller's first name, and the fix for call lists with control characters.
+- The web interface texts of the setup wizard are translated into the six languages.
+
 ## Community Edition, v2026.12.06.6 (December 2026)
 
 - The brightness chosen on the web dashboard is saved too (it was only saved from the knob).
