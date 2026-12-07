@@ -3,7 +3,7 @@
 I numeri di versione seguono la data del firmware originale (`YYYYMMDD`); le release di questa edizione sono
 taggate `vYYYY.MM.DD` su GitHub.
 
-## Community Edition, prossima versione (in prova)
+## Community Edition, v2026.12.07.3 (dicembre 2026): prima versione ufficiale
 
 - **Novità, su richiesta degli utenti:** la tua schermata di avvio dall'interfaccia web (*Impostazioni → Impostazioni hardware → Schermata di avvio*): un'immagine o il tuo nominativo, con anteprima dal vivo; la versione e i crediti restano in basso. Vedi [Schermate](screens.md).
 - La lingua dello schermo segue la lingua del browser usato per la prima configurazione, finché non ne scegli una con la manopola o la console.

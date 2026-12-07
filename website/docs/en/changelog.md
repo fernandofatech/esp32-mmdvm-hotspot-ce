@@ -3,7 +3,7 @@
 Version numbers follow the original firmware date (`YYYYMMDD`); this edition's releases are tagged
 `vYYYY.MM.DD` on GitHub.
 
-## Community Edition, next release (in testing)
+## Community Edition, v2026.12.07.3 (December 2026): first official release
 
 - **New, at the request of users:** your own boot screen from the web interface (*Settings → Hardware Settings → Boot screen*): a picture or your callsign, with a live preview; the version and the credits stay at the bottom. See [Screens](screens.md#custom-boot-screen).
 - The screen language follows the language of the browser used for the first setup, until you choose one on the knob or the console.

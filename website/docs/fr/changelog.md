@@ -3,7 +3,7 @@
 Les numéros de version suivent la date du firmware d'origine (`YYYYMMDD`) ; les versions de cette édition sont
 étiquetées `vYYYY.MM.DD` sur GitHub.
 
-## Community Edition, prochaine version (en test)
+## Community Edition, v2026.12.07.3 (décembre 2026) : première version officielle
 
 - **Nouveau, à la demande des utilisateurs :** votre propre écran de démarrage depuis l'interface web (*Paramètres → Paramètres matériels → Écran de démarrage*) : une image ou votre indicatif, avec aperçu en direct ; la version et les crédits restent en bas. Voir [Écrans](screens.md).
 - La langue de l'écran suit la langue du navigateur utilisé pour la première configuration, jusqu'à ce que vous en choisissiez une au bouton ou à la console.

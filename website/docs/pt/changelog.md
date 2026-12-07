@@ -3,7 +3,7 @@
 Os números de versão seguem a data do firmware original (`YYYYMMDD`); as versões desta edição são
 marcadas como `vYYYY.MM.DD` no GitHub.
 
-## Community Edition, próxima versão (em teste)
+## Community Edition, v2026.12.07.3 (dezembro de 2026): primeira versão oficial
 
 - **Novo, a pedido dos usuários:** sua própria tela de inicialização pela interface web (*Configurações → Configurações de hardware → Tela de inicialização*): uma imagem ou seu indicativo, com prévia ao vivo; a versão e os créditos ficam embaixo. Veja [Telas](screens.md).
 - O idioma da tela segue o idioma do navegador usado na primeira configuração, até você escolher um no botão giratório ou no console.
