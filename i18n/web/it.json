@@ -1170,5 +1170,19 @@
 "Download in corso, non spegnere:",
 "Aggiornamento non riuscito:",
 "Riavvio con",
-"Non ancora controllato"
+"Non ancora controllato",
+"Esegui di nuovo la configurazione guidata",
+"Fuso orario:",
+"Inserisci prima il tuo nominativo.",
+"\" + j.error + \"",
+"Nessun DMR ID trovato per \" + cs + \". Richiedine uno su radioid.net.",
+"Ricerca non riuscita (niente internet?). Inserisci il tuo DMR ID qui sotto.",
+"DMR ID \" + id + (name ? ' - ' + name : '') + \"",
+"\" + res.t + \"",
+"Preso dal tuo browser (",
+"Ricerca in corso",
+"Posizione e ora",
+"Per l'orologio sullo schermo e negli elenchi delle chiamate. L'ora legale cambia da sola.",
+"Luogo:",
+"Configurazione guidata"
 ]

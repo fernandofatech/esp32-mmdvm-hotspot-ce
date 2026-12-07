@@ -1170,5 +1170,19 @@
 "Baixando, não desligue:",
 "A atualização falhou:",
 "Reiniciando na",
-"Ainda não consultado"
+"Ainda não consultado",
+"Executar o assistente de configuração de novo",
+"Fuso horário:",
+"Digite primeiro o seu indicativo.",
+"\" + j.error + \"",
+"Nenhum DMR ID encontrado para \" + cs + \". Peça um em radioid.net.",
+"A consulta falhou (sem internet?). Digite o seu DMR ID abaixo.",
+"DMR ID \" + id + (name ? ' - ' + name : '') + \"",
+"\" + res.t + \"",
+"Obtido do seu navegador (",
+"Consultando",
+"Local e hora",
+"Para o relógio da tela e das listas de chamadas. O horário de verão muda sozinho.",
+"Local:",
+"Assistente de configuração"
 ]

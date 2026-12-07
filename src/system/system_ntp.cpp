@@ -19,34 +19,28 @@
 #include "include/config.h"
 #include "src/services/service_mqtt.h"
 #include <WiFi.h>
+#include "esp_sntp.h"
 
-extern String mqttNtpTaskTopic;
-
-// Time settings from the web page / NVS (esp32_mmdvm_hotspot.ino). The task used to call configTime()
-// with the compile-time defaults only, so a saved offset, NTP server or sync interval never took effect
-// (a hotspot in UTC-3 kept showing UTC+1).
-extern String ntpServer;
-extern int32_t ntpGmtOffsetSec;
-extern int32_t ntpDaylightOffsetSec;
+extern String   ntpServer;
+extern String   ntpTimezone;
+extern int32_t  ntpGmtOffsetSec;
+extern int32_t  ntpDaylightOffsetSec;
 extern uint32_t ntpSyncIntervalMs;
 
-// Last values handed to configTime(), so changes saved on the web page are applied without a reboot
-static String ntpAppliedServer;
-static int32_t ntpAppliedGmt = 0, ntpAppliedDst = 0;
+// configTzTime()/configTime() keep the server name pointer, so it must outlive ntpServer changes
+static char ntpServerBuf[64];
 
-static void ntpApplyConfig()
+void applyTimeConfig()
 {
-  ntpAppliedServer = ntpServer.length() ? ntpServer : String(NTP_SERVER);
-  ntpAppliedGmt = ntpGmtOffsetSec;
-  ntpAppliedDst = ntpDaylightOffsetSec;
-  configTime(ntpAppliedGmt, ntpAppliedDst, ntpAppliedServer.c_str());
+  strlcpy(ntpServerBuf, ntpServer.c_str(), sizeof(ntpServerBuf));
+  esp_sntp_set_sync_interval(ntpSyncIntervalMs);
+  if (ntpTimezone.length() > 0)
+    configTzTime(ntpTimezone.c_str(), ntpServerBuf);          // POSIX rule: summer time by itself
+  else
+    configTime(ntpGmtOffsetSec, ntpDaylightOffsetSec, ntpServerBuf);
 }
 
-static bool ntpConfigChanged()
-{
-  String srv = ntpServer.length() ? ntpServer : String(NTP_SERVER);
-  return srv != ntpAppliedServer || ntpGmtOffsetSec != ntpAppliedGmt || ntpDaylightOffsetSec != ntpAppliedDst;
-}
+extern String mqttNtpTaskTopic;
 
 // NTP status variables
 volatile bool ntpSynced = false;
@@ -95,8 +89,11 @@ void ntpTask(void *parameter)
   addLogMessage("[NTP Task] Network connected, initializing time sync");
   publishMqtt(mqttNtpTaskTopic.c_str(), "{\"event\":\"network_ready\"}");
 
-  // Configure NTP with timezone and DST
-  ntpApplyConfig();
+  // Configure NTP with the saved server and time zone (was: compile-time defaults only, so changes on
+  // the Network page never took effect)
+  applyTimeConfig();
+  addLogMessage("[NTP Task] Server " + ntpServer + ", time zone " +
+                (ntpTimezone.length() ? ntpTimezone : "GMT" + String(ntpGmtOffsetSec) + "s + DST " + String(ntpDaylightOffsetSec) + "s"));
 
   // Wait for first time sync — keep retrying every 5s until success (no hard limit)
   struct tm timeinfo;
@@ -105,7 +102,7 @@ void ntpTask(void *parameter)
     addLogMessage("[NTP Task] Waiting for time sync...");
     vTaskDelay(5000 / portTICK_PERIOD_MS);
     // Re-call configTime if network changed (handles late DHCP / reconnect)
-    ntpApplyConfig();
+    applyTimeConfig();
   }
 
   ntpSynced = true;
@@ -116,19 +113,9 @@ void ntpTask(void *parameter)
   // Periodic re-sync loop (hourly)
   while (true)
   {
-    // Wait for the configured interval, checking every second for new time settings from the web page
-    uint32_t waitedMs = 0;
+    // Wait for the configured interval (time settings saved on the web page apply at once: applyTimeConfig)
     uint32_t intervalMs = ntpSyncIntervalMs >= 60000 ? ntpSyncIntervalMs : NTP_SYNC_INTERVAL_MS;
-    while (waitedMs < intervalMs && !ntpConfigChanged())
-    {
-      vTaskDelay(1000 / portTICK_PERIOD_MS);
-      waitedMs += 1000;
-    }
-    if (ntpConfigChanged())
-    {
-      ntpApplyConfig();
-      addLogMessage("[NTP Task] Time settings applied: " + ntpAppliedServer + ", offset " + String(ntpAppliedGmt) + " s, DST " + String(ntpAppliedDst) + " s");
-    }
+    vTaskDelay(intervalMs / portTICK_PERIOD_MS);
 
     if (WiFi.status() == WL_CONNECTED || ethConnected)
     {

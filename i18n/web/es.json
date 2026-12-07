@@ -1170,5 +1170,19 @@
 "Descargando, no apague:",
 "La actualización falló:",
 "Reiniciando en",
-"Aún no consultado"
+"Aún no consultado",
+"Volver a ejecutar el asistente de configuración",
+"Zona horaria:",
+"Primero escriba su indicativo.",
+"\" + j.error + \"",
+"No se encontró un DMR ID para \" + cs + \". Solicite uno en radioid.net.",
+"La búsqueda falló (¿sin internet?). Escriba su DMR ID abajo.",
+"DMR ID \" + id + (name ? ' - ' + name : '') + \"",
+"\" + res.t + \"",
+"Tomado de su navegador (",
+"Buscando",
+"Ubicación y hora",
+"Para el reloj de la pantalla y de las listas de llamadas. El horario de verano cambia solo.",
+"Lugar:",
+"Asistente de configuración"
 ]

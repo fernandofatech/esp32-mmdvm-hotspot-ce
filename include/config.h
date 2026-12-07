@@ -41,10 +41,10 @@
 // ===== WiFi Configuration =====
 #define WIFI_SLOT_LABEL "Default"       // WiFi Slot Label
 #ifndef WIFI_SSID
-#define WIFI_SSID "TechInc"             // Your WiFi SSID
+#define WIFI_SSID ""             // Your WiFi SSID (empty = set it in the online installer, setup AP or web UI)
 #endif
 #ifndef WIFI_PASSWORD
-#define WIFI_PASSWORD "itoldyoualready" // Your WiFi password
+#define WIFI_PASSWORD ""         // Your WiFi password
 #endif
 
 #define WIFI_SLOT1_LABEL "Home" // WiFi Slot 1 Label
@@ -96,9 +96,11 @@
 
 // NTP Time Synchronization Configuration
 #define NTP_ENABLED true
-#define NTP_SERVER "ntp.time.nl"     // NTP server to sync with (can be pool.ntp.org or your local NTP server)
+#define NTP_SERVER "pool.ntp.org"    // NTP server (pool.ntp.org picks a nearby server worldwide)
 #define NTP_GMT_OFFSET_SEC 3600      // GMT+1 (1 hour = 3600 seconds)
 #define NTP_DAYLIGHT_OFFSET_SEC 0    // Daylight saving time offset in seconds
+#define NTP_TIMEZONE "CET-1CEST,M3.5.0,M10.5.0/3" // POSIX time zone (Central Europe, summer time automatic);
+                                                // "" = use the two offsets above. List: src/web/include/timezones.h
 #define NTP_SYNC_INTERVAL_MS 3600000 // Sync every hour (3600000 ms)
 
 // MQTT Configuration
@@ -151,7 +153,7 @@
 #define TELEGRAM_BOT_TOKEN ""          // Bot token from @BotFather
 #define TELEGRAM_CHAT_ID ""            // Chat ID (user or group)
 #define TELEGRAM_RIC_FORWARD_ENABLED false
-#define TELEGRAM_RIC_LIST ""           // Comma-separated RICs to forward, e.g. "2041152,1234567"
+#define TELEGRAM_RIC_LIST ""           // Comma-separated RICs to forward, e.g. "1234567,7654321"
 #define TELEGRAM_RIC_COOLDOWN 60       // Minimum seconds between forwards per RIC
 
 // WireGuard VPN Configuration

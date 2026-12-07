@@ -1170,5 +1170,19 @@
 "Downloading, do not power off:",
 "Update failed:",
 "Restarting into",
-"Not checked yet"
+"Not checked yet",
+"Run the setup wizard again",
+"Time zone:",
+"Enter your callsign first.",
+"\" + j.error + \"",
+"No DMR ID found for \" + cs + \". Request one at radioid.net.",
+"Lookup failed (no internet?). Type your DMR ID below.",
+"DMR ID \" + id + (name ? ' - ' + name : '') + \"",
+"\" + res.t + \"",
+"Taken from your browser (",
+"Looking up",
+"Location & time",
+"For the clock on the display and in the call lists. Summer time switches by itself.",
+"Place:",
+"Setup Wizard"
 ]

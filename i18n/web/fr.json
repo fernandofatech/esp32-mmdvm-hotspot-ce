@@ -1170,5 +1170,19 @@
 "Téléchargement, ne pas éteindre :",
 "Échec de la mise à jour :",
 "Redémarrage sur",
-"Pas encore vérifié"
+"Pas encore vérifié",
+"Relancer l'assistant de configuration",
+"Fuseau horaire :",
+"Saisissez d'abord votre indicatif.",
+"\" + j.error + \"",
+"Aucun DMR ID trouvé pour \" + cs + \". Demandez-en un sur radioid.net.",
+"La recherche a échoué (pas d'internet ?). Saisissez votre DMR ID ci-dessous.",
+"DMR ID \" + id + (name ? ' - ' + name : '') + \"",
+"\" + res.t + \"",
+"Pris dans votre navigateur (",
+"Recherche",
+"Lieu et heure",
+"Pour l'horloge de l'écran et des listes d'appels. L'heure d'été change toute seule.",
+"Lieu :",
+"Assistant de configuration"
 ]
