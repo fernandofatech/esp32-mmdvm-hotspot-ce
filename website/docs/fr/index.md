@@ -12,6 +12,9 @@ Un hotspot DMR qui tient dans la poche : un ESP32 avec une carte MMDVM_HS (ADF70
 la prise en charge de tous les réseaux DMR Homebrew, le contrôle des talkgroups depuis le hotspot lui-même, un meilleur audio
 réseau et des diagnostics bien plus poussés.
 
+!!! note "En mémoire de PU4BLA"
+    Cette édition est dédiée à PU4BLA (Silent Key, 2024), dont les vidéos ont appris à toute une génération de radioamateurs brésiliens à construire des hotspots MMDVM et à utiliser le DMR. [Lire l'hommage](in-memory.md).
+
 !!! info "Pas la version officielle"
     Cette édition est maintenue par la communauté (contributeur principal : PU2TQF). Tout le mérite du
     logiciel d'origine revient à PD2EMC & PD8JO. Signalez les problèmes de cette édition dans

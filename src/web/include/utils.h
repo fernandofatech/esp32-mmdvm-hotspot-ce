@@ -46,6 +46,7 @@ String getFooter() {
   footer += "</div>";
   footer += "<div class='copyright'>" + String(COPYRIGHT_TEXT) + " &middot; Main contributor: PU2TQF" +
             " &middot; <a href='/license'>Non-commercial amateur radio license</a></div>";
+  footer += "<div class='copyright'>In memory of <a href='https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/in-memory/' target='_blank'>PU4BLA</a>, Silent Key 2024. 73, friend.</div>";
   return footer;
 }
 

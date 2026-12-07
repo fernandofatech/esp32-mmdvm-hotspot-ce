@@ -73,7 +73,28 @@ clean network audio, deep diagnostics and a web interface in six languages.
 > Search for the networks in reach, type the password on the on-screen keyboard and the hotspot
 > connects and saves it. See [Join a new Wi-Fi network from the knob](#join-a-new-wi-fi-network-from-the-knob).
 
+## In memory of PU4BLA
+
+<table><tr><td align="center">
+
+**PU4BLA** · Silent Key, 2024
+
+</td></tr><tr><td>
+
+This edition is dedicated to **PU4BLA** (first licensed in 1974 as PY1WBY and PX1-1998). From 2021 on, his
+YouTube channel **[PU4BLA - MMDVM - HOTSPOT - DMR - HAM RADIO](https://www.youtube.com/@pu4bla-mmdvm-hotspot-dmr-h949)** taught a generation of
+Brazilian hams, step by step and with patience, how to build, flash and set up an MMDVM hotspot and
+use DMR: more than 600,000 views. Three years ago his videos are what got PU2TQF on DMR, building a
+first hotspot and getting a license. Without him this project would not exist.
+
+The hotspot shows an "In memory of PU4BLA" screen every time it starts.
+**[Read the tribute](https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/in-memory/)**. 73, friend.
+
+</td></tr></table>
+
 ## Contents
+
+- [In memory of PU4BLA](#in-memory-of-pu4bla)
 
 - [Videos](#videos)
 - [Features](#features)
@@ -376,7 +397,8 @@ problems as described in [SECURITY.md](SECURITY.md).
 
 Original software: **PD2EMC & PD8JO**,
 [ESP32 MMDVM Hotspot](https://github.com/javastraat/esp32_mmdvm_hotspot). MMDVM_HS modem firmware:
-CA6JAU. Community edition main contributor: PU2TQF. See
+CA6JAU. Community edition main contributor: PU2TQF. Dedicated to the memory of
+[PU4BLA](https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/in-memory/) (Silent Key, 2024). See
 [Credits](https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/credits/).
 
 Same license as the original: [Amateur Radio Non-Commercial License](LICENSE). Free for licensed

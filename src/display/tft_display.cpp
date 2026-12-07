@@ -552,6 +552,20 @@ static void drawRecoveryScreen(const char *l1, const char *l2, const char *l3) {
   flush();
 }
 
+// Tribute card shown for 3 s after the boot screen: PU4BLA (Silent Key, 2024), whose YouTube channel on
+// MMDVM hotspots and DMR taught so many Brazilian hams, and inspired this edition. See docs: in-memory.
+static void drawTributeScreen() {
+  g->fillScreen(C_BG);
+  centerText(TR("In memory of"), 22, 2, C_MUTED);
+  centerText("PU4BLA", 52, 4, C_ORANGE);
+  centerText(TR("He taught so many of us DMR"), 98, 1, RGB565_WHITE);
+  centerText(TR("and hotspots, and inspired this one."), 112, 1, RGB565_WHITE);
+  centerText("Silent Key, 2024", 134, 1, C_MUTED);
+  centerText(TR("73, friend."), 150, 1, C_ORANGE);
+  flush();
+  vTaskDelay(pdMS_TO_TICKS(3000));
+}
+
 // Boot screen (4 s). Three presses of button 1 → confirmation → three presses → clear settings.
 // Same behaviour as the OLED boot logo.
 static void bootScreenWithRecovery() {
@@ -586,6 +600,7 @@ static void bootScreenWithRecovery() {
     }
     vTaskDelay(pdMS_TO_TICKS(20));
   }
+  drawTributeScreen();
 }
 
 // State badge centred in the top bar (Pi-Star style). Returns its left x.

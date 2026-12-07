@@ -1,5 +1,9 @@
 # Crediti e licenza
 
+## In memoria di PU4BLA
+
+Questa edizione è dedicata a PU4BLA (Silent Key, 2024), i cui video hanno insegnato a una generazione di radioamatori brasiliani a costruire hotspot MMDVM e a usare il DMR. [Leggi l'omaggio](in-memory.md).
+
 ## Software originale
 
 **ESP32 MMDVM Hotspot** © 2025-2026 **PD2EMC & PD8JO**:

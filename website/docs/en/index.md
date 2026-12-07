@@ -12,6 +12,9 @@ A DMR hotspot that fits in a pocket: an ESP32 with an MMDVM_HS hat (ADF7021), Wi
 support for every Homebrew DMR network, talkgroup control from the hotspot itself, better network
 audio and much deeper diagnostics.
 
+!!! note "In memory of PU4BLA"
+    This edition is dedicated to PU4BLA (Silent Key, 2024), whose YouTube videos taught a generation of Brazilian hams to build MMDVM hotspots and use DMR. [Read the tribute](in-memory.md).
+
 !!! info "Not the official version"
     This edition is maintained by the community (main contributor: PU2TQF). All credit for the
     original software goes to PD2EMC & PD8JO. Report problems with this edition in

@@ -73,6 +73,7 @@ extra_javascript:
 
 nav:
   - index.md
+  - in-memory.md
   - Getting started:
       - hardware.md
       - install.md

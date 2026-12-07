@@ -12,6 +12,9 @@ pantalla de 1,9". Esta **edición comunitaria** se basa en el
 soporte para todas las redes DMR Homebrew, control de talkgroups desde el propio hotspot, mejor audio
 de red y diagnóstico mucho más profundo.
 
+!!! note "En memoria de PU4BLA"
+    Esta edición está dedicada a PU4BLA (Silent Key, 2024), cuyos videos enseñaron a una generación de radioaficionados de Brasil a armar hotspots MMDVM y usar DMR. [Leer el homenaje](in-memory.md).
+
 !!! info "No es la versión oficial"
     Esta edición la mantiene la comunidad (colaborador principal: PU2TQF). Todo el crédito por el
     software original es de PD2EMC & PD8JO. Reporta los problemas de esta edición en
