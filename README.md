@@ -9,7 +9,7 @@ Every Homebrew network · talkgroups from the hotspot · online updates · web i
 
 <p>
 <a href="https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/fernandofatech/esp32-mmdvm-hotspot-ce?label=release&color=2ea44f&style=flat-square"></a>
-<a href="https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/actions/workflows/build.yml"><img alt="Build" src="https://img.shields.io/github/actions/workflow/status/fernandofatech/esp32-mmdvm-hotspot-ce/build.yml?branch=main&label=build?style=flat-square"></a>
+<a href="https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/actions/workflows/build.yml"><img alt="Build" src="https://img.shields.io/github/actions/workflow/status/fernandofatech/esp32-mmdvm-hotspot-ce/build.yml?branch=main&label=build&style=flat-square"></a>
 <a href="https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/"><img alt="docs: 6 languages" src="https://img.shields.io/badge/docs-6%20languages-2ea44f?style=flat-square&logo=materialformkdocs&logoColor=white"></a>
 <a href="https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/fernandofatech/esp32-mmdvm-hotspot-ce/total?color=blue&style=flat-square"></a>
 <a href="https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/commits/main"><img alt="Last commit" src="https://img.shields.io/github/last-commit/fernandofatech/esp32-mmdvm-hotspot-ce/main?style=flat-square"></a>
