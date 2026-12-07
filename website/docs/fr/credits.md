@@ -15,6 +15,7 @@ Contributeur principal : **PU2TQF**. Les contributeurs sont listés sur
 ## Merci aussi à
 
 - **CA6JAU** : firmware MMDVM_HS pour la carte ADF7021.
+- **Num Kadoma** : la police Misaki Gothic 8×8, utilisée pour le japonais à l'écran ([littlelimit.net](https://littlelimit.net/misaki.htm), libre d'utilisation et de diffusion).
 - **G4KLX** : MMDVMHost et DMRGateway, la référence pour le protocole Homebrew.
 - Les équipes BrandMeister, TGIF, FreeDMR, ADN, DMR+ et FreeSTAR.
 - Bibliothèques tierces : [THIRD_PARTY_NOTICES.md](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/blob/main/THIRD_PARTY_NOTICES.md).

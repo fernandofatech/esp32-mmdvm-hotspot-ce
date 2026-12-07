@@ -15,6 +15,7 @@ Main contributor: **PU2TQF**. Contributors are listed on
 ## Also thanks to
 
 - **CA6JAU**: MMDVM_HS firmware for the ADF7021 hat.
+- **Num Kadoma**: the Misaki Gothic 8×8 font, used for Japanese on the screen ([littlelimit.net](https://littlelimit.net/misaki.htm), free to use and distribute).
 - **G4KLX**: MMDVMHost and DMRGateway, the reference for the Homebrew protocol.
 - The BrandMeister, TGIF, FreeDMR, ADN, DMR+ and FreeSTAR teams.
 - Third-party libraries: [THIRD_PARTY_NOTICES.md](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/blob/main/THIRD_PARTY_NOTICES.md).

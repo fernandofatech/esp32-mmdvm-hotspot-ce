@@ -80,6 +80,7 @@ into this repository.
 | Sqlite3Esp32 (siara-cc) | Apache-2.0 |
 | SQLite | Public domain |
 | mbedTLS | Apache-2.0 |
+| Misaki Gothic 2nd 8×8 font (Num Kadoma, littlelimit.net), Japanese characters of the TFT screen, in `tools/fonts/` and `src/display/tft_i18n.h` | Free software: use, copy and distribute without limit, with or without changes |
 
 Licenses for libraries not stored here are the ones published by their
 authors; check the version you build with.

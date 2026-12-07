@@ -43,6 +43,7 @@ extern String wifiSlotPass[CONSOLE_WIFI_SLOTS];
 extern bool ethConnected;
 extern volatile bool logSerialEcho;
 extern bool tftFlip;
+extern uint8_t tftLang;   // screen language (TFT boards)
 bool tftPrivacy = false;   // screen privacy mode (TFT uses it; harmless on OLED boards)
 void saveSettings();
 
@@ -215,7 +216,7 @@ static void cmdHelp()
       "  wifi use <slot>         connect to that saved network now\n"
       "  wifi del <slot>         clear a slot (0-5)\n"
       "  get <key>               callsign id essid rx tx cc power server server2 port options single flip\n"
-      "                          lat lon location description url privacy\n"
+      "                          lat lon location description url privacy lang\n"
       "  set <key> <value>       same keys, plus password; saved at once\n"
       "  reconnect               log in to the DMR network again\n"
       "  unlink                  drop the dynamic talkgroups (sends 4000)\n"
@@ -297,6 +298,9 @@ static bool keyValue(const String &key, String &out)
   else if (key == "description") out = hotspotDescription;
   else if (key == "url") out = hotspotUrl;
   else if (key == "flip") out = tftFlip ? "1" : "0";
+#if BOARD_HAS_TFT
+  else if (key == "lang") out = tftLangCode(tftLang);
+#endif
   else if (key == "privacy") out = tftPrivacy ? "1" : "0";
   else return false;
   return true;
@@ -325,6 +329,13 @@ static void cmdSet(const String &key, const String &val)
   else if (key == "description") hotspotDescription = val;
   else if (key == "url") hotspotUrl = val;
   else if (key == "flip") tftFlip = n != 0;           // the TFT task re-applies the rotation at once
+#if BOARD_HAS_TFT
+  else if (key == "lang") {                           // screen language: en es pt it fr ja
+    int i = tftLangIndex(val.c_str());
+    if (i < 0) { Serial.println(F("lang: en, es, pt, it, fr or ja")); return; }
+    tftLang = i;
+  }
+#endif
   else if (key == "privacy") {
     tftPrivacy = n != 0;
     setDmrDemoMode(tftPrivacy);      // real calls off the screen, the list starts empty

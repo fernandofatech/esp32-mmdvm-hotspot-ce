@@ -115,9 +115,10 @@ same page.
 |---|---|
 | Networks | BrandMeister, TGIF, FreeDMR, ADN Systems, DMR+ (IPSC2), SystemX and XLX: master list, port and public password per network, RPTO options, fallback master |
 | Talkgroups | Link and drop talkgroups **from the hotspot** (knob, web, serial console). Link the talkgroup of the station you are hearing with two pushes. Favourites, the BrandMeister catalogue by country, "one talkgroup at a time" |
-| Knob menu | Everything from the single knob: talkgroups, disconnect, Wi-Fi networks, QR code of the web page, Today, Radio setup, brightness, screen off and timeout, battery saver, rotate, CW ID, firmware update, restart |
+| Knob menu | Everything from the single knob: talkgroups, disconnect, Wi-Fi networks, QR code of the web page, Today, Radio setup, brightness, screen off and timeout, battery saver, rotate, language, CW ID, firmware update, restart |
 | Online update | The hotspot downloads the latest release from GitHub, checks it is for its board, writes it to the other slot and restarts: no computer, settings kept |
 | Wi-Fi | Up to 6 saved networks tried in order, switch from the knob with automatic fall back, search for a new network and type its password with the knob (requested by users), a setup network when none answers, Improv Wi-Fi in the online installer |
+| Screen language | The screen in English, Spanish, Portuguese, Italian, French or Japanese, picked in the knob menu (requested by users) |
 | Web interface | English, Spanish, Portuguese, Italian, French and Japanese, following the browser or picked at the top |
 | Today | Calls, calls from your radio, airtime, the longest call and the busiest talkgroups since midnight |
 | Battery | Time left estimate, warnings at 15 % and 5 %, battery saver that dims the screen when unplugged, power profiles, brightness saved |

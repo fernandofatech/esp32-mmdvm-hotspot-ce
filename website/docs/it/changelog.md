@@ -3,6 +3,12 @@
 I numeri di versione seguono la data del firmware originale (`YYYYMMDD`); le release di questa edizione sono
 taggate `vYYYY.MM.DD` su GitHub.
 
+## Community Edition, v2026.12.07.2 (dicembre 2026)
+
+- **Novità, su richiesta degli utenti:** lo schermo in sei lingue. *Menu → Language* passa tra inglese, spagnolo, portoghese, italiano, francese e giapponese (lettere accentate e caratteri giapponesi disegnati sullo schermo) e salva la scelta; anche `set lang` dalla console seriale. Come funziona: [Schermate](screens.md).
+- Il modem risponde dopo ogni riavvio: ora l'hotspot resetta il modem dal suo pin RESET a ogni avvio. Prima, un riavvio del solo ESP32 (aggiornamento, riavvio dalla manopola) poteva lasciare il modem muto fino a spegnere e riaccendere.
+- **Novità, su richiesta degli utenti:** la pagina [Costruiscilo da te](hardware.md), con come funziona l'hotspot, lo schema dei collegamenti e la lista della spesa.
+
 ## Community Edition, v2026.12.07.1 (dicembre 2026)
 
 - **Novità, su richiesta degli utenti:** collegarsi a una nuova rete Wi-Fi solo con la manopola.

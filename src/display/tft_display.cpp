@@ -98,6 +98,141 @@ static const uint8_t TDISPLAY_S3_INIT[] = {
 static Arduino_DataBus *bus    = nullptr;
 static Arduino_GFX     *panel  = nullptr;
 static Arduino_Canvas  *canvas = nullptr;   // framebuffer in PSRAM; all drawing goes here
+
+
+// ---------------------------------------------------------------------------------------------
+// Screen language and text outside ASCII
+// ---------------------------------------------------------------------------------------------
+// tft_i18n.h (tools/tft_i18n_build.py) holds the translations and the bitmaps of every character
+// outside ASCII the screen knows: accented Latin letters drawn like the 5x7 font, Japanese from
+// the Misaki 8x8 font. Text stays a grid of 6 px cells: ASCII and Latin letters take one cell,
+// Japanese characters two (12 px). Text sizes 2 and 3 scale everything, as with ASCII.
+#include "src/display/tft_i18n.h"
+extern uint8_t tftLang;                     // Settings (NVS "tft_lang"), index in TFT_LANG_CODE
+
+int tftLangCount() { return TFT_LANG_COUNT; }
+const char *tftLangCode(int i) { return i >= 0 && i < TFT_LANG_COUNT ? TFT_LANG_CODE[i] : "en"; }
+int tftLangIndex(const char *code) {
+  for (int i = 0; i < TFT_LANG_COUNT; i++) if (!strcasecmp(code, TFT_LANG_CODE[i])) return i;
+  return -1;
+}
+
+const char *tftTr(const char *en) {
+  if (!tftLang || tftLang >= TFT_LANG_COUNT || !en || !*en) return en;
+  uint32_t h = 0x811C9DC5;
+  for (const uint8_t *p = (const uint8_t *)en; *p; p++) h = (h ^ *p) * 0x01000193;
+  int lo = 0, hi = TFT_TEXT_COUNT - 1;
+  while (lo <= hi) {
+    int mid = (lo + hi) / 2;
+    if (TFT_TEXT_HASH[mid] == h) {
+      const char *t = TFT_TEXTS[tftLang][TFT_TEXT_ROW[mid]];
+      return t && *t ? t : en;
+    }
+    if (TFT_TEXT_HASH[mid] < h) lo = mid + 1; else hi = mid - 1;
+  }
+  return en;
+}
+#define TR(s) tftTr(s)
+
+// Translated text with its "%s" filled in; the translation decides where they go
+static String TRF(const char *en, const String &a, const String &b = String()) {
+  String t = tftTr(en);
+  int i = t.indexOf("%s");
+  if (i >= 0) { t = t.substring(0, i) + a + t.substring(i + 2); i = t.indexOf("%s", i + a.length()); }
+  if (i >= 0) t = t.substring(0, i) + b + t.substring(i + 2);
+  return t;
+}
+
+static int glyphIndex(uint32_t cp) {
+  int lo = 0, hi = TFT_GLYPH_COUNT - 1;
+  while (lo <= hi) {
+    int mid = (lo + hi) / 2;
+    if (TFT_GLYPH_CP[mid] == cp) return mid;
+    if (TFT_GLYPH_CP[mid] < cp) lo = mid + 1; else hi = mid - 1;
+  }
+  return -1;
+}
+
+// Next code point of a UTF-8 string (a broken sequence counts as '?')
+static uint32_t utf8Next(const char *&p) {
+  uint8_t c = (uint8_t)*p++;
+  if (c < 0x80) return c;
+  int n = c >= 0xF0 ? 3 : c >= 0xE0 ? 2 : c >= 0xC0 ? 1 : 0;
+  uint32_t cp = c & (0x3F >> n);
+  for (int i = 0; i < n; i++) {
+    if ((*p & 0xC0) != 0x80) return '?';
+    cp = (cp << 6) | (*p++ & 0x3F);
+  }
+  return n ? cp : '?';
+}
+
+static int cellsOf(uint32_t cp) {
+  if (cp < 0x80) return 1;
+  int i = glyphIndex(cp);
+  return i >= 0 ? TFT_GLYPH_CELLS[i] : 1;
+}
+
+// Width of a text in 6 px cells (times 6 * size = pixels)
+static int tftCols(const char *s) {
+  int n = 0;
+  while (s && *s) n += cellsOf(utf8Next(s));
+  return n;
+}
+static int tftCols(const String &s) { return tftCols(s.c_str()); }
+
+// The start of a text that fits in maxCols cells, never cutting a character in half
+static String tftFit(const String &s, int maxCols) {
+  const char *start = s.c_str(), *p = start;
+  int n = 0;
+  while (*p) {
+    const char *q = p;
+    int w = cellsOf(utf8Next(q));
+    if (n + w > maxCols) break;
+    n += w;
+    p = q;
+  }
+  return *p ? s.substring(0, p - start) : s;
+}
+
+// Framebuffer that understands UTF-8: ASCII goes to the 5x7 font as before, everything else to the
+// glyph table ('?' when the character is not there).
+class TftCanvas : public Arduino_Canvas {
+ public:
+  using Arduino_Canvas::Arduino_Canvas;
+  size_t write(uint8_t c) override {
+    if (utfNeed == 0) {
+      if (c < 0x80) return Arduino_Canvas::write(c);
+      utfNeed = c >= 0xF0 ? 3 : c >= 0xE0 ? 2 : c >= 0xC0 ? 1 : 0;
+      utfCp = c & (0x3F >> utfNeed);
+      return utfNeed ? 1 : Arduino_Canvas::write('?');
+    }
+    if ((c & 0xC0) != 0x80) {                    // broken sequence: start again with this byte
+      utfNeed = 0;
+      Arduino_Canvas::write('?');
+      return write(c);
+    }
+    utfCp = (utfCp << 6) | (c & 0x3F);
+    if (--utfNeed == 0) drawGlyph(utfCp);
+    return 1;
+  }
+
+ private:
+  uint8_t utfNeed = 0;
+  uint32_t utfCp = 0;
+  void drawGlyph(uint32_t cp) {
+    int i = glyphIndex(cp);
+    if (i < 0) { Arduino_Canvas::write('?'); return; }
+    int cells = TFT_GLYPH_CELLS[i], cols = TFT_GLYPH_COLS[i];
+    int16_t sx = textsize_x, sy = textsize_y;
+    if (textbgcolor != textcolor) fillRect(cursor_x, cursor_y, cells * 6 * sx, 8 * sy, textbgcolor);
+    int16_t x0 = cursor_x + (cells == 2 ? (12 - cols) / 2 : 0) * sx;   // 8 px Japanese centred in 12 px
+    const uint8_t *b = TFT_GLYPH_BITS + TFT_GLYPH_OFF[i];
+    for (int x = 0; x < cols; x++)
+      for (int y = 0; y < 8; y++)
+        if (b[x] & (1 << y)) fillRect(x0 + x * sx, cursor_y + y * sy, sx, sy, textcolor);
+    cursor_x += cells * 6 * sx;
+  }
+};
 static Arduino_GFX     *g      = nullptr;   // = canvas, or panel if the canvas could not be made
 
 // Colours (RGB565), same palette as the sample call screen
@@ -139,7 +274,7 @@ static void flush() {
 static void centerText(const String &text, int16_t y, uint8_t size, uint16_t colour) {
   g->setTextSize(size);
   g->setTextColor(colour);
-  int16_t x = (g->width() - (int16_t)text.length() * 6 * size) / 2;
+  int16_t x = (g->width() - (int16_t)tftCols(text) * 6 * size) / 2;
   g->setCursor(x < 0 ? 0 : x, y);
   g->print(text);
 }
@@ -410,7 +545,7 @@ static void drawBootScreen(const char *line) {
 
 static void drawRecoveryScreen(const char *l1, const char *l2, const char *l3) {
   g->fillScreen(RGB565(60, 0, 0));
-  centerText("=== RECOVERY ===", 20, 2, RGB565_WHITE);
+  centerText(TR("=== RECOVERY ==="), 20, 2, RGB565_WHITE);
   centerText(l1, 70, 2, RGB565_WHITE);
   centerText(l2, 110, 1, C_ORANGE);
   centerText(l3, 130, 1, C_MUTED);
@@ -422,19 +557,19 @@ static void drawRecoveryScreen(const char *l1, const char *l2, const char *l3) {
 static void bootScreenWithRecovery() {
   const int PRESSES = 3;
   const unsigned long SHOW_MS = 4000, CONFIRM_MS = 5000;
-  drawBootScreen("Press 3x for recovery");
+  drawBootScreen(TR("Press 3x for recovery"));
   int presses = 0;
   unsigned long start = millis();
   while (millis() - start < SHOW_MS) {
     if (pollButton(button1) == 1 && ++presses >= PRESSES) {
       addLogMessage("[TFT] Recovery: triple-press detected, asking for confirm");
-      drawRecoveryScreen("Reset all settings?", "Press 3x to confirm", "Wait to cancel");
+      drawRecoveryScreen(TR("Reset all settings?"), TR("Press 3x to confirm"), TR("Wait to cancel"));
       int confirms = 0;
       unsigned long cstart = millis();
       while (millis() - cstart < CONFIRM_MS) {
         if (pollButton(button1) == 1 && ++confirms >= PRESSES) {
           addLogMessage("[TFT] Recovery: confirmed - clearing NVS and rebooting");
-          drawRecoveryScreen("Clearing NVS...", "Rebooting...", "");
+          drawRecoveryScreen(TR("Clearing NVS..."), TR("Rebooting..."), "");
           preferences.begin("mmdvm", false);
           preferences.clear();
           preferences.end();
@@ -466,13 +601,13 @@ static int16_t drawStateBadge(bool live, bool fromRf, bool draw) {
   } else if (live) {
     state = "TX";      bg = RGB565(230, 40, 40);   fg = RGB565_WHITE;
   } else if (mmdvmReady && !modemPresent) {
-    state = "NO MODEM"; bg = RGB565(220, 50, 50);  fg = RGB565_WHITE;
+    state = TR("NO MODEM"); bg = RGB565(220, 50, 50);  fg = RGB565_WHITE;
   } else if (modeDmrEnabled && !dmrLoggedIn) {
-    state = "OFFLINE"; bg = C_ORANGE;              fg = RGB565_BLACK;
+    state = TR("OFFLINE"); bg = C_ORANGE;              fg = RGB565_BLACK;
   } else {
-    state = "IDLE";    bg = RGB565(60, 75, 85);    fg = RGB565_WHITE;
+    state = TR("IDLE"); bg = RGB565(60, 75, 85);    fg = RGB565_WHITE;
   }
-  int16_t w = (int16_t)strlen(state) * 12 + 12;
+  int16_t w = (int16_t)tftCols(state) * 12 + 12;
   int16_t x = g->width() / 2 - w / 2;
   if (draw) {
     g->fillRoundRect(x, 2, w, 16, 4, bg);
@@ -504,7 +639,7 @@ static void drawHeader(const String &title, bool withBadge = false) {
   g->setTextColor(RGB565_WHITE);
   g->setTextSize(2);
   g->setCursor(6, 3);
-  g->print(title.length() > (unsigned)maxChars ? title.substring(0, maxChars) : title);
+  g->print(tftFit(title, maxChars));
   // Time (from NTP) right
   struct tm t;
   if (getLocalTime(&t, 0)) {
@@ -550,18 +685,18 @@ static void drawStatusPage() {
   g->setTextSize(1);
   g->setTextColor(C_MUTED);
   g->setCursor(6, 28);
-  g->print("DMR NETWORK");
+  g->print(TR("DMR NETWORK"));
   g->setTextSize(2);
   g->setCursor(6, 40);
   if (!modeDmrEnabled) {
     g->setTextColor(C_DIM);
-    g->print("DMR off");
+    g->print(TR("DMR off"));
   } else if (dmrLoggedIn) {
     g->setTextColor(C_GREEN);
-    g->print("CONNECTED");
+    g->print(TR("CONNECTED"));
   } else {
     g->setTextColor(C_ORANGE);
-    g->print("connecting...");
+    g->print(TR("connecting..."));
   }
   g->setTextSize(1);
   g->setTextColor(C_MUTED);
@@ -588,7 +723,7 @@ static void drawStatusPage() {
     g->setCursor(6, 114);
     g->print(tftPrivacy ? String("192.168.1.50") : WiFi.localIP().toString());
   } else {
-    g->print("WiFi not connected");
+    g->print(TR("WiFi not connected"));
     g->setTextSize(2);
     g->setTextColor(C_ORANGE);
     g->setCursor(6, 114);
@@ -607,23 +742,23 @@ static void drawStatusPage() {
 // Page 3: system
 static void drawSystemPage() {
   g->fillScreen(C_BG);
-  drawHeader("SYSTEM", true);
+  drawHeader(TR("SYSTEM"), true);
   unsigned long up = millis() / 1000;
   char upBuf[24];
   snprintf(upBuf, sizeof(upBuf), "%lud %02lu:%02lu:%02lu", up / 86400, (up / 3600) % 24, (up / 60) % 60, up % 60);
 
   struct Row { const char *label; String value; };
   Row rows[] = {
-    {"Board",    String(BOARD.name)},
-    {"Uptime",   String(upBuf)},
-    {"Heap",     String(ESP.getFreeHeap() / 1024) + " KB free (min " + String(ESP.getMinFreeHeap() / 1024) + " KB)"},
-    {"PSRAM",    String(ESP.getFreePsram() / 1024) + " KB free"},
-    {"CPU temp", String(temperatureRead(), 1) + " C"},
+    {TR("Board"),  String(BOARD.name)},
+    {TR("Uptime"), String(upBuf)},
+    {"Heap",     TRF("%s KB free (min %s KB)", String(ESP.getFreeHeap() / 1024), String(ESP.getMinFreeHeap() / 1024))},
+    {"PSRAM",    TRF("%s KB free", String(ESP.getFreePsram() / 1024))},
+    {TR("CPU temp"), String(temperatureRead(), 1) + " \xC2\xB0" "C"},
     {"MAC",      tftPrivacy ? String("AA:BB:CC:DD:EE:FF") : WiFi.macAddress()},
-    {"Battery",  !BOARD.hasBattery ? String("-") : onUsb ? String(batteryVolts(), 2) + " V  USB"
+    {TR("Battery"), !BOARD.hasBattery ? String("-") : onUsb ? String(batteryVolts(), 2) + " V  USB"
                  : String(batteryVolts(), 2) + " V  " + String(batteryPercent(batteryAvg)) + "%" +
                    (batteryRemainingMin >= 0 ? "  ~" + String(batteryRemainingMin / 60) + "h" +
-                    (batteryRemainingMin % 60 < 10 ? "0" : "") + String(batteryRemainingMin % 60) + " left" : String(""))},
+                    (batteryRemainingMin % 60 < 10 ? "0" : "") + String(batteryRemainingMin % 60) + " " + TR("left") : String(""))},
   };
   int16_t y = 28;
   for (const Row &r : rows) {
@@ -761,7 +896,7 @@ static void printFit(const String &text, int16_t x, int16_t y, uint8_t size, uin
   g->setTextSize(size);
   g->setTextColor(colour);
   g->setCursor(x, y);
-  g->print(text.length() > (unsigned)maxChars ? text.substring(0, maxChars) : text);
+  g->print(tftFit(text, maxChars));
 }
 
 // What the call screen shows: a live call, the last heard station, or "listening" (nothing yet)
@@ -815,7 +950,7 @@ static void drawCallView(const CallView &v, int pulse) {
   printFit(net, 6, 110, 1, C_MUTED, 31);
   if (v.empty) {
     bool connected = modeDmrEnabled && dmrLoggedIn;
-    printFit(!modeDmrEnabled ? "DMR off" : (connected ? "CONNECTED" : "connecting..."),
+    printFit(!modeDmrEnabled ? TR("DMR off") : (connected ? TR("CONNECTED") : TR("connecting...")),
              6, 126, 2, connected ? C_GREEN : C_ORANGE, 15);
   } else {
     String route;
@@ -832,9 +967,9 @@ static void drawCallView(const CallView &v, int pulse) {
   // Right: caller panel
   g->fillRoundRect(196, 26, 120, 124, 6, C_BAR);
   if (v.empty) {
-    printFit("LISTENING", 202, 34, 2, C_MUTED, 9);
-    printFit("Waiting for", 202, 66, 1, C_DIM, 18);
-    printFit("the first call", 202, 78, 1, C_DIM, 18);
+    printFit(TR("LISTENING"), 202, 34, 2, C_MUTED, 9);
+    printFit(TR("Waiting for"), 202, 66, 1, C_DIM, 18);
+    printFit(TR("the first call"), 202, 78, 1, C_DIM, 18);
   } else {
     uint16_t main = v.live ? C_GREEN : RGB565(150, 200, 165);
     uint16_t text = v.live ? RGB565_WHITE : C_MUTED;
@@ -849,7 +984,7 @@ static void drawCallView(const CallView &v, int pulse) {
   // Footer: network and the talkgroup linked from this hotspot (credits: boot screen, web, "about")
   extern String dmrServer;
   String foot = dmrNetworkName(dmrNetStats.server.length() ? dmrNetStats.server : dmrServer);
-  if (dmrLinkedTg[2]) foot += "  -  TG " + String(dmrLinkedTg[2]) + " linked";
+  if (dmrLinkedTg[2]) foot += "  -  " + TRF("TG %s linked", String(dmrLinkedTg[2]));
   printFit(foot, 6, g->height() - 11, 1, C_DIM, footerDots >= 0 ? 40 : 50);
   if (footerDots >= 0) {                        // page indicator, right side (the left is the network)
     for (int i = 0; i < 5; i++) {
@@ -885,7 +1020,7 @@ static void drawLastHeardPage() {
   if (h.valid) {
     v.callsign = h.callsign; v.name = h.name; v.city = h.city; v.state = h.state; v.country = h.country;
     v.talkgroup = h.talkgroup; v.slot = h.slot; v.groupCall = h.groupCall;
-    v.bottomLine = "LAST HEARD " + h.time.substring(0, 5);
+    v.bottomLine = TRF("LAST HEARD %s", h.time.substring(0, 5));
     if (!h.fromNetwork && h.berX10 >= 0)          // own RF call: time + bit error rate
       v.bottomLine = "RF " + h.time.substring(0, 5) + " BER " + String(h.berX10 / 10) + "." + String(h.berX10 % 10) + "%";
   }
@@ -902,7 +1037,7 @@ static String agoText(uint32_t secs) {
 // Page 1: recent calls (history list, on-device version of the web "Last 15 Calls")
 static void drawRecentCallsPage() {
   g->fillScreen(C_BG);
-  drawHeader("RECENT", true);   // "RECENT CALLS" gets cut off by the TX/RX badge
+  drawHeader(TR("RECENT"), true);   // "RECENT CALLS" gets cut off by the TX/RX badge
 
   // 5 rows in text size 2 (fewer but readable from a distance):
   //   callsign | first name | TG (right-aligned) | age (right-aligned)
@@ -911,7 +1046,7 @@ static void drawRecentCallsPage() {
   DmrLastHeard rows[5];
   int count = getDmrCallHistoryList(rows, 5);
   if (count == 0) {
-    centerText("No calls yet", 80, 2, C_MUTED);
+    centerText(TR("No calls yet"), 80, 2, C_MUTED);
   } else {
     int16_t y = 26;
     for (int i = 0; i < count; i++) {
@@ -961,11 +1096,11 @@ static unsigned long tgSelectMs = 0;
 
 static void drawTalkgroupsPage() {
   g->fillScreen(C_BG);
-  drawHeader(tgSelectMode ? "CHOOSE TG" : "TG LIST", true);
+  drawHeader(tgSelectMode ? TR("CHOOSE TG") : TR("TG LIST"), true);
   const int rows = 7, rowH = 16;
   if (dmrFavoriteCount == 0) {
-    centerText("No favourites yet", 70, 1, C_MUTED);
-    centerText("Add them on the web page (DMR)", 90, 1, C_DIM);
+    centerText(TR("No favourites yet"), 70, 1, C_MUTED);
+    centerText(TR("Add them on the web page (DMR)"), 90, 1, C_DIM);
   } else {
     int first = tgSel >= rows ? tgSel - rows + 1 : 0;
     for (int i = first; i < dmrFavoriteCount && i < first + rows; i++) {
@@ -978,7 +1113,7 @@ static void drawTalkgroupsPage() {
       printFit(dmrFavorites[i].name, 90, y, 1, sel ? RGB565_WHITE : C_MUTED, 36);
     }
   }
-  centerText(tgSelectMode ? "turn: move   push: link   hold: back" : "push: menu",
+  centerText(tgSelectMode ? TR("turn: move   push: link   hold: back") : TR("push: menu"),
              g->height() - 26, 1, C_DIM);
   drawFooter();
   flush();
@@ -1026,34 +1161,34 @@ static char notifyTitle[24], notifyL1[40], notifyL2[40];
 static volatile unsigned long notifyUntil = 0;
 
 void tftNotify(const char *title, const char *line1, const char *line2, uint32_t ms) {
-  strlcpy(notifyTitle, title, sizeof(notifyTitle));
-  strlcpy(notifyL1, line1, sizeof(notifyL1));
-  strlcpy(notifyL2, line2, sizeof(notifyL2));
+  strlcpy(notifyTitle, tftTr(title), sizeof(notifyTitle));   // in the screen language of this moment
+  strlcpy(notifyL1, tftTr(line1), sizeof(notifyL1));
+  strlcpy(notifyL2, tftTr(line2), sizeof(notifyL2));
   notifyUntil = millis() + ms;
 }
 
 static bool drawSystemMessageScreen() {
   if (arduinoOtaUpdateActive) {
-    drawProgressScreen("ARDUINO OTA", arduinoOtaProgress, "Do not power off");
+    drawProgressScreen("ARDUINO OTA", arduinoOtaProgress, TR("Do not power off"));
     return true;
   }
   if (modemFirmwareUpdateActive || espFirmwareUpdateActive) {
     bool modem = modemFirmwareUpdateActive;
-    drawProgressScreen(modem ? "MODEM UPDATE" : "ESP32 UPDATE",
-                       modem ? modemFirmwareUpdateProgress : espFirmwareUpdateProgress, "Do not power off");
+    drawProgressScreen(modem ? TR("MODEM UPDATE") : TR("ESP32 UPDATE"),
+                       modem ? modemFirmwareUpdateProgress : espFirmwareUpdateProgress, TR("Do not power off"));
     return true;
   }
   if (csvDownloadActive || sqliteDownloadActive) {
-    drawProgressScreen("DATABASE", csvDownloadActive ? csvDownloadProgress : sqliteDownloadProgress,
-                       "Downloading DMR user database");
+    drawProgressScreen(TR("DATABASE"), csvDownloadActive ? csvDownloadProgress : sqliteDownloadProgress,
+                       TR("Downloading DMR user database"));
     return true;
   }
   if (rebootPending) {
-    drawMessageScreen("SYSTEM", "Rebooting...", "");
+    drawMessageScreen(TR("SYSTEM"), TR("Rebooting..."), "");
     return true;
   }
   if (firmwareReadyMessageActive) {
-    drawMessageScreen("FIRMWARE", "Firmware ready", "Reboot to install");
+    drawMessageScreen(TR("FIRMWARE"), TR("Firmware ready"), TR("Reboot to install"));
     return true;
   }
   if (notifyUntil && (long)(notifyUntil - millis()) > 0) {
@@ -1093,7 +1228,7 @@ static bool drawVoiceActivityScreen(int pulse) {
 // everything is reachable from here: push opens the menu, turn moves, push confirms, hold goes back.
 // The list is built each time: "Link TG <heard>" only shows when there is a talkgroup to link.
 enum MenuItem : uint8_t { MI_LINK_HEARD, MI_TALKGROUPS, MI_UNLINK, MI_WIFI, MI_QR, MI_TODAY, MI_RADIO,
-                          MI_BRIGHTNESS, MI_SCREEN_OFF, MI_TIMEOUT, MI_BATSAVER, MI_ROTATE, MI_CWID,
+                          MI_BRIGHTNESS, MI_SCREEN_OFF, MI_TIMEOUT, MI_BATSAVER, MI_ROTATE, MI_LANG, MI_CWID,
                           MI_UPDATE, MI_RESTART, MI_BACK, MI_COUNT };
 enum SubPage : uint8_t { SUB_NONE, SUB_QR, SUB_WIFI, SUB_TODAY, SUB_RADIO, SUB_UPDATE };
 static bool menuMode = false;
@@ -1136,33 +1271,35 @@ static int menuIndexOf(uint8_t item) {
 
 static String menuLabel(uint8_t item) {
   extern bool tftFlip;
-  static const char *const LEVEL[] = {"high", "medium", "low", "off"};
+  static const char *const LEVEL[] = {TFT_N("high"), TFT_N("medium"), TFT_N("low"), TFT_N("off")};
   switch (item) {
-    case MI_LINK_HEARD: return "Link TG " + String(heardTg) + (heardCall.length() ? " (" + heardCall + ")" : String(""));
-    case MI_TALKGROUPS: return "Talkgroups";
-    case MI_UNLINK:     return dmrLinkedTg[2] ? "Disconnect TG " + String(dmrLinkedTg[2]) + " (4000)"
-                                              : String("Disconnect TG (4000)");
-    case MI_WIFI:       return "Wi-Fi networks";
-    case MI_QR:         return "Web page (QR code)";
-    case MI_TODAY:      return "Today";
-    case MI_RADIO:      return "Radio setup";
-    case MI_BRIGHTNESS: return String("Brightness: ") + LEVEL[min(brightnessStep, 3)];
-    case MI_SCREEN_OFF: return "Screen off";
-    case MI_TIMEOUT:    return tftScreenTimeoutMin ? "Screen timeout: " + String(tftScreenTimeoutMin) + " min"
-                                                   : String("Screen timeout: never");
-    case MI_BATSAVER:   return String("Battery saver: ") + (tftBatterySaver ? "on" : "off");
-    case MI_ROTATE:     return String("Rotate screen: ") + (tftFlip ? "180" : "normal");
-    case MI_CWID:       return "Send CW ID";
-    case MI_UPDATE:     return ceUpdateState() == CEU_AVAILABLE ? "Firmware update: " + ceUpdateLatest() + " ready"
-                                                                : String("Firmware update");
-    case MI_RESTART:    return restartArmed ? "Push again to restart" : "Restart hotspot";
-    default:            return "Back";
+    case MI_LINK_HEARD: return TRF("Link TG %s", String(heardTg)) + (heardCall.length() ? " (" + heardCall + ")" : String(""));
+    case MI_TALKGROUPS: return TR("Talkgroups");
+    case MI_UNLINK:     return dmrLinkedTg[2] ? TRF("Disconnect TG %s (4000)", String(dmrLinkedTg[2]))
+                                              : String(TR("Disconnect TG (4000)"));
+    case MI_WIFI:       return TR("Wi-Fi networks");
+    case MI_QR:         return TR("Web page (QR code)");
+    case MI_TODAY:      return TR("Today");
+    case MI_RADIO:      return TR("Radio setup");
+    case MI_BRIGHTNESS: return TRF("Brightness: %s", TR(LEVEL[min(brightnessStep, 3)]));
+    case MI_SCREEN_OFF: return TR("Screen off");
+    case MI_TIMEOUT:    return tftScreenTimeoutMin ? TRF("Screen timeout: %s min", String(tftScreenTimeoutMin))
+                                                   : String(TR("Screen timeout: never"));
+    case MI_BATSAVER:   return TRF("Battery saver: %s", TR(tftBatterySaver ? TFT_N("on") : TFT_N("off")));
+    case MI_ROTATE:     return TRF("Rotate screen: %s", tftFlip ? String("180\xC2\xB0") : String(TR("normal")));
+    case MI_LANG:       return tftLang ? TRF("Language: %s", TFT_LANG_NAME[tftLang]) + " (Language)"
+                                       : String("Language: English");
+    case MI_CWID:       return TR("Send CW ID");
+    case MI_UPDATE:     return ceUpdateState() == CEU_AVAILABLE ? TRF("Firmware update: %s ready", ceUpdateLatest())
+                                                                : String(TR("Firmware update"));
+    case MI_RESTART:    return restartArmed ? TR("Push again to restart") : TR("Restart hotspot");
+    default:            return TR("Back");
   }
 }
 
 static void drawMenuPage() {
   g->fillScreen(C_BG);
-  drawHeader("MENU", true);
+  drawHeader(TR("MENU"), true);
   const int rowH = 19, rows = 6;
   int first = max(0, min(menuSel - rows / 2, menuCount - rows));
   for (int i = first; i < first + rows && i < menuCount; i++) {
@@ -1183,7 +1320,7 @@ static void drawMenuPage() {
     g->fillRoundRect(g->width() - 6, 24, 3, track, 1, RGB565(30, 50, 60));
     g->fillRoundRect(g->width() - 6, barY, 3, barH, 1, C_GREEN);
   }
-  centerText("turn: move   push: select   hold: back", g->height() - 24, 1, C_DIM);
+  centerText(TR("turn: move   push: select   hold: back"), g->height() - 24, 1, C_DIM);
   drawFooter();
   flush();
 }
@@ -1210,7 +1347,7 @@ static void drawQrPage() {
   qrSize = 0;
   esp_qrcode_generate(&cfg, url.c_str());
   g->fillScreen(C_BG);
-  drawHeader("WEB PAGE", false);
+  drawHeader(TR("WEB PAGE"), false);
   if (qrSize > 0) {
     int scale = min(4, 130 / (qrSize + 4));
     int side = (qrSize + 4) * scale, x0 = 8, y0 = 26;
@@ -1222,15 +1359,15 @@ static void drawQrPage() {
       }
     int tx = x0 + side + 12;
     g->setTextSize(1); g->setTextColor(C_MUTED);
-    g->setCursor(tx, 36); g->print("Scan with the phone");
-    g->setCursor(tx, 48); g->print("camera to open the");
-    g->setCursor(tx, 60); g->print("dashboard:");
+    g->setCursor(tx, 36); g->print(TR("Scan with the phone"));
+    g->setCursor(tx, 48); g->print(TR("camera to open the"));
+    g->setCursor(tx, 60); g->print(TR("dashboard:"));
     g->setTextColor(C_GREEN); g->setCursor(tx, 80); g->print(ip);
     g->setTextColor(C_DIM); g->setCursor(tx, 96);
     g->print(tftPrivacy ? String("hotspot.local") : mdnsHostname + ".local");
-    if (ap) { g->setTextColor(C_ORANGE); g->setCursor(tx, 112); g->print("Join its Wi-Fi first"); }
+    if (ap) { g->setTextColor(C_ORANGE); g->setCursor(tx, 112); g->print(TR("Join its Wi-Fi first")); }
   }
-  centerText("push: back", g->height() - 24, 1, C_DIM);
+  centerText(TR("push: back"), g->height() - 24, 1, C_DIM);
   drawFooter();
   flush();
 }
@@ -1352,7 +1489,7 @@ static void drawWifiSaved() {
   int slots[WIFI_SLOT_COUNT];
   int n = wifiSaved(slots);
   g->fillScreen(C_BG);
-  drawHeader("WI-FI", true);
+  drawHeader(TR("WI-FI"), true);
   bool sta = WiFi.status() == WL_CONNECTED;
   int rows = n + 1, top = listTop(wifiSel, rows);
   for (int i = top; i < rows && i < top + LIST_ROWS; i++) {
@@ -1362,19 +1499,19 @@ static void drawWifiSaved() {
     if (i == n) {                                       // last row: search
       g->drawCircle(10, y + 2, 3, C_ORANGE);
       g->drawLine(12, y + 5, 15, y + 8, C_ORANGE);
-      printFit(n ? "Search for networks..." : "No saved networks: search...", 20, y, 1, sel ? RGB565_WHITE : C_ORANGE, 40);
+      printFit(n ? TR("Search for networks...") : TR("No saved networks: search..."), 20, y, 1, sel ? RGB565_WHITE : C_ORANGE, 40);
       continue;
     }
     int s = slots[i];
     bool cur = sta && WiFi.SSID() == wifiSlotSsid[s];
     g->fillCircle(10, y + 3, 3, cur ? C_GREEN : C_ICON_OFF);
     printFit(wifiShownName(s, i), 20, y, 1, sel ? RGB565_WHITE : C_MUTED, 34);
-    String sig = wifiConnecting == s ? String("connecting") : wifiScanning ? String("...")
-               : wifiRssi[s] ? String(wifiRssi[s]) + " dBm" : String("not seen");
+    String sig = wifiConnecting == s ? String(TR("connecting")) : wifiScanning ? String("...")
+               : wifiRssi[s] ? String(wifiRssi[s]) + " dBm" : String(TR("not seen"));
     printFit(sig, 236, y, 1, wifiConnecting == s ? C_ORANGE : wifiRssi[s] ? C_GREEN : C_DIM, 14);
   }
-  String hint = wifiSel == n ? "push: search   hold: back" : "turn: move   push: connect   hold: back";
-  if (wifiSwitchResult == 2 && wifiConnecting < 0) hint = "did not connect: back to the usual order";
+  String hint = wifiSel == n ? TR("push: search   hold: back") : TR("turn: move   push: connect   hold: back");
+  if (wifiSwitchResult == 2 && wifiConnecting < 0) hint = TR("did not connect: back to the usual order");
   centerText(hint, g->height() - 24, 1, C_DIM);
   drawFooter();
   flush();
@@ -1382,10 +1519,10 @@ static void drawWifiSaved() {
 
 static void drawWifiScan() {
   g->fillScreen(C_BG);
-  drawHeader("NETWORKS", true);
+  drawHeader(TR("NETWORKS"), true);
   if (wifiScanning || scanCount < 0) {
-    centerText("Searching...", 70, 2, C_ORANGE);
-    centerText("a few seconds", 96, 1, C_DIM);
+    centerText(TR("Searching..."), 70, 2, C_ORANGE);
+    centerText(TR("a few seconds"), 96, 1, C_DIM);
   } else {
     int rows = scanCount + 1, top = listTop(scanSel, rows);
     bool sta = WiFi.status() == WL_CONNECTED;
@@ -1394,14 +1531,14 @@ static void drawWifiScan() {
       bool sel = i == scanSel;
       if (sel) g->fillRoundRect(2, y - 5, g->width() - 4, 18, 3, C_BAR);
       if (i == scanCount) {
-        printFit(scanCount ? "Search again" : "Nothing found: search again", 20, y, 1, sel ? RGB565_WHITE : C_ORANGE, 40);
+        printFit(scanCount ? TR("Search again") : TR("Nothing found: search again"), 20, y, 1, sel ? RGB565_WHITE : C_ORANGE, 40);
         continue;
       }
       const ScanNet &w = scanNets[i];
       bool cur = sta && WiFi.SSID() == w.ssid;
       iconSignal(4, y - 1, w.rssi);
       printFit(scanShownName(i), 22, y, 1, sel ? RGB565_WHITE : cur ? C_GREEN : C_MUTED, 30);
-      String tag = cur ? "in use" : w.slot >= 0 ? "saved" : w.open ? "open" : "";
+      String tag = cur ? TR("in use") : w.slot >= 0 ? TR("saved") : w.open ? TR("open") : "";
       if (tag.length()) printFit(tag, 222, y, 1, cur || w.slot >= 0 ? C_GREEN : C_ORANGE, 7);
       if (!w.open) iconLock(268, y - 1, C_MUTED);
       printFit(String(w.rssi), 284, y, 1, C_DIM, 4);
@@ -1413,7 +1550,7 @@ static void drawWifiScan() {
       g->fillRect(g->width() - 3, 23 + pos, 2, bar, C_MUTED);
     }
   }
-  centerText("push: join   hold: back", g->height() - 24, 1, C_DIM);
+  centerText(TR("push: join   hold: back"), g->height() - 24, 1, C_DIM);
   drawFooter();
   flush();
 }
@@ -1468,13 +1605,13 @@ static void wifiJoin(const char *ssid, const char *pass) {
 
 static void drawWifiKeys() {
   g->fillScreen(C_BG);
-  drawHeader("PASSWORD", false);
+  drawHeader(TR("PASSWORD"), false);
   bool replaces = false;
   int slot = wifiSlotFor(kbSsid, &replaces);
-  String forLine = String("for ") + (tftPrivacy ? "Cafe guest" : kbSsid);
-  if (tryFailed) printFit("Did not connect: check the password", 6, 24, 1, C_ORANGE, 52);
-  else if (kbTooShort) printFit("A Wi-Fi password has at least 8 characters", 6, 24, 1, C_ORANGE, 52);
-  else if (replaces) printFit(forLine + "  (replaces " + wifiSlotSsid[slot] + ")", 6, 24, 1, C_MUTED, 52);
+  String forLine = TRF("for %s", tftPrivacy ? String("Cafe guest") : String(kbSsid));
+  if (tryFailed) printFit(TR("Did not connect: check the password"), 6, 24, 1, C_ORANGE, 52);
+  else if (kbTooShort) printFit(TR("A Wi-Fi password has at least 8 characters"), 6, 24, 1, C_ORANGE, 52);
+  else if (replaces) printFit(forLine + "  " + TRF("(replaces %s)", wifiSlotSsid[slot]), 6, 24, 1, C_MUTED, 52);
   else printFit(forLine, 6, 24, 1, C_MUTED, 52);
   // typed text: size 2, the end stays visible
   g->drawRoundRect(2, 34, g->width() - 4, 20, 3, C_DIM);
@@ -1484,7 +1621,7 @@ static void drawWifiKeys() {
   if ((int)shown.length() > fit) shown = shown.substring(shown.length() - fit);
   printFit(shown, 7, 37, 2, RGB565_WHITE, fit);
   if ((millis() / 500) % 2) g->fillRect(7 + shown.length() * 12, 37, 2, 15, C_GREEN);   // cursor
-  static const char *const ACT[] = {"aA", "#+=", "space", "del", "show", "OK"};
+  static const char *const ACT[] = {"aA", "#+=", TFT_N("space"), TFT_N("del"), TFT_N("show"), "OK"};
   int n = kbKeyCount();
   for (int k = 0; k < n; k++) {
     int act; int16_t x, y, w;
@@ -1498,9 +1635,9 @@ static void drawWifiKeys() {
       g->setCursor(x + (w - 12) / 2, y + 2); g->print(c);
     } else {
       String t = act == KA_CASE ? (kbMode == 1 ? "abc" : "ABC") : act == KA_SYM ? (kbMode == 2 ? "abc" : "#+=")
-               : act == KA_SHOW ? (kbHide ? "show" : "hide") : ACT[act];
+               : act == KA_SHOW ? String(TR(kbHide ? "show" : TFT_N("hide"))) : String(TR(ACT[act]));
       g->setTextSize(1); g->setTextColor(ink);
-      g->setCursor(x + (w - (int)t.length() * 6) / 2, y + 6); g->print(t);
+      g->setCursor(x + (w - tftCols(t) * 6) / 2, y + 6); g->print(t);
     }
   }
   flush();
@@ -1508,13 +1645,13 @@ static void drawWifiKeys() {
 
 static void drawWifiTrying() {
   g->fillScreen(C_BG);
-  drawHeader("WI-FI", true);
-  centerText("Connecting to", 46, 1, C_MUTED);
+  drawHeader(TR("WI-FI"), true);
+  centerText(TR("Connecting to"), 46, 1, C_MUTED);
   String name = tftPrivacy ? String("Cafe guest") : String(kbSsid);
   centerText(name.length() > 25 ? name.substring(0, 25) : name, 62, 2, RGB565_WHITE);
   int dots = (millis() / 400) % 4;
   for (int i = 0; i < 3; i++) g->fillCircle(g->width() / 2 - 12 + i * 12, 96, 3, i < dots ? C_GREEN : C_ICON_OFF);
-  centerText("saved in a free slot when it connects", 116, 1, C_DIM);
+  centerText(TR("saved in a free slot when it connects"), 116, 1, C_DIM);
   drawFooter();
   flush();
 }
@@ -1545,17 +1682,17 @@ static void drawTodayPage() {
     for (int i = 0; i < 4; i++) { d.tg[i] = tgs[i]; d.tgCalls[i] = n[i]; }
   }
   g->fillScreen(C_BG);
-  drawHeader("TODAY", true);
+  drawHeader(TR("TODAY"), true);
   g->setTextSize(1);
   auto row = [&](int y, const char *k, const String &v, uint16_t c) {
     g->setTextColor(C_DIM); g->setCursor(8, y); g->print(k);
     printFit(v, 96, y, 1, c, 36);
   };
-  row(30, "Calls", String(d.calls) + "  (your radio " + String(d.rfCalls) + ")", RGB565_WHITE);
-  row(46, "On air", fmtDur(d.airSec) + "  (you " + fmtDur(d.rfAirSec) + ")", RGB565_WHITE);
-  row(62, "Longest", d.longestSec ? fmtDur(d.longestSec) + "  " + d.longestCallsign : String("-"), C_MUTED);
-  g->setTextColor(C_DIM); g->setCursor(8, 82); g->print("Busiest talkgroups");
-  if (!d.tgCount) printFit("none yet", 8, 98, 1, C_MUTED, 40);
+  row(30, TR("Calls"), String(d.calls) + "  " + TRF("(your radio %s)", String(d.rfCalls)), RGB565_WHITE);
+  row(46, TR("On air"), fmtDur(d.airSec) + "  " + TRF("(you %s)", fmtDur(d.rfAirSec)), RGB565_WHITE);
+  row(62, TR("Longest"), d.longestSec ? fmtDur(d.longestSec) + "  " + d.longestCallsign : String("-"), C_MUTED);
+  g->setTextColor(C_DIM); g->setCursor(8, 82); g->print(TR("Busiest talkgroups"));
+  if (!d.tgCount) printFit(TR("none yet"), 8, 98, 1, C_MUTED, 40);
   uint16_t maxC = d.tgCount ? d.tgCalls[0] : 1;
   for (int i = 0; i < d.tgCount && i < 3; i++) {
     int y = 96 + i * 14;
@@ -1564,7 +1701,7 @@ static void drawTodayPage() {
     g->fillRoundRect(80, y, max(w, 3), 8, 2, C_GREEN);
     printFit(String(d.tgCalls[i]), 236, y, 1, C_MUTED, 6);
   }
-  centerText("push: back", g->height() - 24, 1, C_DIM);
+  centerText(TR("push: back"), g->height() - 24, 1, C_DIM);
   drawFooter();
   flush();
 }
@@ -1575,7 +1712,7 @@ static void drawRadioPage() {
   extern uint8_t dmrColorCode;
   extern String userCallsign;
   g->fillScreen(C_BG);
-  drawHeader("RADIO SETUP", false);
+  drawHeader(TR("RADIO SETUP"), false);
   auto mhz = [](uint32_t hz) { char b[16]; snprintf(b, sizeof(b), "%lu.%04lu", (unsigned long)(hz / 1000000UL), (unsigned long)(hz % 1000000UL / 100)); return String(b); };
   uint32_t rx = tftPrivacy ? 434000000UL : dmrRxFreq, tx = tftPrivacy ? 434000000UL : dmrTxFreq;
   bool simplex = rx == tx;
@@ -1583,17 +1720,17 @@ static void drawRadioPage() {
     g->setTextSize(1); g->setTextColor(C_DIM); g->setCursor(8, y + (size > 1 ? 4 : 0)); g->print(k);
     printFit(v, 100, y, size, c, size > 1 ? 16 : 36);
   };
-  if (simplex) row(28, "Frequency", mhz(rx) + " MHz", 2, C_GREEN);
+  if (simplex) row(28, TR("Frequency"), mhz(rx) + " MHz", 2, C_GREEN);
   else {
-    row(28, "Radio RX", mhz(tx) + " MHz", 2, C_GREEN);   // the radio listens to what the hotspot sends
-    row(48, "Radio TX", mhz(rx) + " MHz", 2, C_GREEN);
+    row(28, TR("Radio RX"), mhz(tx) + " MHz", 2, C_GREEN);   // the radio listens to what the hotspot sends
+    row(48, TR("Radio TX"), mhz(rx) + " MHz", 2, C_GREEN);
   }
   int y = simplex ? 52 : 72;
-  row(y,      "Color code", String(dmrColorCode), 2, RGB565_WHITE);
-  row(y + 22, "Time slot", simplex ? String("2") : String("1 or 2"), 2, RGB565_WHITE);
-  row(y + 44, "Talkgroup", dmrLinkedTg[2] ? String(dmrLinkedTg[2]) + " (or any)" : String("any, e.g. 91"), 1, C_ORANGE);
-  row(y + 58, "Your ID", tftPrivacy ? String("1234567 N0CALL") : String(userDmrId) + "  " + userCallsign, 1, C_MUTED);
-  centerText("program the channel like this   push: back", g->height() - 24, 1, C_DIM);
+  row(y,      TR("Color code"), String(dmrColorCode), 2, RGB565_WHITE);
+  row(y + 22, TR("Time slot"), simplex ? String("2") : String(TR("1 or 2")), 2, RGB565_WHITE);
+  row(y + 44, TR("Talkgroup"), dmrLinkedTg[2] ? TRF("%s (or any)", String(dmrLinkedTg[2])) : String(TR("any, e.g. 91")), 1, C_ORANGE);
+  row(y + 58, TR("Your ID"), tftPrivacy ? String("1234567 N0CALL") : String(userDmrId) + "  " + userCallsign, 1, C_MUTED);
+  centerText(TR("program the channel like this   push: back"), g->height() - 24, 1, C_DIM);
   drawFooter();
   flush();
 }
@@ -1601,30 +1738,30 @@ static void drawRadioPage() {
 // ---- Firmware update from the Community Edition releases ----------------------------------------
 static void drawUpdatePage() {
   g->fillScreen(C_BG);
-  drawHeader("UPDATE", false);
+  drawHeader(TR("UPDATE"), false);
   CeUpdateState st = ceUpdateState();
-  printFit(String("This firmware: ") + ceVersion(), 8, 30, 1, C_MUTED, 50);
+  printFit(TRF("This firmware: %s", ceVersion()), 8, 30, 1, C_MUTED, 50);
   String latest = ceUpdateLatest();
-  String l1, l2, l3, hint = "push: back";
+  String l1, l2, l3, hint = TR("push: back");
   uint16_t c = RGB565_WHITE;
   switch (st) {
-    case CEU_IDLE: case CEU_CHECKING: l1 = "Checking GitHub..."; c = C_MUTED; break;
-    case CEU_UP_TO_DATE: l1 = "Up to date"; l2 = "Latest release: " + latest; c = C_GREEN; hint = "push: back"; break;
+    case CEU_IDLE: case CEU_CHECKING: l1 = TR("Checking GitHub..."); c = C_MUTED; break;
+    case CEU_UP_TO_DATE: l1 = TR("Up to date"); l2 = TRF("Latest release: %s", latest); c = C_GREEN; hint = TR("push: back"); break;
     case CEU_AVAILABLE:
-      l1 = "Update available"; c = C_GREEN;
-      l2 = "New version: " + latest;
-      l3 = "Written to the other slot; settings stay";
-      hint = updateArmed ? "PUSH AGAIN TO INSTALL   hold: back" : "push: install   hold: back";
+      l1 = TR("Update available"); c = C_GREEN;
+      l2 = TRF("New version: %s", latest);
+      l3 = TR("Written to the other slot; settings stay");
+      hint = updateArmed ? TR("PUSH AGAIN TO INSTALL   hold: back") : TR("push: install   hold: back");
       break;
-    case CEU_CHECK_FAILED: l1 = "Could not check"; l2 = ceUpdateError(); c = C_ORANGE; hint = "push: try again   hold: back"; break;
-    case CEU_DOWNLOADING: l1 = "Downloading..."; c = C_ORANGE; hint = "do not power off"; break;
-    case CEU_INSTALL_FAILED: l1 = "Update failed"; l2 = ceUpdateError(); c = RGB565_RED; hint = "push: try again   hold: back"; break;
-    case CEU_RESTARTING: l1 = "Installed, restarting"; c = C_GREEN; hint = ""; break;
+    case CEU_CHECK_FAILED: l1 = TR("Could not check"); l2 = ceUpdateError(); c = C_ORANGE; hint = TR("push: try again   hold: back"); break;
+    case CEU_DOWNLOADING: l1 = TR("Downloading..."); c = C_ORANGE; hint = TR("do not power off"); break;
+    case CEU_INSTALL_FAILED: l1 = TR("Update failed"); l2 = ceUpdateError(); c = RGB565_RED; hint = TR("push: try again   hold: back"); break;
+    case CEU_RESTARTING: l1 = TR("Installed, restarting"); c = C_GREEN; hint = ""; break;
   }
   printFit(l1, 8, 58, 2, c, 25);
   printFit(l2, 8, 86, 1, C_MUTED, 50);
   printFit(l3, 8, 100, 1, C_MUTED, 50);
-  if (WiFi.status() != WL_CONNECTED) printFit("Needs internet: connect the hotspot to Wi-Fi", 8, 116, 1, C_ORANGE, 50);
+  if (WiFi.status() != WL_CONNECTED) printFit(TR("Needs internet: connect the hotspot to Wi-Fi"), 8, 116, 1, C_ORANGE, 50);
   if (hint.length()) centerText(hint, g->height() - 24, 1, updateArmed ? C_ORANGE : C_DIM);
   drawFooter();
   flush();
@@ -1699,7 +1836,7 @@ static void batteryReport() {
   uint8_t level = onUsb ? 0 : pct <= 5 ? 2 : pct <= 15 ? 1 : 0;
   if (level > warned) {
     warned = level;
-    tftNotify("BATTERY", level == 2 ? "5 % left, shutting down soon" : "15 % left", "Connect USB to charge", 6000);
+    tftNotify(TFT_N("BATTERY"), level == 2 ? TFT_N("5 % left, shutting down soon") : TFT_N("15 % left"), TFT_N("Connect USB to charge"), 6000);
     addLogMessage("[Battery] LOW: " + String(pct) + " % (" + String(v, 2) + " V) - connect USB");
     publishMqtt(mqttSensorTaskTopic.c_str(), ("{\"event\":\"battery_low\",\"volts\":" + String(v, 2) +
                                               ",\"percent\":" + String(pct) + "}").c_str());
@@ -1935,7 +2072,7 @@ static void tftTask(void *) {
     vTaskDelete(nullptr);
     return;
   }
-  canvas = new Arduino_Canvas(panel->width(), panel->height(), panel);
+  canvas = new TftCanvas(panel->width(), panel->height(), panel);
   if (canvas->begin(GFX_SKIP_OUTPUT_BEGIN)) {
     g = canvas;
   } else {
@@ -2114,6 +2251,11 @@ static void tftTask(void *) {
               tftFlip = !tftFlip;                           // applied by this task, saved for next boot
               { extern void saveSettings(); saveSettings(); }
               break;
+            case MI_LANG:                                   // next language; the menu redraws in it
+              tftLang = (tftLang + 1) % TFT_LANG_COUNT;
+              addLogMessage(String("[TFT Task] Screen language: ") + TFT_LANG_CODE[tftLang]);
+              { extern void saveSettings(); saveSettings(); }
+              break;
             case MI_CWID:
               menuMode = false;
               cwidTestRequested = true;
@@ -2189,7 +2331,7 @@ static void tftTask(void *) {
           int n = wifiSaved(slots);
           for (int i = 0; i < n; i++) if (slots[i] == saved) wifiSel = i;
           wifiView = WV_SAVED;
-          tftNotify("WI-FI", "Connected and saved", tftPrivacy ? "Cafe guest" : kbSsid, 3000);
+          tftNotify(TFT_N("WI-FI"), TFT_N("Connected and saved"), tftPrivacy ? "Cafe guest" : kbSsid, 3000);
           wifiStartScan();
           lastDraw = 0;
         } else if (st == WIFI_TRY_FAILED) {
@@ -2200,7 +2342,7 @@ static void tftTask(void *) {
       }
       if (wifiConnecting >= 0 && (wifiSwitchResult != 0 || millis() - wifiConnectMs > 30000)) {
         wifiConnecting = -1; lastDraw = 0;
-        if (wifiSwitchResult == 1) { tftNotify("WI-FI", "Connected", WiFi.SSID().c_str(), 2500); }
+        if (wifiSwitchResult == 1) { tftNotify(TFT_N("WI-FI"), TFT_N("Connected"), WiFi.SSID().c_str(), 2500); }
       }
     }
     static uint8_t shownUpd = 255;

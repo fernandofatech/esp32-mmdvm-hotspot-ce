@@ -3,6 +3,12 @@
 Os números de versão seguem a data do firmware original (`YYYYMMDD`); as versões desta edição são
 marcadas como `vYYYY.MM.DD` no GitHub.
 
+## Community Edition, v2026.12.07.2 (dezembro de 2026)
+
+- **Novo, a pedido dos usuários:** a tela em seis idiomas. *Menu → Language* troca entre inglês, espanhol, português, italiano, francês e japonês (letras com acento e caracteres japoneses desenhados na tela) e guarda a escolha; também `set lang` no console serial. Como funciona: [Telas](screens.md).
+- O modem responde depois de qualquer reinício: o hotspot agora reinicia o modem pelo pino RESET em todo boot. Antes, reiniciar só o ESP32 (atualização, reinício pelo knob) podia deixar o modem mudo até desligar e ligar.
+- **Novo, a pedido dos usuários:** a página [Monte o seu](hardware.md), com como o hotspot funciona, o diagrama de ligação e a lista de compras.
+
 ## Community Edition, v2026.12.07.1 (dezembro de 2026)
 
 - **Novo, conforme a solicitação dos usuários:** conectar numa rede Wi-Fi nova só com o knob.

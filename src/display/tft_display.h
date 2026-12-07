@@ -22,6 +22,11 @@
 
 #include "include/config.h"
 
+// Screen texts are written in English and marked for tools/tft_i18n_build.py: TFT_N("...") marks a
+// text that is translated later (tftNotify translates its three texts), TR("...") inside the display
+// code translates at once. The screen language is a setting (NVS "tft_lang", menu, console "lang").
+#define TFT_N(s) (s)
+
 #if BOARD_HAS_TFT
 #include <stdint.h>
 void initTftTask();
@@ -39,8 +44,14 @@ bool tftBatteryStatus(float &volts, int &percent, bool &usb);
 int  tftBatteryRemainingMin();              // estimate on battery, -1 = unknown / on USB
 // Input from the web interface, same as the encoder / buttons: "left", "right", "push"
 void tftInputEvent(const char *key);
-// Short notice over the current screen (any task), e.g. "TALKGROUPS / Disconnected"
+// Short notice over the current screen (any task), e.g. "TALKGROUPS / Disconnected". The texts are
+// translated to the screen language when they are marked with TFT_N().
 void tftNotify(const char *title, const char *line1, const char *line2, uint32_t ms);
+// Screen language: 0 English, then es, pt, it, fr, ja (same order as the web interface)
+int tftLangCount();
+const char *tftLangCode(int i);
+int tftLangIndex(const char *code);            // -1 = unknown
+const char *tftTr(const char *english);        // the text in the screen language (English if none)
 #endif
 
 #endif // TFT_DISPLAY_H

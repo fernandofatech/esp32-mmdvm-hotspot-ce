@@ -42,6 +42,9 @@ jobs:
           echo "Community Edition $VERSION"
           export PLATFORMIO_BUILD_FLAGS="-DCE_VERSION=\\\"$VERSION\\\""
           pio run -e ${{ matrix.env }}
+      - name: Screen translations up to date
+        if: matrix.env == 'tdisplay-s3'
+        run: python3 tools/tft_i18n_build.py --check   # i18n/tft/*.json -> src/display/tft_i18n.h
       - name: Never ship a build without web authentication
         run: |
           ! grep -q DOCS_SCREENSHOTS platformio.ini

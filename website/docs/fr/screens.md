@@ -61,6 +61,7 @@ lié. Pour tout délier : menu → *Disconnect TG (4000)*. Voir [Talkgroups](tal
 | Screen timeout | jamais, 1, 5, 15 ou 30 minutes sans utilisation (enregistré) |
 | Battery saver | Sur batterie, la luminosité *fort* devient *moyen* (enregistré, activé par défaut) |
 | Rotate screen | Retourne l'image de 180° (enregistré) |
+| Language | La langue de l'écran : English, Español, Português, Italiano, Français, 日本語. Chaque appui passe à la suivante (enregistré) |
 | Send CW ID | Votre indicatif en morse sur la fréquence du hotspot |
 | Firmware update | Cherche une nouvelle version et l'installe (voir [Mise à jour](update.md)). Affiche *Firmware update: vX ready* quand une version attend |
 | Restart hotspot | Appuyez deux fois pour confirmer |
@@ -68,6 +69,23 @@ lié. Pour tout délier : menu → *Disconnect TG (4000)*. Voir [Talkgroups](tal
 
 Le menu défile ; la barre à droite indique où vous en êtes. Il s'ouvre sur le dernier élément utilisé et
 se ferme tout seul après 15 secondes sans utilisation (les pages ci-dessous après 60 secondes).
+
+## Langue de l'écran
+
+!!! tip "À la demande des utilisateurs"
+    L'écran parle anglais, espagnol, portugais, italien, français et japonais. Ouvrez le menu, allez
+    sur **Language** et appuyez sur le bouton jusqu'à ce que le menu s'affiche dans la langue voulue ;
+    le changement est immédiat et conservé après un redémarrage. L'élément se termine toujours par
+    *(Language)* en anglais, pour le retrouver même sur un écran que vous ne savez pas lire. Depuis la
+    console série : `set lang fr` (`en`, `es`, `pt`, `it`, `fr`, `ja`).
+
+| English | Español | Português |
+|---|---|---|
+| ![en](../assets/screens/tft-lang-en.png) | ![es](../assets/screens/tft-lang-es.png) | ![pt](../assets/screens/tft-lang-pt.png) |
+
+| Italiano | Français | 日本語 |
+|---|---|---|
+| ![it](../assets/screens/tft-lang-it.png) | ![fr](../assets/screens/tft-lang-fr.png) | ![ja](../assets/screens/tft-lang-ja.png) |
 
 ## QR code de la page web
 

@@ -3,6 +3,12 @@
 Los números de versión siguen la fecha del firmware original (`YYYYMMDD`); las versiones de esta edición se etiquetan
 como `vYYYY.MM.DD` en GitHub.
 
+## Community Edition, v2026.12.07.2 (diciembre de 2026)
+
+- **Nuevo, a pedido de los usuarios:** la pantalla en seis idiomas. *Menú → Language* cambia entre inglés, español, portugués, italiano, francés y japonés (letras con acento y caracteres japoneses dibujados en la pantalla) y guarda la elección; también `set lang` en la consola serie. Cómo funciona: [Pantallas](screens.md).
+- El módem responde después de cualquier reinicio: el hotspot ahora reinicia el módem por su pin RESET en cada arranque. Antes, un reinicio solo del ESP32 (actualización, reinicio desde la perilla) podía dejar el módem mudo hasta apagar y encender.
+- **Nuevo, a pedido de los usuarios:** la página [Arma el tuyo](hardware.md), con cómo funciona el hotspot, el diagrama de conexiones y la lista de compras.
+
 ## Community Edition, v2026.12.07.1 (diciembre de 2026)
 
 - **Nuevo, a pedido de los usuarios:** conectarse a una red Wi-Fi nueva solo con la perilla.

@@ -61,6 +61,7 @@
 | Screen timeout | なし、1、5、15、30 分間操作がないとき（保存されます） |
 | Battery saver | バッテリー駆動時は、明るさ「高」が「中」になります（保存されます。デフォルトはオン） |
 | Rotate screen | 画面を 180° 回転します（保存されます） |
+| Language | 画面の言語: English、Español、Português、Italiano、Français、日本語。押すたびに次の言語に切り替わります（保存されます） |
 | Send CW ID | ホットスポットの周波数でコールサインをモールスで送信します |
 | Firmware update | 新しいリリースを確認してインストールします（[アップデート](update.md)を参照）。新しいものがあるときは *Firmware update: vX ready* と表示されます |
 | Restart hotspot | 確認のため 2 回押します |
@@ -68,6 +69,22 @@
 
 メニューはスクロールし、右側のバーで現在位置がわかります。最後に使った項目で開き、
 15 秒間操作がないと自動的に閉じます（下のページは 60 秒後に閉じます）。
+
+## 画面の言語
+
+!!! tip "ユーザーのリクエストによる機能"
+    画面は英語、スペイン語、ポルトガル語、イタリア語、フランス語、日本語に対応しています。メニューを開いて
+    **Language** に移動し、表示したい言語になるまでノブを押します。すぐに切り替わり、再起動後も保持されます。
+    この項目の末尾には常に英語で *(Language)* と表示されるので、読めない言語の画面でも見つけられます。
+    シリアルコンソールからは `set lang ja`（`en`、`es`、`pt`、`it`、`fr`、`ja`）。
+
+| English | Español | Português |
+|---|---|---|
+| ![en](../assets/screens/tft-lang-en.png) | ![es](../assets/screens/tft-lang-es.png) | ![pt](../assets/screens/tft-lang-pt.png) |
+
+| Italiano | Français | 日本語 |
+|---|---|---|
+| ![it](../assets/screens/tft-lang-it.png) | ![fr](../assets/screens/tft-lang-fr.png) | ![ja](../assets/screens/tft-lang-ja.png) |
 
 ## Web ページの QR コード
 

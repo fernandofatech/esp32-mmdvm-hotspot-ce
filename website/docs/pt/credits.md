@@ -15,6 +15,7 @@ Principal colaborador: **PU2TQF**. Os colaboradores estão listados no
 ## Agradecimentos também a
 
 - **CA6JAU**: firmware MMDVM_HS para o hat ADF7021.
+- **Num Kadoma**: a fonte Misaki Gothic 8×8, usada para o japonês na tela ([littlelimit.net](https://littlelimit.net/misaki.htm), livre para usar e distribuir).
 - **G4KLX**: MMDVMHost e DMRGateway, a referência do protocolo Homebrew.
 - As equipes da BrandMeister, TGIF, FreeDMR, ADN, DMR+ e FreeSTAR.
 - Bibliotecas de terceiros: [THIRD_PARTY_NOTICES.md](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/blob/main/THIRD_PARTY_NOTICES.md).

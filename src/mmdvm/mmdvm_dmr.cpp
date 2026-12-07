@@ -457,7 +457,7 @@ static void linkTalkgroup(uint32_t tg) {
   }
 #if BOARD_HAS_TFT
   String line = "TG " + String(tg);
-  tftNotify("TALKGROUP", ok ? line.c_str() : "Not connected", ok ? dmrFavoriteName(tg) : "", 2500);
+  tftNotify(TFT_N("TALKGROUP"), ok ? line.c_str() : TFT_N("Not connected"), ok ? dmrFavoriteName(tg) : "", 2500);
 #endif
 }
 
@@ -1461,7 +1461,7 @@ void dmrTask(void *parameter)
         bool ok = sendNetUnlink(2);
         if (dmrLinkedTg[1]) ok = sendNetUnlink(1) && ok;
 #if BOARD_HAS_TFT
-        tftNotify("TALKGROUPS", ok ? "Disconnected (4000)" : "Not connected", "", 2500);
+        tftNotify(TFT_N("TALKGROUPS"), ok ? TFT_N("Disconnected (4000)") : TFT_N("Not connected"), "", 2500);
 #endif
       }
     }

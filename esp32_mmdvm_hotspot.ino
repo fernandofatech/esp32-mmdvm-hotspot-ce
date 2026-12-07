@@ -125,6 +125,7 @@ uint8_t tftScreenTimeoutMin = 0;   // TFT boards: backlight off after N minutes 
 int encoderAPin = -1;              // rotary encoder (commercial TFT board: A = GPIO 2, B = GPIO 1), -1 = none
 int encoderBPin = -1;
 bool tftBatterySaver = true;      // TFT boards: on battery, "high" brightness becomes "medium"
+uint8_t tftLang = 0;              // TFT boards: screen language, 0 English, then es pt it fr ja (src/display/tft_i18n.h)
 uint8_t tftBrightnessStep = 0;    // TFT boards: backlight step 0 high, 1 medium, 2 low (kept after a restart)
 bool tftFlip = false;              // TFT boards: screen rotated 180° (commercial 1.9" board: panel mounted the other way)
 
@@ -382,6 +383,7 @@ void loadSettings()
     tftScreenTimeoutMin = preferences.getUChar("tft_timeout", 0);
     tftFlip = preferences.getBool("tft_flip", false);
     tftBrightnessStep = min<uint8_t>(preferences.getUChar("tft_bright", 0), 2);
+    tftLang = min<uint8_t>(preferences.getUChar("tft_lang", 0), 5);
     tftBatterySaver = preferences.getBool("tft_batsave", true);
     encoderAPin = preferences.getInt("enc_a", BOARD.encoderAPin);
     encoderBPin = preferences.getInt("enc_b", BOARD.encoderBPin);
@@ -822,6 +824,7 @@ void saveSettings()
   nvsCheck(preferences.putUChar("tft_timeout", tftScreenTimeoutMin), "tft_timeout");
   nvsCheck(preferences.putBool("tft_flip", tftFlip), "tft_flip");
   nvsCheck(preferences.putUChar("tft_bright", tftBrightnessStep), "tft_bright");
+  nvsCheck(preferences.putUChar("tft_lang", tftLang), "tft_lang");
   nvsCheck(preferences.putBool("tft_batsave", tftBatterySaver), "tft_batsave");
   nvsCheck(preferences.putInt("enc_a", encoderAPin), "enc_a");
   nvsCheck(preferences.putInt("enc_b", encoderBPin), "enc_b");

@@ -62,6 +62,7 @@ talkgroup. To drop them all: menu → *Disconnect TG (4000)*. See [Talkgroups](t
 | Screen timeout | never, 1, 5, 15 or 30 minutes without use (saved) |
 | Battery saver | On battery, *high* brightness becomes *medium* (saved, default on) |
 | Rotate screen | Turn the picture 180° (saved) |
+| Language | The screen language: English, Español, Português, Italiano, Français, 日本語. Each push moves to the next one (saved) |
 | Send CW ID | Your callsign in Morse on the hotspot frequency |
 | Firmware update | Checks for a new release and installs it (see [Updating](update.md)). Reads *Firmware update: vX ready* when one is waiting |
 | Restart hotspot | Push twice to confirm |
@@ -69,6 +70,23 @@ talkgroup. To drop them all: menu → *Disconnect TG (4000)*. See [Talkgroups](t
 
 The menu scrolls; the bar on the right shows where you are. It opens on the item you used last and
 closes by itself after 15 seconds without use (the pages below after 60 seconds).
+
+## Screen language
+
+!!! tip "Requested by users"
+    The screen speaks English, Spanish, Portuguese, Italian, French and Japanese. Open the menu, go to
+    **Language** and push the knob until the menu shows the language you want; it changes at once and
+    is kept after a restart. The item always ends with *(Language)* in English, so you can find it
+    even on a screen you cannot read. From the serial console: `set lang pt` (`en`, `es`, `pt`, `it`,
+    `fr`, `ja`).
+
+| English | Español | Português |
+|---|---|---|
+| ![en](../assets/screens/tft-lang-en.png) | ![es](../assets/screens/tft-lang-es.png) | ![pt](../assets/screens/tft-lang-pt.png) |
+
+| Italiano | Français | 日本語 |
+|---|---|---|
+| ![it](../assets/screens/tft-lang-it.png) | ![fr](../assets/screens/tft-lang-fr.png) | ![ja](../assets/screens/tft-lang-ja.png) |
 
 ## Web page QR code
 
