@@ -13,6 +13,7 @@
 #include "src/system/system_ceupdate.h"
 #include "src/system/system_wifi.h"
 #include "src/system/system_improv.h"
+#include "src/system/system_tgdir.h"
 #include "src/mmdvm/mmdvm_dmr.h"
 #include "src/boards/board.h"
 #include "include/config.h"
@@ -224,6 +225,8 @@ static void cmdHelp()
       "  unlink                  drop the dynamic talkgroups (sends 4000)\n"
       "  tg <number>             link a talkgroup from the hotspot\n"
       "  fav [list|add <tg> [name]|del <tg>]  favourite talkgroups\n"
+      "  private <call|id>       private call mode: calls from your radio go to that station\n"
+      "  private off             end private call mode (also after 10 min without a call)\n"
       "  power [performance|balanced|saver]  power profile\n"
       "  txtest                  2 s test transmission on the radio (own ID to TG 9, TS2)\n"
       "  screen next|prev|push|hold   use the TFT like the knob (turn, push, hold)\n"
@@ -479,6 +482,31 @@ static void runLine(char *line)
     if (tg < 1 || tg > 16776415) { Serial.println(F("tg: talkgroup number")); return; }
     dmrLinkTgRequested = tg;
     Serial.printf("link TG %ld requested\n", tg);
+  }
+  else if (cmd == "private") {
+    String a = argc > 1 ? String(argv[1]) : String("");
+    a.toUpperCase();
+    bool digits = a.length() > 0;
+    for (size_t i = 0; i < a.length(); i++) if (!isdigit((unsigned char)a[i])) digits = false;
+    if (!a.length()) {
+      if (dmrPrivateTarget) Serial.printf("private call mode: %s ID %lu, %lu s since the last use\n", dmrPrivateTargetCall,
+                                          (unsigned long)dmrPrivateTarget, (millis() - dmrPrivateTargetMs) / 1000);
+      else Serial.println(F("private call mode off (private <call|id> | private off)"));
+    } else if (a == "OFF") {
+      dmrSetPrivateTarget(0, nullptr, "console");
+      Serial.println(F("private call mode off"));
+    } else if (digits) {
+      long id = atol(a.c_str());
+      if (id < 1 || id > 16776415) { Serial.println(F("private: DMR ID 1-16776415")); return; }
+      dmrSetPrivateTarget(id, "", "console");
+      ridRequest(a.c_str(), true);                     // fills in the callsign when radioid.net knows it
+      Serial.printf("private call mode: ID %ld\n", id);
+    } else if (a.length() >= 3 && a.length() <= 10) {
+      ridRequest(a.c_str(), true);                     // set when radioid.net finds it (see logs)
+      Serial.printf("looking up %s on radioid.net; private call mode starts when it is found (logs)\n", a.c_str());
+    } else {
+      Serial.println(F("private <callsign|DMR ID> | private off"));
+    }
   }
   else if (cmd == "fav") {
     String sub = argc > 1 ? String(argv[1]) : "list";

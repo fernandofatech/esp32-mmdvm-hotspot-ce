@@ -37,6 +37,7 @@
 #include "src/display/flags_data.h"
 #include "src/system/system_modem.h"   // mmdvmReady, modemPresent
 #include "src/mmdvm/mmdvm_dmr.h"       // dmrLastNetTxMs / dmrLastNetRxMs (data arrows)
+#include "src/system/system_tgdir.h"    // BrandMeister talkgroup list, RadioID lookup
 #include "src/services/service_mqtt.h"  // publishMqtt (battery)
 
 extern String userCallsign;
@@ -639,8 +640,25 @@ static void drawHeader(const String &title, bool withBadge = false) {
   g->setTextSize(2);
   g->setCursor(6, 3);
   g->print(tftFit(title, maxChars));
-  // Time (from NTP) right
   struct tm t;
+  if (dmrPrivateTarget) {                // private call mode: "PRIV hh:mm" over the callsign, where the clock is
+    String who = tftPrivacy ? String("K1ABC") : dmrPrivateTargetCall[0] ? String(dmrPrivateTargetCall) : String(dmrPrivateTarget);
+    String top = "PRIV";
+    if (getLocalTime(&t, 0)) {
+      char buf[8];
+      snprintf(buf, sizeof(buf), " %02d:%02d", t.tm_hour, t.tm_min);
+      top += buf;
+    }
+    who = tftFit(who, 10);
+    g->setTextSize(1);
+    g->setTextColor(RGB565(225, 120, 230));
+    g->setCursor(g->width() - 6 - tftCols(top) * 6, 2);
+    g->print(top);
+    g->setCursor(g->width() - 6 - tftCols(who) * 6, 11);
+    g->print(who);
+    return;
+  }
+  // Time (from NTP) right
   if (getLocalTime(&t, 0)) {
     char buf[6];
     snprintf(buf, sizeof(buf), "%02d:%02d", t.tm_hour, t.tm_min);
@@ -940,6 +958,14 @@ static void drawCallView(const CallView &v, int pulse) {
     g->fillCircle((int16_t)cx, (int16_t)cy, 3, accent);
   }
 
+  if (dmrPrivateTarget) {                       // private call mode: a small marker on the map
+    String chip = "PRIV " + (tftPrivacy ? String("K1ABC") : dmrPrivateTargetCall[0] ? String(dmrPrivateTargetCall)
+                                                                                   : String(dmrPrivateTarget));
+    chip = tftFit(chip, 15);
+    g->fillRoundRect(6, 24, tftCols(chip) * 6 + 8, 12, 3, RGB565(70, 25, 75));
+    printFit(chip, 10, 26, 1, RGB565(225, 120, 230), 15);
+  }
+
   // Under the map: network + mode, talkgroup + slot (or connection state when empty)
   String net = dmrServer;
   net.toLowerCase();
@@ -1226,10 +1252,10 @@ static bool drawVoiceActivityScreen(int pulse) {
 // The commercial pocket hotspot has only the power switch and the rotary knob (turn + push), so
 // everything is reachable from here: push opens the menu, turn moves, push confirms, hold goes back.
 // The list is built each time: "Link TG <heard>" only shows when there is a talkgroup to link.
-enum MenuItem : uint8_t { MI_LINK_HEARD, MI_TALKGROUPS, MI_UNLINK, MI_WIFI, MI_QR, MI_TODAY, MI_RADIO,
+enum MenuItem : uint8_t { MI_LINK_HEARD, MI_TALKGROUPS, MI_PRIV_CANCEL, MI_UNLINK, MI_WIFI, MI_QR, MI_TODAY, MI_RADIO,
                           MI_BRIGHTNESS, MI_SCREEN_OFF, MI_TIMEOUT, MI_BATSAVER, MI_ROTATE, MI_LANG, MI_CWID,
                           MI_UPDATE, MI_CREDITS, MI_RESTART, MI_BACK, MI_COUNT };
-enum SubPage : uint8_t { SUB_NONE, SUB_QR, SUB_WIFI, SUB_TODAY, SUB_RADIO, SUB_UPDATE, SUB_CREDITS };
+enum SubPage : uint8_t { SUB_NONE, SUB_QR, SUB_WIFI, SUB_TODAY, SUB_RADIO, SUB_UPDATE, SUB_CREDITS, SUB_TG };
 static bool menuMode = false;
 static int menuSel = 0;                 // index in the list below
 static unsigned long menuMs = 0;
@@ -1258,6 +1284,7 @@ static void menuBuild() {
   for (int i = 0; i < MI_COUNT; i++) {
     if (i == MI_LINK_HEARD && !heardTg) continue;
     if (i == MI_BATSAVER && !BOARD.hasBattery) continue;
+    if (i == MI_PRIV_CANCEL && !dmrPrivateTarget) continue;
     menuItems[menuCount++] = i;
   }
   if (menuSel >= menuCount) menuSel = menuCount - 1;
@@ -1274,6 +1301,8 @@ static String menuLabel(uint8_t item) {
   switch (item) {
     case MI_LINK_HEARD: return TRF("Link TG %s", String(heardTg)) + (heardCall.length() ? " (" + heardCall + ")" : String(""));
     case MI_TALKGROUPS: return TR("Talkgroups");
+    case MI_PRIV_CANCEL: return TRF("Cancel private call %s", tftPrivacy ? String("K1ABC")
+                                    : dmrPrivateTargetCall[0] ? String(dmrPrivateTargetCall) : String(dmrPrivateTarget));
     case MI_UNLINK:     return dmrLinkedTg[2] ? TRF("Disconnect TG %s (4000)", String(dmrLinkedTg[2]))
                                               : String(TR("Disconnect TG (4000)"));
     case MI_WIFI:       return TR("Wi-Fi networks");
@@ -1308,7 +1337,7 @@ static void drawMenuPage() {
     bool sel = i == menuSel;
     if (sel) g->fillRoundRect(2, y - 5, g->width() - 12, rowH, 3, C_BAR);
     uint16_t c = sel ? RGB565_WHITE : C_MUTED;
-    if (!sel && (item == MI_UNLINK || item == MI_RESTART)) c = C_ORANGE;
+    if (!sel && (item == MI_UNLINK || item == MI_RESTART || item == MI_PRIV_CANCEL)) c = C_ORANGE;
     if (!sel && (item == MI_LINK_HEARD || (item == MI_UPDATE && ceUpdateState() == CEU_AVAILABLE))) c = C_GREEN;
     if (item == MI_RESTART && restartArmed) c = RGB565_RED;
     printFit(menuLabel(item), 12, y, 1, c, 48);
@@ -1564,34 +1593,53 @@ static const char *const KB_ROWS[3][4] = {
 };
 enum KbAction : uint8_t { KA_CASE, KA_SYM, KA_SPACE, KA_DEL, KA_SHOW, KA_OK, KA_COUNT };
 static const int KB_TOP = 57, KB_KEY_H = 19, KB_COLS = 11;
+// The same keyboard types a talkgroup (digits) and a callsign or DMR ID (A-Z 0-9), with only
+// "del" and "OK" as actions
+enum KbCharset : uint8_t { KBC_TEXT, KBC_DIGITS, KBC_CALL };
+static uint8_t kbCharset = KBC_TEXT;
+static const char *const KB_CALL_ROWS[4] = {"1234567890", "QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"};
+static const uint8_t KB_ACTS_SHORT[] = {KA_DEL, KA_OK};
+
+static const char *kbRow(int r) {
+  if (kbCharset == KBC_DIGITS) return r == 0 ? "1234567890" : "";
+  if (kbCharset == KBC_CALL) return KB_CALL_ROWS[r];
+  return KB_ROWS[kbMode][r];
+}
+static int kbActCount() { return kbCharset == KBC_TEXT ? KA_COUNT : (int)sizeof(KB_ACTS_SHORT); }
+static int kbRowCount() {
+  int n = 0;
+  for (int r = 0; r < 4; r++) if (*kbRow(r)) n++;
+  return n;
+}
 
 static int kbKeyCount() {
   int n = 0;
-  for (int r = 0; r < 4; r++) n += strlen(KB_ROWS[kbMode][r]);
-  return n + KA_COUNT;
+  for (int r = 0; r < 4; r++) n += strlen(kbRow(r));
+  return n + kbActCount();
 }
 
 // Key k: its character (0 for an action), action, and box on the screen
 static char kbKey(int k, int &act, int16_t &x, int16_t &y, int16_t &w) {
   const int kw = g->width() / KB_COLS;
   for (int r = 0; r < 4; r++) {
-    int len = strlen(KB_ROWS[kbMode][r]);
+    int len = strlen(kbRow(r));
     if (k < len) {
       act = -1;
       x = (g->width() - len * kw) / 2 + k * kw; y = KB_TOP + r * (KB_KEY_H + 1); w = kw - 2;
-      return KB_ROWS[kbMode][r][k];
+      return kbRow(r)[k];
     }
     k -= len;
   }
-  const int aw = g->width() / KA_COUNT;
-  act = k; x = k * aw + 1; y = KB_TOP + 4 * (KB_KEY_H + 1) + 2; w = aw - 2;
+  const int aw = g->width() / kbActCount();
+  act = kbCharset == KBC_TEXT ? k : KB_ACTS_SHORT[k];
+  x = k * aw + 1; y = KB_TOP + kbRowCount() * (KB_KEY_H + 1) + 2; w = aw - 2;
   return 0;
 }
 
 static void kbOpen(const char *ssid) {
   if (strcmp(kbSsid, ssid) != 0) { kbLen = 0; kbText[0] = 0; }   // same network again: keep what was typed
   strlcpy(kbSsid, ssid, sizeof(kbSsid));
-  kbSel = 0; kbMode = 0; kbHide = false; tryFailed = false;
+  kbSel = 0; kbMode = 0; kbHide = false; tryFailed = false; kbCharset = KBC_TEXT;
   wifiView = WV_KEYS;
 }
 
@@ -1603,6 +1651,8 @@ static void wifiJoin(const char *ssid, const char *pass) {
   }
 }
 
+static void drawKeyboard(const char *text, int len, bool hide);
+
 static void drawWifiKeys() {
   g->fillScreen(C_BG);
   drawHeader(TR("PASSWORD"), false);
@@ -1613,10 +1663,15 @@ static void drawWifiKeys() {
   else if (kbTooShort) printFit(TR("A Wi-Fi password has at least 8 characters"), 6, 24, 1, C_ORANGE, 52);
   else if (replaces) printFit(forLine + "  " + TRF("(replaces %s)", wifiSlotSsid[slot]), 6, 24, 1, C_MUTED, 52);
   else printFit(forLine, 6, 24, 1, C_MUTED, 52);
-  // typed text: size 2, the end stays visible
+  drawKeyboard(kbText, kbLen, kbHide);
+  flush();
+}
+
+// Typed text (size 2, the end stays visible) and the keys; the caller draws the header and line 1
+static void drawKeyboard(const char *text, int len, bool hide) {
   g->drawRoundRect(2, 34, g->width() - 4, 20, 3, C_DIM);
   String shown;
-  for (int i = 0; i < kbLen; i++) shown += (kbHide && i < kbLen - 1) ? '*' : kbText[i];
+  for (int i = 0; i < len; i++) shown += (hide && i < len - 1) ? '*' : text[i];
   const int fit = (g->width() - 16) / 12 - 1;
   if ((int)shown.length() > fit) shown = shown.substring(shown.length() - fit);
   printFit(shown, 7, 37, 2, RGB565_WHITE, fit);
@@ -1640,7 +1695,6 @@ static void drawWifiKeys() {
       g->setCursor(x + (w - tftCols(t) * 6) / 2, y + 6); g->print(t);
     }
   }
-  flush();
 }
 
 static void drawWifiTrying() {
@@ -1662,6 +1716,252 @@ static void drawWifiPage() {
     case WV_KEYS:   drawWifiKeys(); break;
     case WV_TRYING: drawWifiTrying(); break;
     default:        drawWifiSaved(); break;
+  }
+}
+
+// ---- Talkgroups: favourites, every BrandMeister talkgroup by region, type a number, private call ----
+// Requested by users: Menu > Talkgroups is a small chooser. The BrandMeister list and the RadioID
+// lookup are downloaded by the web server task (src/system/system_tgdir.cpp); this page only asks and
+// shows the state. The keyboard is the Wi-Fi one with another set of keys.
+enum TgView : uint8_t { TV_CHOOSER, TV_GROUPS, TV_LIST, TV_TYPE, TV_PRIV_KEYS, TV_PRIV_LOOKUP, TV_PRIV_CONFIRM };
+static uint8_t tgView = TV_CHOOSER;
+static int tgChooseSel = 0;                  // 0 favourites, 1 BrandMeister, 2 type, 3 private call
+static uint16_t tgGroupOrder[TGDIR_MAX_GROUPS];   // group indexes in the order shown (home country first)
+static int tgGroupOrderCount = 0;
+static const TgDirData *tgOrderFor = nullptr;     // list the order was made for
+static int tgGroupSel = 0;
+static uint16_t tgListKey = 0;
+static uint16_t *tgListIdx = nullptr;        // entries of the chosen group (PSRAM)
+static int tgListCount = 0, tgListCap = 0;
+static const TgDirData *tgListFor = nullptr;
+static int tgListSel = 0;
+static char tgKbText[12];                    // talkgroup (7 digits) or callsign / DMR ID (10)
+static uint8_t tgKbLen = 0;
+static unsigned long tgLastTurnMs = 0;
+static const uint16_t C_PRIV = RGB565(225, 120, 230);   // private call mode marker
+extern uint32_t userDmrId;
+
+static bool allDigits(const char *s) {
+  if (!*s) return false;
+  for (; *s; s++) if (*s < '0' || *s > '9') return false;
+  return true;
+}
+
+// Country of the user's DMR ID (first 3 digits = MCC); privacy mode: the sample ID 3100001
+static uint16_t homeGroupKey() {
+  uint32_t id = tftPrivacy ? 3100001UL : userDmrId;
+  if (id < 1000000UL) return 0;
+  while (id >= 1000) id /= 10;
+  uint16_t k = tgDirGroupOfMcc((uint16_t)id);
+  return k >= 200 ? k : 0;
+}
+
+static String tgGroupName(uint16_t key) {
+  if (key == TGDIR_WORLDWIDE) return TR("Worldwide");
+  if (key == TGDIR_OTHER) return TR("Other");
+  const char *n = tgDirCountryName(key);
+  return n ? String(n) : "MCC " + String(key);
+}
+
+static void tgBuildOrder(const TgDirData *d) {
+  if (tgOrderFor == d) return;
+  tgOrderFor = d;
+  tgGroupOrderCount = 0;
+  uint16_t home = homeGroupKey();
+  int homeAt = -1;
+  for (int i = 0; i < d->groupCount; i++) if (home && d->groups[i].key == home) homeAt = i;
+  if (homeAt >= 0) tgGroupOrder[tgGroupOrderCount++] = homeAt;
+  for (int i = 0; i < d->groupCount; i++) if (i != homeAt) tgGroupOrder[tgGroupOrderCount++] = i;
+}
+
+static void tgBuildList(const TgDirData *d, uint16_t key) {
+  tgListFor = d; tgListKey = key; tgListCount = 0;
+  for (int i = 0; i < d->count; i++) {
+    if (!tgDirInGroup(d->entries[i].tg, key)) continue;
+    if (tgListCount == tgListCap) {
+      int cap = tgListCap ? tgListCap * 2 : 256;
+      uint16_t *n = (uint16_t *)ps_realloc(tgListIdx, cap * sizeof(uint16_t));
+      if (!n) break;
+      tgListIdx = n; tgListCap = cap;
+    }
+    tgListIdx[tgListCount++] = i;
+  }
+}
+
+// Shown in the header and on the main screen while private call mode is on
+static String privShownCall() {
+  if (tftPrivacy) return "K1ABC";
+  return dmrPrivateTargetCall[0] ? String(dmrPrivateTargetCall) : String(dmrPrivateTarget);
+}
+
+static void drawTgChooser() {
+  g->fillScreen(C_BG);
+  drawHeader(TR("TALKGROUPS"), true);
+  String items[4] = {TR("Favourites") + String(" (") + String(dmrFavoriteCount) + ")", TR("All BrandMeister talkgroups"),
+                     TR("Type a talkgroup"), TR("Private call")};
+  for (int i = 0; i < 4; i++) {
+    int16_t y = 32 + i * 22;
+    bool sel = i == tgChooseSel;
+    if (sel) g->fillRoundRect(2, y - 6, g->width() - 4, 20, 3, C_BAR);
+    printFit(items[i], 12, y, 1, sel ? RGB565_WHITE : C_MUTED, 50);
+  }
+  if (dmrPrivateTarget) printFit(TRF("Private call mode: %s", privShownCall()), 12, 32 + 4 * 22 - 2, 1, C_PRIV, 50);
+  centerText(TR("turn: move   push: select   hold: back"), g->height() - 24, 1, C_DIM);
+  drawFooter();
+  flush();
+}
+
+static void drawTgError(const String &why) {
+  centerText(TR("Talkgroup list not loaded"), 54, 1, C_ORANGE);
+  centerText(why, 72, 1, C_MUTED);
+  centerText(TR("push: try again   hold: back"), g->height() - 24, 1, C_DIM);
+}
+
+static void drawTgGroups() {
+  g->fillScreen(C_BG);
+  drawHeader("BRANDMEISTER", true);
+  const TgDirData *d = tgDirData();
+  TgDirState st = tgDirState();
+  if (!d || st == TGD_LOADING || st == TGD_EMPTY) {
+    if (st == TGD_FAILED) {
+      TgDirError e = tgDirError();
+      drawTgError(e == TGE_NO_NETWORK ? String(TR("No internet connection"))
+                : e == TGE_HTTP ? TRF("BrandMeister answered %s", String(tgDirHttpCode()))
+                : e == TGE_MEMORY ? String(TR("Not enough memory"))
+                : String(TR("Incomplete answer from BrandMeister")));
+    } else {
+      centerText(TR("Loading talkgroups..."), 62, 2, C_ORANGE);
+      centerText(TR("from BrandMeister, a few seconds"), 90, 1, C_DIM);
+    }
+    drawFooter();
+    flush();
+    return;
+  }
+  tgBuildOrder(d);
+  int rows = tgGroupOrderCount, top = listTop(tgGroupSel, rows);
+  uint16_t home = homeGroupKey();
+  for (int i = top; i < rows && i < top + LIST_ROWS; i++) {
+    const TgGroup &grp = d->groups[tgGroupOrder[i]];
+    int16_t y = 28 + (i - top) * 18;
+    bool sel = i == tgGroupSel;
+    if (sel) g->fillRoundRect(2, y - 5, g->width() - 8, 18, 3, C_BAR);
+    g->fillCircle(10, y + 3, 3, grp.key == home && home ? C_GREEN : C_ICON_OFF);
+    printFit(tgGroupName(grp.key), 20, y, 1, sel ? RGB565_WHITE : C_MUTED, 38);
+    printFit(String(grp.count), 262, y, 1, C_DIM, 6);
+  }
+  if (rows > LIST_ROWS) {
+    int h = 18 * LIST_ROWS - 6, bar = max(8, h * LIST_ROWS / rows);
+    int pos = (h - bar) * top / max(1, rows - LIST_ROWS);
+    g->fillRect(g->width() - 3, 23, 2, h, C_BAR);
+    g->fillRect(g->width() - 3, 23 + pos, 2, bar, C_MUTED);
+  }
+  centerText(TR("turn: move   push: open   hold: back"), g->height() - 24, 1, C_DIM);
+  drawFooter();
+  flush();
+}
+
+static void drawTgList() {
+  g->fillScreen(C_BG);
+  const TgDirData *d = tgDirData();
+  drawHeader(tgGroupName(tgListKey), true);
+  if (!d || d != tgListFor) {                  // the list was refreshed meanwhile: rebuild
+    if (d) tgBuildList(d, tgListKey);
+    else { drawFooter(); flush(); return; }
+    if (tgListSel >= tgListCount) tgListSel = 0;
+  }
+  if (tgListCount == 0) centerText(TR("No talkgroups"), 70, 1, C_MUTED);
+  int top = listTop(tgListSel, tgListCount);
+  for (int i = top; i < tgListCount && i < top + LIST_ROWS; i++) {
+    const TgEntry &e = d->entries[tgListIdx[i]];
+    int16_t y = 28 + (i - top) * 18;
+    bool sel = i == tgListSel;
+    if (sel) g->fillRoundRect(2, y - 5, g->width() - 8, 18, 3, C_BAR);
+    g->fillCircle(10, y + 3, 3, e.tg == dmrLinkedTg[2] ? C_GREEN : C_ICON_OFF);
+    printFit(String(e.tg), 20, y, 1, sel ? RGB565_WHITE : C_ORANGE, 8);
+    printFit(e.name, 74, y, 1, sel ? RGB565_WHITE : C_MUTED, 39);
+  }
+  if (tgListCount > LIST_ROWS) {
+    int h = 18 * LIST_ROWS - 6, bar = max(8, h * LIST_ROWS / tgListCount);
+    int pos = (h - bar) * top / max(1, tgListCount - LIST_ROWS);
+    g->fillRect(g->width() - 3, 23, 2, h, C_BAR);
+    g->fillRect(g->width() - 3, 23 + pos, 2, bar, C_MUTED);
+  }
+  String hint = TR("turn: move   push: link   hold: back");
+  if (tgListCount) hint = String(tgListSel + 1) + "/" + String(tgListCount) + "   " + hint;
+  centerText(hint, g->height() - 24, 1, C_DIM);
+  drawFooter();
+  flush();
+}
+
+static void drawTgType() {
+  g->fillScreen(C_BG);
+  drawHeader(TR("TALKGROUP"), false);
+  uint32_t tg = tgKbLen ? strtoul(tgKbText, nullptr, 10) : 0;
+  const char *name = tg ? dmrFavoriteName(tg) : "";
+  if (tg && !*name) name = tgDirName(tg);
+  if (*name) printFit(name, 6, 24, 1, C_GREEN, 52);
+  else printFit(TR("Type the number, OK links it"), 6, 24, 1, C_MUTED, 52);
+  drawKeyboard(tgKbText, tgKbLen, false);
+  flush();
+}
+
+static void drawTgPrivKeys() {
+  g->fillScreen(C_BG);
+  drawHeader(TR("PRIVATE CALL"), false);
+  RidState rs = ridState();
+  if (rs == RID_NOT_FOUND) printFit(TR("Not found on radioid.net"), 6, 24, 1, C_ORANGE, 52);
+  else printFit(TR("Callsign or DMR ID, OK looks it up"), 6, 24, 1, C_MUTED, 52);
+  drawKeyboard(tgKbText, tgKbLen, false);
+  flush();
+}
+
+static void drawTgPrivLookup() {
+  g->fillScreen(C_BG);
+  drawHeader(TR("PRIVATE CALL"), true);
+  RidState rs = ridState();
+  String q = tftPrivacy ? String("K1ABC") : String(tgKbText);
+  if (rs == RID_FAILED) {
+    centerText(TR("radioid.net did not answer"), 54, 1, C_ORANGE);
+    centerText(WiFi.status() == WL_CONNECTED ? "HTTP " + String(ridHttpCode()) : String(TR("No internet connection")),
+               72, 1, C_MUTED);
+    centerText(TR("push: try again   hold: back"), g->height() - 24, 1, C_DIM);
+  } else {
+    centerText(TRF("Looking up %s", q), 62, 2, C_ORANGE);
+    centerText("radioid.net", 90, 1, C_DIM);
+  }
+  drawFooter();
+  flush();
+}
+
+static void drawTgPrivConfirm() {
+  g->fillScreen(C_BG);
+  drawHeader(TR("PRIVATE CALL"), true);
+  RidResult r = ridResult();
+  bool found = ridState() == RID_FOUND;
+  String call = tftPrivacy ? String("K1ABC") : found ? String(r.callsign) : String("");
+  String who  = tftPrivacy ? String("John, Boston") : found ? String(r.fname) + (r.city[0] ? ", " + String(r.city) : String("")) : String("");
+  uint32_t id = tftPrivacy ? 3100001UL : found ? r.id : strtoul(tgKbText, nullptr, 10);
+  if (call.length()) printFit(call, 12, 30, 3, C_GREEN, 16);
+  else printFit(TR("Not found on radioid.net"), 12, 36, 1, C_ORANGE, 50);
+  if (who.length()) printFit(who, 12, 60, 2, RGB565_WHITE, 25);
+  printFit("ID " + String(id) + (found && !tftPrivacy && r.country[0] ? "  " + String(r.country) : String(tftPrivacy ? "  United States" : "")),
+           12, 82, 1, C_MUTED, 50);
+  printFit(TR("Calls from your radio go to this station"), 12, 100, 1, C_DIM, 50);
+  printFit(TR("as private calls (10 min without a call ends it)"), 12, 112, 1, C_DIM, 50);
+  centerText(TR("push: set   hold: cancel"), g->height() - 24, 1, C_DIM);
+  drawFooter();
+  flush();
+}
+
+static void drawTgPage() {
+  switch (tgView) {
+    case TV_GROUPS:       drawTgGroups(); break;
+    case TV_LIST:         drawTgList(); break;
+    case TV_TYPE:         drawTgType(); break;
+    case TV_PRIV_KEYS:    drawTgPrivKeys(); break;
+    case TV_PRIV_LOOKUP:  drawTgPrivLookup(); break;
+    case TV_PRIV_CONFIRM: drawTgPrivConfirm(); break;
+    default:              drawTgChooser(); break;
   }
 }
 
@@ -1794,6 +2094,7 @@ static void drawSubPage() {
     case SUB_TODAY: drawTodayPage(); break;
     case SUB_RADIO: drawRadioPage(); break;
     case SUB_CREDITS: drawCreditsPage(); break;
+    case SUB_TG: drawTgPage(); break;
     default: drawUpdatePage(); break;
   }
 }
@@ -1959,6 +2260,153 @@ static void wifiConnectSlot(int slot) {      // a saved network: connect now (no
   addLogMessage("[TFT Task] Wi-Fi slot " + String(slot) + " chosen on the screen");
 }
 
+// Knob on the on-screen keyboard: turn moves, push types / runs the key. Edits buf (up to maxLen
+// characters). Returns true when OK was pushed.
+static bool kbInput(uint8_t ev, char *buf, uint8_t &len, int maxLen) {
+  int n = kbKeyCount();
+  if (ev == EV_RIGHT) kbSel = (kbSel + 1) % n;
+  else if (ev == EV_LEFT) kbSel = (kbSel + n - 1) % n;
+  else if (ev == EV_PUSH) {
+    int act; int16_t x, y, w;
+    char c = kbKey(kbSel, act, x, y, w);
+    if (act < 0 || act == KA_SPACE) {
+      if (len < maxLen) { buf[len++] = act < 0 ? c : ' '; buf[len] = 0; }
+    } else if (act == KA_DEL) {
+      if (len) buf[--len] = 0;
+    } else if (act == KA_CASE || act == KA_SYM) {
+      int before = n - kbActCount();                 // keep the cursor on the same action key
+      kbMode = act == KA_CASE ? (kbMode == 1 ? 0 : 1) : (kbMode == 2 ? 0 : 2);
+      kbSel = kbKeyCount() - kbActCount() + (kbSel - before);
+    } else if (act == KA_SHOW) {
+      kbHide = !kbHide;
+    } else if (act == KA_OK) {
+      return true;
+    }
+  }
+  return false;
+}
+
+// Leave the menu for the normal screens (after linking or setting something)
+static void tgCloseAll() {
+  subPage = SUB_NONE; menuMode = false;
+}
+
+static void tgOpenKeys(uint8_t view, uint8_t charset) {
+  tgView = view; kbCharset = charset; kbSel = 0; kbMode = 0; kbHide = false;
+  tgKbLen = 0; tgKbText[0] = 0;
+  ridClear();
+  if (view == TV_TYPE) tgDirRequest();               // names of the typed talkgroups
+}
+
+// Turning through a long list: quick turns move 5 at a time
+static int tgStep(int count) {
+  unsigned long now = millis();
+  int step = (count > 30 && now - tgLastTurnMs < 80) ? 5 : 1;
+  tgLastTurnMs = now;
+  return step;
+}
+static int tgMove(int sel, int count, int dir) {
+  if (count <= 0) return 0;
+  int step = tgStep(count);
+  if (step == 1) return (sel + dir + count) % count;  // one at a time wraps around, like the favourites
+  return constrain(sel + dir * step, 0, count - 1);
+}
+
+// Knob on the Talkgroups page. Returns true when it goes back to the menu.
+static bool tgInput(uint8_t ev, bool back) {
+  switch (tgView) {
+    case TV_CHOOSER:
+      if (back) return true;
+      if (ev == EV_RIGHT) tgChooseSel = (tgChooseSel + 1) % 4;
+      else if (ev == EV_LEFT) tgChooseSel = (tgChooseSel + 3) % 4;
+      else if (ev == EV_PUSH) {
+        if (tgChooseSel == 0) {                         // favourites: the TG page in choose mode, as before
+          tgCloseAll(); page = PAGE_TALKGROUPS;
+          if (dmrFavoriteCount > 0) {
+            tgSelectMode = true; tgSelectMs = millis(); tgSel = 0;
+            for (int i = 0; i < dmrFavoriteCount; i++) if (dmrFavorites[i].tg == dmrLinkedTg[2]) tgSel = i;
+          }
+        } else if (tgChooseSel == 1) {
+          tgView = TV_GROUPS; tgGroupSel = 0;
+          tgDirRequest();
+        } else if (tgChooseSel == 2) {
+          tgOpenKeys(TV_TYPE, KBC_DIGITS);
+        } else {
+          tgOpenKeys(TV_PRIV_KEYS, KBC_CALL);
+        }
+      }
+      return false;
+    case TV_GROUPS: {
+      if (back) { tgView = TV_CHOOSER; return false; }
+      const TgDirData *d = tgDirData();
+      if (!d || tgDirState() != TGD_READY) {
+        if (ev == EV_PUSH && tgDirState() == TGD_FAILED) tgDirRequest();   // try again
+        return false;
+      }
+      tgBuildOrder(d);
+      if (ev == EV_RIGHT) tgGroupSel = tgMove(tgGroupSel, tgGroupOrderCount, 1);
+      else if (ev == EV_LEFT) tgGroupSel = tgMove(tgGroupSel, tgGroupOrderCount, -1);
+      else if (ev == EV_PUSH && tgGroupSel < tgGroupOrderCount) {
+        tgBuildList(d, d->groups[tgGroupOrder[tgGroupSel]].key);
+        tgListSel = 0;
+        for (int i = 0; i < tgListCount; i++) if (d->entries[tgListIdx[i]].tg == dmrLinkedTg[2]) tgListSel = i;
+        tgView = TV_LIST;
+      }
+      return false;
+    }
+    case TV_LIST: {
+      if (back) { tgView = TV_GROUPS; return false; }
+      const TgDirData *d = tgDirData();
+      if (!d || d != tgListFor || tgListCount == 0) return false;
+      if (ev == EV_RIGHT) tgListSel = tgMove(tgListSel, tgListCount, 1);
+      else if (ev == EV_LEFT) tgListSel = tgMove(tgListSel, tgListCount, -1);
+      else if (ev == EV_PUSH) {
+        const TgEntry &e = d->entries[tgListIdx[tgListSel]];
+        dmrLinkTgRequested = e.tg;
+        addLogMessage("[TFT Task] Link TG " + String(e.tg) + " (" + e.name + ") from the BrandMeister list");
+        tgCloseAll();
+      }
+      return false;
+    }
+    case TV_TYPE:
+      if (back) { tgView = TV_CHOOSER; return false; }
+      if (kbInput(ev, tgKbText, tgKbLen, 7) && tgKbLen) {
+        uint32_t tg = strtoul(tgKbText, nullptr, 10);
+        if (tg) {
+          dmrLinkTgRequested = tg;
+          addLogMessage("[TFT Task] Link TG " + String(tg) + " typed on the screen");
+          tgCloseAll();
+        }
+      }
+      return false;
+    case TV_PRIV_KEYS:
+      if (back) { tgView = TV_CHOOSER; return false; }
+      if (ev == EV_PUSH && ridState() == RID_NOT_FOUND) ridClear();
+      if (kbInput(ev, tgKbText, tgKbLen, 10) && tgKbLen >= 3) {
+        ridRequest(tgKbText);
+        tgView = TV_PRIV_LOOKUP;
+      }
+      return false;
+    case TV_PRIV_LOOKUP:
+      if (back) { tgView = TV_PRIV_KEYS; ridClear(); return false; }
+      if (ev == EV_PUSH && ridState() == RID_FAILED) ridRequest(tgKbText);   // try again
+      return false;
+    default: {                                        // confirm: push = set, hold = cancel
+      if (back) { tgView = TV_PRIV_KEYS; ridClear(); return false; }
+      if (ev != EV_PUSH) return false;
+      RidResult r = ridResult();
+      bool found = ridState() == RID_FOUND;
+      uint32_t id = found ? r.id : strtoul(tgKbText, nullptr, 10);
+      if (!id) return false;
+      dmrSetPrivateTarget(id, found ? r.callsign : "", "screen");
+      String who = tftPrivacy ? String("K1ABC") : found && r.callsign[0] ? String(r.callsign) : "ID " + String(id);
+      tftNotify(TFT_N("PRIVATE CALL"), who.c_str(), TFT_N("Key up on your radio to call"), 3000);
+      tgCloseAll();
+      return false;
+    }
+  }
+}
+
 // Knob on the Wi-Fi page. Returns true when the page closes (hold on the saved list).
 static bool wifiInput(uint8_t ev, bool back) {
   switch (wifiView) {
@@ -2004,28 +2452,11 @@ static bool wifiInput(uint8_t ev, bool back) {
     }
     case WV_KEYS: {
       if (back) { wifiView = WV_SCAN; return false; }
-      int n = kbKeyCount();
       kbTooShort = false;
-      if (ev == EV_RIGHT) kbSel = (kbSel + 1) % n;
-      else if (ev == EV_LEFT) kbSel = (kbSel + n - 1) % n;
-      else if (ev == EV_PUSH) {
-        int act; int16_t x, y, w;
-        char c = kbKey(kbSel, act, x, y, w);
-        tryFailed = false;
-        if (act < 0 || act == KA_SPACE) {
-          if (kbLen < sizeof(kbText) - 2) { kbText[kbLen++] = act < 0 ? c : ' '; kbText[kbLen] = 0; }
-        } else if (act == KA_DEL) {
-          if (kbLen) kbText[--kbLen] = 0;
-        } else if (act == KA_CASE || act == KA_SYM) {
-          int before = n - KA_COUNT;                     // keep the cursor on the same action key
-          kbMode = act == KA_CASE ? (kbMode == 1 ? 0 : 1) : (kbMode == 2 ? 0 : 2);
-          kbSel = kbKeyCount() - KA_COUNT + (kbSel - before);
-        } else if (act == KA_SHOW) {
-          kbHide = !kbHide;
-        } else if (act == KA_OK) {
-          if (kbLen < 8) kbTooShort = true;
-          else wifiJoin(kbSsid, kbText);
-        }
+      if (ev == EV_PUSH) tryFailed = false;
+      if (kbInput(ev, kbText, kbLen, sizeof(kbText) - 2)) {
+        if (kbLen < 8) kbTooShort = true;
+        else wifiJoin(kbSsid, kbText);
       }
       return false;
     }
@@ -2196,6 +2627,8 @@ static void tftTask(void *) {
         bool back = ev == EV_PUSH_LONG || ev == EV_RIGHT_LONG;
         if (subPage == SUB_WIFI) {
           back = wifiInput(ev, back);
+        } else if (subPage == SUB_TG) {
+          back = tgInput(ev, back);
         } else if (subPage == SUB_UPDATE && !back && ev == EV_PUSH) {
           CeUpdateState st = ceUpdateState();
           if (st == CEU_AVAILABLE || st == CEU_INSTALL_FAILED) {
@@ -2231,12 +2664,12 @@ static void tftTask(void *) {
               dmrLinkTgRequested = heardTg;
               addLogMessage("[TFT Task] Link TG " + String(heardTg) + " (heard) from the knob menu");
               break;
-            case MI_TALKGROUPS:
-              menuMode = false; page = PAGE_TALKGROUPS;
-              if (dmrFavoriteCount > 0) {                   // choose mode at the linked TG
-                tgSelectMode = true; tgSelectMs = millis(); tgSel = 0;
-                for (int i = 0; i < dmrFavoriteCount; i++) if (dmrFavorites[i].tg == dmrLinkedTg[2]) tgSel = i;
-              }
+            case MI_TALKGROUPS:                             // chooser: favourites, BrandMeister, type, private
+              menuMode = false; subPage = SUB_TG; tgView = TV_CHOOSER; tgChooseSel = 0;
+              break;
+            case MI_PRIV_CANCEL:
+              dmrSetPrivateTarget(0, nullptr, "knob menu");
+              menuBuild();
               break;
             case MI_UNLINK:
               menuMode = false;
@@ -2360,7 +2793,8 @@ static void tftTask(void *) {
     // pages take over the screen. System messages (updates, reboot) always take over.
     if (tgSelectMode && millis() - tgSelectMs > 10000) { tgSelectMode = false; lastDraw = 0; }
     bool busyUpdate = ceUpdateState() == CEU_DOWNLOADING || ceUpdateState() == CEU_RESTARTING;
-    unsigned long idleLimit = !subPage ? 15000UL : (subPage == SUB_WIFI && wifiView >= WV_KEYS) ? 180000UL : 60000UL;
+    bool typing = (subPage == SUB_WIFI && wifiView >= WV_KEYS) || (subPage == SUB_TG && tgView >= TV_TYPE);
+    unsigned long idleLimit = !subPage ? 15000UL : typing ? 180000UL : 60000UL;
     if ((menuMode || subPage) && !busyUpdate && millis() - menuMs > idleLimit) {
       menuMode = false; subPage = SUB_NONE; restartArmed = updateArmed = false; menuSel = 0; lastDraw = 0;
     }
@@ -2391,10 +2825,15 @@ static void tftTask(void *) {
         if (wifiSwitchResult == 1) { tftNotify(TFT_N("WI-FI"), TFT_N("Connected"), WiFi.SSID().c_str(), 2500); }
       }
     }
+    if (subPage == SUB_TG && tgView == TV_PRIV_LOOKUP && ridState() != RID_BUSY) {
+      RidState rs = ridState();
+      if (rs == RID_FOUND || (allDigits(tgKbText) && rs != RID_IDLE)) { tgView = TV_PRIV_CONFIRM; lastDraw = 0; }   // an ID works without a name
+      else if (rs == RID_NOT_FOUND) { tgView = TV_PRIV_KEYS; lastDraw = 0; }
+    }
     static uint8_t shownUpd = 255;
     if (subPage == SUB_UPDATE && shownUpd != ceUpdateState()) { shownUpd = ceUpdateState(); lastDraw = 0; }
     static unsigned long subRefresh = 0;
-    if ((subPage == SUB_WIFI || subPage == SUB_TODAY || subPage == SUB_UPDATE) && millis() - subRefresh > 1000) {
+    if ((subPage == SUB_WIFI || subPage == SUB_TODAY || subPage == SUB_UPDATE || subPage == SUB_TG) && millis() - subRefresh > 1000) {
       subRefresh = millis(); lastDraw = 0;
     }
     bool manual = lastButtonMs != 0 && millis() - lastButtonMs < MANUAL_HOLD_MS;

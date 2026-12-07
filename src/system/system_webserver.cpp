@@ -14,6 +14,7 @@
 
 #include "src/system/system_ceupdate.h"
 #include "src/system/system_webserver.h"
+#include "src/system/system_tgdir.h"
 #include "src/system/system_wifi.h"
 #include "src/system/system_eth.h"
 #include "src/system/system_logger.h"
@@ -506,6 +507,7 @@ void webServerTask(void *parameter) {
     // Remote firmware check requested by the Firmware page (runs here, not in a separate task)
     processRemoteFirmwareCheck();
     processCeUpdate();
+    processTgDirectory();          // BrandMeister talkgroup list / RadioID lookup (TFT, console)
 
     // Process captive portal DNS queries while AP is active
     if (softAPActive)

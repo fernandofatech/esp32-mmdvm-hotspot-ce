@@ -98,6 +98,15 @@ extern bool dmrSingleTg;                     // unlink automatically before the 
 extern uint32_t dmrLinkedTg[3];              // last group called from the radio per slot (0 = none)
 extern volatile uint32_t dmrLinkTgRequested; // link this TG from the hotspot (a short key-up), 0 = none
 
+// Private call mode (TFT menu, console): while a target is set, calls from the user's radio go to the
+// network as PRIVATE calls to that DMR ID instead of the radio's own destination (not 4000 / 9990).
+// Ends after 10 minutes without a call from the radio, or when cleared. Requested by users.
+extern volatile uint32_t dmrPrivateTarget;           // 0 = off
+extern volatile unsigned long dmrPrivateTargetMs;    // millis() of the last use (or of setting it)
+extern char dmrPrivateTargetCall[12];                // callsign for the screen ("" = only the ID)
+// id 0 = off. call may be "" or nullptr. from = who set it (log).
+void dmrSetPrivateTarget(uint32_t id, const char *call, const char *from);
+
 // Favourite talkgroups (NVS "tg_favs": "91=World-wide;724=Brazil")
 #define DMR_MAX_FAVORITES 16
 struct DmrFavorite { uint32_t tg; char name[24]; };

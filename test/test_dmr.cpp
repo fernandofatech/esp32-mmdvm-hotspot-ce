@@ -81,6 +81,28 @@ static void testVoiceBursts() {
   CHECK(memcmp(burst + 13, b + 13, 7) != 0);
 }
 
+// Private call mode (mmdvm_dmr.cpp, sendRfToNet): the radio's voice bursts B-E keep their AMBE and
+// EMB bits and get the 32 embedded-signalling bits (116..147) of a private-call LC. The result must be
+// the burst the encoder makes for that private call.
+static void testPrivateRewrite() {
+  roundTrip(DMR_DT_VOICE_LC_HEADER, 7241234, 3100001, false, 1);
+  roundTrip(DMR_DT_TERMINATOR_WITH_LC, 7241234, 3100001, false, 1);
+  bool groupEmb[128], privEmb[128];
+  dmrBuildEmbeddedLc(7241234, 91, true, groupEmb);
+  dmrBuildEmbeddedLc(7241234, 3100001, false, privEmb);
+  for (int n = 1; n <= 4; n++) {
+    uint8_t radio[33], expect[33];
+    dmrBuildVoiceBurst(n, 1, groupEmb, radio);
+    dmrBuildVoiceBurst(n, 1, privEmb, expect);
+    CHECK(memcmp(radio, expect, 33) != 0);
+    for (int i = 0; i < 32; i++) {
+      uint8_t mask = 0x80 >> ((116 + i) & 7);
+      if (privEmb[(n - 1) * 32 + i]) radio[(116 + i) >> 3] |= mask; else radio[(116 + i) >> 3] &= ~mask;
+    }
+    CHECK(memcmp(radio, expect, 33) == 0);
+  }
+}
+
 static void testGolay() {
   // Slot type parity: distinct data gives distinct parity, and it is 12 bits wide
   CHECK(dmrGolay2008Parity(0x00) == 0);
@@ -94,6 +116,7 @@ int main() {
   testSync();
   testVoiceBursts();
   testGolay();
+  testPrivateRewrite();
   printf("%d checks, %d failed\n", checks, failures);
   return failures ? 1 : 0;
 }

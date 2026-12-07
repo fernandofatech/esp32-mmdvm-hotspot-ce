@@ -47,6 +47,7 @@
 #include "src/web/include/bm_servers.h"
 #if BOARD_HAS_TFT
 #include "src/display/tft_display.h"
+#include "src/system/system_tgdir.h"
 #endif
 
 // SD card status from system_sdcard.h
@@ -250,12 +251,16 @@ static void rfQualityReport() {
   rfQualityReset();
 }
 
+static bool rfNetPrivateFor(uint8_t slot, uint32_t &dst);   // private call mode (below)
+
 static void showRfCall(uint8_t slot) {
   uint32_t src = rfCallSrc[slot];
   String userInfo = getCachedDmrUserInfo(src);
   String callsign, name, city, state, country;
   parseDmrUserInfo(userInfo, callsign, name, city, state, country);
-  setDmrCallRoute(rfCallDst[slot], slot, rfCallGroup[slot], false);   // RF → (network)
+  uint32_t privDst;
+  if (rfNetPrivateFor(slot, privDst)) setDmrCallRoute(privDst, slot, false, false);   // private call mode
+  else setDmrCallRoute(rfCallDst[slot], slot, rfCallGroup[slot], false);   // RF → (network)
   setDmrTxUserInfo(callsign, String(src), name, city, state, country);
 }
 
@@ -273,16 +278,86 @@ static uint8_t       rfNetSeq = 0;
 static uint8_t       rfNetVoiceN = 0;
 static uint32_t      rfNetFrames = 0;
 
+// ===== Private call mode: the radio's call goes to the network as a private call to another ID =====
+// The DMRD header gets the new destination and the private flag; the voice LC header and the
+// terminator are rebuilt with a unit-to-unit Full LC for that ID; voice frames B-E get a new embedded
+// LC (the 32 signalling bits between the EMB halves, placed by the LCSS of the radio's own EMB), the
+// AMBE voice bits and the EMB stay as the radio sent them. Bursts with LCSS 0 (null / reverse channel,
+// usually frame F) are not touched. Embedded data the radio sends instead of the LC in some superframes
+// (talker alias, GPS) is replaced by the new LC as well.
+volatile uint32_t dmrPrivateTarget = 0;
+volatile unsigned long dmrPrivateTargetMs = 0;
+char dmrPrivateTargetCall[12] = "";
+static const unsigned long DMR_PRIVATE_IDLE_MS = 10UL * 60UL * 1000UL;
+static bool     rfNetPrivate = false;     // this RF→Net stream is rewritten
+static uint32_t rfNetPrivDst = 0;
+static bool     rfNetPrivEmb[128];
+static uint8_t  rfNetPrivFrag = 0;       // next embedded LC fragment (follows the radio's LCSS)
+static uint8_t  taGetLCSS(const uint8_t* f);   // EMB of a voice burst (with FEC), below
+
+void dmrSetPrivateTarget(uint32_t id, const char *call, const char *from) {
+  if (id == 0 || id > 16776415) {
+    if (dmrPrivateTarget)
+      addLogMessage("[DMR] Private call mode off (" + String(from ? from : "?") + "), was " +
+                    String(dmrPrivateTargetCall[0] ? dmrPrivateTargetCall : "") + " ID " + String(dmrPrivateTarget));
+    dmrPrivateTarget = 0;
+    dmrPrivateTargetCall[0] = 0;
+    return;
+  }
+  bool same = dmrPrivateTarget == id;
+  strlcpy(dmrPrivateTargetCall, call ? call : "", sizeof(dmrPrivateTargetCall));
+  dmrPrivateTargetMs = millis();
+  dmrPrivateTarget = id;
+  addLogMessage("[DMR] Private call mode" + String(same ? " updated" : "") + ": calls from your radio go to " +
+                (dmrPrivateTargetCall[0] ? String(dmrPrivateTargetCall) + " " : String("")) + "ID " + String(id) +
+                " as private calls (" + String(from ? from : "?") + "; ends after 10 min without a call)");
+}
+
+static bool rfNetPrivateFor(uint8_t slot, uint32_t &dst) {
+  dst = rfNetPrivDst;
+  return rfNetActive && rfNetPrivate && slot == rfNetSlot;
+}
+
+static void putBurstBit(uint8_t *buf, int bit, bool v) {
+  uint8_t mask = (uint8_t)(0x80 >> (bit & 7));
+  if (v) buf[bit >> 3] |= mask; else buf[bit >> 3] &= (uint8_t)~mask;
+}
+
 static void sendRfToNet(uint8_t flags, const uint8_t *burst) {
   uint8_t slot = rfNetSlot;
   uint32_t src = rfCallSrc[slot], dst = rfCallDst[slot], rpt = getDmrIdToSend();
+  bool group = rfCallGroup[slot];
+  uint8_t rewritten[33];
+  if (rfNetPrivate) {
+    dst = rfNetPrivDst;
+    group = false;
+    memcpy(rewritten, burst, 33);
+    uint8_t frameType = flags & 0x30, low = flags & 0x0F;
+    if (frameType == 0x20 && (low == DMR_DT_VOICE_LC_HEADER || low == DMR_DT_TERMINATOR_WITH_LC)) {
+      uint8_t lc[12];
+      dmrBuildFullLc(low, src, dst, false, lc);
+      dmrBuildDataBurst(low, dmrColorCode, lc, rewritten);
+    } else if (frameType == 0x00 && low >= 1 && low <= 5) {    // voice B-F: embedded LC fragments
+      // The radio's own EMB says which fragment this burst carries (LCSS 1 first, 3 continuation,
+      // 2 last; 0 = single fragment / null, left alone). The EMB itself stays as it is.
+      uint8_t lcss = taGetLCSS(burst);
+      int frag = -1;
+      if (lcss == 1) { frag = 0; rfNetPrivFrag = 1; }
+      else if (lcss == 3 && rfNetPrivFrag >= 1 && rfNetPrivFrag <= 2) frag = rfNetPrivFrag++;
+      else if (lcss == 2) { frag = 3; rfNetPrivFrag = 0; }
+      if (frag >= 0)
+        for (int i = 0; i < 32; i++) putBurstBit(rewritten, 116 + i, rfNetPrivEmb[frag * 32 + i]);
+    }
+    burst = rewritten;
+    dmrPrivateTargetMs = millis();                 // in use: the 10 minutes start again
+  }
   uint8_t p[55];
   memcpy(p, "DMRD", 4);
   p[4]  = rfNetSeq++;
   p[5]  = src >> 16; p[6] = src >> 8; p[7] = src;
   p[8]  = dst >> 16; p[9] = dst >> 8; p[10] = dst;
   p[11] = rpt >> 24; p[12] = rpt >> 16; p[13] = rpt >> 8; p[14] = rpt;
-  p[15] = (slot == 2 ? 0x80 : 0x00) | (rfCallGroup[slot] ? 0x00 : 0x40) | flags;
+  p[15] = (slot == 2 ? 0x80 : 0x00) | (group ? 0x00 : 0x40) | flags;
   p[16] = rfNetStream >> 24; p[17] = rfNetStream >> 16; p[18] = rfNetStream >> 8; p[19] = rfNetStream;
   memcpy(&p[20], burst, 33);
   dmrLastNetTxMs = millis();               // TFT data arrow (also via the ESP-NOW relay)
@@ -457,14 +532,30 @@ static void linkTalkgroup(uint32_t tg) {
   }
 #if BOARD_HAS_TFT
   String line = "TG " + String(tg);
-  tftNotify(TFT_N("TALKGROUP"), ok ? line.c_str() : TFT_N("Not connected"), ok ? dmrFavoriteName(tg) : "", 2500);
+  const char *tgName = dmrFavoriteName(tg);
+  if (!*tgName) tgName = tgDirName(tg);           // BrandMeister list (when it was loaded)
+  tftNotify(TFT_N("TALKGROUP"), ok ? line.c_str() : TFT_N("Not connected"), ok ? tgName : "", 2500);
 #endif
 }
 
 static void startRfToNet(uint8_t slot) {
+  // Private call mode: everything except the unlink (4000) and the parrot (9990) is redirected
+  uint32_t priv = dmrPrivateTarget;
+  rfNetPrivate = priv != 0 && rfCallDst[slot] != 4000 && rfCallDst[slot] != 9990;
+  if (rfNetPrivate) {
+    rfNetPrivDst = priv;
+    dmrBuildEmbeddedLc(rfCallSrc[slot], priv, false, rfNetPrivEmb);
+    rfNetPrivFrag = 0;
+    dmrPrivateTargetMs = millis();
+    addLogMessage("[DMR] Private call mode: " + String(rfCallGroup[slot] ? "TG " : "ID ") + String(rfCallDst[slot]) +
+                  " from the radio sent as a private call to " +
+                  (dmrPrivateTargetCall[0] ? String(dmrPrivateTargetCall) + " " : String("")) + "ID " + String(priv));
+  }
   // One talkgroup at a time: the radio opens a new group, the hotspot first drops the old ones
   // (One TG at a time is done when this call ends: see endRfToNet)
-  if (rfCallGroup[slot]) {
+  if (rfNetPrivate) {
+    // a private call: no talkgroup is linked or dropped on the network
+  } else if (rfCallGroup[slot]) {
     uint32_t tg = rfCallDst[slot];
     if (isLinkableTg(tg)) {
       if (dmrSingleTg && !dmrServerEspNow && dmrLinkedTg[slot] && dmrLinkedTg[slot] != tg) rfRelinkTg[slot] = tg;
@@ -480,12 +571,15 @@ static void startRfToNet(uint8_t slot) {
   rfNetVoiceN = 0;
   rfNetFrames = 0;
   rfLastBer = -1.0f;
-  addLogMessage("[DMR] RF→Net: " + String(rfCallSrc[slot]) + "→" + (rfCallGroup[slot] ? "TG" : "") +
-                String(rfCallDst[slot]) + " slot=" + String(slot) + (dmrServerEspNow ? " (via ESP-NOW relay)" : ""));
+  uint32_t netDst = rfNetPrivate ? rfNetPrivDst : rfCallDst[slot];
+  bool netGroup = !rfNetPrivate && rfCallGroup[slot];
+  addLogMessage("[DMR] RF→Net: " + String(rfCallSrc[slot]) + "→" + (netGroup ? "TG" : "") +
+                String(netDst) + " slot=" + String(slot) + (dmrServerEspNow ? " (via ESP-NOW relay)" : ""));
   publishMqtt(mqttDmrTaskTopic.c_str(),
               ("{\"event\":\"rf2net\",\"src\":" + String(rfCallSrc[slot]) +
-               ",\"dst\":" + String(rfCallDst[slot]) + ",\"slot\":" + String(slot) +
-               ",\"group\":" + (rfCallGroup[slot] ? "true" : "false") + "}").c_str());
+               ",\"dst\":" + String(netDst) + ",\"slot\":" + String(slot) +
+               ",\"group\":" + (netGroup ? "true" : "false") +
+               (rfNetPrivate ? ",\"private_mode\":true" : "") + "}").c_str());
 }
 
 static void endRfToNet(const char *reason) {
@@ -500,7 +594,8 @@ static void endRfToNet(const char *reason) {
     if (sendNetShortCall(rfNetSlot, relink, true)) dmrLinkedTg[rfNetSlot] = relink;
     addLogMessage("[DMR] One TG at a time: TG " + String(relink) + " stays, the others were dropped");
   }
-  addLogMessage("[DMR] RF→Net ended: " + String(rfCallSrc[rfNetSlot]) + "→" + String(rfCallDst[rfNetSlot]) +
+  addLogMessage("[DMR] RF→Net ended: " + String(rfCallSrc[rfNetSlot]) + "→" +
+                String(rfNetPrivate ? rfNetPrivDst : rfCallDst[rfNetSlot]) +
                 " (" + String(rfNetFrames) + " frames" + (reason ? String(", ") + reason : String("")) + ")");
   publishMqtt(mqttDmrTaskTopic.c_str(),
               ("{\"event\":\"rf_ended\",\"src\":" + String(rfCallSrc[rfNetSlot]) +
@@ -1467,6 +1562,10 @@ void dmrTask(void *parameter)
     }
 
     if (!rfNetActive) netShortCallTick();          // hotspot's own short calls (link / unlink)
+
+    // Private call mode ends after 10 minutes without a call from the radio
+    if (dmrPrivateTarget && !rfNetActive && !rfCallBusy() && millis() - dmrPrivateTargetMs > DMR_PRIVATE_IDLE_MS)
+      dmrSetPrivateTarget(0, nullptr, "10 minutes without a call");
 
     if (dmrLinkTgRequested) {
       uint32_t tg = dmrLinkTgRequested;
