@@ -2,6 +2,12 @@
 
 Narrados por PU2TQF en español, con subtítulos. Todos los videos también están en inglés, portugués, italiano, francés y japonés: cambie el idioma del sitio arriba.
 
+## Todo lo que hace
+
+Todas las funciones en un video (narrado en inglés): cómo funciona, instalación, configuración, redes, talkgroups, pantallas, Wi-Fi con la perilla, los seis idiomas de la pantalla, actualización en línea, batería, diagnóstico y cómo armar el tuyo.
+
+<video controls preload="none" poster="../assets/video/completo-poster-en.jpg" style="width:100%;max-width:960px;border-radius:8px" src="../assets/video/completo-en.mp4"></video>
+
 ## Novedades
 
 Cada novedad del menú de la perilla, la actualización en línea, la interfaz web en seis idiomas, la batería y el Wi-Fi en el instalador.

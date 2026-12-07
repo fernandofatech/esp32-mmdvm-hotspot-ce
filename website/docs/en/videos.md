@@ -2,6 +2,12 @@
 
 Narrated by PU2TQF in English, with captions. Every video is also available in Spanish, Portuguese, Italian, French and Japanese: switch the site language at the top.
 
+## Everything it does
+
+Every feature in one video: how it works, install, setup, networks, talkgroups, the screens, Wi-Fi from the knob, the six screen languages, online update, battery, diagnostics and how to build your own.
+
+<video controls preload="none" poster="../assets/video/completo-poster-en.jpg" style="width:100%;max-width:960px;border-radius:8px" src="../assets/video/completo-en.mp4"></video>
+
 ## What's new
 
 Every new feature of the knob menu, the online update, the web interface in six languages, battery and Wi-Fi setup in the installer.

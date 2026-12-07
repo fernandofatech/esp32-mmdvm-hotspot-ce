@@ -2,6 +2,12 @@
 
 Narrati da PU2TQF in italiano, con sottotitoli. Tutti i video sono anche in inglese, spagnolo, portoghese, francese e giapponese: cambia la lingua del sito in alto.
 
+## Tutto quello che fa
+
+Tutte le funzioni in un video (narrato in inglese): come funziona, installazione, configurazione, reti, talkgroup, schermate, Wi-Fi con la manopola, le sei lingue dello schermo, aggiornamento online, batteria, diagnostica e come costruirlo da te.
+
+<video controls preload="none" poster="../assets/video/completo-poster-en.jpg" style="width:100%;max-width:960px;border-radius:8px" src="../assets/video/completo-en.mp4"></video>
+
 ## Novità
 
 Ogni novità del menu della manopola, l'aggiornamento online, l'interfaccia web in sei lingue, la batteria e il Wi-Fi nell'installer.

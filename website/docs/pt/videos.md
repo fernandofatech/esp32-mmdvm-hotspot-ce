@@ -2,6 +2,12 @@
 
 Narrados por PU2TQF em português, com legendas. Todos os vídeos também estão em inglês, espanhol, italiano, francês e japonês: troque a língua do site no topo.
 
+## Tudo o que ele faz
+
+Todas as funções num vídeo só: como funciona, instalação, configuração, redes, talkgroups, telas, Wi-Fi pelo knob, os seis idiomas da tela, atualização online, bateria, diagnóstico e como montar o seu.
+
+<video controls preload="none" poster="../assets/video/completo-poster-pt.jpg" style="width:100%;max-width:960px;border-radius:8px" src="../assets/video/completo-pt.mp4"></video>
+
 ## Novidades
 
 Cada novidade do menu do knob, a atualização online, o painel web em seis línguas, a bateria e o Wi-Fi no instalador.

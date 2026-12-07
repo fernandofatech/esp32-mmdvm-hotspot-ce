@@ -2,6 +2,12 @@
 
 Commentées par PU2TQF en français, avec sous-titres. Toutes les vidéos existent aussi en anglais, espagnol, portugais, italien et japonais : changez la langue du site en haut.
 
+## Tout ce qu'il fait
+
+Toutes les fonctions en une vidéo (en anglais) : fonctionnement, installation, configuration, réseaux, talkgroups, écrans, Wi-Fi avec le bouton, les six langues de l'écran, mise à jour en ligne, batterie, diagnostic et comment construire le vôtre.
+
+<video controls preload="none" poster="../assets/video/completo-poster-en.jpg" style="width:100%;max-width:960px;border-radius:8px" src="../assets/video/completo-en.mp4"></video>
+
 ## Nouveautés
 
 Chaque nouveauté du menu du bouton rotatif, la mise à jour en ligne, l'interface web en six langues, la batterie et le Wi-Fi dans l'installateur.
