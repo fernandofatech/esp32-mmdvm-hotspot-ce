@@ -187,5 +187,6 @@
  "Calls from your radio go to this station": "無線機の送信はこの局へ",
  "as private calls (10 min without a call ends it)": "個別呼出で送信 (10分未使用で終了)",
  "push: set   hold: cancel": "押す:設定  長押し:取消",
- "Key up on your radio to call": "無線機のPTTで呼出"
+ "Key up on your radio to call": "無線機のPTTで呼出",
+ "push: link   hold: back": "押す: 接続  長押し: 戻る"
 }

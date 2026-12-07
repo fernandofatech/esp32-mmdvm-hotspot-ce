@@ -32,6 +32,10 @@ O hotspot baixa a lista do BrandMeister (cerca de 45 KB) na primeira vez que voc
 memória e salva uma cópia na flash, então ela continua lá depois de reiniciar; depois de sete dias
 ela é baixada de novo. Sem internet a tela avisa: **aperte** para tentar de novo.
 
+| Menu Talkgroups | Todos da BrandMeister | Digitar um talkgroup | Chamada privada |
+|---|---|---|---|
+| ![Menu Talkgroups](../assets/screens/tg-menu-pt.png) | ![Lista da BrandMeister](../assets/screens/tg-bm-list-pt.png) | ![Digitar um talkgroup](../assets/screens/tg-type-pt.png) | ![Chamada privada](../assets/screens/tg-private-pt.png) |
+
 ## Modo chamada privada (novo)
 
 Chame uma estação em privado com um rádio que só tem canais de talkgroup. **Aperte o knob** →

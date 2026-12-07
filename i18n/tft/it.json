@@ -187,5 +187,6 @@
  "Calls from your radio go to this station": "Le chiamate della radio vanno a questa stazione",
  "as private calls (10 min without a call ends it)": "come private (finisce dopo 10 min senza uso)",
  "push: set   hold: cancel": "premi: attiva   tieni: annulla",
- "Key up on your radio to call": "Premi il PTT della radio per chiamare"
+ "Key up on your radio to call": "Premi il PTT della radio per chiamare",
+ "push: link   hold: back": "premi: collega   tieni: indietro"
 }

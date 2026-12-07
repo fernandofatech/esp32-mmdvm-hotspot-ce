@@ -1819,7 +1819,7 @@ static void drawTgError(const String &why) {
 
 static void drawTgGroups() {
   g->fillScreen(C_BG);
-  drawHeader("BRANDMEISTER", true);
+  drawHeader("BM", true);
   const TgDirData *d = tgDirData();
   TgDirState st = tgDirState();
   if (!d || st == TGD_LOADING || st == TGD_EMPTY) {
@@ -1886,9 +1886,11 @@ static void drawTgList() {
     g->fillRect(g->width() - 3, 23, 2, h, C_BAR);
     g->fillRect(g->width() - 3, 23 + pos, 2, bar, C_MUTED);
   }
-  String hint = TR("turn: move   push: link   hold: back");
-  if (tgListCount) hint = String(tgListSel + 1) + "/" + String(tgListCount) + "   " + hint;
-  centerText(hint, g->height() - 24, 1, C_DIM);
+  // position on the right, the hint on the left (turning is obvious once the list is on screen)
+  String pos = tgListCount ? String(tgListSel + 1) + "/" + String(tgListCount) : String("");
+  int posW = pos.length() * 6;
+  if (posW) { g->setTextSize(1); g->setTextColor(C_MUTED); g->setCursor(g->width() - 8 - posW, g->height() - 24); g->print(pos); }
+  printFit(TR("push: link   hold: back"), 6, g->height() - 24, 1, C_DIM, (g->width() - 20 - posW) / 6);
   drawFooter();
   flush();
 }

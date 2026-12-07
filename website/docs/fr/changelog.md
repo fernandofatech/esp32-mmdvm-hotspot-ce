@@ -3,6 +3,14 @@
 Les numéros de version suivent la date du firmware d'origine (`YYYYMMDD`) ; les versions de cette édition sont
 étiquetées `vYYYY.MM.DD` sur GitHub.
 
+## Community Edition, prochaine version (en test)
+
+- **Nouveau, à la demande des utilisateurs :** *Menu → Talkgroups* atteint n'importe quel talkgroup : vos favoris, tous les talkgroups BrandMeister par région (la liste officielle, téléchargée par le hotspot) ou tapez un numéro à l'écran. Voir [Talkgroups](talkgroups.md).
+- **Nouveau, à la demande des utilisateurs :** mode appel privé. Tapez un indicatif ou un DMR ID à l'écran (recherché sur radioid.net) et ce que vous dites à la radio part vers cette station en appel privé, jusqu'à l'annulation ou après 10 minutes sans appel. Aussi `private <indicatif>` sur la console série. Pas encore testé sur l'air.
+- La version est facile à trouver pour signaler un bug : en grand au démarrage, en bas des menus, dans *Menu → Crédits*, en pied de la page web et avec la commande `version` de la console.
+- **Correction :** l'écran pouvait devenir noir au hasard alors que le hotspot fonctionnait. Le hotspot rafraîchit maintenant l'écran toutes les quelques secondes et après chaque appel, et le premier tour de bouton après une minute sans y toucher redémarre l'écran.
+- *Menu → Crédits* : qui a fait le firmware, et l'hommage à Gustavo, [PU4BLA](in-memory.md).
+
 ## Community Edition, v2026.12.07.2 (décembre 2026)
 
 - **Nouveau, à la demande des utilisateurs :** l'écran en six langues. *Menu → Language* passe entre anglais, espagnol, portugais, italien, français et japonais (lettres accentuées et caractères japonais dessinés à l'écran) et garde le choix ; aussi `set lang` sur la console série. Fonctionnement : [Écrans](screens.md).

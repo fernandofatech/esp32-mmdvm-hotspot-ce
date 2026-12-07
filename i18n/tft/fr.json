@@ -187,5 +187,6 @@
  "Calls from your radio go to this station": "Les appels de votre radio vont à cette station",
  "as private calls (10 min without a call ends it)": "en privé (fin après 10 min sans appel)",
  "push: set   hold: cancel": "appui: activer   maintien: annuler",
- "Key up on your radio to call": "Passez en émission pour appeler"
+ "Key up on your radio to call": "Passez en émission pour appeler",
+ "push: link   hold: back": "appui : lier   maintien : retour"
 }

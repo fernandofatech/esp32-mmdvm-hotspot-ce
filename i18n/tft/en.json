@@ -126,6 +126,7 @@
 "from BrandMeister, a few seconds",
 "turn: move   push: open   hold: back",
 "No talkgroups",
+"push: link   hold: back",
 "TALKGROUP",
 "Type the number, OK links it",
 "PRIVATE CALL",

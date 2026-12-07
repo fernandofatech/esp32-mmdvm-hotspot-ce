@@ -3,6 +3,14 @@
 Version numbers follow the original firmware date (`YYYYMMDD`); this edition's releases are tagged
 `vYYYY.MM.DD` on GitHub.
 
+## Community Edition, next release (in testing)
+
+- **New, at the request of users:** *Menu → Talkgroups* reaches any talkgroup: your favourites, every BrandMeister talkgroup by region (the official list, downloaded by the hotspot), or type a number on the screen. See [Talkgroups](talkgroups.md).
+- **New, at the request of users:** private call mode. Type a callsign or DMR ID on the screen (looked up on radioid.net) and what you say on the radio goes to that station as a private call, until you cancel it or after 10 minutes without a call. Also `private <call>` on the serial console. Not tested on air yet.
+- The version is easy to find, for bug reports: in large type when the hotspot starts, at the bottom of the menus, in *Menu → Credits*, in the footer of the web page and with the console command `version`.
+- **Fix:** the screen could go dark at random while the hotspot kept working. The hotspot now refreshes the panel every few seconds and after every call, and the first knob turn after a minute untouched restarts the panel.
+- *Menu → Credits*: who made the firmware, and the tribute to Gustavo, [PU4BLA](in-memory.md).
+
 ## Community Edition, v2026.12.07.2 (December 2026)
 
 - **New, at the request of users:** the screen in six languages. *Menu → Language* switches between English, Spanish, Portuguese, Italian, French and Japanese (accented letters and Japanese characters drawn on the screen) and keeps the choice; also `set lang` on the serial console. How it works: [Screens](screens.md).
