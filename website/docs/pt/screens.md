@@ -52,7 +52,7 @@ conectado. Para soltar todos: menu → *Disconnect TG (4000)*. Veja [Talkgroups]
 | Link TG *n* (*callsign*) | Aparece enquanto uma estação fala (ou acabou de falar) em um talkgroup ao qual você não está conectado: um aperto conecta. Durante uma chamada o menu abre neste item |
 | Talkgroups | Escolhe um favorito e conecta |
 | Disconnect TG (4000) | Solta os talkgroups dinâmicos (mostra o conectado, por exemplo *Disconnect TG 724*) |
-| Wi-Fi networks | Suas redes salvas com o sinal de cada uma; aperte uma para trocar para ela |
+| Wi-Fi networks | Suas redes salvas com o sinal de cada uma; aperte uma para trocar para ela, ou busque uma rede nova e digite a senha pelo knob |
 | Web page (QR code) | Mostra um QR code: aponte a câmera do celular para abrir o painel web |
 | Today | Chamadas, tempo no ar e talkgroups mais movimentados desde a meia-noite |
 | Radio setup | O que programar no seu rádio: frequência, color code, time slot, ID |
@@ -83,8 +83,39 @@ tela. Se o hotspot estiver no próprio ponto de acesso (primeira configuração)
 As redes salvas no hotspot (até 6), a que está em uso marcada em verde, e o sinal de cada uma ao
 alcance (*not seen* quando não está). Gire para escolher, **aperte** para trocar: o hotspot conecta
 a essa rede e mostra o resultado. Se ela não responder, o hotspot volta a tentar todas as redes
-salvas, como ao ligar. As redes novas se adicionam na página web, no console ou no
-[instalador](web-installer.md).
+salvas, como ao ligar.
+
+### Conectar numa rede nova pelo knob
+
+!!! tip "Pedido dos usuários"
+    Incluído na v2026.12.07.1 conforme a solicitação dos usuários: conectar numa rede Wi-Fi nova só com o
+    knob, sem celular nem computador.
+
+A última linha da lista, *Search for networks...*, procura as redes ao alcance.
+
+| Redes ao alcance | Teclado da senha |
+|---|---|
+| ![Redes ao alcance](../assets/screens/tft-wifi-scan.png) | ![Teclado da senha](../assets/screens/tft-wifi-keyboard.png) |
+| **Conectando** | **Senha errada** |
+| ![Conectando](../assets/screens/tft-wifi-joining.png) | ![Senha errada](../assets/screens/tft-wifi-wrong.png) |
+
+1. Aperte *Search for networks...*. Em alguns segundos a lista mostra as redes ao alcance, da mais
+   forte para a mais fraca: a que está em uso (*in use*), as já salvas (*saved*), as abertas (*open*),
+   um cadeado nas que têm senha e o sinal em dBm. *Search again*, no fim, procura de novo.
+2. Aperte uma rede. Uma salva conecta na hora, uma aberta conecta sem senha, e nas outras abre um
+   teclado.
+3. No teclado, **gire** para andar de tecla em tecla (depois da última volta para a primeira) e
+   **aperte** para digitar. Linha de baixo: `ABC`/`abc` maiúsculas ou minúsculas, `#+=` símbolos,
+   `space` espaço, `del` apaga o último caractere, `hide`/`show` esconde a senha, `OK` conecta. Senha
+   de Wi-Fi tem pelo menos 8 caracteres.
+4. Enquanto conecta, a tela mostra *Connecting to ...*. Quando dá certo, a rede é **salva** num slot
+   livre (no mesmo slot se esse nome já estiver salvo; com os 6 slots ocupados, troca o último que
+   não seja o padrão nem o que está em uso) e o hotspot segue nela, com a rede DMR junto. Quando não
+   dá, o teclado volta com *Did not connect: check the password* e o que você digitou, pronto para
+   corrigir.
+
+**Segurar** volta um passo: teclado, lista de redes, redes salvas, menu. As redes também continuam
+podendo ser adicionadas na página web, no console ou no [instalador](web-installer.md).
 
 ## Today
 

@@ -3,6 +3,16 @@
 Os números de versão seguem a data do firmware original (`YYYYMMDD`); as versões desta edição são
 marcadas como `vYYYY.MM.DD` no GitHub.
 
+## Community Edition, v2026.12.07.1 (dezembro de 2026)
+
+- **Novo, conforme a solicitação dos usuários:** conectar numa rede Wi-Fi nova só com o knob.
+  *Wi-Fi networks → Search for networks...* lista as redes ao alcance; aperte uma, digite a senha no
+  teclado da tela e o hotspot conecta e salva num slot livre. Senha errada traz o teclado de volta
+  com o que você digitou. Como funciona: [Telas](screens.md).
+- A tela acende no primeiro liga: depois de ligar a frio, o painel às vezes perdia a configuração e
+  ficava escuro até desligar e ligar o hotspot de novo. Agora o painel é configurado de novo alguns
+  segundos depois de ligar, no primeiro giro ou aperto do knob e sempre que a tela acorda.
+
 ## Community Edition, v2026.12.06.9 (dezembro de 2026)
 
 - Girar o knob funciona em todos os hotspots: o perfil da placa não tinha os pinos do knob, então ao salvar os ajustes ficava "nenhum" e o knob só clicava. Os pinos da placa comercial (A = GPIO 2, B = GPIO 1) agora são o padrão, e os hotspots que salvaram "nenhum" são corrigidos no boot.

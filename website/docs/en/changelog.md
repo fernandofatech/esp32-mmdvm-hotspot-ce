@@ -3,6 +3,17 @@
 Version numbers follow the original firmware date (`YYYYMMDD`); this edition's releases are tagged
 `vYYYY.MM.DD` on GitHub.
 
+## Community Edition, v2026.12.07.1 (December 2026)
+
+- **New, at the request of users:** join a new Wi-Fi network with only the knob. *Wi-Fi networks →
+  Search for networks...* lists the networks in reach; push one, type the password on the on-screen
+  keyboard and the hotspot connects and saves it in a free slot. A wrong password brings the keyboard
+  back with what you typed. How it works: [Screens](screens.md).
+- The screen lights up at the first power-on: after a cold start the panel sometimes missed its
+  setup and stayed dark until the hotspot was switched off and on again. The panel is now set up
+  again a few seconds after power-on, on the first turn or push of the knob and whenever the screen
+  wakes up.
+
 ## Community Edition, v2026.12.06.9 (December 2026)
 
 - Turning the knob works on every hotspot: the board profile had no knob pins, so a saved setting stored "none" and the knob only clicked. The commercial board's knob pins (A = GPIO 2, B = GPIO 1) are now the default, and hotspots that saved "none" are fixed at boot.

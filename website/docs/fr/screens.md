@@ -52,7 +52,7 @@ lié. Pour tout délier : menu → *Disconnect TG (4000)*. Voir [Talkgroups](tal
 | Link TG *n* (*callsign*) | Apparaît pendant qu'une station parle (ou vient de parler) sur un talkgroup auquel vous n'êtes pas lié : un appui le lie. Pendant un appel, le menu s'ouvre sur cet élément |
 | Talkgroups | Choisit un favori et le lie |
 | Disconnect TG (4000) | Libère les talkgroups dynamiques (affiche celui qui est lié, par ex. *Disconnect TG 724*) |
-| Wi-Fi networks | Vos réseaux enregistrés avec leur signal ; appuyez sur l'un d'eux pour basculer dessus |
+| Wi-Fi networks | Vos réseaux enregistrés avec leur signal ; appuyez sur l'un d'eux pour basculer dessus, ou cherchez un nouveau réseau et tapez son mot de passe avec le bouton |
 | Web page (QR code) | Affiche un QR code : visez-le avec l'appareil photo du téléphone pour ouvrir le tableau de bord |
 | Today | Appels, temps d'antenne et talkgroups les plus actifs depuis minuit |
 | Radio setup | Ce qu'il faut programmer dans votre radio : fréquence, color code, time slot, ID |
@@ -83,8 +83,40 @@ l'appareil photo du téléphone. Si le hotspot est dans son propre point d'accè
 Les réseaux enregistrés sur le hotspot (jusqu'à 6), celui en cours d'utilisation en vert, et le signal
 de chacun de ceux à portée (*not seen* quand il ne l'est pas). Tournez pour choisir, **appuyez** pour
 basculer : le hotspot se connecte à ce réseau et affiche le résultat. S'il ne répond pas, le hotspot
-revient à essayer tous les réseaux enregistrés, comme à l'allumage. Les nouveaux réseaux s'ajoutent
-sur la page web, la console ou l'[installateur](web-installer.md).
+revient à essayer tous les réseaux enregistrés, comme à l'allumage.
+
+### Rejoindre un nouveau réseau avec le bouton
+
+!!! tip "Demandé par les utilisateurs"
+    Ajouté dans la v2026.12.07.1 à la demande des utilisateurs : rejoindre un nouveau réseau Wi-Fi avec le
+    seul bouton, sans téléphone ni ordinateur.
+
+La dernière ligne de la liste, *Search for networks...*, cherche les réseaux à portée.
+
+| Réseaux à portée | Clavier du mot de passe |
+|---|---|
+| ![Réseaux à portée](../assets/screens/tft-wifi-scan.png) | ![Clavier du mot de passe](../assets/screens/tft-wifi-keyboard.png) |
+| **Connexion** | **Mauvais mot de passe** |
+| ![Connexion](../assets/screens/tft-wifi-joining.png) | ![Mauvais mot de passe](../assets/screens/tft-wifi-wrong.png) |
+
+1. Appuyez sur *Search for networks...*. Après quelques secondes la liste montre les réseaux à
+   portée, du plus fort au plus faible : celui en service (*in use*), ceux déjà enregistrés (*saved*),
+   les réseaux ouverts (*open*), un cadenas sur ceux qui ont un mot de passe et le signal en dBm.
+   *Search again*, à la fin, cherche de nouveau.
+2. Appuyez sur un réseau. Un réseau enregistré se connecte tout de suite, un réseau ouvert se connecte
+   sans mot de passe et, pour les autres, un clavier s'ouvre.
+3. Sur le clavier, **tournez** pour passer d'une touche à l'autre (après la dernière on revient à la
+   première) et **appuyez** pour la taper. Rangée du bas : `ABC`/`abc` majuscules ou minuscules,
+   `#+=` symboles, `space` espace, `del` efface le dernier caractère, `hide`/`show` masque le mot de
+   passe, `OK` connecte. Un mot de passe Wi-Fi a au moins 8 caractères.
+4. Pendant la connexion l'écran affiche *Connecting to ...*. Si cela marche, le réseau est
+   **enregistré** dans un emplacement libre (le même si ce nom est déjà enregistré ; si les 6 sont
+   pris, le dernier qui n'est ni celui par défaut ni celui en service est remplacé) et le hotspot
+   continue avec lui, réseau DMR compris. Sinon, le clavier revient avec *Did not connect: check the
+   password* et ce que vous avez tapé, prêt à corriger.
+
+**Maintenir** revient d'un pas : clavier, liste des réseaux, réseaux enregistrés, menu. Les réseaux
+peuvent toujours être ajoutés aussi sur la page web, la console ou l'[installateur](web-installer.md).
 
 ## Today
 

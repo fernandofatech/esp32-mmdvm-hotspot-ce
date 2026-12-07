@@ -3,6 +3,18 @@
 Los números de versión siguen la fecha del firmware original (`YYYYMMDD`); las versiones de esta edición se etiquetan
 como `vYYYY.MM.DD` en GitHub.
 
+## Community Edition, v2026.12.07.1 (diciembre de 2026)
+
+- **Nuevo, a pedido de los usuarios:** conectarse a una red Wi-Fi nueva solo con la perilla.
+  *Wi-Fi networks → Search for networks...* lista las redes al alcance; pulsa una, escribe la
+  contraseña en el teclado de la pantalla y el hotspot se conecta y la guarda en un espacio libre.
+  Con una contraseña incorrecta el teclado vuelve con lo que escribiste. Cómo funciona:
+  [Pantallas](screens.md).
+- La pantalla se enciende la primera vez: tras un arranque en frío el panel a veces no recibía su
+  configuración y quedaba oscuro hasta apagar y encender el hotspot. Ahora el panel se configura otra
+  vez unos segundos después de encender, con el primer giro o pulsación de la perilla y cada vez que
+  la pantalla despierta.
+
 ## Community Edition, v2026.12.06.9 (diciembre de 2026)
 
 - Girar la perilla funciona en todos los hotspots: el perfil de la placa no tenía los pines de la perilla, así que al guardar los ajustes quedaba "ninguno" y la perilla solo hacía clic. Los pines de la placa comercial (A = GPIO 2, B = GPIO 1) son ahora el valor por defecto, y los hotspots que guardaron "ninguno" se corrigen al arrancar.

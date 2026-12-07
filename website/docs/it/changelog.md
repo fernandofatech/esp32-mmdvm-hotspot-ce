@@ -3,6 +3,17 @@
 I numeri di versione seguono la data del firmware originale (`YYYYMMDD`); le release di questa edizione sono
 taggate `vYYYY.MM.DD` su GitHub.
 
+## Community Edition, v2026.12.07.1 (dicembre 2026)
+
+- **Novità, su richiesta degli utenti:** collegarsi a una nuova rete Wi-Fi solo con la manopola.
+  *Wi-Fi networks → Search for networks...* elenca le reti a portata; premi una rete, scrivi la
+  password sulla tastiera a schermo e l'hotspot si collega e la salva in uno slot libero. Con una
+  password sbagliata la tastiera torna con quello che hai scritto. Come funziona: [Schermate](screens.md).
+- Lo schermo si accende alla prima accensione: dopo un avvio a freddo il pannello a volte perdeva la
+  configurazione e restava scuro finché l'hotspot non veniva spento e riacceso. Ora il pannello viene
+  configurato di nuovo pochi secondi dopo l'accensione, alla prima rotazione o pressione della
+  manopola e ogni volta che lo schermo si risveglia.
+
 ## Community Edition, v2026.12.06.9 (dicembre 2026)
 
 - La rotazione della manopola funziona su ogni hotspot: il profilo della scheda non aveva i pin della manopola, quindi salvando le impostazioni restava "nessuno" e la manopola faceva solo clic. I pin della scheda commerciale (A = GPIO 2, B = GPIO 1) sono ora il valore predefinito, e gli hotspot che avevano salvato "nessuno" vengono corretti all'avvio.

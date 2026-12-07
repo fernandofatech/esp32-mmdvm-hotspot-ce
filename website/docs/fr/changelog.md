@@ -3,6 +3,18 @@
 Les numéros de version suivent la date du firmware d'origine (`YYYYMMDD`) ; les versions de cette édition sont
 étiquetées `vYYYY.MM.DD` sur GitHub.
 
+## Community Edition, v2026.12.07.1 (décembre 2026)
+
+- **Nouveau, à la demande des utilisateurs :** rejoindre un nouveau réseau Wi-Fi avec le seul bouton.
+  *Wi-Fi networks → Search for networks...* liste les réseaux à portée ; appuyez sur l'un d'eux,
+  tapez le mot de passe sur le clavier à l'écran et le hotspot se connecte et l'enregistre dans un
+  emplacement libre. Avec un mauvais mot de passe le clavier revient avec ce que vous avez tapé.
+  Fonctionnement : [Écrans](screens.md).
+- L'écran s'allume dès la première mise sous tension : après un démarrage à froid le panneau ratait
+  parfois sa configuration et restait noir jusqu'à éteindre et rallumer le hotspot. Le panneau est
+  maintenant configuré de nouveau quelques secondes après l'allumage, au premier tour ou appui du
+  bouton et à chaque réveil de l'écran.
+
 ## Community Edition, v2026.12.06.9 (décembre 2026)
 
 - Tourner le bouton fonctionne sur tous les hotspots : le profil de la carte n'avait pas les broches du bouton, donc l'enregistrement des réglages gardait « aucun » et le bouton ne faisait que cliquer. Les broches de la carte commerciale (A = GPIO 2, B = GPIO 1) sont maintenant la valeur par défaut, et les hotspots qui avaient enregistré « aucun » sont corrigés au démarrage.

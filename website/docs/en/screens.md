@@ -53,7 +53,7 @@ talkgroup. To drop them all: menu → *Disconnect TG (4000)*. See [Talkgroups](t
 | Link TG *n* (*callsign*) | Appears while a station is talking (or just talked) on a talkgroup you are not linked to: one push links it. The menu opens on this item during a call |
 | Talkgroups | Choose a favourite and link it |
 | Disconnect TG (4000) | Drop the dynamic talkgroups (shows the linked one, e.g. *Disconnect TG 724*) |
-| Wi-Fi networks | Your saved networks with their signal; push one to switch to it |
+| Wi-Fi networks | Your saved networks with their signal; push one to switch to it, or search for a new network and type its password with the knob |
 | Web page (QR code) | Shows a QR code: point the phone camera at it to open the dashboard |
 | Today | Calls, airtime and busiest talkgroups since midnight |
 | Radio setup | What to program in your radio: frequency, color code, time slot, ID |
@@ -84,8 +84,39 @@ screen. When the hotspot is in its own access point (first setup), join its Wi-F
 The networks saved on the hotspot (up to 6), the one in use marked green, and the signal of each
 one in reach (*not seen* when it is not). Turn to choose, **push** to switch: the hotspot connects
 to that network and shows the result. If it does not answer, the hotspot goes back to trying all
-saved networks, as at power-up. New networks are added on the web page, the console or the
-[installer](web-installer.md).
+saved networks, as at power-up.
+
+### Join a new network from the knob
+
+!!! tip "Requested by users"
+    Added in v2026.12.07.1 at the request of users: join a new Wi-Fi network with nothing but the knob, no
+    phone or computer needed.
+
+The last line of the list, *Search for networks...*, looks for the networks in reach.
+
+| Networks in reach | Password keyboard |
+|---|---|
+| ![Networks in reach](../assets/screens/tft-wifi-scan.png) | ![Password keyboard](../assets/screens/tft-wifi-keyboard.png) |
+| **Connecting** | **Wrong password** |
+| ![Connecting](../assets/screens/tft-wifi-joining.png) | ![Wrong password](../assets/screens/tft-wifi-wrong.png) |
+
+1. Push *Search for networks...*. After a few seconds the list shows the networks in reach,
+   strongest first: the one in use (*in use*), the ones already saved (*saved*), open ones (*open*),
+   a lock on those with a password and the signal in dBm. *Search again*, at the end, looks again.
+2. Push a network. A saved one connects at once, an open one connects without a password, and for
+   the others a keyboard opens.
+3. On the keyboard, **turn** to move from key to key (after the last key it starts again at the
+   first) and **push** to type it. Bottom row: `ABC`/`abc` upper or lower case, `#+=` symbols,
+   `space`, `del` erases the last character, `hide`/`show` hides the password, `OK` connects. A
+   Wi-Fi password has at least 8 characters.
+4. While it connects the screen shows *Connecting to ...*. When it works, the network is **saved**
+   in a free slot (the same slot if that name is already saved; with all 6 slots in use, the last
+   one that is neither the default nor in use is replaced) and the hotspot carries on with it,
+   DMR network included. When it does not, the keyboard comes back with *Did not connect: check the
+   password* and what you typed, ready to fix.
+
+**Hold** goes back one step: keyboard, list of networks, saved networks, menu. Networks can still be
+added on the web page, the console or the [installer](web-installer.md) as well.
 
 ## Today
 

@@ -52,7 +52,7 @@ collegato. Per scollegarli tutti: menu → *Disconnect TG (4000)*. Vedi [Talkgro
 | Link TG *n* (*callsign*) | Compare mentre una stazione parla (o ha appena parlato) su un talkgroup a cui non sei collegato: una pressione lo collega. Durante una chiamata il menu si apre su questa voce |
 | Talkgroups | Sceglie un preferito e lo collega |
 | Disconnect TG (4000) | Scollega i talkgroup dinamici (mostra quello collegato, ad es. *Disconnect TG 724*) |
-| Wi-Fi networks | Le tue reti salvate con il loro segnale; premi una rete per passare a quella |
+| Wi-Fi networks | Le tue reti salvate con il loro segnale; premi una rete per passare a quella, oppure cerca una rete nuova e scrivi la password con la manopola |
 | Web page (QR code) | Mostra un codice QR: inquadralo con la fotocamera del telefono per aprire la dashboard |
 | Today | Chiamate, tempo in aria e talkgroup più attivi da mezzanotte |
 | Radio setup | Cosa programmare nella tua radio: frequenza, color code, time slot, ID |
@@ -83,8 +83,39 @@ fotocamera del telefono. Se l'hotspot è nel proprio access point (prima configu
 Le reti salvate nell'hotspot (fino a 6), quella in uso segnata in verde, e il segnale di ciascuna
 rete nel raggio di ricezione (*not seen* quando non c'è). Ruota per scegliere, **premi** per passare:
 l'hotspot si collega a quella rete e mostra il risultato. Se non risponde, l'hotspot torna a provare
-tutte le reti salvate, come all'accensione. Le nuove reti si aggiungono dalla pagina web, dalla
-console o dall'[installer](web-installer.md).
+tutte le reti salvate, come all'accensione.
+
+### Collegarsi a una rete nuova con la manopola
+
+!!! tip "Richiesto dagli utenti"
+    Aggiunto nella v2026.12.07.1 su richiesta degli utenti: collegarsi a una nuova rete Wi-Fi solo con la
+    manopola, senza telefono né computer.
+
+L'ultima riga dell'elenco, *Search for networks...*, cerca le reti a portata.
+
+| Reti a portata | Tastiera della password |
+|---|---|
+| ![Reti a portata](../assets/screens/tft-wifi-scan.png) | ![Tastiera della password](../assets/screens/tft-wifi-keyboard.png) |
+| **Connessione** | **Password sbagliata** |
+| ![Connessione](../assets/screens/tft-wifi-joining.png) | ![Password sbagliata](../assets/screens/tft-wifi-wrong.png) |
+
+1. Premi *Search for networks...*. In pochi secondi l'elenco mostra le reti a portata, dalla più
+   forte: quella in uso (*in use*), quelle già salvate (*saved*), quelle aperte (*open*), un lucchetto
+   su quelle con password e il segnale in dBm. *Search again*, in fondo, cerca di nuovo.
+2. Premi una rete. Una salvata si collega subito, una aperta si collega senza password e per le
+   altre si apre una tastiera.
+3. Sulla tastiera, **gira** per passare da un tasto all'altro (dopo l'ultimo ricomincia dal primo) e
+   **premi** per scriverlo. Riga in basso: `ABC`/`abc` maiuscole o minuscole, `#+=` simboli,
+   `space` spazio, `del` cancella l'ultimo carattere, `hide`/`show` nasconde la password, `OK`
+   collega. Una password Wi-Fi ha almeno 8 caratteri.
+4. Durante la connessione lo schermo mostra *Connecting to ...*. Se funziona, la rete viene
+   **salvata** in uno slot libero (nello stesso se quel nome è già salvato; con tutti e 6 occupati,
+   si sostituisce l'ultimo che non sia il predefinito né quello in uso) e l'hotspot continua con
+   quella, rete DMR compresa. Se no, la tastiera torna con *Did not connect: check the password* e
+   quello che hai scritto, pronto da correggere.
+
+**Tenere premuto** torna indietro di un passo: tastiera, elenco delle reti, reti salvate, menu. Le
+reti si possono ancora aggiungere anche dalla pagina web, dalla console o dall'[installer](web-installer.md).
 
 ## Today
 

@@ -69,6 +69,10 @@ clean network audio, deep diagnostics and a web interface in six languages.
 **[Report a bug](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/issues/new/choose)** ·
 **[Contributing](CONTRIBUTING.md)**
 
+> **New in v2026.12.07.1, at the request of users:** join a new Wi-Fi network with only the knob.
+> Search for the networks in reach, type the password on the on-screen keyboard and the hotspot
+> connects and saves it. See [Join a new Wi-Fi network from the knob](#join-a-new-wi-fi-network-from-the-knob).
+
 ## Contents
 
 - [Videos](#videos)
@@ -112,7 +116,7 @@ same page.
 | Talkgroups | Link and drop talkgroups **from the hotspot** (knob, web, serial console). Link the talkgroup of the station you are hearing with two pushes. Favourites, the BrandMeister catalogue by country, "one talkgroup at a time" |
 | Knob menu | Everything from the single knob: talkgroups, disconnect, Wi-Fi networks, QR code of the web page, Today, Radio setup, brightness, screen off and timeout, battery saver, rotate, CW ID, firmware update, restart |
 | Online update | The hotspot downloads the latest release from GitHub, checks it is for its board, writes it to the other slot and restarts: no computer, settings kept |
-| Wi-Fi | Up to 6 saved networks tried in order, switch from the knob with automatic fall back, a setup network when none answers, Improv Wi-Fi in the online installer |
+| Wi-Fi | Up to 6 saved networks tried in order, switch from the knob with automatic fall back, search for a new network and type its password with the knob (requested by users), a setup network when none answers, Improv Wi-Fi in the online installer |
 | Web interface | English, Spanish, Portuguese, Italian, French and Japanese, following the browser or picked at the top |
 | Today | Calls, calls from your radio, airtime, the longest call and the busiest talkgroups since midnight |
 | Battery | Time left estimate, warnings at 15 % and 5 %, battery saver that dims the screen when unplugged, power profiles, brightness saved |
@@ -205,6 +209,17 @@ Menu items: Link TG (while a station is heard), Talkgroups, Disconnect TG (4000)
 Web page (QR code), Today, Radio setup, Brightness, Screen off, Screen timeout, Battery saver,
 Rotate screen, Send CW ID, Firmware update, Restart, Back. Every screen explained:
 [Screens](https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/screens/).
+
+### Join a new Wi-Fi network from the knob
+
+Added in v2026.12.07.1 at the request of users: no phone or computer needed. In *Wi-Fi networks*,
+push *Search for networks...*, pick a network, type the password (turn to move between keys, push
+to type, `OK` to connect). When it connects the network is saved in a free slot; a wrong password
+brings the keyboard back with what you typed. **Hold** goes back one step.
+
+| Networks in reach | Password keyboard | Wrong password |
+|---|---|---|
+| ![Networks in reach](website/docs/assets/screens/tft-wifi-scan.png) | ![Password keyboard](website/docs/assets/screens/tft-wifi-keyboard.png) | ![Wrong password](website/docs/assets/screens/tft-wifi-wrong.png) |
 
 ## Web interface
 

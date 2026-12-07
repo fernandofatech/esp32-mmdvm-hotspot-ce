@@ -17,6 +17,9 @@ melhor e diagnósticos muito mais completos.
     software original é de PD2EMC & PD8JO. Relate problemas desta edição em
     [nossas issues](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/issues), não aos autores originais.
 
+!!! tip "Novo na v2026.12.07.1, conforme a solicitação dos usuários"
+    Conectar numa rede Wi-Fi nova só com o knob: busque as redes ao alcance e digite a senha na tela. Veja [Telas](screens.md).
+
 [Instalador online](web-installer.md){ .md-button .md-button--primary }
 [Instalar](install.md){ .md-button }
 [Primeira configuração](setup.md){ .md-button }

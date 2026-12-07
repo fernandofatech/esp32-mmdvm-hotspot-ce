@@ -17,6 +17,9 @@ hide:
     元のソフトウェアに関するすべての功績は PD2EMC & PD8JO にあります。このエディションの問題は、元の作者ではなく
     [こちらの issues](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/issues) へ報告してください。
 
+!!! tip "v2026.12.07.1 の新機能（ユーザーのリクエストによる）"
+    ノブだけで新しい Wi-Fi ネットワークに接続できます。電波の届くネットワークを検索し、画面でパスワードを入力します。詳しくは [画面](screens.md) をご覧ください。
+
 [オンラインインストーラー](web-installer.md){ .md-button .md-button--primary }
 [インストール](install.md){ .md-button }
 [最初のセットアップ](setup.md){ .md-button }

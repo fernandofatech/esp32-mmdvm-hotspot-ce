@@ -52,7 +52,7 @@ enlazado. Para soltarlos todos: menú → *Disconnect TG (4000)*. Ver [Talkgroup
 | Link TG *n* (*indicativo*) | Aparece mientras una estación habla (o acaba de hablar) en un talkgroup al que no estás enlazado: una pulsación lo enlaza. Durante una llamada el menú se abre en este elemento |
 | Talkgroups | Elige un favorito y lo enlaza |
 | Disconnect TG (4000) | Suelta los talkgroups dinámicos (muestra el enlazado, p. ej. *Disconnect TG 724*) |
-| Wi-Fi networks | Tus redes guardadas con su señal; pulsa una para cambiar a ella |
+| Wi-Fi networks | Tus redes guardadas con su señal; pulsa una para cambiar a ella, o busca una red nueva y escribe su contraseña con la perilla |
 | Web page (QR code) | Muestra un código QR: apunta la cámara del teléfono para abrir el panel web |
 | Today | Llamadas, tiempo en el aire y talkgroups más activos desde la medianoche |
 | Radio setup | Qué programar en tu radio: frecuencia, color code, time slot, ID |
@@ -83,7 +83,40 @@ pantalla. Si el hotspot está en su propio punto de acceso (primera configuraci�
 Las redes guardadas en el hotspot (hasta 6), la que está en uso marcada en verde, y la señal de cada una
 al alcance (*not seen* si no se ve). Gira para elegir, **pulsa** para cambiar: el hotspot se conecta a esa
 red y muestra el resultado. Si no responde, el hotspot vuelve a probar todas las redes guardadas, como al
-encender. Las redes nuevas se añaden en la página web, en la consola o en el [instalador](web-installer.md).
+encender.
+
+### Conectarse a una red nueva con la perilla
+
+!!! tip "Pedido de los usuarios"
+    Añadido en v2026.12.07.1 a pedido de los usuarios: conectarse a una red Wi-Fi nueva solo con la perilla,
+    sin teléfono ni computadora.
+
+La última línea de la lista, *Search for networks...*, busca las redes al alcance.
+
+| Redes al alcance | Teclado de la contraseña |
+|---|---|
+| ![Redes al alcance](../assets/screens/tft-wifi-scan.png) | ![Teclado de la contraseña](../assets/screens/tft-wifi-keyboard.png) |
+| **Conectando** | **Contraseña incorrecta** |
+| ![Conectando](../assets/screens/tft-wifi-joining.png) | ![Contraseña incorrecta](../assets/screens/tft-wifi-wrong.png) |
+
+1. Pulsa *Search for networks...*. En unos segundos la lista muestra las redes al alcance, de la más
+   fuerte a la más débil: la que está en uso (*in use*), las ya guardadas (*saved*), las abiertas
+   (*open*), un candado en las que tienen contraseña y la señal en dBm. *Search again*, al final,
+   busca otra vez.
+2. Pulsa una red. Una guardada se conecta enseguida, una abierta se conecta sin contraseña y en las
+   demás se abre un teclado.
+3. En el teclado, **gira** para pasar de tecla en tecla (después de la última vuelve a la primera) y
+   **pulsa** para escribirla. Fila de abajo: `ABC`/`abc` mayúsculas o minúsculas, `#+=` símbolos,
+   `space` espacio, `del` borra el último carácter, `hide`/`show` oculta la contraseña, `OK` conecta.
+   Una contraseña de Wi-Fi tiene al menos 8 caracteres.
+4. Mientras conecta, la pantalla muestra *Connecting to ...*. Si funciona, la red se **guarda** en un
+   espacio libre (en el mismo si ese nombre ya está guardado; con los 6 ocupados, se reemplaza el
+   último que no sea el predeterminado ni el que está en uso) y el hotspot sigue con ella, red DMR
+   incluida. Si no, el teclado vuelve con *Did not connect: check the password* y lo que escribiste,
+   listo para corregir.
+
+**Mantener pulsado** vuelve un paso: teclado, lista de redes, redes guardadas, menú. Las redes se
+pueden seguir añadiendo en la página web, en la consola o en el [instalador](web-installer.md).
 
 ## Today
 

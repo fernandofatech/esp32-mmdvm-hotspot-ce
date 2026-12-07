@@ -17,6 +17,9 @@ audio and much deeper diagnostics.
     original software goes to PD2EMC & PD8JO. Report problems with this edition in
     [our issues](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/issues), not to the original authors.
 
+!!! tip "New in v2026.12.07.1, requested by users"
+    Join a new Wi-Fi network with only the knob: search for the networks in reach and type the password on the screen. See [Screens](screens.md).
+
 [Online installer](web-installer.md){ .md-button .md-button--primary }
 [Install](install.md){ .md-button }
 [First setup](setup.md){ .md-button }

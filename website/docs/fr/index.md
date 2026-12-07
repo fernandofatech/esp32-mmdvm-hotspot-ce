@@ -17,6 +17,9 @@ réseau et des diagnostics bien plus poussés.
     logiciel d'origine revient à PD2EMC & PD8JO. Signalez les problèmes de cette édition dans
     [nos issues](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/issues), et non aux auteurs d'origine.
 
+!!! tip "Nouveau dans la v2026.12.07.1, à la demande des utilisateurs"
+    Rejoignez un nouveau réseau Wi-Fi avec le seul bouton : cherchez les réseaux à portée et tapez le mot de passe à l'écran. Voir [Écrans](screens.md).
+
 [Installateur en ligne](web-installer.md){ .md-button .md-button--primary }
 [Installer](install.md){ .md-button }
 [Première configuration](setup.md){ .md-button }
