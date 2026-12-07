@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" width="960" height="520" font-family="Roboto, 'Helvetica Neue', Arial, sans-serif">
+  <title>Wiring: LilyGO T-Display-S3, MMDVM_HS modem and rotary encoder</title>
+  <defs>
+    <style>
+      .board{fill:#262b36;stroke:#4a5263;stroke-width:1.5}
+      .esp{fill:#173b2d;stroke:#3ddc97;stroke-width:2}
+      .mod{fill:#3b2a14;stroke:#f5a524;stroke-width:2}
+      .enc{fill:#1d2a3f;stroke:#5b9bff;stroke-width:2}
+      .t{fill:#e8ecf2;font-size:16px;font-weight:600}
+      .s{fill:#aab3c0;font-size:12.5px}
+      .p{fill:#e8ecf2;font-size:13.5px}
+      .pin{fill:#11141a;stroke:#6b7486;stroke-width:1}
+      .w{stroke-width:3;fill:none;stroke-linecap:round}
+    </style>
+  </defs>
+  <rect width="960" height="520" rx="14" fill="#161a21"/>
+
+  <!-- ESP32 board -->
+  <rect x="30" y="40" width="260" height="440" rx="12" class="esp"/>
+  <text x="160" y="70" text-anchor="middle" class="t">LilyGO T-Display-S3</text>
+  <text x="160" y="90" text-anchor="middle" class="s">ESP32-S3, 1.9" screen on the front</text>
+
+  <!-- ESP pins: y positions -->
+  <g class="p">
+    <rect x="262" y="122" width="14" height="14" class="pin"/><text x="252" y="134" text-anchor="end">GPIO 43 (TX)</text>
+    <rect x="262" y="162" width="14" height="14" class="pin"/><text x="252" y="174" text-anchor="end">GPIO 44 (RX)</text>
+    <rect x="262" y="202" width="14" height="14" class="pin"/><text x="252" y="214" text-anchor="end">GPIO 17</text>
+    <rect x="262" y="242" width="14" height="14" class="pin"/><text x="252" y="254" text-anchor="end">GPIO 18</text>
+    <rect x="262" y="282" width="14" height="14" class="pin"/><text x="252" y="294" text-anchor="end">3V3</text>
+    <rect x="262" y="322" width="14" height="14" class="pin"/><text x="252" y="334" text-anchor="end">GND</text>
+    <rect x="262" y="372" width="14" height="14" class="pin"/><text x="252" y="384" text-anchor="end">GPIO 2</text>
+    <rect x="262" y="407" width="14" height="14" class="pin"/><text x="252" y="419" text-anchor="end">GPIO 1</text>
+    <rect x="262" y="442" width="14" height="14" class="pin"/><text x="252" y="454" text-anchor="end">GPIO 0</text>
+  </g>
+  <text x="50" y="470" class="s">JST 1.25 mm: battery</text>
+
+  <!-- modem -->
+  <rect x="640" y="40" width="290" height="300" rx="12" class="mod"/>
+  <text x="785" y="70" text-anchor="middle" class="t">MMDVM_HS modem</text>
+  <text x="785" y="90" text-anchor="middle" class="s">Raspberry Pi header (pin 1 = square pad)</text>
+  <g class="p">
+    <rect x="654" y="122" width="14" height="14" class="pin"/><text x="678" y="134">pin 8: modem RX</text>
+    <rect x="654" y="162" width="14" height="14" class="pin"/><text x="678" y="174">pin 10: modem TX</text>
+    <rect x="654" y="202" width="14" height="14" class="pin"/><text x="678" y="214">pin 38: BOOT0</text>
+    <rect x="654" y="242" width="14" height="14" class="pin"/><text x="678" y="254">pin 40: RESET</text>
+    <rect x="654" y="282" width="14" height="14" class="pin"/><text x="678" y="294">pin 1: 3.3 V</text>
+    <rect x="654" y="312" width="14" height="14" class="pin"/><text x="678" y="324">pin 6: GND</text>
+  </g>
+  <text x="900" y="134" text-anchor="end" class="s">SMA: antenna</text>
+
+  <!-- encoder -->
+  <rect x="640" y="360" width="290" height="125" rx="12" class="enc"/>
+  <text x="785" y="388" text-anchor="middle" class="t">Rotary encoder EC11</text>
+  <g class="p">
+    <rect x="654" y="400" width="14" height="14" class="pin"/><text x="678" y="412">A</text>
+    <rect x="654" y="425" width="14" height="14" class="pin"/><text x="678" y="437">B</text>
+    <rect x="654" y="450" width="14" height="14" class="pin"/><text x="678" y="462">switch</text>
+    <rect x="790" y="400" width="14" height="14" class="pin"/><text x="814" y="412">C (middle) → GND</text>
+    <rect x="790" y="450" width="14" height="14" class="pin"/><text x="814" y="462">switch → GND</text>
+  </g>
+
+  <!-- wires -->
+  <path d="M276,129 L654,129" class="w" stroke="#ffd166"/>
+  <path d="M276,169 L654,169" class="w" stroke="#06d6a0"/>
+  <path d="M276,209 L654,209" class="w" stroke="#9b8cff"/>
+  <path d="M276,249 L654,249" class="w" stroke="#c0c6d0"/>
+  <path d="M276,289 L654,289" class="w" stroke="#ef476f"/>
+  <path d="M276,329 L654,319" class="w" stroke="#5c6475"/>
+  <path d="M276,379 C470,379 470,407 654,407" class="w" stroke="#4cc9f0"/>
+  <path d="M276,414 C470,414 470,432 654,432" class="w" stroke="#f78c6b"/>
+  <path d="M276,449 L654,457" class="w" stroke="#e9c46a"/>
+
+  <g class="s">
+    <text x="465" y="122" text-anchor="middle">ESP32 sends</text>
+    <text x="465" y="162" text-anchor="middle">modem answers</text>
+    <text x="465" y="202" text-anchor="middle">modem firmware update</text>
+    <text x="465" y="242" text-anchor="middle">modem reset at every start</text>
+    <text x="465" y="282" text-anchor="middle">power for the modem</text>
+    <text x="465" y="314" text-anchor="middle">ground</text>
+    <text x="460" y="368" text-anchor="middle">encoder C and the other switch pin: any GND of the board</text>
+  </g>
+</svg>

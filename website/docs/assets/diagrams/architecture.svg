@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" width="960" height="470" font-family="Roboto, 'Helvetica Neue', Arial, sans-serif">
+  <title>How the ESP32 MMDVM hotspot works</title>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#9aa4b2"/>
+    </marker>
+    <style>
+      .box{fill:#262b36;stroke:#4a5263;stroke-width:1.5}
+      .esp{fill:#173b2d;stroke:#3ddc97;stroke-width:2}
+      .mod{fill:#3b2a14;stroke:#f5a524;stroke-width:2}
+      .ext{fill:#1d2a3f;stroke:#5b9bff;stroke-width:1.5}
+      .t{fill:#e8ecf2;font-size:15px;font-weight:600}
+      .s{fill:#aab3c0;font-size:12.5px}
+      .l{fill:#c9d1dc;font-size:12px}
+      .ln{stroke:#9aa4b2;stroke-width:1.8;fill:none}
+      .h{fill:#8b95a5;font-size:13px;font-weight:600;letter-spacing:1px}
+    </style>
+  </defs>
+  <rect width="960" height="470" rx="14" fill="#161a21"/>
+
+  <!-- hotspot enclosure -->
+  <rect x="200" y="40" width="430" height="390" rx="12" fill="none" stroke="#4a5263" stroke-width="1.5" stroke-dasharray="6 5"/>
+  <text x="215" y="64" class="h">THE HOTSPOT</text>
+
+  <!-- radio -->
+  <rect x="20" y="170" width="130" height="80" rx="40" class="ext"/>
+  <text x="85" y="205" text-anchor="middle" class="t">Your DMR</text>
+  <text x="85" y="224" text-anchor="middle" class="t">radio</text>
+
+  <!-- modem -->
+  <rect x="225" y="150" width="170" height="120" rx="10" class="mod"/>
+  <text x="310" y="180" text-anchor="middle" class="t">MMDVM_HS modem</text>
+  <text x="310" y="204" text-anchor="middle" class="s">ADF7021 radio chip</text>
+  <text x="310" y="222" text-anchor="middle" class="s">STM32 + CA6JAU firmware</text>
+  <text x="310" y="248" text-anchor="middle" class="s">UHF, simplex, ~10 mW</text>
+
+  <!-- esp32 -->
+  <rect x="445" y="150" width="165" height="120" rx="10" class="esp"/>
+  <text x="527" y="180" text-anchor="middle" class="t">ESP32-S3</text>
+  <text x="527" y="204" text-anchor="middle" class="s">this firmware</text>
+  <text x="527" y="222" text-anchor="middle" class="s">network, routing,</text>
+  <text x="527" y="240" text-anchor="middle" class="s">screen, web page</text>
+
+  <!-- screen / knob / battery -->
+  <rect x="225" y="330" width="120" height="70" rx="10" class="box"/>
+  <text x="285" y="360" text-anchor="middle" class="t">1.9" screen</text>
+  <text x="285" y="380" text-anchor="middle" class="s">ST7789 320×170</text>
+  <rect x="365" y="330" width="120" height="70" rx="10" class="box"/>
+  <text x="425" y="360" text-anchor="middle" class="t">Knob</text>
+  <text x="425" y="380" text-anchor="middle" class="s">turn, push, hold</text>
+  <rect x="505" y="330" width="110" height="70" rx="10" class="box"/>
+  <text x="560" y="360" text-anchor="middle" class="t">Battery</text>
+  <text x="560" y="380" text-anchor="middle" class="s">Li-ion, optional</text>
+
+  <!-- external -->
+  <rect x="690" y="70" width="250" height="70" rx="35" class="ext"/>
+  <text x="815" y="100" text-anchor="middle" class="t">Phone or computer</text>
+  <text x="815" y="120" text-anchor="middle" class="s">web page and QR code</text>
+  <rect x="690" y="175" width="250" height="70" rx="35" class="ext"/>
+  <text x="815" y="205" text-anchor="middle" class="t">Wi-Fi router</text>
+  <text x="815" y="225" text-anchor="middle" class="s">or a phone's hotspot</text>
+  <rect x="690" y="330" width="250" height="80" rx="40" class="ext"/>
+  <text x="815" y="362" text-anchor="middle" class="t">DMR network</text>
+  <text x="815" y="382" text-anchor="middle" class="s">BrandMeister, TGIF, FreeDMR...</text>
+
+  <!-- links -->
+  <path d="M152,210 L223,210" class="ln" marker-start="url(#a)" marker-end="url(#a)"/>
+  <text x="187" y="198" text-anchor="middle" class="l">RF</text>
+  <text x="187" y="232" text-anchor="middle" class="l">UHF</text>
+
+  <path d="M397,210 L443,210" class="ln" marker-start="url(#a)" marker-end="url(#a)"/>
+  <text x="420" y="138" text-anchor="middle" class="l">serial</text>
+  <text x="420" y="152" text-anchor="middle" class="l">115200</text>
+
+  <path d="M285,328 L470,272" class="ln" marker-start="url(#a)"/>
+  <path d="M425,328 L500,274" class="ln" marker-end="url(#a)"/>
+  <path d="M560,328 L545,274" class="ln" marker-end="url(#a)"/>
+
+  <path d="M612,180 L688,108" class="ln" marker-start="url(#a)" marker-end="url(#a)"/>
+  <text x="660" y="132" text-anchor="middle" class="l">http</text>
+  <path d="M612,210 L688,210" class="ln" marker-start="url(#a)" marker-end="url(#a)"/>
+  <text x="650" y="200" text-anchor="middle" class="l">Wi-Fi</text>
+  <path d="M815,247 L815,328" class="ln" marker-start="url(#a)" marker-end="url(#a)"/>
+  <text x="825" y="285" class="l">internet, UDP</text>
+  <text x="825" y="301" class="l">Homebrew protocol</text>
+
+  <text x="20" y="455" class="s">A call from your radio: RF → modem → serial → ESP32 → Wi-Fi → internet → network. Calls from the network take the same path back.</text>
+</svg>

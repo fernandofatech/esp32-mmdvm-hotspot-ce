@@ -78,6 +78,7 @@ clean network audio, deep diagnostics and a web interface in six languages.
 - [Videos](#videos)
 - [Features](#features)
 - [Supported hardware](#supported-hardware)
+- [Build your own](#build-your-own)
 - [Install](#install)
 - [First setup](#first-setup)
 - [Using the knob](#using-the-knob)
@@ -135,6 +136,21 @@ same page.
 | ETH-Elite ESP32-S3 + JumboSPOT (MMDVM_HS) | 0.96" SSD1306 OLED | `eth-elite` | `eth-elite-app.bin`, `eth-elite-factory.bin` |
 
 Pin maps and board notes: [HARDWARE.md](HARDWARE.md).
+
+## Build your own
+
+> Added at the request of users who wanted to build the hotspot themselves.
+
+The hotspot is two boards on a serial line: a **LilyGO T-Display-S3** (ESP32-S3 with the 1.9" screen) that runs
+this firmware, and an **MMDVM_HS simplex modem** (the Pi-Star hotspot modem) that does the radio part. Add a
+rotary encoder and a battery if you like, and wire them with nine wires.
+
+![How the hotspot works](website/docs/assets/diagrams/architecture.svg)
+
+![Wiring](website/docs/assets/diagrams/wiring.svg)
+
+Shopping list with example links, step-by-step assembly and tests: the
+[Build your own](https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/hardware/) page of the documentation.
 
 ## Install
 

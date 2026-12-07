@@ -74,6 +74,7 @@ extra_javascript:
 nav:
   - index.md
   - Getting started:
+      - hardware.md
       - install.md
       - web-installer.md
       - setup.md
