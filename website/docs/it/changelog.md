@@ -3,6 +3,10 @@
 I numeri di versione seguono la data del firmware originale (`YYYYMMDD`); le release di questa edizione sono
 taggate `vYYYY.MM.DD` su GitHub.
 
+## Community Edition, v2026.12.06.8 (dicembre 2026)
+
+- Audio pulito sulla radio: il modem trasmetteva con quasi il doppio della deviazione normale (livello TX 255 invece di 128), quindi le radio decodificavano male l'hotspot, con audio a scatti e senza mostrare chi parla. Ora viene usato il livello TX delle impostazioni del modem (128 di default, come il firmware di fabbrica).
+
 ## Community Edition, v2026.12.06.7 (dicembre 2026)
 
 - Di nuovo allineata al firmware originale: la nuova configurazione guidata (nominativo, ricerca del DMR ID, posizione e fuso orario in una sola pagina), un elenco di fusi orari nelle impostazioni dell'ora con l'ora legale automatica, la pagina delle chiamate recenti con righe più grandi e il nome di chi parla, e la correzione degli elenchi di chiamate con caratteri di controllo.

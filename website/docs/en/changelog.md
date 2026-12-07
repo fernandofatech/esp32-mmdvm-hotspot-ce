@@ -3,6 +3,10 @@
 Version numbers follow the original firmware date (`YYYYMMDD`); this edition's releases are tagged
 `vYYYY.MM.DD` on GitHub.
 
+## Community Edition, v2026.12.06.8 (December 2026)
+
+- Clear audio on the radio: the modem transmitted with almost twice the normal deviation (TX level 255 instead of 128), so radios decoded the hotspot badly, with choppy audio and no caller shown. The TX level from Modem Settings (default 128, the same as the factory firmware) is now used.
+
 ## Community Edition, v2026.12.06.7 (December 2026)
 
 - Up to date with the original firmware again: the new setup wizard (callsign, DMR ID lookup, location and time zone on one page), a time zone list in the time settings with summer time by itself, the Recent Calls page with bigger rows and the caller's first name, and the fix for call lists with control characters.
