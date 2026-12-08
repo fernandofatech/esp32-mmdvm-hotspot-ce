@@ -681,9 +681,16 @@ static void drawHeader(const String &title, bool withBadge = false) {
     maxChars = max(1, (drawStateBadge(live, fromRf, true) - 12) / 12);
   }
   g->setTextColor(RGB565_WHITE);
+  if (tftCols(title) > maxChars) {       // too long for the big font next to the badge: half size, uncut
+    g->setTextSize(1);
+    g->setCursor(6, 7);
+    g->print(tftFit(title, maxChars * 2));
+  } else {
+    g->setTextSize(2);
+    g->setCursor(6, 3);
+    g->print(title);
+  }
   g->setTextSize(2);
-  g->setCursor(6, 3);
-  g->print(tftFit(title, maxChars));
   struct tm t;
   if (dmrPrivateTarget) {                // private call mode: "PRIV hh:mm" over the callsign, where the clock is
     String who = tftPrivacy ? String("K1ABC") : dmrPrivateTargetCall[0] ? String(dmrPrivateTargetCall) : String(dmrPrivateTarget);
@@ -2596,18 +2603,20 @@ static void drawModePage() {
   modeBuild();
   g->fillScreen(C_BG);
   drawHeader(TR("MODE"), true);
+  const int step = modeChoiceCount > 5 ? 19 : 22;              // six rows fit above the help line
   for (int i = 0; i < modeChoiceCount; i++) {
-    int16_t y = 32 + i * 22;
+    int16_t y = 32 + i * step;
     bool sel = i == modeSel;
     uint8_t m = modeChoices[i];
-    if (sel) g->fillRoundRect(2, y - 6, g->width() - 4, 20, 3, C_BAR);
+    if (sel) g->fillRoundRect(2, y - 6, g->width() - 4, step - 2, 3, C_BAR);
     String label = m == MMDVM_MODE_NONE ? String(TR("Off (no voice mode)")) : String(mmdvmModeName(m));
     if (m == mmdvmActiveMode) label += String("  ") + TR("(active)");
     printFit(label, 12, y, 1, sel ? RGB565_WHITE : (m == mmdvmActiveMode ? C_GREEN : C_MUTED), 50);
   }
-  if (mmdvmModeSwitching()) printFit(TR("switching..."), 12, 32 + modeChoiceCount * 22, 1, C_ORANGE, 50);
-  else if (mmdvmCoreStats.lastSwitchError[0]) printFit(mmdvmCoreStats.lastSwitchError, 12, 32 + modeChoiceCount * 22, 1, C_ORANGE, 50);
-  centerText(TR("turn: move   push: select   hold: back"), g->height() - 24, 1, C_DIM);
+  // the status takes the place of the help line, so it never lands on the list
+  if (mmdvmModeSwitching()) centerText(TR("switching..."), g->height() - 24, 1, C_ORANGE);
+  else if (mmdvmCoreStats.lastSwitchError[0]) centerText(mmdvmCoreStats.lastSwitchError, g->height() - 24, 1, C_ORANGE);
+  else centerText(TR("turn: move   push: select   hold: back"), g->height() - 24, 1, C_DIM);
   drawFooter();
   flush();
 }
@@ -2737,9 +2746,9 @@ static void drawYsfPage() {
                                    TR("All reflectors (by name)"), TR("Type a reflector number"),
                                    fav ? TR("Remove from favourites") : TR("Add to favourites"), TR("Unlink")};
       for (int i = 0; i < YSF_CHOICES; i++) {
-        int16_t y = 44 + i * 19;
+        int16_t y = 42 + i * 17;          // six rows above the help line
         bool sel = i == ysfChooseSel;
-        if (sel) g->fillRoundRect(2, y - 5, g->width() - 4, 18, 3, C_BAR);
+        if (sel) g->fillRoundRect(2, y - 5, g->width() - 4, 16, 3, C_BAR);
         bool off = (i == 4 && !ysfSettings.reflId) || (i == 5 && !ysfSettings.reflName[0]);
         printFit(items[i], 12, y, 1, sel ? RGB565_WHITE : off ? C_DIM : (i == 5 ? C_ORANGE : C_MUTED), 50);
       }
@@ -2863,9 +2872,9 @@ static void drawDstarPage() {
                                   String("XLX / DCS"), String("XRF"), TR("Type an XLX number"),
                                   fav ? TR("Remove from favourites") : TR("Add to favourites"), TR("Unlink")};
       for (int i = 0; i < DS_CHOICES; i++) {
-        int16_t y = 44 + i * 19;
+        int16_t y = 42 + i * 17;          // six rows above the help line
         bool sel = i == dsChooseSel;
-        if (sel) g->fillRoundRect(2, y - 5, g->width() - 4, 18, 3, C_BAR);
+        if (sel) g->fillRoundRect(2, y - 5, g->width() - 4, 16, 3, C_BAR);
         bool off = (i == 4 || i == 5) && !dstarSettings.reflName[0];
         printFit(items[i], 12, y, 1, sel ? RGB565_WHITE : off ? C_DIM : (i == 5 ? C_ORANGE : C_MUTED), 50);
       }
