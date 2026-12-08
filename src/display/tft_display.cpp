@@ -2081,8 +2081,9 @@ static void drawXlxChooser() {
 
 static void drawXlxList() {
   g->fillScreen(C_BG);
-  drawHeader(TR("XLX REFLECTORS"), true);
   const XlxDirData *d = xlxDirData();
+  if (d && d->count && xlxListSel >= d->count) xlxListSel = d->count - 1;
+  drawHeader(d && d->count ? String("XLX ") + String(xlxListSel + 1) + "/" + String(d->count) : String(TR("XLX REFLECTORS")), true);
   if (!d || !d->count) {
     centerText(d ? String(TR("Nothing here")) : xlxDirStateText(), 70, 1, C_MUTED);
   } else {
@@ -2096,8 +2097,7 @@ static void drawXlxList() {
       green[i] = !strcmp(r.num, dmrXlx.num);
     }
     drawYsfRows(rows, min(6, d->count - top), xlxListSel - top, green);
-    centerText(String(xlxListSel + 1) + "/" + String(d->count) + "   " + TR("turn: move   push: select   hold: back"),
-               g->height() - 24, 1, C_DIM);
+    centerText(TR("turn: move   push: select   hold: back"), g->height() - 24, 1, C_DIM);
   }
   drawFooter();
   flush();
@@ -2918,8 +2918,9 @@ static void drawYsfPage() {
     case YV_FCS_ROOMS: {
       String title = TR("FCS FAVOURITES");
       if (fcsRoomsServer >= 0) { char sn[7]; fcsServerName(fcsServerAt(fcsRoomsServer, nullptr), sn); title = sn; }
-      drawHeader(title, true);
       int n = fcsRoomCount();
+      if (n && fcsRoomsServer >= 0) title += " " + String(fcsRoomSel + 1) + "/" + String(n);   // the counter in the title
+      drawHeader(title, true);
       if (!n) { centerText(TR("No favourites yet"), 70, 1, C_MUTED); centerText(TR("hold: back"), g->height() - 24, 1, C_DIM); break; }
       String rows[6];
       bool green[6];
@@ -2933,7 +2934,6 @@ static void drawYsfPage() {
         green[i] = ysfOnFcs() && room == ysfSettings.reflId && ysfLinked();
       }
       drawYsfRows(rows, min(6, n - first), fcsRoomSel - first, green);
-      printFit(String(fcsRoomSel + 1) + "/" + String(n), g->width() - 60, 24, 1, C_DIM, 10);
       centerText(TR("turn: move   push: link   hold: back"), g->height() - 24, 1, C_DIM);
       break;
     }
@@ -3167,8 +3167,6 @@ static void drawX2dPage() {
     return;
   }
   drawHeader(TR("C4FM > DMR TALKGROUP"), true);
-  printFit(ysf2dmrTg ? TRF("Talkgroup %s  -  radio in DN", String(ysf2dmrTg)) : String(TR("No talkgroup yet  -  radio in DN")),
-           12, 26, 1, ysf2dmrTg ? C_GREEN : C_ORANGE, 50);
   int n = 1 + dmrFavoriteCount;
   if (x2dSel >= n) x2dSel = n - 1;
   String rows[5];
@@ -3182,6 +3180,9 @@ static void drawX2dPage() {
     green[i] = f.tg == ysf2dmrTg;
   }
   drawYsfRows(rows, min(5, n - first), x2dSel - first, green);
+  // below the five rows (the list starts at y 32, so the status no longer lands on the first row)
+  printFit(ysf2dmrTg ? TRF("Talkgroup %s  -  radio in DN", String(ysf2dmrTg)) : String(TR("No talkgroup yet  -  radio in DN")),
+           12, 129, 1, ysf2dmrTg ? C_GREEN : C_ORANGE, 50);
   centerText(TR("turn: move   push: select   hold: back"), g->height() - 24, 1, C_DIM);
   drawFooter();
   flush();
