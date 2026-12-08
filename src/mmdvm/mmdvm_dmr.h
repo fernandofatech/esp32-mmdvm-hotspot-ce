@@ -55,6 +55,12 @@ struct DmrNetStats {
 };
 extern DmrNetStats dmrNetStats;
 String dmrNetworkName(const String &host);
+// Text the DMR task changes while the web, console and screen read it (login status, master in
+// use, last refusal, caller): a String reassigned in one task while another copies it can free
+// the memory under the reader. Change it with dmrSetText(), read it with dmrText() (a copy).
+String dmrText(const String &s);
+void dmrSetText(String &dst, const String &value);
+String dmrServerInUse();          // the master the DMR task is on, else the configured one
 void sendDMROptions();
 
 // DMR network state (readable by other tasks, e.g. web/OLED)

@@ -165,8 +165,8 @@ void consoleFillStatus(JsonDocument &doc)
   JsonObject d = doc["dmr"].to<JsonObject>();
   doc["mode"] = mmdvmModeKey(mmdvmActiveMode);     // multi-mode: the active voice mode
   d["state"] = dmrStateName(dmrState);
-  d["network"] = dmrNetworkName(dmrNetStats.server.length() ? dmrNetStats.server : dmrServer);
-  d["server"] = dmrNetStats.server.length() ? dmrNetStats.server : dmrServer;
+  d["network"] = dmrNetworkName(dmrServerInUse());
+  d["server"] = dmrServerInUse();
   d["callsign"] = userCallsign;
   d["id"] = userDmrId;
   d["essid"] = userDmrSsid;
@@ -202,7 +202,7 @@ void consoleFillStats(JsonDocument &doc)
   doc["reconnects"] = s.reconnects;
   doc["timeouts"] = s.timeouts;
   doc["naks"] = s.naks;
-  doc["last_nak"] = s.lastNakStage;
+  doc["last_nak"] = dmrText(s.lastNakStage);
   doc["dns_failures"] = s.dnsFailures;
   doc["pings"] = s.pings;
   doc["pongs"] = s.pongs;
@@ -567,7 +567,7 @@ static void cmdXlx(int argc, char *argv[])
   const XlxReflector *r = xlxDirFind(dmrXlx.num);
   Serial.printf("XLX%s (%s%s%s), module %c, %s, linked module %c%s\n", dmrXlx.num, dmrXlx.host[0] ? dmrXlx.host : "address not known yet",
                 r && r->country[0] ? ", " : "", r ? r->country : "", dmrXlx.module,
-                dmrLoggedIn && dmrXlxActive() ? "logged in" : dmrLoginStatus.c_str(),
+                dmrLoggedIn && dmrXlxActive() ? "logged in" : dmrText(dmrLoginStatus).c_str(),
                 dmrXlxLinkedModule ? (char)dmrXlxLinkedModule : '-', dmrServerEspNow ? " (inactive: ESP-NOW relay)" : "");
   Serial.println(F("Radio: TG 6 on TS2 (group call) talks on the module; private call 4001-4026 = A-Z, 4000 unlinks"));
 }
@@ -691,7 +691,7 @@ void consoleWriteDiag(Print &out)
     out.println(F("Wi-Fi     --  not connected (wifi list / wifi add)"));
   }
   // DNS + master
-  String srv = dmrNetStats.server.length() ? dmrNetStats.server : dmrServer;
+  String srv = dmrServerInUse();
   IPAddress ip;
   unsigned long t0 = millis();
   bool dnsOk = (WiFi.status() == WL_CONNECTED || ethConnected) && (ip.fromString(srv) || WiFi.hostByName(srv.c_str(), ip) == 1);
@@ -700,7 +700,7 @@ void consoleWriteDiag(Print &out)
   out.printf("Network   %s  %s, state %s\n", dmrState == DMR_STATE::CONNECTED ? "OK" : "--",
                 dmrNetworkName(srv).c_str(), dmrStateName(dmrState));
   if (dmrNetStats.naks)
-    out.printf("          last refusal at stage %s (%lu s ago)\n", dmrNetStats.lastNakStage.c_str(),
+    out.printf("          last refusal at stage %s (%lu s ago)\n", dmrText(dmrNetStats.lastNakStage).c_str(),
                   (millis() - dmrNetStats.lastNakMs) / 1000);
   if (dmrNetStats.pongs)
     out.printf("Latency   %s  %u ms (min %u, max %u), %u/%u pings answered\n",

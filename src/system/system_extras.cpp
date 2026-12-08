@@ -97,7 +97,7 @@ bool jitterTick(unsigned long now, bool connected)
     jLastPingMs = 0; jStartMs = now;
     jState = JS_RUNNING;
     portEXIT_CRITICAL(&extrasMux);
-    jServer = dmrNetStats.server.length() ? dmrNetStats.server : dmrServer;
+    jServer = dmrServerInUse();
   }
   if (jState != JS_RUNNING) return false;
   if (!connected) { jitterFinish(JS_ABORTED); return false; }

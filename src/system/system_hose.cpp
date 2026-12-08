@@ -56,7 +56,7 @@ static bool wanted() { return (int32_t)(keepUntil - millis()) > 0; }
 static bool networkUp() { return WiFi.status() == WL_CONNECTED || ethConnected; }
 
 bool hoseOnBrandmeister() {
-  String srv = dmrNetStats.server.length() ? dmrNetStats.server : dmrServer;
+  String srv = dmrServerInUse();
   return dmrNetworkName(srv) == "BrandMeister";
 }
 

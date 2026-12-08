@@ -866,6 +866,34 @@ static unsigned long netRxLastPktTime = 0;
 static const unsigned long NET_RX_IDLE_MS = 3000; // 3s gap = new transmission
 static String netRxCallsign = "";
 
+static SemaphoreHandle_t dmrTextMutex()
+{
+  static SemaphoreHandle_t m = xSemaphoreCreateMutex();
+  return m;
+}
+String dmrText(const String &s)
+{
+  String out;
+  if (xSemaphoreTake(dmrTextMutex(), pdMS_TO_TICKS(100)) == pdTRUE) {
+    out = s;
+    xSemaphoreGive(dmrTextMutex());
+  }
+  return out;
+}
+void dmrSetText(String &dst, const String &value)
+{
+  String v = value;                        // build it outside the lock (no allocation while held)
+  if (xSemaphoreTake(dmrTextMutex(), pdMS_TO_TICKS(100)) == pdTRUE) {
+    dst = v;
+    xSemaphoreGive(dmrTextMutex());
+  }
+}
+String dmrServerInUse()
+{
+  String s = dmrText(dmrNetStats.server);
+  return s.length() ? s : dmrServer;
+}
+
 // DMR TX frame buffer for pacing (circular buffer)
 #define DMR_TX_BUFFER_SIZE 64
 typedef struct {
@@ -971,7 +999,7 @@ void initDmrTask()
 // ===== DMR Network: Send login packet (RPTL) =====
 void connectToDMRNetwork()
 {
-  dmrLoginStatus = "Connecting...";
+  dmrSetText(dmrLoginStatus, "Connecting...");
   dmrLoggedIn = false;
   dmrState = DMR_STATE::WAITING_LOGIN;
   lastLoginAttempt = millis();
@@ -990,7 +1018,7 @@ void connectToDMRNetwork()
     }
     if (!dmrXlx.host[0]) {
       addLogMessage("[DMR] XLX" + String(dmrXlx.num) + ": address not known yet, waiting for the XLX list");
-      dmrLoginStatus = "Waiting for the XLX list";
+      dmrSetText(dmrLoginStatus, "Waiting for the XLX list");
       dmrMasterIpOk = false;                        // nothing from the previous master meanwhile
       return;                                       // stays WAITING_LOGIN: the login timeout retries
     }
@@ -1003,7 +1031,7 @@ void connectToDMRNetwork()
   }
   dmrNetStats.loginAttempts++;
   addLogMessage("[DMR] Connecting to " + dmrNetworkName(dmrActiveServer) + " (" + dmrActiveServer + ":" + String(dmrConnPort) + ")");
-  dmrNetStats.server = dmrActiveServer;
+  dmrSetText(dmrNetStats.server, dmrActiveServer);
   if (!dmrResolveMaster(dmrActiveServer)) return;   // stays WAITING_LOGIN: the login timeout retries
   dmrSessionId = idToSend;                          // for a clean RPTCL later (profiles)
   dmrSessionPort = dmrConnPort;
@@ -1307,7 +1335,7 @@ static void processDMRDPacket(const uint8_t* packet, int len)
       addLogMessage("[DMR] SRC UserInfo: " + userInfo);
 
     // Store callsign for the "ended" event
-    netRxCallsign = callsign;
+    dmrSetText(netRxCallsign, callsign);
 
     // Publish full user info as JSON.
     // source=cache means data is complete; source=pending means user_info event follows.
@@ -1427,7 +1455,7 @@ void handleDMRNetwork()
   if (len >= 6 && memcmp(packet, "MSTNAK", 6) == 0)
   {
     dmrLoggedIn = false;
-    dmrLoginStatus = "Login Failed";
+    dmrSetText(dmrLoginStatus, "Login Failed");
 
     String stage;
     switch (dmrState)
@@ -1440,7 +1468,7 @@ void handleDMRNetwork()
     default:                        stage = "UNKNOWN"; break;
     }
     dmrNetStats.naks++;
-    dmrNetStats.lastNakStage = stage;
+    dmrSetText(dmrNetStats.lastNakStage, stage);
     dmrNetStats.lastNakMs = millis();
     String hint;
     // Meanings as documented in DMRGateway (DMRNetwork.cpp)
@@ -1499,7 +1527,7 @@ void handleDMRNetwork()
       [[fallthrough]];
     case DMR_STATE::WAITING_OPTIONS:
       dmrLoggedIn = true;
-      dmrLoginStatus = "Connected";
+      dmrSetText(dmrLoginStatus, "Connected");
       dmrState = DMR_STATE::CONNECTED;
       loginAttempts = 0;
       lastKeepalive = millis();
@@ -1543,7 +1571,7 @@ void handleDMRNetwork()
     addLogMessage("[DMR] Master closed connection (MSTCL)");
     publishMqtt(mqttDmrTaskTopic.c_str(), "{\"event\":\"master_closed\"}");
     dmrLoggedIn = false;
-    dmrLoginStatus = "Disconnected by server";
+    dmrSetText(dmrLoginStatus, "Disconnected by server");
     dmrState = DMR_STATE::DISCONNECTED;
     return;
   }
@@ -1637,7 +1665,7 @@ static DmrRun dmrParkStep()
       dmrParked = false;
       if (!dmrLoggedIn) {
         dmrResumeNow = true;
-        dmrLoginStatus = "Connecting";
+        dmrSetText(dmrLoginStatus, "Connecting");
         addLogMessage("[DMR] Active mode again - logging in");
       } else {
         addLogMessage("[DMR] Active mode again (still logged in)");
@@ -1663,7 +1691,7 @@ static DmrRun dmrParkStep()
     if (dmrStandby) {                             // e.g. YSF -> C4FM > DMR: log in again at once
       dmrStandby = false;
       dmrResumeNow = true;
-      dmrLoginStatus = "Connecting";
+      dmrSetText(dmrLoginStatus, "Connecting");
     }
     return DMR_RUN_NET_ONLY;
   }
@@ -1677,7 +1705,7 @@ static DmrRun dmrParkStep()
     }
     dmrLoggedIn = false;
     dmrState = DMR_STATE::DISCONNECTED;
-    dmrLoginStatus = "Standby";
+    dmrSetText(dmrLoginStatus, "Standby");
     dmrStandby = true;
   }
   while (dmrUdp.parsePacket() > 0) dmrUdp.flush();    // nothing from an old session piles up
@@ -1715,7 +1743,7 @@ void dmrTask(void *parameter)
     // do not need a routed internet connection.
     addLogMessage("[DMR Task] ESP-NOW relay mode — BrandMeister disabled, receiving via ESP-NOW");
     publishMqtt(mqttDmrTaskTopic.c_str(), "{\"event\":\"espnow_relay_ready\"}");
-    dmrLoginStatus = "ESP-NOW Relay";
+    dmrSetText(dmrLoginStatus, "ESP-NOW Relay");
   }
   else
   {
@@ -1762,7 +1790,7 @@ void dmrTask(void *parameter)
           {
             loginAttempts++;
             addLogMessage("[DMR] Login timeout - retrying (" + String(loginAttempts) + "/" + String(DMR_LOGIN_MAX_RETRIES) + ")");
-            dmrLoginStatus = "Retrying (" + String(loginAttempts) + "/" + String(DMR_LOGIN_MAX_RETRIES) + ")";
+            dmrSetText(dmrLoginStatus, "Retrying (" + String(loginAttempts) + "/" + String(DMR_LOGIN_MAX_RETRIES) + ")");
             publishMqtt(mqttDmrTaskTopic.c_str(),
                         ("{\"event\":\"login_retry\",\"attempt\":" + String(loginAttempts) +
                          ",\"max\":" + String(DMR_LOGIN_MAX_RETRIES) + "}").c_str());
@@ -1778,7 +1806,7 @@ void dmrTask(void *parameter)
               addLogMessage("[DMR] Next attempt on the fallback master " + dmrActiveServer);
             }
             publishMqtt(mqttDmrTaskTopic.c_str(), "{\"event\":\"login_failed\",\"reason\":\"max_retries\"}");
-            dmrLoginStatus = "Login Failed";
+            dmrSetText(dmrLoginStatus, "Login Failed");
             dmrState = DMR_STATE::DISCONNECTED;
           }
         }
@@ -1826,7 +1854,7 @@ void dmrTask(void *parameter)
         publishMqtt(mqttDmrTaskTopic.c_str(), "{\"event\":\"connection_lost\",\"reason\":\"master_timeout\"}");
         dmrLoggedIn = false;
         dmrNetStats.timeouts++;
-        dmrLoginStatus = "Connection lost";
+        dmrSetText(dmrLoginStatus, "Connection lost");
         dmrState = DMR_STATE::DISCONNECTED;
       }
     }
@@ -1864,7 +1892,7 @@ void dmrTask(void *parameter)
       String json = "{\"event\":\"ended\""
                     ",\"src\":" + String(netRxSrcId) +
                     ",\"dst\":" + String(netRxDstId) +
-                    ",\"callsign\":\"" + jsonStr(netRxCallsign) + "\"}";
+                    ",\"callsign\":\"" + jsonStr(dmrText(netRxCallsign)) + "\"}";
       publishMqtt(mqttDmrTaskTopic.c_str(), json.c_str());
     }
 
@@ -1917,7 +1945,7 @@ void dmrTask(void *parameter)
           addLogMessage("[DMR] Logged out of the master (RPTCL) to apply new settings");
         }
         dmrLoggedIn = false;
-        dmrLoginStatus = "Reconnecting...";
+        dmrSetText(dmrLoginStatus, "Reconnecting...");
         dmrActiveServer = "";                         // start again on the (new) main master
         dmrLinkedTg[1] = dmrLinkedTg[2] = 0;          // dynamic talkgroups stay with the old session
         dmrState = DMR_STATE::DISCONNECTED;
@@ -2337,7 +2365,7 @@ void dmrLookupTask(void *parameter) {
                 setDmrTxUserInfo(callsign, String(dmrId), name, city, state, country);
                 // Update stored callsign for the "ended" event
                 if (dmrId == netRxSrcId) {
-                    netRxCallsign = callsign;
+                    dmrSetText(netRxCallsign, callsign);
                 }
             }
             // Always publish user_info for the active transmission so subscribers

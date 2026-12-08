@@ -1114,7 +1114,7 @@ static void drawCallView(const CallView &v, int pulse) {
 
   // Footer: network and the talkgroup linked from this hotspot (credits: boot screen, web, "about")
   extern String dmrServer;
-  String foot = dmrNetworkName(dmrNetStats.server.length() ? dmrNetStats.server : dmrServer);
+  String foot = dmrNetworkName(dmrServerInUse());
   if (dmrLinkedTg[2]) foot += "  -  " + TRF("TG %s linked", String(dmrLinkedTg[2]));
   if (dmrXlxActive())
     foot = dmrXlxLinkedModule ? dmrXlxLabel() + "  -  " + TR("module linked")
@@ -1126,7 +1126,7 @@ static void drawCallView(const CallView &v, int pulse) {
   if (tgrLink()) foot = String(mmdvmModeName(mmdvmActiveMode)) + "  " + tgrLinkText(*tgrLink());
   if (mmdvmActiveMode == MMDVM_MODE_YSF2DMR)
     foot = String("C4FM > DMR  ") + (ysf2dmrTg ? "TG " + String(ysf2dmrTg) : String(TR("no talkgroup"))) + "  -  " +
-           dmrNetworkName(dmrNetStats.server.length() ? dmrNetStats.server : dmrServer);
+           dmrNetworkName(dmrServerInUse());
   printFit(foot, 6, g->height() - 11, 1, C_DIM, footerDots >= 0 ? 40 : 50);
   if (footerDots >= 0) {                        // page indicator, right side (the left is the network)
     for (int i = 0; i < 5; i++) {
