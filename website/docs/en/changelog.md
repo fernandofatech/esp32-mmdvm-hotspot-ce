@@ -24,6 +24,7 @@ Version numbers follow the original firmware date (`YYYYMMDD`); this edition's r
 - The accented capital I (Í) no longer merges with its accent on the screen.
 - List counters (FCS rooms, XLX reflectors) moved to the title, away from the help line.
 - C4FM > DMR: a pause of up to 3 s in the network audio no longer cuts a call in two, as for DMR, P25 and NXDN.
+- The screen no longer flashes white when you turn the knob after a pause (reported by a user): the panel is no longer reset then, and when it must be reset the backlight stays off until the picture is back.
 
 ## Community Edition, v2026.12.07.4 (December 2026): DMR, YSF, D-Star, P25 and NXDN
 

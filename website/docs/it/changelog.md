@@ -24,6 +24,7 @@ taggate `vYYYY.MM.DD` su GitHub.
 - La I maiuscola accentata (Í) non si fonde più con il suo accento sullo schermo.
 - I contatori degli elenchi (stanze FCS, reflector XLX) sono passati nel titolo, lontano dalla riga di aiuto.
 - C4FM > DMR: una pausa fino a 3 s nell'audio di rete non taglia più una chiamata in due, come per DMR, P25 e NXDN.
+- Lo schermo non lampeggia più di bianco quando giri la manopola dopo una pausa (segnalato da un utente): il pannello non viene più riavviato in quel momento e, quando serve, la retroilluminazione resta spenta finché l'immagine non torna.
 
 ## Community Edition, v2026.12.07.4 (dicembre 2026): DMR, YSF, D-Star, P25 e NXDN
 

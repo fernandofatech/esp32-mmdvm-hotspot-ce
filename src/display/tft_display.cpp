@@ -3368,8 +3368,12 @@ static bool screenAsleep = false;
 // still coming up) and stays dark until the next restart, while the firmware thinks it is drawing.
 // The panel cannot be read back on this bus, so it is simply initialised again at safe moments:
 // a few seconds after boot, on the first knob/button input and when the screen wakes up.
+// The hardware reset blanks the panel memory: with the backlight on, that showed as a white flash
+// (reported by a user: "the screen flashes white when I turn the knob"). The backlight stays off
+// until the last frame is back on the panel; every caller turns it on again (applyBacklight).
 static void panelRestart(const char *why) {
   if (!panel) return;
+  setBacklight(0);
   panel->begin(GFX_SKIP_DATABUS_BEGIN);   // hardware reset + init sequence + current rotation
   if (canvas) canvas->flush();            // the framebuffer still holds the last frame
   addLogMessage(String("[TFT Task] Panel initialised again (") + why + ")");
@@ -3406,7 +3410,10 @@ static bool wakeScreen(bool fromInput = false) {   // returns true when it was a
   bool freshInput = fromInput && (firstInput || millis() - lastInputMs > 60000UL);
   if (fromInput) lastInputMs = millis() | 1;
   if (!screenAsleep) {
-    if (freshInput) { panelRestart(firstInput ? "first input" : "input after a pause"); applyBacklight(); }
+    // First input after boot: full restart (a panel that missed its init at power-on). After a pause the
+    // soft refresh is enough and does not blank the screen: no reset in the middle of someone's turn.
+    if (firstInput) { panelRestart("first input"); applyBacklight(); }
+    else if (freshInput) panelRefresh();
     return false;
   }
   screenAsleep = false;

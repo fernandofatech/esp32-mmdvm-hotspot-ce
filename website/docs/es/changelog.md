@@ -24,6 +24,7 @@ como `vYYYY.MM.DD` en GitHub.
 - La I mayúscula con tilde (Í) ya no se junta con su tilde en la pantalla.
 - Los contadores de las listas (salas FCS, reflectores XLX) pasaron al título, lejos de la línea de ayuda.
 - C4FM > DMR: una pausa de hasta 3 s en el audio de red ya no parte una llamada en dos, igual que en DMR, P25 y NXDN.
+- La pantalla ya no parpadea en blanco al girar la perilla después de una pausa (reportado por un usuario): el panel ya no se reinicia en ese momento y, cuando hace falta, la luz de fondo queda apagada hasta que vuelve la imagen.
 
 ## Community Edition, v2026.12.07.4 (diciembre de 2026): DMR, YSF, D-Star, P25 y NXDN
 

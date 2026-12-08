@@ -24,6 +24,7 @@ Les numéros de version suivent la date du firmware d'origine (`YYYYMMDD`) ; les
 - Le I majuscule accentué (Í) ne se confond plus avec son accent à l'écran.
 - Les compteurs des listes (salons FCS, réflecteurs XLX) sont passés dans le titre, loin de la ligne d'aide.
 - C4FM > DMR : une pause jusqu'à 3 s dans l'audio du réseau ne coupe plus un appel en deux, comme pour le DMR, le P25 et le NXDN.
+- L'écran ne clignote plus en blanc quand on tourne le bouton après une pause (signalé par un utilisateur) : l'écran n'est plus réinitialisé à ce moment-là et, quand il doit l'être, le rétroéclairage reste éteint jusqu'au retour de l'image.
 
 ## Community Edition, v2026.12.07.4 (décembre 2026) : DMR, YSF, D-Star, P25 et NXDN
 
