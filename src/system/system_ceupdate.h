@@ -4,8 +4,9 @@
  * ESP32 MMDVM Hotspot - Copyright (c) 2025-2026 PD2EMC & PD8JO
  * Amateur Radio Non-Commercial License - see LICENSE
  *
- * The check and the download run in the web server task (enough internal RAM for HTTPS, see
- * system_fwcheck.cpp); the screen and the web page only ask for them and read the state.
+ * The check runs in the web server task; the screen and the web page only ask and read the state.
+ * The install restarts the hotspot and downloads during the next boot, before the DMR network, the
+ * modem and the web server take the internal RAM that HTTPS needs (see ceUpdateBootInstall).
  */
 #pragma once
 #include <Arduino.h>
@@ -20,7 +21,8 @@ CeUpdateState ceUpdateState();
 String        ceUpdateLatest();             // latest release tag, "" = not checked yet
 String        ceUpdateError();
 void          ceUpdateRequestCheck();
-void          ceUpdateRequestInstall();     // download to the other slot, then restart into it
+void          ceUpdateRequestInstall();     // restart, download right after boot, restart into it
+bool          ceUpdateBootInstall();        // setup(), after Wi-Fi starts: runs a pending install
 void          processCeUpdate();            // web server task
 bool          ceVersionNewer(const String &latest, const String &current);
 

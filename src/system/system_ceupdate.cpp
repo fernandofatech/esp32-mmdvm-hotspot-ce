@@ -12,6 +12,8 @@
 #include <WiFi.h>
 #include <HTTPClient.h>
 #include <Update.h>
+#include <Preferences.h>
+#include <esp_heap_caps.h>
 
 extern volatile bool espFirmwareUpdateActive;
 extern volatile int espFirmwareUpdateProgress;
@@ -28,7 +30,7 @@ CeUpdateState ceUpdateState() { return state; }
 String ceUpdateLatest() { return latestTag; }
 String ceUpdateError() { return lastError; }
 void ceUpdateRequestCheck() { if (state != CEU_DOWNLOADING && state != CEU_CHECKING) { state = CEU_CHECKING; wantCheck = true; } }
-void ceUpdateRequestInstall() { if (state == CEU_AVAILABLE || state == CEU_UP_TO_DATE || state == CEU_INSTALL_FAILED) { state = CEU_DOWNLOADING; wantInstall = true; } }
+void ceUpdateRequestInstall() { if (state == CEU_AVAILABLE || state == CEU_UP_TO_DATE || state == CEU_INSTALL_FAILED || state == CEU_CHECK_FAILED) { state = CEU_DOWNLOADING; wantInstall = true; } }
 
 bool ceVersionNewer(const String &latest, const String &current) {
   return ceTagNewer(latest.c_str(), current.c_str());   // see ce_logic.h (tested on the host)
@@ -132,12 +134,67 @@ void processCeUpdate() {
   }
   if (wantInstall) {
     wantInstall = false;
-    addLogMessage("[Update] Installing " + latestTag + " from the knob/web");
-    String err = otaDownloadToSlot(CE_BOARD_UPDATE_URL);
-    if (err.length()) { lastError = err; state = CEU_INSTALL_FAILED; return; }
+    // HTTPS needs internal (DMA-capable) RAM for the AES engine. With DMR, Wi-Fi and every task
+    // running, an hours-old hotspot has ~10 KB left in small pieces and the download fails with
+    // HTTP -5 ("esp-aes: Failed to allocate memory"). So the install never runs here: it is
+    // marked in NVS and done right after the next boot, before DMR, modem and web start
+    // (ceUpdateBootInstall in setup()), when that memory is still free.
+    Preferences p;
+    p.begin("ceupd", false);
+    p.putBool("pending", true);
+    p.putString("tag", latestTag);
+    p.end();
+    addLogMessage("[Update] Installing " + latestTag + ": restarting to download it with free memory");
     state = CEU_RESTARTING;
     rebootPending = true;
-    delay(2500);
+    delay(1500);
     ESP.restart();
   }
+}
+
+bool ceUpdateBootInstall() {
+  Preferences p;
+  p.begin("ceupd", false);
+  bool pending = p.getBool("pending", false);
+  String tag = p.getString("tag", "");
+  p.remove("pending");                   // cleared first: a failure never loops through restarts
+  p.end();
+  if (!pending) return false;
+  latestTag = tag;
+  state = CEU_DOWNLOADING;
+  addLogMessage("[Update] Boot install of " + (tag.length() ? tag : String("the latest release")) +
+                ", internal RAM free " + String(heap_caps_get_free_size(MALLOC_CAP_INTERNAL)) +
+                ", largest block " + String(heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL)));
+  unsigned long t0 = millis();
+  while (WiFi.status() != WL_CONNECTED && millis() - t0 < 45000) delay(200);
+  if (WiFi.status() != WL_CONNECTED) {
+    lastError = "No Wi-Fi to download the update";
+    state = CEU_INSTALL_FAILED;
+    addLogMessage("[Update] " + lastError + ", starting normally");
+    return false;
+  }
+  delay(500);                            // DHCP and DNS settle
+  // Asked from "could not check" (the check itself ran out of memory): check now, with free RAM,
+  // and only download when GitHub really has something newer
+  String now = fetchLatestTag();
+  if (now.length()) {
+    latestTag = now;
+    if (!ceVersionNewer(now, ceVersion()) && tag != now) {
+      state = CEU_UP_TO_DATE;
+      addLogMessage("[Update] " + String(ceVersion()) + " is already the latest release, nothing to install");
+      return false;
+    }
+  }
+  String err = otaDownloadToSlot(CE_BOARD_UPDATE_URL);
+  if (err.length()) {
+    lastError = err;
+    state = CEU_INSTALL_FAILED;
+    addLogMessage("[Update] Boot install failed: " + err + ", starting normally");
+    return false;
+  }
+  state = CEU_RESTARTING;
+  rebootPending = true;
+  delay(1500);
+  ESP.restart();
+  return true;
 }

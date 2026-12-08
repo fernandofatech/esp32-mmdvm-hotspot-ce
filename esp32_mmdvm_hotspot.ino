@@ -72,6 +72,7 @@ POCSAG protocol task (initPocsagTask)
 // System modules
 #include "src/system/system_wifi.h"
 #include "src/system/system_tls_psram.h"
+#include "src/system/system_ceupdate.h"
 #include "src/system/system_eth.h"
 #include "src/system/system_webserver.h"
 #include "src/system/system_oled.h"
@@ -1156,6 +1157,10 @@ void setup()
   // Initialize WiFi task
   addLogMessage("[Setup] Initializing WiFi task");
   initWiFiTask();
+
+  // A firmware update asked for before the last restart is downloaded now, while the internal RAM
+  // that HTTPS needs is still free (restarts into the new firmware on success)
+  ceUpdateBootInstall();
 
   // Optionally initialize Ethernet (can run alongside WiFi)
   if (ethEnabled && BOARD.hasEthernet)

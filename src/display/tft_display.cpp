@@ -4189,7 +4189,8 @@ static void tftTask(void *) {
             if (!updateArmed) updateArmed = true;
             else { updateArmed = false; ceUpdateRequestInstall(); }
           } else if (st == CEU_CHECK_FAILED || st == CEU_UP_TO_DATE) {
-            if (st == CEU_CHECK_FAILED) ceUpdateRequestCheck(); else back = true;
+            if (st == CEU_CHECK_FAILED) ceUpdateRequestInstall();   // restarts and checks with free RAM
+            else back = true;
           }
         } else if (ev == EV_PUSH || back) {
           back = true;
