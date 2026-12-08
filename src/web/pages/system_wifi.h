@@ -119,15 +119,15 @@ inline String getSystemWifiPageHTML()
           "<div style='margin-top:16px;'></div>"
           "<div class='metric' style='position:relative;'>"
           "<span class='metric-label'>Label:</span>";
-  html += "<input type='text' id='labelInput' placeholder='Network label' maxlength='20' value='" + wifiSlotLabel[0] + "' style='box-sizing:border-box; width:120px; padding-right:8px; margin-left:8px;'>";
+  html += "<input type='text' id='labelInput' placeholder='Network label' maxlength='20' value='" + htmlEscape(wifiSlotLabel[0]) + "' style='box-sizing:border-box; width:120px; padding-right:8px; margin-left:8px;'>";
   html += "</div>"
           "<div class='metric' style='position:relative;'>"
           "<span class='metric-label'>WiFi SSID:</span>";
-  html += "<input type='text' id='ssidInput' placeholder='WiFi network name' value='" + wifiSlotSsid[0] + "' style='box-sizing:border-box; width:120px; padding-right:8px; margin-left:8px;' autocomplete='username'>";
+  html += "<input type='text' id='ssidInput' placeholder='WiFi network name' value='" + htmlEscape(wifiSlotSsid[0]) + "' style='box-sizing:border-box; width:120px; padding-right:8px; margin-left:8px;' autocomplete='username'>";
   html += "</div>"
           "<div class='metric' style='position:relative;'>"
           "<span class='metric-label'>WiFi Password:</span>";
-  html += "<input type='password' id='passwordInput' placeholder='WiFi password' value='" + wifiSlotPass[0] + "' style='box-sizing:border-box; width:120px; padding-right:28px; margin-left:8px;' autocomplete='current-password'>";
+  html += "<input type='password' id='passwordInput' placeholder='WiFi password' value='" + htmlEscape(wifiSlotPass[0]) + "' style='box-sizing:border-box; width:120px; padding-right:28px; margin-left:8px;' autocomplete='current-password'>";
   html += "<span id='password-eye' style=\"position:absolute; right:8px; top:50%; transform:translateY(-50%); cursor:pointer;\" onclick=\"togglePasswordVisibility('passwordInput', this)\"><svg width=18 height=18 viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z'/><circle cx='12' cy='12' r='3'/></svg></span>"
           "</div>"
           "<div class='action-buttons-vertical' style='margin-top:10px;'>"
@@ -152,11 +152,11 @@ inline String getSystemWifiPageHTML()
           "<form onsubmit=\"return false;\">"
           "<div class='metric' style='position:relative;'>"
           "<span class='metric-label'>AP SSID:</span>";
-  html += "<input type='text' id='wifi-ap-ssid' value='" + wifiApSsid + "' maxlength='32' style='width: 120px; padding-right: 8px;' autocomplete='username'>";
+  html += "<input type='text' id='wifi-ap-ssid' value='" + htmlEscape(wifiApSsid) + "' maxlength='32' style='width: 120px; padding-right: 8px;' autocomplete='username'>";
   html += "</div>"
           "<div class='metric' style='position:relative;'>"
           "<span class='metric-label'>AP Password:</span>";
-  html += "<input type='password' id='wifi-ap-password' value='" + wifiApPassword + "' minlength='8' maxlength='63' style='width: 104px; padding-right: 24px;' autocomplete='current-password'>";
+  html += "<input type='password' id='wifi-ap-password' value='" + htmlEscape(wifiApPassword) + "' minlength='8' maxlength='63' style='width: 104px; padding-right: 24px;' autocomplete='current-password'>";
   html += "<span id='wifi-ap-password-eye' style=\"position:absolute; right:8px; top:50%; transform:translateY(-50%); cursor:pointer;\" onclick=\"togglePasswordVisibility('wifi-ap-password', this)\"><svg width=18 height=18 viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z'/><circle cx='12' cy='12' r='3'/></svg></span>"
           "</div>"
           "<div class='metric' style='position:relative;'>"

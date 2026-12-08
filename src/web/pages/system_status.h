@@ -416,7 +416,7 @@ String getSystemStatusAPIJSON()
   json += "\"apMode\":" + String(softAPActive ? "true" : "false");
   if (WiFi.status() == WL_CONNECTED)
   {
-    json += ",\"ssid\":\"" + WiFi.SSID() + "\"";
+    json += ",\"ssid\":\"" + jsonEscape(WiFi.SSID()) + "\"";
     json += ",\"ip\":\"" + WiFi.localIP().toString() + "\"";
     json += ",\"rssi\":" + String(WiFi.RSSI());
     json += ",\"mac\":\"" + WiFi.macAddress() + "\"";

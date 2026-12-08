@@ -114,7 +114,7 @@ String getModeDmrPageHTML()
   if (*group) html += "</optgroup>";
   html += "<optgroup label='XLX'><option value='xlx'" + String(xlxOn ? " selected" : "") + ">XLX reflector (choose below)</option></optgroup>";
   html += "</select>";
-  html += "<input type='text' id='serverInput' name='dmr_server' placeholder='IP or FQDN' value='" + dmrServer + "' style='width:38%;display:" +
+  html += "<input type='text' id='serverInput' name='dmr_server' placeholder='IP or FQDN' value='" + htmlEscape(dmrServer) + "' style='width:38%;display:" +
           String(xlxOn ? "none" : "inline-block") + ";'>";
   html += "</div>";
   // XLX: reflector (number, from the list) and module; the master fields below stay as they are
@@ -451,7 +451,8 @@ if (location.hash == '#browse') { document.getElementById('tg-browse').open = tr
   html += "function saveAllSettings() {\n"
           "  showConfirm('Save all DMR settings and reboot?', function() {\n"
           "    var post = function(url, body) {\n"
-          "      return fetch(url, { method: 'POST', headers: {'Content-Type': 'application/x-www-form-urlencoded'}, body: body });\n"
+          "      return fetch(url, { method: 'POST', headers: {'Content-Type': 'application/x-www-form-urlencoded'}, body: body })\n"
+          "        .then(function(r) { if (r.ok) return r; return r.text().then(function(t) { throw t || ('HTTP ' + r.status); }); });\n"
           "    };\n"
           "    var enable = document.getElementById('mode-dmr').checked;\n"
           "    var source = document.querySelector('[name=dmr_source]:checked').value;\n"

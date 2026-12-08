@@ -114,14 +114,7 @@ String getLogMessagesJSON()
 
       // JSON-escape the log line character by character
       json += "\"";
-      for (int j = 0; logBuffer[idx][j] != '\0'; j++) {
-        char c = logBuffer[idx][j];
-        if      (c == '\\') json += "\\\\";
-        else if (c == '"')  json += "\\\"";
-        else if (c == '\n') json += "\\n";
-        else if (c == '\r') { /* skip */ }
-        else                json += c;
-      }
+      jsonEscapeTo(json, logBuffer[idx]);   // also tabs and other control bytes (talker alias...)
       json += "\"";
     }
 
@@ -166,4 +159,27 @@ String getLogMessagesHTML()
   }
 
   return html;
+}
+
+void jsonEscapeTo(String &out, const char *s)
+{
+  static const char HEX_[] = "0123456789abcdef";
+  for (; *s; s++) {
+    char c = *s;
+    if (c == '\\') out += "\\\\";
+    else if (c == '"') out += "\\\"";
+    else if (c == '\n') out += "\\n";
+    else if (c == '\r') out += "\\r";
+    else if (c == '\t') out += "\\t";
+    else if ((uint8_t)c < 0x20) { out += "\\u00"; out += HEX_[(c >> 4) & 0xF]; out += HEX_[c & 0xF]; }
+    else out += c;
+  }
+}
+
+String jsonEscape(const String &s)
+{
+  String out;
+  out.reserve(s.length() + 8);
+  jsonEscapeTo(out, s.c_str());
+  return out;
 }

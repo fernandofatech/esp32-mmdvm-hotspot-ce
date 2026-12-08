@@ -366,7 +366,7 @@ String getDmrActivityJson() {
   // Auto-clear if TX has been idle longer than the display timeout.
   // Normally the OLED task does this, but if OLED is disabled we still
   // need to reset the active flag so the web On Air badge goes back to IDLE.
-  if (dmrTxUserActive && dmrTxUserDisplayUntil > 0 && millis() > dmrTxUserDisplayUntil) {
+  if (dmrTxUserActive && dmrTxUserDisplayUntil > 0 && (int32_t)(millis() - dmrTxUserDisplayUntil) > 0) {
     clearDmrTxUserInfoLocked();
   }
   String json = "{";

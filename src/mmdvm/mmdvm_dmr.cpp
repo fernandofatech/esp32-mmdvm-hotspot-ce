@@ -2095,20 +2095,72 @@ struct DmrUserCacheEntry {
 static DmrUserCacheEntry dmrUserCache[DMR_USER_CACHE_SIZE];
 static int dmrUserCacheIndex = 0;
 
+// First string value of "key" in a RadioID.net JSON answer, with the JSON escapes decoded
+// (\" \\ \/ \n \uXXXX -> UTF-8). "" when missing, null or not a string.
+static String radioIdField(const String &json, const char *key)
+{
+  String pat = String("\"") + key + "\":";
+  int i = json.indexOf(pat);
+  if (i < 0) return "";
+  i += pat.length();
+  while (i < (int)json.length() && json[i] == ' ') i++;
+  if (i >= (int)json.length() || json[i] != '"') return "";
+  String out;
+  for (i++; i < (int)json.length(); i++) {
+    char c = json[i];
+    if (c == '"') break;
+    if (c != '\\' || i + 1 >= (int)json.length()) { out += c; continue; }
+    char e = json[++i];
+    if (e == 'n') out += ' ';
+    else if (e == 't') out += ' ';
+    else if (e == 'u' && i + 4 < (int)json.length()) {
+      uint32_t cp = strtoul(json.substring(i + 1, i + 5).c_str(), nullptr, 16);
+      i += 4;
+      if (cp < 0x80) out += (char)cp;
+      else if (cp < 0x800) { out += (char)(0xC0 | (cp >> 6)); out += (char)(0x80 | (cp & 0x3F)); }
+      else { out += (char)(0xE0 | (cp >> 12)); out += (char)(0x80 | ((cp >> 6) & 0x3F)); out += (char)(0x80 | (cp & 0x3F)); }
+    }
+    else out += e;                               // \" \\ \/ and the rest: the character itself
+  }
+  out.trim();
+  if (out == "null") out = "";
+  return out;
+}
+
+// Written by the lookup task (core 0), read by the DMR and P25 tasks (core 1): one lock, or a
+// String could be freed while another task copies it (heap corruption on a busy talkgroup).
+static portMUX_TYPE dmrUserCacheMux = portMUX_INITIALIZER_UNLOCKED;
+static SemaphoreHandle_t dmrUserCacheLock()
+{
+    static SemaphoreHandle_t m = nullptr;
+    if (!m) {
+        taskENTER_CRITICAL(&dmrUserCacheMux);
+        if (!m) m = xSemaphoreCreateMutex();
+        taskEXIT_CRITICAL(&dmrUserCacheMux);
+    }
+    return m;
+}
+
 String getCachedDmrUserInfo(uint32_t dmrId) {
+    String out;
+    if (xSemaphoreTake(dmrUserCacheLock(), pdMS_TO_TICKS(50)) != pdTRUE) return out;
     for (int i = 0; i < DMR_USER_CACHE_SIZE; i++) {
         if (dmrUserCache[i].dmrId == dmrId && dmrUserCache[i].userInfo.length() > 0) {
-            return dmrUserCache[i].userInfo;
+            out = dmrUserCache[i].userInfo;
+            break;
         }
     }
-    return "";
+    xSemaphoreGive(dmrUserCacheLock());
+    return out;
 }
 
 void cacheDmrUserInfo(uint32_t dmrId, String userInfo) {
+    if (xSemaphoreTake(dmrUserCacheLock(), pdMS_TO_TICKS(200)) != pdTRUE) return;
     dmrUserCache[dmrUserCacheIndex].dmrId = dmrId;
     dmrUserCache[dmrUserCacheIndex].userInfo = userInfo;
     dmrUserCache[dmrUserCacheIndex].timestamp = millis();
     dmrUserCacheIndex = (dmrUserCacheIndex + 1) % DMR_USER_CACHE_SIZE;
+    xSemaphoreGive(dmrUserCacheLock());
 }
 
 String lookupDmrUserInfo(uint32_t dmrId, String &source) {
@@ -2209,64 +2261,12 @@ String lookupDmrUserInfo(uint32_t dmrId, String &source) {
       HEAP_MARK("after GET dmr id lookup #1");
       if (httpCode == 200) {
         String payload = http.getString();
-        String callsign = "";
-        String name = "";
-        String city = "";
-        String state = "";
-        String country = "";
-        int csIndex = payload.indexOf("\"callsign\":\"");
-        if (csIndex > 0) {
-          csIndex += 12;
-          int endIndex = payload.indexOf("\"", csIndex);
-          if (endIndex > csIndex) {
-            callsign = payload.substring(csIndex, endIndex);
-          }
-        }
-        int nameIndex = payload.indexOf("\"name\":\"");
-        if (nameIndex > 0) {
-          nameIndex += 8;
-          int endIndex = payload.indexOf("\"", nameIndex);
-          if (endIndex > nameIndex) {
-            name = payload.substring(nameIndex, endIndex);
-            if (name == "null" || name.length() == 0) {
-              int fnameIndex = payload.indexOf("\"fname\":\"");
-              if (fnameIndex > 0) {
-                fnameIndex += 9;
-                int fendIndex = payload.indexOf("\"", fnameIndex);
-                if (fendIndex > fnameIndex) {
-                  name = payload.substring(fnameIndex, fendIndex);
-                }
-              }
-            }
-          }
-        }
-        int cityIndex = payload.indexOf("\"city\":\"");
-        if (cityIndex > 0) {
-          cityIndex += 8;
-          int endIndex = payload.indexOf("\"", cityIndex);
-          if (endIndex > cityIndex) {
-            city = payload.substring(cityIndex, endIndex);
-            if (city == "null") city = "";
-          }
-        }
-        int stateIndex = payload.indexOf("\"state\":\"");
-        if (stateIndex > 0) {
-          stateIndex += 9;
-          int endIndex = payload.indexOf("\"", stateIndex);
-          if (endIndex > stateIndex) {
-            state = payload.substring(stateIndex, endIndex);
-            if (state == "null") state = "";
-          }
-        }
-        int countryIndex = payload.indexOf("\"country\":\"");
-        if (countryIndex > 0) {
-          countryIndex += 11;
-          int endIndex = payload.indexOf("\"", countryIndex);
-          if (endIndex > countryIndex) {
-            country = payload.substring(countryIndex, endIndex);
-            if (country == "null") country = "";
-          }
-        }
+        String callsign = radioIdField(payload, "callsign");
+        String name = radioIdField(payload, "name");
+        if (name.length() == 0) name = radioIdField(payload, "fname");
+        String city = radioIdField(payload, "city");
+        String state = radioIdField(payload, "state");
+        String country = radioIdField(payload, "country");
         if (callsign.length() > 0) {
           userInfo = callsign;
           if (name.length() > 0 || city.length() > 0 || state.length() > 0 || country.length() > 0) {

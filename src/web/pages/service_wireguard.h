@@ -79,19 +79,19 @@ String getServiceWireguardPageHTML()
           "<form onsubmit=\"return false;\">"
           "<div class='metric'>"
           "<span class='metric-label'>Local IP:</span>";
-  html += "<input type='text' id='wg-local-ip' value='" + wgLocalIp + "' placeholder='10.0.0.2' style='width: 140px; padding-right: 8px;'>";
+  html += "<input type='text' id='wg-local-ip' value='" + htmlEscape(wgLocalIp) + "' placeholder='10.0.0.2' style='width: 140px; padding-right: 8px;'>";
   html += "</div>"
           "<div class='metric'>"
           "<span class='metric-label'>Private Key:</span>";
-  html += "<input type='password' id='wg-private-key' value='" + wgPrivateKey + "' placeholder='Base64 private key' style='width: 140px; padding-right: 8px;' autocomplete='off'>";
+  html += "<input type='password' id='wg-private-key' value='" + htmlEscape(wgPrivateKey) + "' placeholder='Base64 private key' style='width: 140px; padding-right: 8px;' autocomplete='off'>";
   html += "</div>"
           "<div class='metric'>"
           "<span class='metric-label'>Peer Public Key:</span>";
-  html += "<input type='password' id='wg-public-key' value='" + wgPublicKey + "' placeholder='Base64 private key' style='width: 140px; padding-right: 8px;' autocomplete='off'>";
+  html += "<input type='password' id='wg-public-key' value='" + htmlEscape(wgPublicKey) + "' placeholder='Base64 private key' style='width: 140px; padding-right: 8px;' autocomplete='off'>";
   html += "</div>"
           "<div class='metric'>"
           "<span class='metric-label'>Endpoint:</span>";
-  html += "<input type='text' id='wg-endpoint' value='" + wgEndpoint + "' placeholder='vpn.example.com' style='width: 140px; padding-right: 8px;'>";
+  html += "<input type='text' id='wg-endpoint' value='" + htmlEscape(wgEndpoint) + "' placeholder='vpn.example.com' style='width: 140px; padding-right: 8px;'>";
   html += "</div>"
           "<div class='metric'>"
           "<span class='metric-label'>Endpoint Port:</span>";
@@ -99,11 +99,11 @@ String getServiceWireguardPageHTML()
   html += "</div>"
           "<div class='metric'>"
           "<span class='metric-label'>DNS Server:</span>";
-  html += "<input type='text' id='wg-dns' value='" + wgDns + "' placeholder='10.0.0.1' style='width: 140px; padding-right: 8px;'>";
+  html += "<input type='text' id='wg-dns' value='" + htmlEscape(wgDns) + "' placeholder='10.0.0.1' style='width: 140px; padding-right: 8px;'>";
   html += "</div>"
           "<div class='metric'>"
           "<span class='metric-label'>Allowed IPs:</span>";
-  html += "<input type='text' id='wg-allowed-ips' value='" + wgAllowedIps + "' placeholder='0.0.0.0/0' style='width: 140px; padding-right: 8px;'>";
+  html += "<input type='text' id='wg-allowed-ips' value='" + htmlEscape(wgAllowedIps) + "' placeholder='0.0.0.0/0' style='width: 140px; padding-right: 8px;'>";
   html += "</div>"
           "<p style='font-size:0.85em;color:#666;margin-top:10px;'>WireGuard requires NTP time sync to be enabled for the handshake</p>"
           "<div class='action-buttons-vertical' style='margin-top:15px;'>"

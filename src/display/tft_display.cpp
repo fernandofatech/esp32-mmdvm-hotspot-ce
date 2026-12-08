@@ -16,6 +16,7 @@
  * MIT license. Library: GFX Library for Arduino (Arduino_GFX), BSD license.
  */
 
+#include "src/system/system_prefs.h"
 #include "src/display/tft_display.h"
 #include "src/system/system_rfcmd.h"
 
@@ -614,6 +615,7 @@ static void bootScreenWithRecovery() {
         if (pollButton(button1) == 1 && ++confirms >= PRESSES) {
           addLogMessage("[TFT] Recovery: confirmed - clearing NVS and rebooting");
           drawRecoveryScreen(TR("Clearing NVS..."), TR("Rebooting..."), "");
+          PrefsGuard prefsGuard;
           preferences.begin("mmdvm", false);
           preferences.clear();
           preferences.end();
@@ -1442,9 +1444,9 @@ static bool drawSystemMessageScreen() {
 // End the on-screen display of finished calls / pages (the OLED task does this on OLED boards)
 static void expireActivity() {
   PocsagTxInfo pg = getPocsagTxInfo();
-  if (pg.active && pg.displayUntil > 0 && millis() > pg.displayUntil) clearPocsagTxDisplay();
+  if (pg.active && pg.displayUntil > 0 && (int32_t)(millis() - pg.displayUntil) > 0) clearPocsagTxDisplay();
   DmrCallInfo call = getDmrCallInfo();
-  if (call.active && call.displayUntil > 0 && millis() > call.displayUntil) clearDmrTxUserInfo();
+  if (call.active && call.displayUntil > 0 && (int32_t)(millis() - call.displayUntil) > 0) clearDmrTxUserInfo();
 }
 
 // Voice activity takes over the screen in automatic mode: POCSAG page, then live DMR call.
@@ -1701,6 +1703,8 @@ static bool wifiPollScan() {                 // true when results arrived
   if (!wifiScanning) return false;
   int n = WiFi.scanComplete();
   if (n == WIFI_SCAN_RUNNING) return false;
+  if (!wifiScanLock(0)) return false;          // another task is using the scan list: next poll
+  struct Unlock { ~Unlock() { wifiScanUnlock(); } } unlockAtEnd;
   if (n < 0 && wifiScanRetries < 2) {        // failed (a connection attempt got in the way): again
     wifiScanRetries++;
     wifiScanHold(15000);

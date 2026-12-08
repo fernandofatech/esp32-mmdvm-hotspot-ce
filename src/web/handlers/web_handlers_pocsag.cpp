@@ -138,15 +138,9 @@ void registerPocsagRoutes()
     String callsign = server.arg("callsign");
     String txg      = server.hasArg("txg") ? server.arg("txg") : hampagerTxGroup;
 
-    // Escape strings for JSON
-    text.replace("\\", "\\\\");
-    text.replace("\"", "\\\"");
-    callsign.replace("\"", "\\\"");
-    txg.replace("\"", "\\\"");
-
-    String body = "{\"text\":\"" + text + "\","
-                  "\"callSignNames\":[\"" + callsign + "\"],"
-                  "\"transmitterGroupNames\":[\"" + txg + "\"],"
+    String body = "{\"text\":\"" + jsonEscape(text) + "\","
+                  "\"callSignNames\":[\"" + jsonEscape(callsign) + "\"],"
+                  "\"transmitterGroupNames\":[\"" + jsonEscape(txg) + "\"],"
                   "\"emergency\":false}";
 
     HTTPClient http;

@@ -30,6 +30,13 @@ window.onload = function() {
       icon.innerHTML = "<svg width=18 height=18 viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z'/><circle cx='12' cy='12' r='3'/></svg>";
     }
   };
+  window.escHtml = function(t) {
+    return String(t).replace(/[&<>"']/g, function(c) { return '&#' + c.charCodeAt(0) + ';'; });
+  };
+  window.pickScanned = function(i) {
+    var n = (window._scanned || [])[i];
+    if (n) promptAddNetwork(n.ssid, n.rssi, n.encryption);
+  };
   window.renderNetworks = function(data) {
     var h = '';
     if (data.networks.length === 0) {
@@ -41,12 +48,13 @@ window.onload = function() {
         else if (network.rssi >= -60) sq = 'Good';
         else if (network.rssi >= -70) sq = 'Fair';
         else sq = 'Weak';
-        var safeSsid = network.ssid.replace(/'/g, '');
-        h += '<div style="cursor:pointer;margin-bottom:8px;padding:8px;border:1px solid var(--border-color);border-radius:6px;" onclick="promptAddNetwork(\'' + safeSsid + '\',' + network.rssi + ',\'' + network.encryption + '\')">'
-          + '<div><strong>' + network.ssid + '</strong></div>'
-          + '<div style="font-size:0.85em;color:var(--text-muted);margin-top:4px;">' + network.rssi + ' dBm (' + sq + ') &bull; ' + network.encryption + '</div>'
+        /* the SSID comes from the air: shown as text, never as HTML, and the click finds it by index */
+        h += '<div style="cursor:pointer;margin-bottom:8px;padding:8px;border:1px solid var(--border-color);border-radius:6px;" onclick="pickScanned(' + idx + ')">'
+          + '<div><strong>' + escHtml(network.ssid) + '</strong></div>'
+          + '<div style="font-size:0.85em;color:var(--text-muted);margin-top:4px;">' + network.rssi + ' dBm (' + sq + ') &bull; ' + escHtml(network.encryption) + '</div>'
         + '</div>';
       });
+      window._scanned = data.networks;
     }
     return h;
   };
@@ -95,7 +103,7 @@ window.onload = function() {
   window.promptAddNetwork = function(ssid, rssi, encryption) {
     function showSlotPopup(ssid, password) {
       showModal(function(box, close) {
-        box.innerHTML = '<h4>Add network <b>' + ssid + '</b></h4>';
+        box.innerHTML = '<h4>Add network <b>' + escHtml(ssid) + '</b></h4>';
         var lbl = document.createElement('div');
         lbl.textContent = 'Select slot:';
         lbl.style.marginBottom = '8px';
@@ -123,7 +131,7 @@ window.onload = function() {
     }
     if (encryption === 'Open') { showSlotPopup(ssid, ''); return; }
     showModal(function(box, close) {
-      box.innerHTML = '<h4>Password for <b>' + ssid + '</b></h4>';
+      box.innerHTML = '<h4>Password for <b>' + escHtml(ssid) + '</b></h4>';
       var pwInput = document.createElement('input');
       pwInput.type = 'password';
       pwInput.placeholder = 'WiFi password';
@@ -170,15 +178,10 @@ window.onload = function() {
       body: 'slot=' + slot + '&label=' + encodeURIComponent(label) + '&ssid=' + encodeURIComponent(ssid) + '&password=' + encodeURIComponent(password)
     }).then(function(r) { return r.text(); }).then(function(msg) {
       showAlert(msg);
-      fetch('/api/get-wifi-slots').then(function(r) { return r.json(); }).then(function(data) {
-        var sel = document.getElementById('slotSelector');
-        for (var i = 0; i < 6; i++) {
-          var s = data.slots[i];
-          var optText = 'Slot ' + (i+1) + ': ' + (s.label ? s.label : '-');
-          if (s.ssid) optText += ' (' + s.ssid + ')';
-          sel.options[i].text = optText;
-        }
-      });
+      /* the slot list shows the new name at once (no extra request) */
+      var sel = document.getElementById('slotSelector');
+      var o = sel && sel.options[parseInt(slot, 10)];
+      if (o) o.text = 'Slot ' + (parseInt(slot, 10) + 1) + ': ' + (label ? label : '-') + (ssid ? ' (' + ssid + ')' : '');
     }).catch(function(err) { showAlert('Error: ' + err); });
   };
   window.resetSlot = function() {
@@ -245,7 +248,7 @@ window.onload = function() {
       var label = document.getElementById('labelInput').value;
       var slotSsid = document.getElementById('ssidInput').value;
       var slotPass = document.getElementById('passwordInput').value;
-      var post = function(url, body) { return fetch(url, {method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body:body}); };
+      var post = function(url, body) { return fetch(url, {method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body:body}).then(function(r) { if (r.ok) return r; return r.text().then(function(t) { throw t || ('HTTP ' + r.status); }); }); };
       post('/api/save-wifi-slot', 'slot=' + slot + '&label=' + encodeURIComponent(label) + '&ssid=' + encodeURIComponent(slotSsid) + '&password=' + encodeURIComponent(slotPass))
       .then(function() { return post('/api/save-wifi-ap-settings', 'ssid=' + encodeURIComponent(ssid) + '&password=' + encodeURIComponent(password) + '&channel=' + channel + '&retries=' + retries); })
       .then(function() {

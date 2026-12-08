@@ -54,6 +54,20 @@ void publishHardwareInfo();
 /*
  * Initialize MQTT task
  */
+// PubSubClient keeps one buffer and one socket: the MQTT task (loop, reconnect, hardware info) and
+// every task that calls publishMqtt() (DMR, lookup, Wi-Fi, web) take turns through this lock.
+// Recursive: a message received in loop() may publish from its callback.
+static SemaphoreHandle_t mqttLock()
+{
+  static SemaphoreHandle_t m = xSemaphoreCreateRecursiveMutex();
+  return m;
+}
+struct MqttGuard {
+  bool ok;
+  explicit MqttGuard(uint32_t ms) { ok = xSemaphoreTakeRecursive(mqttLock(), pdMS_TO_TICKS(ms)) == pdTRUE; }
+  ~MqttGuard() { if (ok) xSemaphoreGiveRecursive(mqttLock()); }
+};
+
 void initMqttTask()
 {
   // Configure MQTT client (server is set in reconnectMqtt() so runtime changes take effect)
@@ -164,6 +178,8 @@ void mqttCallback(char *topic, byte *payload, unsigned int length)
  */
 void reconnectMqtt()
 {
+  MqttGuard g(5000);
+  if (!g.ok) return;
   // Only attempt reconnection at configured interval
   if (millis() - lastMqttAttempt < MQTT_RECONNECT_INTERVAL)
   {
@@ -270,7 +286,10 @@ void mqttTask(void *parameter)
     else
     {
       mqttConnected = true;
-      mqttClient.loop();
+      {
+        MqttGuard g(500);
+        if (g.ok) mqttClient.loop();
+      }
 
       // Periodically send hardware info — read global so web UI changes take effect immediately
       unsigned long now = millis();
@@ -291,12 +310,15 @@ void mqttTask(void *parameter)
  */
 bool publishMqtt(const char *topic, const char *payload)
 {
-  if (!mqttConnected || !mqttClient.connected())
-  {
+  if (!mqttConnected)
     return false;
+  bool result;
+  {
+    MqttGuard g(100);              // a radio task never waits long: the message is dropped instead
+    if (!g.ok || !mqttClient.connected())
+      return false;
+    result = mqttClient.publish(topic, payload);
   }
-
-  bool result = mqttClient.publish(topic, payload);
 
   if (mqttHardwareInfoLog)
   {
@@ -334,6 +356,8 @@ bool isMqttConnected()
  */
 void publishHardwareInfo()
 {
+  MqttGuard g(1000);
+  if (!g.ok) return;
   if (!mqttConnected || !mqttClient.connected())
   {
     return;

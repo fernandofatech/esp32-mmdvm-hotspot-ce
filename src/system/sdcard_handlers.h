@@ -63,7 +63,7 @@ bool checkForCSVUpdate();
 bool checkForSQLiteUpdate();
 
 // JSON escape helper
-String jsonEscape(const String &s);
+#include "system_logger.h"   // jsonEscape()
 
 // ===== API Handlers =====
 

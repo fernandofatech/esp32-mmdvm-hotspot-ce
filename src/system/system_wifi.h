@@ -44,6 +44,10 @@ extern volatile uint8_t wifiSwitchResult;
 void wifiScanHold(uint32_t ms);
 bool wifiScanHeld();
 int  wifiScanSync();
+// The scan results are one list shared by every task (Wi-Fi task, web, screen, Improv): hold this
+// lock from the scan until WiFi.scanDelete(), so no task frees the list while another reads it.
+bool wifiScanLock(uint32_t ms);
+void wifiScanUnlock();
 
 // WiFi task function
 void wifiTask(void *parameter);

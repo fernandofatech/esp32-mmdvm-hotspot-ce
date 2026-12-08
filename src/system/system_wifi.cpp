@@ -197,6 +197,14 @@ void wifiScanHold(uint32_t ms)
   if (WiFi.status() != WL_CONNECTED) WiFi.disconnect(false, false);
 }
 
+static SemaphoreHandle_t scanMutex()
+{
+  static SemaphoreHandle_t m = xSemaphoreCreateRecursiveMutex();
+  return m;
+}
+bool wifiScanLock(uint32_t ms) { return xSemaphoreTakeRecursive(scanMutex(), pdMS_TO_TICKS(ms)) == pdTRUE; }
+void wifiScanUnlock() { xSemaphoreGiveRecursive(scanMutex()); }
+
 int wifiScanSync()
 {
   wifiScanHold(15000);
@@ -266,7 +274,9 @@ bool tryConnectSlot(int slot)
               ",\"label\":\"" + label + "\",\"ssid\":\"" + wifiSlotSsid[slot] + "\"}");
 
   WiFi.disconnect();
-  beginStation(wifiSlotSsid[slot].c_str(), wifiSlotPass[slot].c_str());
+  // Own copies: the web page may save this slot (a new String) while the driver reads it
+  String ssid = wifiSlotSsid[slot], pass = wifiSlotPass[slot];
+  beginStation(ssid.c_str(), pass.c_str());
 
   unsigned long startTime = millis();
   while (WiFi.status() != WL_CONNECTED)
@@ -301,8 +311,9 @@ bool tryConnectSlot(int slot)
  */
 static int visibleSlotsByRssi(int order[WIFI_SLOT_COUNT])
 {
+  if (!wifiScanLock(3000)) return 0;               // someone else is scanning: use the slot order
   int n = WiFi.scanNetworks(false, false);
-  if (n <= 0) { WiFi.scanDelete(); return 0; }
+  if (n <= 0) { WiFi.scanDelete(); wifiScanUnlock(); return 0; }
   int best[WIFI_SLOT_COUNT];
   for (int i = 0; i < WIFI_SLOT_COUNT; i++) best[i] = -1000;
   for (int k = 0; k < n; k++)
@@ -313,6 +324,7 @@ static int visibleSlotsByRssi(int order[WIFI_SLOT_COUNT])
       if (wifiSlotUsed(wifiSlotSsid[i]) && wifiSlotSsid[i] == ssid && rssi > best[i]) best[i] = rssi;
   }
   WiFi.scanDelete();
+  wifiScanUnlock();
   int count = 0;
   for (int i = 0; i < WIFI_SLOT_COUNT; i++)
     if (best[i] > -1000) order[count++] = i;

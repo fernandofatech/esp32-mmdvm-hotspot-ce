@@ -247,26 +247,7 @@ bool checkForSQLiteUpdate()
   return sqliteUpdateAvailable;
 }
 
-String jsonEscape(const String &s)
-{
-  String out;
-  out.reserve(s.length());
-  for (size_t i = 0; i < s.length(); i++)
-  {
-    char c = s.charAt(i);
-    if (c == '\\')
-      out += "\\\\";
-    else if (c == '"')
-      out += "\\\"";
-    else if (c == '\n')
-      out += "\\n";
-    else if (c == '\r')
-      out += "\\r";
-    else
-      out += c;
-  }
-  return out;
-}
+// jsonEscape(): src/system/system_logger.cpp
 
 // ===== API Handlers =====
 
@@ -798,10 +779,11 @@ void handleSQLiteSearch()
     return;
   }
 
-  // Take mutex to protect SD card access
-  if (xSemaphoreTake(sdCardMutex, portMAX_DELAY) != pdTRUE)
+  // Take mutex to protect SD card access. Never wait forever: a database download holds it and
+  // serves other requests from inside its loop, so this very task would wait on itself.
+  if (xSemaphoreTake(sdCardMutex, pdMS_TO_TICKS(2000)) != pdTRUE)
   {
-    server.send(200, "application/json", "{\"error\":\"SD card busy\"}");
+    server.send(200, "application/json", "{\"error\":\"SD card busy (database download running), try again\"}");
     return;
   }
 
@@ -1084,9 +1066,7 @@ void performCSVDownload()
               {
                 lastPercent = currentPercent;
                 String msg = "[SD] CSV Progress: " + String(currentPercent) + "% (" + String(csvBytesWritten) + " / " + String(csvBytesTotal) + " bytes)";
-                addLogMessage(msg);
-                Serial.println(msg);
-                Serial.flush();
+                addLogMessage(msg);   // the log already echoes to serial without blocking
               }
             }
 
@@ -1319,9 +1299,7 @@ void performSQLiteDownload()
               {
                 lastPercent = currentPercent;
                 String msg = "[SD] SQLite Progress: " + String(currentPercent) + "% (" + String(sqliteBytesWritten) + " / " + String(sqliteBytesTotal) + " bytes)";
-                addLogMessage(msg);
-                Serial.println(msg);
-                Serial.flush();
+                addLogMessage(msg);   // the log already echoes to serial without blocking
               }
             }
 

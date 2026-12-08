@@ -191,6 +191,18 @@ void registerDmrSettingsRoutes()
   // DMR Network Settings (server, password, frequencies, color code, rf power)
   server.on("/api/save-dmr-network", HTTP_POST, []()
             {
+    // Frequencies and power first: an empty or wrong field must not leave the modem at 0 Hz
+    for (const char *k : {"rxfreq", "txfreq"}) {
+      long f = server.arg(k).toInt();
+      if (server.hasArg(k) && (f < 100000000L || f > 1000000000L)) {
+        server.send(400, "text/plain", String("ERROR: ") + k + " must be in Hz, 100 to 1000 MHz (e.g. 431150000)");
+        return;
+      }
+    }
+    if (server.hasArg("rfpower") && (server.arg("rfpower").toInt() < 0 || server.arg("rfpower").toInt() > 100)) {
+      server.send(400, "text/plain", "ERROR: RF power must be 0-100");
+      return;
+    }
     // source=espnow means ESP-NOW relay mode — BrandMeister fields are optional
     bool espnow = (server.arg("source") == "espnow");
     dmrServerEspNow = espnow;

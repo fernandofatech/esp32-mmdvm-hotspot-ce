@@ -94,12 +94,14 @@ static void handleRpc(const uint8_t *d, uint8_t len) {
     }
     case C_SCAN: {
       sendError(E_NONE);
-      int n = WiFi.scanNetworks(false, false);
+      bool locked = wifiScanLock(15000);
+      int n = locked ? wifiScanSync() : 0;          // pauses reconnect attempts like the other scans
       for (int i = 0; i < n && i < 20; i++) {
         String s[3] = {WiFi.SSID(i), String(WiFi.RSSI(i)), WiFi.encryptionType(i) == WIFI_AUTH_OPEN ? "NO" : "YES"};
         if (s[0].length()) sendResult(C_SCAN, s, 3);
       }
       WiFi.scanDelete();
+      if (locked) wifiScanUnlock();
       sendResult(C_SCAN, nullptr, 0);
       break;
     }

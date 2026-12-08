@@ -22,6 +22,7 @@
  *   /api/prefs-reset         - erase the mmdvm NVS namespace
  */
 
+#include "src/system/system_prefs.h"
 #include "src/web/handlers/web_handlers_nvs.h"
 #include "src/system/system_webserver.h"   // extern WebServer server
 #include "src/system/system_logger.h"      // addLogMessage()
@@ -174,6 +175,7 @@ void registerNvsRoutes()
   server.on("/api/repair-prefs", HTTP_POST, []()
             {
     extern Preferences preferences;
+    PrefsGuard prefsGuard;
     preferences.begin("mmdvm", false);  // Read-write mode
 
     int repaired = 0;

@@ -39,4 +39,8 @@ String getLogMessagesJSON();
 // Get all log messages as HTML
 String getLogMessagesHTML();
 
+// Text for a JSON string value: quotes, backslashes and control characters escaped
+String jsonEscape(const String &s);
+void jsonEscapeTo(String &out, const char *s);
+
 #endif // SYSTEM_LOGGER_H

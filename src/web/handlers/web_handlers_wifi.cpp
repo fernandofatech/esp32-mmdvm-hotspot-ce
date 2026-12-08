@@ -26,6 +26,7 @@
 #include "src/system/system_webserver.h"   // extern WebServer server
 #include "include/config.h"            // compile-time defaults + WIFI_SLOT_* constants
 #include "src/system/system_wifi.h"
+#include "src/system/system_logger.h"   // jsonEscape()
 #include <WiFi.h>                      // WiFi.scanNetworks() etc.
 
 #define WIFI_SLOT_COUNT 6
@@ -39,22 +40,23 @@ void registerWifiRoutes()
   // API: Scan for available WiFi networks
   server.on("/api/wifiscan", HTTP_GET, []()
             {
+    if (!wifiScanLock(15000)) { server.send(503, "application/json", "{\"networks\":[]}"); return; }
     int n = wifiScanSync();                      // pauses reconnect attempts, retries a failed scan
     String json = "{\"networks\":[";
     for (int i = 0; i < n; ++i) {
       if (i > 0) json += ",";
       String ssid = WiFi.SSID(i);
-      ssid.replace("\"", "\\\"");
       String enc = (WiFi.encryptionType(i) == WIFI_AUTH_OPEN) ? "Open" : "Secured";
       json += "{";
-      json += "\"ssid\":\"" + ssid + "\",";
+      json += "\"ssid\":\"" + jsonEscape(ssid) + "\",";
       json += "\"rssi\":" + String(WiFi.RSSI(i)) + ",";
       json += "\"encryption\":\"" + enc + "\"";
       json += "}";
     }
     json += "]}";
-    server.send(200, "application/json", json);
-    WiFi.scanDelete(); });
+    WiFi.scanDelete();
+    wifiScanUnlock();
+    server.send(200, "application/json", json); });
 
   // API: Get WiFi slot data (label, ssid, password) for a given slot index
   server.on("/api/get-wifi-slot", HTTP_GET, []()
@@ -68,9 +70,9 @@ void registerWifiRoutes()
       return;
     }
     String json = "{";
-    json += "\"label\":\"" + wifiSlotLabel[slot] + "\",";
-    json += "\"ssid\":\"" + wifiSlotSsid[slot] + "\",";
-    json += "\"password\":\"" + wifiSlotPass[slot] + "\"";
+    json += "\"label\":\"" + jsonEscape(wifiSlotLabel[slot]) + "\",";
+    json += "\"ssid\":\"" + jsonEscape(wifiSlotSsid[slot]) + "\",";
+    json += "\"password\":\"" + jsonEscape(wifiSlotPass[slot]) + "\"";
     json += "}";
     server.send(200, "application/json", json); });
 
@@ -83,6 +85,12 @@ void registerWifiRoutes()
     }
     if (slot < 0 || slot >= WIFI_SLOT_COUNT) {
       server.send(400, "text/plain", "Invalid slot");
+      return;
+    }
+    // Limits of the Wi-Fi standard: longer names or passwords are refused by the driver later
+    if (server.arg("ssid").length() > 32 || server.arg("password").length() > 64 ||
+        (server.arg("password").length() > 0 && server.arg("password").length() < 8)) {
+      server.send(400, "text/plain", "Network name up to 32 characters, password 8 to 64 (or empty for an open network)");
       return;
     }
     if (server.hasArg("label")) wifiSlotLabel[slot] = server.arg("label");
@@ -109,6 +117,6 @@ void registerWifiRoutes()
     wifiSlotSsid[slot]  = defSsids[slot];
     wifiSlotPass[slot]  = defPasses[slot];
     saveSettings();
-    String json = "{\"label\":\"" + wifiSlotLabel[slot] + "\",\"ssid\":\"" + wifiSlotSsid[slot] + "\",\"password\":\"" + wifiSlotPass[slot] + "\"}";
+    String json = "{\"label\":\"" + jsonEscape(wifiSlotLabel[slot]) + "\",\"ssid\":\"" + jsonEscape(wifiSlotSsid[slot]) + "\",\"password\":\"" + jsonEscape(wifiSlotPass[slot]) + "\"}";
     server.send(200, "application/json", json); });
 }

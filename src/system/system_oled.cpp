@@ -15,6 +15,7 @@ volatile bool firmwareReadyMessageActive = false;
  * OLED Display System Module Implementation
  */
 
+#include "src/system/system_prefs.h"
 #include "src/system/system_oled.h"
 #include "src/system/system_logger.h"
 #include "src/system/system_webserver.h"
@@ -661,6 +662,7 @@ void oledTask(void *parameter)
                 display.println("   Rebooting...");
                 display.display();
                 extern Preferences preferences;
+                PrefsGuard prefsGuard;
                 preferences.begin("mmdvm", false);
                 preferences.clear();
                 preferences.end();
@@ -813,7 +815,7 @@ void oledTask(void *parameter)
       else if (getPocsagTxInfo().active) {
         PocsagTxInfo page = getPocsagTxInfo();
         drawPocsagTxInfo(page);
-        if (page.displayUntil > 0 && millis() > page.displayUntil) {
+        if (page.displayUntil > 0 && (int32_t)(millis() - page.displayUntil) > 0) {
           clearPocsagTxDisplay();
         }
       }
@@ -821,7 +823,7 @@ void oledTask(void *parameter)
         DmrCallInfo call = getDmrCallInfo();
         drawDmrTxUserInfo(call);
         // Auto-clear after timeout
-        if (call.displayUntil > 0 && millis() > call.displayUntil) {
+        if (call.displayUntil > 0 && (int32_t)(millis() - call.displayUntil) > 0) {
           clearDmrTxUserInfo();
         }
       }
