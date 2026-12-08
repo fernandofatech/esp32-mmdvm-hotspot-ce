@@ -13,7 +13,7 @@ Montagem: a placa entra no fundo, a bateria (603450 sobre espuma de 3,5 mm) fica
 tampa encaixa no ressalto e dois parafusos M2 x 12 auto-atarraxantes passam por baixo, pelos
 furos da placa, até a tampa. O corpo do encoder passa por uma janela da tampa; a capa do knob vai
 por cima e fica presa pela própria porca do encoder (M7), como num rádio. Os botões SCREEN e RESET
-são lingüetas flexíveis da própria tampa.
+são discos flexíveis da própria tampa (recorte em C).
 Imprima em PETG ou ASA (PLA amolece a uns 55 °C, e um hotspot no carro ao sol passa disso).
 """
 import math
@@ -110,6 +110,38 @@ def tronco(nome, c, b0, b1, z0, z1):
     return objeto(nome, bm)
 
 
+def furo_y(nome, cx, cz, mx, mz, r, y0, y1):
+    """Abertura de cantos arredondados numa parede de frente (atravessa ao longo de y)."""
+    bm = bmesh.new()
+    pts = ret_arred(cx, cz, mx, mz, min(r, mx, mz) - 0.01)
+    a = [bm.verts.new((x, y0, z)) for x, z in pts]
+    b = [bm.verts.new((x, y1, z)) for x, z in pts]
+    bm.faces.new(a)
+    bm.faces.new(list(reversed(b)))
+    n = len(pts)
+    for i in range(n):
+        j = (i + 1) % n
+        bm.faces.new((a[j], a[i], b[i], b[j]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return objeto(nome, bm)
+
+
+def furo_x(nome, cy, cz, my, mz, r, x0, x1):
+    """Abertura de cantos arredondados numa parede lateral (atravessa ao longo de x)."""
+    bm = bmesh.new()
+    pts = ret_arred(cy, cz, my, mz, min(r, my, mz) - 0.01)
+    a = [bm.verts.new((x0, y, z)) for y, z in pts]
+    b = [bm.verts.new((x1, y, z)) for y, z in pts]
+    bm.faces.new(a)
+    bm.faces.new(list(reversed(b)))
+    n = len(pts)
+    for i in range(n):
+        j = (i + 1) % n
+        bm.faces.new((a[j], a[i], b[i], b[j]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return objeto(nome, bm)
+
+
 def caixa(nome, cx, cy, cz, sx, sy, sz):
     pts = [(cx - sx / 2, cy - sy / 2), (cx + sx / 2, cy - sy / 2), (cx + sx / 2, cy + sy / 2), (cx - sx / 2, cy + sy / 2)]
     return prisma(nome, pts, cz - sz / 2, cz + sz / 2)
@@ -164,6 +196,12 @@ bpy.context.view_layer.objects.active = casca
 bpy.ops.object.modifier_apply(modifier=md.name)
 booleana(casca, prisma("vao", ret_arred(0, 0, XI, YI, 2.4), CHAO_IN, CEU_IN))
 
+# ---- texto em baixo-relevo na tampa
+for t, x, y, tam in (("CE POCKET", 30.0, 3.4, 3.0),
+                     ("CHG    TX    RX", 68.5, 23.2, 1.7),
+                     ("SCREEN", 63.5, 35.0, 1.6), ("RESET", 73.0, 35.0, 1.6)):
+    booleana(casca, texto(t, *Q(x, y), tam, TOPO - 0.4, TOPO + 0.5), exato=True)
+
 # ---- janela do encoder: o corpo do EC11E sobe 6,5 mm, mais que a tampa; a capa do knob cobre
 kx, ky = Q(*KNOB)
 booleana(casca, caixa("vao_enc", kx, ky, (CEU_IN + TOPO) / 2, ENC[0] + 0.6, ENC[1] + 0.6, TOPO - CEU_IN + 2))
@@ -173,33 +211,33 @@ tx, ty, tw, th = TELA_ATIVA
 booleana(casca, tronco("janela", Q(tx, ty), (tw + 1.2, th + 1.2), (tw + 4.6, th + 4.6), CEU_IN - 0.2, TOPO + 0.2))
 for x, _ in LEDS:
     booleana(casca, cilindro("f_led", *Q(x, LED_Y), CEU_IN - 1, TOPO + 1, 1.1))
-# botões: lingüeta presa embaixo, recortada em U, afinada por dentro para flexionar
+# botões: disco redondo recortado em C, preso por uma ponte embaixo, afinado por dentro para flexionar
 for x, _ in BOTOES:
-    for (cx, cy, sx, sy) in ((x - 2.8, BOT_Y + 0.3, 0.6, 7.2), (x + 2.8, BOT_Y + 0.3, 0.6, 7.2),
-                             (x, BOT_Y - 3.6, 6.2, 0.6)):
-        booleana(casca, caixa("u", *Q(cx, cy), (CEU_IN + TOPO) / 2, sx, sy, 3.0))
-    booleana(casca, caixa("afina", *Q(x, BOT_Y), CEU_IN + 0.3, 5.0, 6.6, 0.6 + 0.01))
+    bx, by = Q(x, BOT_Y)
+    anel = cilindro("anel", bx, by, CEU_IN - 1, TOPO + 1, 3.6, lados=64)
+    booleana(anel, cilindro("miolo", bx, by, CEU_IN - 2, TOPO + 2, 3.0, lados=64))
+    booleana(anel, caixa("ponte", bx, by - 3.3, (CEU_IN + TOPO) / 2, 1.8, 1.6, 6.0))
+    booleana(casca, anel)
+    booleana(casca, cilindro("afina", bx, by, CEU_IN - 0.01, CEU_IN + 0.6, 3.0, lados=64))
+    booleana(casca, caixa("afina_ponte", bx, by - 3.3, CEU_IN + 0.3 - 0.005, 1.8, 1.8, 0.61))
 
-# ---- laterais: SMA (em cima), USB-C e micro-SD (embaixo), chave (direita), ventilação
+# ---- laterais fechadas: só as aberturas que o uso pede (SMA em cima, USB-C e micro-SD embaixo,
+# chave à direita), todas de cantos arredondados. Ventilação só no fundo, longe da mão e da mesa.
 # SMA de borda: flange quadrada de 6,35 mm rente à placa, por isso janela quadrada
 booleana(casca, caixa("f_sma", Q(SMA_X, 0)[0], YI + PAREDE / 2, SMA_Z, 7.1, PAREDE + 2, 7.1))
-booleana(casca, caixa("f_usb", Q(USB_X, 0)[0], -(YI + PAREDE / 2), -1.65, 12.0, PAREDE + 2, 6.6))
-# parede de 0,8 mm em volta do USB-C (o plugue entra até o fim) e da chave (alcance da unha)
-booleana(casca, caixa("reb_usb", Q(USB_X, 0)[0], -(YE + 0.5), -1.65, 14.5, 2.0 + 0.0, 9.0))
-booleana(casca, caixa("reb_chave", XE + 0.5, Q(0, CHAVE_Y)[1], -0.75, 2.0, 12.0, 6.0))
-booleana(casca, caixa("f_sd", Q(SD_X, 0)[0], -(YI + PAREDE / 2), -0.7, 12.8, PAREDE + 2, 2.6))
-booleana(casca, cilindro("f_sd_dedo", Q(SD_X, 0)[0], -(YE + 4.0 - 1.2), -4.0, 2.6, 4.0))
-booleana(casca, caixa("f_chave", XI + PAREDE / 2, Q(0, CHAVE_Y)[1], -0.75, PAREDE + 2, 8.0, 2.8))
-for z in (-8.2, -5.8):
-    booleana(casca, caixa("vent_lat", XI + PAREDE / 2, Q(0, 29.5)[1], z, PAREDE + 2, 12.0, 1.4))
-for x in range(61, 81, 3):
-    booleana(casca, caixa("vent_chao", *Q(x, 30.0), (BASE + CHAO_IN) / 2, 1.6, 12.0, (CHAO_IN - BASE) + 1.0))
-
-# ---- texto em baixo-relevo na tampa
-for t, x, y, tam in (("CE POCKET", 30.0, 3.4, 3.0),
-                     ("CHG    TX    RX", 68.5, 23.2, 1.7),
-                     ("SCREEN", 63.5, 35.0, 1.6), ("RESET", 73.0, 35.0, 1.6)):
-    booleana(casca, texto(t, *Q(x, y), tam, TOPO - 0.4, TOPO + 0.5), exato=True)
+ux = Q(USB_X, 0)[0]
+booleana(casca, furo_y("f_usb", ux, -1.65, 6.0, 3.3, 3.2, -(YI - 1.0), -(YE + 1.0)))
+# moldura rebaixada de 1 mm em volta do USB-C: o plugue entra até o fim (parede de 0,8 mm ali)
+booleana(casca, furo_y("reb_usb", ux, -1.65, 7.4, 4.6, 4.5, -(YE - 1.0), -(YE + 1.0)))
+# micro-SD: fenda justa para o cartão; para tirar, empurre com a unha ou a ponta de um clipe
+booleana(casca, furo_y("f_sd", Q(SD_X, 0)[0], -0.7, 6.4, 1.3, 1.25, -(YI - 1.0), -(YE + 1.0)))
+cy_ch = Q(0, CHAVE_Y)[1]
+booleana(casca, furo_x("f_chave", cy_ch, -0.75, 4.0, 1.4, 1.35, XI - 1.0, XE + 1.0))
+booleana(casca, furo_x("reb_chave", cy_ch, -0.75, 6.0, 3.0, 2.9, XE - 1.0, XE + 1.0))
+# fundo: duas fileiras de fendas arredondadas embaixo do ESP32 e do regulador
+for fy in (10.0, 30.0):
+    for x in range(61, 81, 3):
+        booleana(casca, prisma("vent_chao", ret_arred(*Q(x, fy), 0.8, 5.5, 0.79), BASE - 1.0, CHAO_IN + 0.5))
 
 # ---- divide em tampa (z > SPLIT) e fundo, com ressalto de encaixe
 tampa = casca.copy()

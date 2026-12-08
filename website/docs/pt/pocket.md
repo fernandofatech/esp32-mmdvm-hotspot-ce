@@ -5,7 +5,7 @@ tela colorida de 1,9", knob, LEDs, micro-SD, bateria e USB-C, tudo em **uma plac
 A fábrica solda todas as peças. Você encaixa a tela, fecha a caixa impressa em 3D e instala o
 firmware por este site.
 
-![CE Pocket na caixa impressa em 3D](../assets/pocket/impressa-hero.jpg)
+![CE Pocket de pé na mesa, na caixa impressa em 3D](../assets/pocket/hero.jpg)
 
 !!! warning "Protótipo: nenhuma placa foi fabricada ainda"
     O projeto passa em todas as verificações automáticas (DRC: 0 erros, 0 pads desconectados), mas
@@ -22,8 +22,15 @@ firmware por este site.
 
 | Frente | Verso |
 |---|---|
-| ![frente](../assets/pocket/impressa-frente.jpg) | ![verso](../assets/pocket/impressa-verso.jpg) |
-| ![knob, LEDs e botões](../assets/pocket/impressa-knob.jpg) | ![USB-C e micro-SD](../assets/pocket/impressa-portas.jpg) |
+| ![frente](../assets/pocket/frente.jpg) | ![verso, com a ventilação embaixo](../assets/pocket/verso.jpg) |
+| ![knob, LEDs e os dois botões redondos](../assets/pocket/knob.jpg) | ![USB-C e fenda do micro-SD](../assets/pocket/portas.jpg) |
+| ![lateral](../assets/pocket/lateral.jpg) | ![deitado na mesa](../assets/pocket/deitado.jpg) |
+
+Impressa em PETG transparente, a placa aparece, como nas caixas de acrílico dos hotspots comerciais:
+
+| PETG transparente | PETG transparente, verso |
+|---|---|
+| ![caixa transparente](../assets/pocket/clara-hero.jpg) | ![caixa transparente, verso](../assets/pocket/clara-verso.jpg) |
 
 - **ESP32-S3-WROOM-1 N16R8** (16 MB de flash, 8 MB de PSRAM): roda este firmware.
 - **Modem MMDVM_HS**: ADF7021 + STM32F103 + TCXO de 14,7456 MHz. A parte de RF é o cobre do
@@ -35,13 +42,34 @@ firmware por este site.
 - Slot de **micro-SD** para logs, listas e o banco de usuários.
 - A mesma pinagem da T-Display-S3, então **o firmware Community Edition roda nela sem mudar nada**.
 
-![vista explodida: tampa, capa do knob, placa, bateria, fundo](../assets/pocket/impressa-explodida.jpg)
+![vista explodida: tampa, capa do knob, placa, bateria, fundo](../assets/pocket/explodida.jpg)
 
 ## Onde fica cada coisa
 
 ![frente da placa](../assets/pocket/mapa-frente.svg)
 
 ![verso da placa](../assets/pocket/mapa-verso.svg)
+
+
+## Por dentro
+
+Tudo que faz o trabalho fica no verso da placa. Cada bloco está numerado:
+
+![arquitetura do verso da placa](../assets/pocket/arquitetura-verso-pt.jpg)
+
+![arquitetura da frente da placa](../assets/pocket/arquitetura-frente-pt.jpg)
+
+| | |
+|---|---|
+| ![rádio UHF e modem: ADF7021, STM32, TCXO](../assets/pocket/zoom-radio.jpg) | ![módulo ESP32-S3](../assets/pocket/zoom-esp32.jpg) |
+| ![USB-C, carregador, 3,3 V e micro-SD](../assets/pocket/zoom-energia.jpg) | ![frente: knob, LEDs, botões](../assets/pocket/zoom-frente.jpg) |
+| ![a placa inteira, frente](../assets/pocket/placa-frente.jpg) | ![a placa inteira, verso](../assets/pocket/placa-verso.jpg) |
+
+Como as peças se encaixam, e uma volta completa:
+
+<video src="https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/assets/pocket/montagem.mp4" controls muted loop playsinline width="100%"></video>
+
+<video src="https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/assets/pocket/giro.mp4" controls muted loop playsinline width="100%"></video>
 
 ## O que você precisa
 
@@ -66,7 +94,7 @@ Ou baixe tudo de uma vez:
 |---|---|---|
 | 1 | **Tela TFT de 1,9"** | 170 x 320, ST7789, **paralela de 8 bits**, **cabo flat de 30 vias e 0,5 mm**: o painel da T-Display-S3. A PCBWay pode comprar para você (é a última linha da BOM deles). Busca: "1.9 inch TFT ST7789 170x320 30 pin". |
 | 1 | **Bateria LiPo** | 3,7 V, **603450** (50 x 34 x 6 mm) ou menor, **com circuito de proteção**, plugue **Molex PicoBlade 1,25 mm de 2 vias** (o plugue da bateria da T-Display-S3). Busca: "603450 lipo 1.25mm". |
-| 1 | **Antena UHF** | SMA **macho**, 430-440 MHz. Uma antena curta de 3 a 5 cm ("stubby") ou helicoidal combina com o tamanho de bolso. |
+| 1 | **Antena UHF** | SMA **macho**, 430-440 MHz, **reta, de 4 a 5 cm, sem articulação** (uma "stubby" de hotspot ou de HT). Fica em pé, reta, com o hotspot de pé na mesa. |
 | 1 | **Cartão micro-SD** | Opcional. Até 32 GB, formatado em FAT32. |
 | 2 | **Parafusos autoatarraxantes M2 x 12** | Fecham a caixa. |
 | 1 | **Espuma de 3,5 mm** | Embaixo da bateria. Fita dupla face de espuma serve. |
@@ -77,6 +105,37 @@ Ou baixe tudo de uma vez:
 Ferramentas: multímetro (para conferir a polaridade da bateria), chave Phillips pequena,
 impressora 3D (ou um amigo com uma, ou um serviço de impressão), computador com Chrome ou Edge e
 **cabo USB-C de dados**.
+
+## Comprando tudo, passo a passo
+
+Tudo de uma vez sai bem mais barato. Os links são buscas: escolha o vendedor com boas avaliações e
+entrega para o seu país. Confira os detalhes em [O que você precisa](#o-que-voce-precisa) antes de
+pagar. No Brasil, o Mercado Livre entrega mais rápido; o AliExpress costuma ser mais barato.
+
+1. **A placa montada** (um pedido, umas 2 a 4 semanas com o frete):
+   [orçamento na JLCPCB](https://cart.jlcpcb.com/quote) ou
+   [montagem na PCBWay](https://www.pcbway.com/pcb-assembly.html). O passo a passo está em
+   [1. Peça a placa](#1-peca-a-placa).
+2. **A tela**, se a fábrica não mandar:
+   [TFT 1,9" ST7789 170x320, 30 vias](https://www.aliexpress.com/w/wholesale-1.9-inch-tft-st7789-170x320-30pin.html).
+   Tem de ser a paralela de 8 bits, com cabo flat de 30 vias, não a SPI de 8 pinos.
+3. **A bateria**: [LiPo 603450 com plugue 1,25 mm](https://www.aliexpress.com/w/wholesale-603450-lipo-battery-1.25mm.html) ou
+   [no Mercado Livre](https://lista.mercadolivre.com.br/bateria-lipo-603450). Com circuito de proteção. Menores (502540, 503035)
+   também cabem.
+4. **A antena**: [stubby UHF reta, SMA macho](https://www.aliexpress.com/w/wholesale-sma-male-433mhz-stubby-antenna.html) ou
+   [no Mercado Livre](https://lista.mercadolivre.com.br/antena-sma-macho-uhf-433). SMA **macho** (pino no meio), 433 MHz, 4 a 5 cm,
+   sem articulação.
+5. **Parafusos e pés**: [parafuso autoatarraxante M2 x 12](https://lista.mercadolivre.com.br/parafuso-auto-atarraxante-m2x12) e
+   [pezinhos de silicone de 5 mm](https://lista.mercadolivre.com.br/pe-de-silicone-adesivo-5mm).
+6. **Fitas**: [fita dupla face de espuma de 3 mm](https://lista.mercadolivre.com.br/fita-dupla-face-espuma-3mm) para a bateria e
+   [fita dupla face fina](https://lista.mercadolivre.com.br/fita-dupla-face-fina) para a tela.
+7. **micro-SD** (opcional): qualquer [cartão micro-SD](https://lista.mercadolivre.com.br/cartao-micro-sd-32gb) de até 32 GB.
+8. **A caixa**: imprima em [PETG](https://lista.mercadolivre.com.br/filamento-petg-1.75) (cinza escuro ou transparente), ou mande
+   os três STL para um serviço de impressão, por exemplo a [JLC3DP](https://jlcpcb.com/3d-printing)
+   em nylon (MJF), no mesmo carrinho da placa.
+9. **Ferramentas que talvez faltem**: um [cabo USB-C de dados](https://lista.mercadolivre.com.br/cabo-usb-c-dados), um
+   [multímetro](https://lista.mercadolivre.com.br/multimetro-digital) simples para a polaridade da bateria e, só se o modem não
+   gravar pela página web, um [ST-Link V2](https://lista.mercadolivre.com.br/st-link-v2).
 
 ## 1. Peça a placa
 
@@ -121,23 +180,25 @@ pedem uma conta.
 Três peças, **sem suporte**, arquivos em
 [`hardware/ce-pocket/caixa/`](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/tree/main/hardware/ce-pocket/caixa):
 
-![as três peças na mesa da impressora](../assets/pocket/impressa-mesa.jpg)
+![as três peças na mesa da impressora](../assets/pocket/mesa.jpg)
 
 | Arquivo | Peça | Como deitar |
 |---|---|---|
-| `tampa.stl` | tampa: janela da tela, furos dos LEDs, duas linguetas de botão | face para baixo |
+| `tampa.stl` | tampa: janela da tela, furos dos LEDs, dois botões redondos flexíveis | face para baixo |
 | `fundo.stl` | fundo: berço da bateria, torres dos parafusos, aberturas | piso na mesa |
 | `capa-knob.stl` | capa do knob | de cabeça para baixo |
 
 - **PETG ou ASA**, camada de 0,2 mm, 3 a 4 paredes, 20% de preenchimento, bico de 0,4 mm.
-- No mínimo 3 camadas de topo/fundo na tampa, para as linguetas de 0,7 mm dobrarem sem trincar.
+- No mínimo 3 camadas de topo/fundo na tampa, para os botões redondos de 1 mm dobrarem sem trincar.
 - Se uma abertura ficar justa, abra com uma broca. Nunca force a placa.
 
 Fechada, a caixa mede **88 x 44 x 17 mm** (21 mm no knob).
 
 ## 3. Monte
 
-![vista lateral](../assets/pocket/impressa-lateral.jpg)
+| Bateria no fundo | Placa por cima | Tampa fechada |
+|---|---|---|
+| ![bateria sobre a espuma no fundo](../assets/pocket/passo1.jpg) | ![placa por cima, bateria ligada](../assets/pocket/passo2.jpg) | ![tampa fechada, knob no lugar](../assets/pocket/passo3.jpg) |
 
 1. **Tela.** Passe o cabo flat da tela pela fenda da borda esquerda da placa. No verso, levante a
    trava do **J11**, encaixe o cabo com os **contatos virados para a placa** e abaixe a trava. Fixe
@@ -187,7 +248,8 @@ do knob (1 = 3V3, SWDIO, SWCLK, NRST, GND), e grave o mesmo `mmdvm_hs_hat_fw.bin
 
 ## 6. Ajustes finais
 
-- **micro-SD:** vem **desligado**. Ligue em **System > Hardware > SD Card** e salve.
+- **micro-SD:** vem **desligado**. Ligue em **System > Hardware > SD Card** e salve. O cartão entra pela
+  fenda da borda de baixo: empurre com a unha ou a ponta de um clipe até travar, e de novo para soltar.
 - **Offset de frequência:** calibre como em qualquer hotspot MMDVM_HS. Acompanhe o BER na
   [página de diagnóstico](diagnostics.md) enquanto fala com o rádio perto, e ajuste o offset de RX
   até ficar o mais baixo possível.

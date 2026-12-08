@@ -121,6 +121,7 @@ As novidades e um vídeo curto por função: [Vídeos](videos.md).
 |---|---|---|
 | Hotspot de bolso comercial (LilyGO **T-Display-S3** por dentro, MMDVM_HS_Hat, bateria) | TFT ST7789 de 1,9" 320×170 | `tdisplay-s3` |
 | ETH-Elite ESP32-S3 + JumboSPOT (MMDVM_HS) | OLED SSD1306 de 0,96" | `eth-elite` |
+| [CE Pocket](pocket.md) (placa aberta feita por esta comunidade, **protótipo**) | TFT ST7789 de 1,9" 320×170 | `tdisplay-s3` |
 
 ## Licença
 

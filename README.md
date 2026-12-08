@@ -174,6 +174,7 @@ same page.
 |---|---|---|---|
 | Commercial pocket hotspot (LilyGO **T-Display-S3** inside, MMDVM_HS_Hat simplex, battery, knob) | 1.9" ST7789 TFT 320×170 | `tdisplay-s3` | `tdisplay-s3-app.bin`, `tdisplay-s3-factory.bin` |
 | ETH-Elite ESP32-S3 + JumboSPOT (MMDVM_HS) | 0.96" SSD1306 OLED | `eth-elite` | `eth-elite-app.bin`, `eth-elite-factory.bin` |
+| [CE Pocket](hardware/ce-pocket/) (open board made by this community, **prototype**) | 1.9" ST7789 TFT 320×170 | `tdisplay-s3` | `tdisplay-s3-app.bin`, `tdisplay-s3-factory.bin` |
 
 Pin maps and board notes: [HARDWARE.md](HARDWARE.md).
 

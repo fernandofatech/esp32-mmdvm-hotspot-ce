@@ -6,34 +6,45 @@ buttons, three LEDs, a micro-SD slot, a LiPo battery and USB-C charging. No
 Raspberry Pi, no T-Display module, no stacked boards.
 
 **84 x 40 mm**: the screen takes most of the front, the knob sits on the right
-and the antenna on the top left, like the commercial pocket hotspots.
+and the antenna on the top left, like the commercial pocket hotspots. It stands on
+its bottom edge on the desk with a short, straight antenna on top.
 
-![CE Pocket in its 3D printed case](img/ce-pocket-impressa-hero.png)
+![CE Pocket standing on the desk, in its 3D printed case](img/ce-pocket-hero.jpg)
+
+| A full turn | How it goes together |
+|---|---|
+| ![a full turn](img/ce-pocket-giro.gif) | ![how it goes together](img/ce-pocket-montagem.gif) |
+
+Videos in full size: [turn](img/ce-pocket-giro.mp4) · [assembly](img/ce-pocket-montagem.mp4)
 
 | Front | Back |
 |---|---|
-| ![front](img/ce-pocket-impressa-frente.png) | ![back](img/ce-pocket-impressa-verso.png) |
-| ![knob, LEDs and buttons](img/ce-pocket-impressa-knob.png) | ![USB-C and micro-SD](img/ce-pocket-impressa-portas.png) |
+| ![front](img/ce-pocket-frente.jpg) | ![back, vents underneath](img/ce-pocket-verso.jpg) |
+| ![knob, LEDs and the two round buttons](img/ce-pocket-knob.jpg) | ![USB-C and micro-SD slot](img/ce-pocket-portas.jpg) |
+| ![side](img/ce-pocket-lateral.jpg) | ![lying on the desk](img/ce-pocket-deitado.jpg) |
 
-![exploded view: lid with knob cap, board, battery, base](img/ce-pocket-impressa-explodida.png)
+![exploded view: lid with knob cap, board, battery, base](img/ce-pocket-explodida.jpg)
 
-![side view](img/ce-pocket-impressa-lateral.png)
+The case is in `caixa/`, ready to print (see [3D printed case](#3d-printed-case)). In
+clear PETG it shows the board:
 
-The case is in `caixa/`, ready to print (see [3D printed case](#3d-printed-case)). A
-clear acrylic case works too:
-
-| Acrylic | Exploded |
+| Clear PETG | Clear PETG, back |
 |---|---|
-| ![CE Pocket in a clear case](img/ce-pocket-render-hero.png) | ![exploded, acrylic](img/ce-pocket-render-explodida.png) |
+| ![clear case](img/ce-pocket-clara-hero.jpg) | ![clear case, back](img/ce-pocket-clara-verso.jpg) |
+
+Inside, every circuit block numbered (front and back of the bare board):
+
+![architecture, back](img/ce-pocket-arquitetura-verso-en.jpg)
+![architecture, front](img/ce-pocket-arquitetura-frente-en.jpg)
+
+| | |
+|---|---|
+| ![UHF radio and modem](img/ce-pocket-zoom-radio.jpg) | ![ESP32-S3](img/ce-pocket-zoom-esp32.jpg) |
+| ![USB-C, charger, 3.3 V, micro-SD](img/ce-pocket-zoom-energia.jpg) | ![knob, LEDs, buttons](img/ce-pocket-zoom-frente.jpg) |
 
 *Renders made from the real board file (KiCad 3D export) and the real case files in
 Blender. The screen shows the firmware's call page. See [Sources](#sources) to make
 them again.*
-
-Bare board, as the factory sees it:
-
-![front](img/ce-pocket-top.png)
-![back](img/ce-pocket-bottom.png)
 
 **Step-by-step build guide** (ordering, parts, printing, assembly, firmware, tests):
 [on the site](https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/pocket/) ·
@@ -269,8 +280,9 @@ regenerate.
 
 ## micro-SD card
 
-Use a micro-SD card formatted as FAT32 (up to 32 GB). It goes in from the
-bottom edge and clicks in (push to lock, push to release).
+Use a micro-SD card formatted as FAT32 (up to 32 GB). It goes in through the slim
+slot in the bottom edge and clicks in: push it with a fingernail or the tip of a
+paper clip to lock it, and again to release it.
 
 The firmware already knows the pins (GPIO 10 to 13, in the T-Display-S3
 profile), but the card is **off by default**, because the bare LilyGO and the CE
@@ -281,8 +293,9 @@ GPIO 10 is the knob push.
 ## UHF antenna
 
 The SMA connector takes any 70 cm antenna. For a pocket hotspot a short one is
-enough: a 3 to 5 cm "stubby" or a helical antenna with an SMA plug stays almost
-inside the case and the radio is next to it anyway. A longer rubber antenna
+enough: a **straight 4 to 5 cm "stubby" with an SMA male plug**, no hinge, the kind
+sold for pocket hotspots and handhelds. It stands straight up when the hotspot
+stands on the desk, and the radio is next to it anyway. A longer rubber antenna
 gives more range when you need it.
 
 Why not a chip antenna soldered on the board, like some duplex boards? A 433 MHz
@@ -299,21 +312,28 @@ Three parts, all printed **without supports**, files in `caixa/`:
 
 | File | Part | Print it |
 |---|---|---|
-| `tampa.stl` | lid: screen window, LED holes, two flexible button tongues, labels | face down |
-| `fundo.stl` | base: battery cradle, screw posts, USB-C, micro-SD, switch and SMA openings, vents | standing, floor on the bed |
+| `tampa.stl` | lid: screen window, LED holes, two round flexible buttons, labels | face down |
+| `fundo.stl` | base: battery cradle, screw posts, USB-C, micro-SD, switch and SMA openings, vents underneath | standing, floor on the bed |
 | `capa-knob.stl` | knob cap, covers the encoder body | upside down |
 
-![the three parts on the print bed](img/ce-pocket-impressa-mesa.png)
+![the three parts on the print bed](img/ce-pocket-mesa.jpg)
 
 Closed it measures **88 x 44 x 17 mm** (21 mm at the knob cap, the knob on top).
+The sides are closed except for the ports, all with round corners: SMA on top,
+USB-C and a slim micro-SD slot underneath, the switch on the right. The only vents
+are in the bottom, under the ESP32 and the regulators.
 
 * **Material: PETG or ASA.** PLA softens at about 55 °C, and a hotspot left in a
   car in the sun gets hotter than that. Dark colors hide the layer lines.
 * 0.2 mm layers, 3 to 4 walls (the side walls are 1.8 mm), 20% infill. The
-  button tongues are 0.7 mm thin: print the lid with at least 3 top/bottom layers
-  and they flex without cracking.
+  round buttons are 1 mm thin and hang on a small bridge: print the lid with at
+  least 3 top/bottom layers and they flex without cracking.
 * The LED holes and the openings are sized for a 0.4 mm nozzle; if a part is
   tight, open it with a drill bit, do not force the board.
+
+| Battery in the base | Board on top | Lid closed |
+|---|---|---|
+| ![battery in the base](img/ce-pocket-passo1.jpg) | ![board on top](img/ce-pocket-passo2.jpg) | ![lid closed](img/ce-pocket-passo3.jpg) |
 
 **Assembly.** Put the battery in the cradle of the base (on its 3.5 mm foam), the
 board on top (screen up), and press the lid on: it locks into the step of the
@@ -369,7 +389,10 @@ under it on every layer.
 | `termico.py` | ties the charger and regulator ground pins solid to the plane and adds ground vias around them where DRC allows |
 | `fab_pocket.py`, `fabricar.sh` | build the fabrication package |
 | `caixa_pocket.py` | the 3D printed case (STL) |
-| `cena_pocket.py`, `mesa_pocket.py` | the renders |
+| `modelos3d.py` | copy of the board with absolute 3D model paths, for the render export |
+| `cena_pocket.py`, `mesa_pocket.py` | the renders and the animations |
+| `arquitetura_img.py` | the architecture maps (numbered blocks on the top-down renders; needs Pillow) |
+| `mapa_pecas.py` | the part maps (SVG) from the factory position file |
 
 They need KiCad 10, Freerouting 2.x, Blender 5 and a clone of
 [MMDVM_HS_Hat](https://github.com/mathisschmieder/MMDVM_HS_Hat) in `ref/`.
@@ -377,16 +400,23 @@ They need KiCad 10, Freerouting 2.x, Blender 5 and a clone of
 Renders, from this folder:
 
 ```sh
-kicad-cli pcb export glb -o pocket.glb --subst-models --include-tracks --include-pads \
-  --include-zones --include-silkscreen --include-soldermask --user-origin 142x120mm ce-pocket.kicad_pcb
+python3 modelos3d.py /path/to/KiCad/3dmodels          # writes ce-pocket-3d.kicad_pcb
+kicad-cli pcb export glb -o pocket.glb --include-tracks --include-pads --include-zones \
+  --include-silkscreen --include-soldermask --user-origin 142x120mm ce-pocket-3d.kicad_pcb
 blender -b --python caixa_pocket.py -- caixa
-CAIXA=$PWD/caixa blender -b --python cena_pocket.py -- pocket.glb screen.png out 128   # printed case
-blender -b --python cena_pocket.py -- pocket.glb screen.png out 128                    # acrylic case
+CAIXA=$PWD/caixa blender -b --python cena_pocket.py -- pocket.glb screen.png out 128 \
+  hero frente lateral verso deitado explodida knob portas \
+  placa-frente placa-verso zoom-radio zoom-esp32 zoom-energia zoom-frente planta-verso planta-frente
+COR=clara CAIXA=$PWD/caixa blender -b --python cena_pocket.py -- pocket.glb screen.png out 128 hero frente verso
+RES=50 ANIM=giro QUADROS=150 CAIXA=$PWD/caixa blender -b --python cena_pocket.py -- pocket.glb screen.png out 32
+RES=50 ANIM=montagem QUADROS=150 CAIXA=$PWD/caixa blender -b --python cena_pocket.py -- pocket.glb screen.png out 32
 blender -b --python mesa_pocket.py -- caixa out/ce-pocket-impressa-mesa.png 128
+python3 arquitetura_img.py out out
 ```
 
 `--user-origin` puts the board center at the origin; without it the board ends up
-out of the picture.
+out of the picture. The animations come out as numbered PNG frames in
+`out/anim-giro/` and `out/anim-montagem/`; `ffmpeg` turns them into MP4 and GIF.
 
 ## License and credits
 

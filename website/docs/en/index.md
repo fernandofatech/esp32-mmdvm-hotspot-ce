@@ -121,6 +121,7 @@ The new features, and one short video per feature: [Videos](videos.md).
 |---|---|---|
 | Commercial pocket hotspot (LilyGO **T-Display-S3** inside, MMDVM_HS_Hat, battery) | 1.9" ST7789 TFT 320×170 | `tdisplay-s3` |
 | ETH-Elite ESP32-S3 + JumboSPOT (MMDVM_HS) | 0.96" SSD1306 OLED | `eth-elite` |
+| [CE Pocket](pocket.md) (open board made by this community, **prototype**) | 1.9" ST7789 TFT 320×170 | `tdisplay-s3` |
 
 ## License
 

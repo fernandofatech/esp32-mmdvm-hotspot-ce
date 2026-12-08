@@ -5,7 +5,7 @@ colour screen, a knob, LEDs, micro-SD, battery and USB-C, all on **one board of 
 factory solders every part. You plug in the screen, close the 3D printed case and install the
 firmware from this site.
 
-![CE Pocket in its 3D printed case](../assets/pocket/impressa-hero.jpg)
+![CE Pocket standing on the desk, in its 3D printed case](../assets/pocket/hero.jpg)
 
 !!! warning "Prototype: no board has been built yet"
     The design passes every automatic check (DRC: 0 errors, 0 unconnected pads), but **nobody has
@@ -22,8 +22,15 @@ firmware from this site.
 
 | Front | Back |
 |---|---|
-| ![front](../assets/pocket/impressa-frente.jpg) | ![back](../assets/pocket/impressa-verso.jpg) |
-| ![knob, LEDs and buttons](../assets/pocket/impressa-knob.jpg) | ![USB-C and micro-SD](../assets/pocket/impressa-portas.jpg) |
+| ![front](../assets/pocket/frente.jpg) | ![back, with the vents underneath](../assets/pocket/verso.jpg) |
+| ![knob, LEDs and the two round buttons](../assets/pocket/knob.jpg) | ![USB-C and micro-SD slot](../assets/pocket/portas.jpg) |
+| ![side](../assets/pocket/lateral.jpg) | ![lying on the desk](../assets/pocket/deitado.jpg) |
+
+Printed in clear PETG it shows the board, like the acrylic cases of the commercial hotspots:
+
+| Clear PETG | Clear PETG, back |
+|---|---|
+| ![clear case](../assets/pocket/clara-hero.jpg) | ![clear case, back](../assets/pocket/clara-verso.jpg) |
 
 - **ESP32-S3-WROOM-1 N16R8** (16 MB flash, 8 MB PSRAM): runs this firmware.
 - **MMDVM_HS modem**: ADF7021 + STM32F103 + 14.7456 MHz TCXO. The RF part is the proven
@@ -35,13 +42,34 @@ firmware from this site.
 - **micro-SD** slot for logs, lists and the user database.
 - The same pin map as the T-Display-S3, so **the Community Edition firmware runs on it unchanged**.
 
-![exploded view: lid, knob cap, board, battery, base](../assets/pocket/impressa-explodida.jpg)
+![exploded view: lid, knob cap, board, battery, base](../assets/pocket/explodida.jpg)
 
 ## Where everything is
 
 ![front of the board](../assets/pocket/mapa-frente.svg)
 
 ![back of the board](../assets/pocket/mapa-verso.svg)
+
+
+## Look inside
+
+Everything that does the work is on the back of the board. Each block is numbered:
+
+![architecture of the back of the board](../assets/pocket/arquitetura-verso-en.jpg)
+
+![architecture of the front of the board](../assets/pocket/arquitetura-frente-en.jpg)
+
+| | |
+|---|---|
+| ![UHF radio and modem: ADF7021, STM32, TCXO](../assets/pocket/zoom-radio.jpg) | ![ESP32-S3 module](../assets/pocket/zoom-esp32.jpg) |
+| ![USB-C, charger, 3.3 V and micro-SD](../assets/pocket/zoom-energia.jpg) | ![front: knob, LEDs, buttons](../assets/pocket/zoom-frente.jpg) |
+| ![the whole board, front](../assets/pocket/placa-frente.jpg) | ![the whole board, back](../assets/pocket/placa-verso.jpg) |
+
+How the parts come together, and a full turn:
+
+<video src="https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/assets/pocket/montagem.mp4" controls muted loop playsinline width="100%"></video>
+
+<video src="https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/assets/pocket/giro.mp4" controls muted loop playsinline width="100%"></video>
 
 ## What you need
 
@@ -66,7 +94,7 @@ Or download everything at once:
 |---|---|---|
 | 1 | **1.9" TFT screen** | 170 x 320, ST7789, **8-bit parallel**, **30-pin 0.5 mm flat cable**: the T-Display-S3 panel. PCBWay can source it for you (it is the last line of their BOM). Search: "1.9 inch TFT ST7789 170x320 30 pin". |
 | 1 | **LiPo battery** | 3.7 V, **603450** (50 x 34 x 6 mm) or smaller, **with protection circuit**, plug **Molex PicoBlade 1.25 mm, 2 pins** (the T-Display-S3 battery plug). Search: "603450 lipo 1.25mm". |
-| 1 | **UHF antenna** | SMA **male**, 430-440 MHz. A 3 to 5 cm "stubby" or helical antenna fits the pocket size. |
+| 1 | **UHF antenna** | SMA **male**, 430-440 MHz, **straight, 4 to 5 cm, no hinge** (a "stubby" for pocket hotspots and handhelds). It stands straight up when the hotspot stands on the desk. |
 | 1 | **micro-SD card** | Optional. Up to 32 GB, formatted FAT32. |
 | 2 | **M2 x 12 self-tapping screws** | They close the case. |
 | 1 | **Foam pad, 3.5 mm** | Under the battery. Double-sided foam tape works. |
@@ -77,6 +105,35 @@ Or download everything at once:
 Tools: a multimeter (to check the battery polarity), a small Phillips screwdriver, a 3D printer
 (or a friend with one, or a printing service), a computer with Chrome or Edge and a **USB-C data
 cable**.
+
+## Buying everything, step by step
+
+Everything below costs much less in one go. The links are searches, so you pick the seller with
+good reviews and shipping to your country. Check the details in [What you need](#what-you-need)
+before paying.
+
+1. **The board, assembled** (one order, about 2 to 4 weeks with shipping):
+   [JLCPCB quote](https://cart.jlcpcb.com/quote) or
+   [PCBWay assembly](https://www.pcbway.com/pcb-assembly.html). Step by step in
+   [1. Order the board](#1-order-the-board).
+2. **The screen**, if the factory does not send it:
+   [1.9" TFT ST7789 170x320, 30 pins](https://www.aliexpress.com/w/wholesale-1.9-inch-tft-st7789-170x320-30pin.html).
+   It must be the 8-bit parallel one with the 30-pin flat cable, not the SPI one with 8 pins.
+3. **The battery**: [603450 LiPo with a 1.25 mm plug](https://www.aliexpress.com/w/wholesale-603450-lipo-battery-1.25mm.html).
+   With protection circuit. Smaller ones (502540, 503035) fit too.
+4. **The antenna**: [straight SMA male UHF stubby](https://www.aliexpress.com/w/wholesale-sma-male-433mhz-stubby-antenna.html).
+   SMA **male** (pin in the middle), 433 MHz, 4 to 5 cm, no hinge.
+5. **Screws and feet**: [M2 x 12 self-tapping screws](https://www.aliexpress.com/w/wholesale-m2x12-self-tapping-screw.html),
+   [5 mm silicone feet](https://www.aliexpress.com/w/wholesale-silicone-bumper-feet-5mm.html).
+6. **Tapes**: [3 mm double-sided foam tape](https://www.aliexpress.com/w/wholesale-double-sided-foam-tape-3mm.html) for the battery
+   and [thin double-sided tape](https://www.aliexpress.com/w/wholesale-double-sided-tape-thin-strong.html) for the screen.
+7. **micro-SD** (optional): any [micro-SD card](https://www.aliexpress.com/w/wholesale-micro-sd-card-32gb.html) up to 32 GB.
+8. **The case**: print it yourself in [PETG](https://www.aliexpress.com/w/wholesale-petg-filament-1.75mm.html) (dark grey or clear),
+   or order the three STL files from a printing service, for example
+   [JLC3DP](https://jlcpcb.com/3d-printing) in nylon (MJF), in the same cart as the board.
+9. **Tools you may not have**: a [USB-C data cable](https://www.aliexpress.com/w/wholesale-usb-c-data-cable.html), a cheap
+   [multimeter](https://www.aliexpress.com/w/wholesale-digital-multimeter.html) for the battery polarity, and, only if the modem does
+   not flash from the web page, an [ST-Link V2](https://www.aliexpress.com/w/wholesale-st-link-v2.html).
 
 ## 1. Order the board
 
@@ -120,23 +177,25 @@ You order online, upload the files above and pay at the end. Both factories need
 Three parts, **no supports**, files in
 [`hardware/ce-pocket/caixa/`](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/tree/main/hardware/ce-pocket/caixa):
 
-![the three parts on the print bed](../assets/pocket/impressa-mesa.jpg)
+![the three parts on the print bed](../assets/pocket/mesa.jpg)
 
 | File | Part | Lay it |
 |---|---|---|
-| `tampa.stl` | lid: screen window, LED holes, two button tongues | face down |
+| `tampa.stl` | lid: screen window, LED holes, two round flexible buttons | face down |
 | `fundo.stl` | base: battery cradle, screw posts, openings | floor on the bed |
 | `capa-knob.stl` | knob cap | upside down |
 
 - **PETG or ASA**, 0.2 mm layers, 3 to 4 walls, 20% infill, 0.4 mm nozzle.
-- At least 3 top/bottom layers on the lid, so the 0.7 mm button tongues flex without cracking.
+- At least 3 top/bottom layers on the lid, so the 1 mm round buttons flex without cracking.
 - If an opening is tight, open it with a drill bit. Never force the board in.
 
 Closed, the case measures **88 x 44 x 17 mm** (21 mm at the knob).
 
 ## 3. Put it together
 
-![side view](../assets/pocket/impressa-lateral.jpg)
+| Battery in the base | Board on top | Lid closed |
+|---|---|---|
+| ![battery on its foam in the base](../assets/pocket/passo1.jpg) | ![board on top, battery plugged in](../assets/pocket/passo2.jpg) | ![lid closed, knob on](../assets/pocket/passo3.jpg) |
 
 1. **Screen.** Pass the screen's flat cable through the slot on the left edge of the board. On the
    back, lift the latch of **J11**, slide the cable in with the **contacts facing the board**, and
@@ -188,6 +247,8 @@ the knob (1 = 3V3, SWDIO, SWCLK, NRST, GND), and write the same `mmdvm_hs_hat_fw
 ## 6. Final settings
 
 - **micro-SD:** it is **off by default**. Turn it on in **System > Hardware > SD Card** and save.
+  The card goes in through the slim slot in the bottom edge: push it with a fingernail or the tip of a
+  paper clip until it clicks, and again to release it.
 - **Frequency offset:** calibrate as on any MMDVM_HS hotspot. Watch the BER on the
   [diagnostics page](diagnostics.md) while you talk with the radio close by, and move the RX offset
   until it is as low as possible.
