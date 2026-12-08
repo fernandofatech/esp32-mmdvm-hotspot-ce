@@ -4,8 +4,8 @@
 
 # ESP32 MMDVM Hotspot · Community Edition
 
-**A pocket DMR hotspot that does everything from one knob.**<br>
-Every Homebrew network · talkgroups from the hotspot · online updates · web interface in six languages
+**A pocket DMR, YSF, D-Star, P25 and NXDN hotspot that does everything from one knob.**<br>
+Every Homebrew network · BM LIVE · talkgroups from the hotspot · profiles · online updates · web interface in six languages
 
 <p>
 <a href="https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/fernandofatech/esp32-mmdvm-hotspot-ce?label=release&color=2ea44f&style=flat-square"></a>
@@ -52,11 +52,12 @@ Every Homebrew network · talkgroups from the hotspot · online updates · web i
 
 </div>
 
-A DMR hotspot that fits in a pocket: an ESP32-S3 with an MMDVM_HS hat (ADF7021), Wi-Fi, a battery
-and a 1.9" screen driven by a single knob. This **community edition** builds on the
-**[ESP32 MMDVM Hotspot](https://github.com/javastraat/esp32_mmdvm_hotspot)** by **PD2EMC & PD8JO**
-and adds every Homebrew DMR network, talkgroup control from the hotspot itself, online updates,
-clean network audio, deep diagnostics and a web interface in six languages.
+A DMR, YSF, D-Star, P25 and NXDN hotspot that fits in a pocket: an ESP32-S3 with an MMDVM_HS hat
+(ADF7021), Wi-Fi, a battery and a 1.9" screen driven by a single knob. This **community edition**
+builds on the **[ESP32 MMDVM Hotspot](https://github.com/javastraat/esp32_mmdvm_hotspot)** by
+**PD2EMC & PD8JO** and adds every Homebrew DMR network, YSF, D-Star, P25 and NXDN reflectors (one
+mode at a time), talkgroup control from the hotspot itself, BrandMeister live and static talkgroups,
+profiles, online updates, clean network audio, deep diagnostics and a web interface in six languages.
 
 > **Not the official version.** This edition is maintained by the community, mainly for the
 > commercial pocket hotspot with a 1.9" TFT (LilyGO T-Display-S3 inside). It is based on, and keeps
@@ -69,11 +70,16 @@ clean network audio, deep diagnostics and a web interface in six languages.
 **[Report a bug](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/issues/new/choose)** ·
 **[Contributing](CONTRIBUTING.md)**
 
-> **New in v2026.12.07.3, the first official release, at the request of users:** every BrandMeister
-> talkgroup on the screen (the official list, by region), type a talkgroup with the knob, private
-> call mode (not tested on air yet) and your own boot screen from the web page. The version now
-> shows at boot, in the menus, in *Credits* and on the web page. See [Talkgroups](#talkgroups).
-> The Wi-Fi keyboard from v2026.12.07.1 is in [Join a new Wi-Fi network from the knob](#join-a-new-wi-fi-network-from-the-knob).
+> **New in v2026.12.07.4, at the request of users:** YSF (System Fusion), D-Star, P25 and NXDN
+> next to DMR, one mode at a time, switched with no restart (see [Networks](#networks)); the *BM LIVE*
+> page with the BrandMeister talkgroups active right now; BrandMeister and TGIF Manager for static
+> talkgroups; configuration profiles; calibration by BER on the knob; remote commands from your radio;
+> network jitter test; support file; the Live Caller page; APRS-IS position. Not tested on air yet:
+> calls from a YSF, D-Star, P25 or NXDN radio, the D-Star UR commands, BER calibration, the remote
+> commands and the BM / TGIF Manager; reports are welcome in the
+> [issues](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/issues/new/choose).
+> Earlier: every BrandMeister talkgroup on the screen, private call mode and your own boot screen
+> (v2026.12.07.3), see [Talkgroups](#talkgroups).
 
 ## In memory of PU4BLA
 
@@ -137,8 +143,16 @@ same page.
 | Area | What you get |
 |---|---|
 | Networks | BrandMeister, TGIF, FreeDMR, ADN Systems, DMR+ (IPSC2), SystemX and XLX: master list, port and public password per network, RPTO options, fallback master |
+| Voice modes | DMR, YSF (System Fusion), D-Star (DCS, XLX, XRF), P25 (phase 1) and NXDN, one at a time, switched from the knob, the web page or the console with no restart; reflector lists with favourites (requested by users; calls from a YSF, D-Star, P25 or NXDN radio not tested on air yet) |
+| BM LIVE | The BrandMeister talkgroups active right now, live calls first, on the screen, the dashboard and the console; push to link (requested by users) |
+| BM / TGIF Manager | See, add and remove the hotspot's static talkgroups on BrandMeister and TGIF and drop the dynamic ones, with your own API key, from the web page, the knob or the console (requested by users; not tested on air yet) |
+| Profiles | Up to 5 named profiles (network, server, password, ESSID, frequencies, colour code, RF power, favourites, linked talkgroup), loaded from the knob, the web page or the console without a restart (requested by users) |
+| Calibration | *Calibrate* on the knob tunes the modem frequency offset by the BER of your radio, live, with a history per step; RF settings applied without a reboot (requested by users; BER calibration not tested on air yet) |
+| Remote commands | Private calls from your own radio restart the hotspot, load the next profile, reconnect, send the IP address in CW or toggle one talkgroup at a time (requested by users, off by default; not tested on air yet) |
+| Live Caller | `/live`: the current call in full screen and the last 10 stations heard, for a tablet or a phone (requested by users) |
+| APRS-IS | Your position on the APRS map over the internet, never on RF (requested by users, off by default) |
 | Talkgroups | Link and drop talkgroups **from the hotspot** (knob, web, serial console). Link the talkgroup of the station you are hearing with two pushes. On the screen: favourites, the whole BrandMeister list by region (1,851 talkgroups, downloaded by the hotspot), type a talkgroup with the knob, and private call mode to one station by callsign or DMR ID (requested by users; private call not tested on air yet). On the web page: the BrandMeister catalogue by country, "one talkgroup at a time" |
-| Knob menu | Everything from the single knob: talkgroups, disconnect, Wi-Fi networks, QR code of the web page, Today, Radio setup, brightness, screen off and timeout, battery saver, rotate, language, CW ID, firmware update, credits, restart |
+| Knob menu | Everything from the single knob: voice mode and reflectors, talkgroups, BM LIVE, profiles, calibrate, disconnect, Wi-Fi networks, QR code of the web page, Today, Radio setup, brightness, screen off and timeout, battery saver, rotate, language, CW ID, firmware update, credits, restart |
 | Boot screen | Your own picture or callsign on the boot screen, with a live preview, from the web page (*Settings → Hardware Settings*); the version and the credits stay at the bottom (requested by users) |
 | Version | Shown in large type at boot, at the bottom of the menus, in *Menu → Credits*, in the footer of the web page and with `version` on the console: quote it in bug reports |
 | Online update | The hotspot downloads the latest release from GitHub, checks it is for its board, writes it to the other slot and restarts: no computer, settings kept |
@@ -148,7 +162,7 @@ same page.
 | Today | Calls, calls from your radio, airtime, the longest call and the busiest talkgroups since midnight |
 | Battery | Time left estimate, warnings at 15 % and 5 %, battery saver that dims the screen when unplugged, power profiles, brightness saved |
 | Audio | Network audio paced by the modem's own queue (no more choppy, robotic speech) and one network stream at a time |
-| Diagnostics | Ping time to the master, the refusal reason for every login stage, audio underruns, Wi-Fi quality, memory: `diag` and `stats` |
+| Diagnostics | Ping time to the master, the refusal reason for every login stage, audio underruns, Wi-Fi quality, memory: `diag` and `stats`. Network jitter test with a plain verdict, and a support file with every password, key and token removed (requested by users) |
 | Setup | Serial console over USB (`help`): Wi-Fi, callsign, frequencies, network, without the web interface |
 | Dual boot | Keep the seller's factory firmware in one slot and this one in the other, and switch at any time |
 | Size | SQLite user database only on boards with an SD card (390 KB less flash on the TFT board) |
@@ -251,9 +265,9 @@ Step by step: [First setup](https://fernandofatech.github.io/esp32-mmdvm-hotspot
 | **Private call** | **Credits** | **Your own boot screen** |
 | ![Private call](website/docs/assets/screens/tft-tg-private.png) | ![Credits](website/docs/assets/screens/tft-credits.png) | ![Custom boot screen](website/docs/assets/screens/tft-bootlogo.png) |
 
-Menu items: Link TG (while a station is heard), Talkgroups, Cancel private call (while private call
+Menu items: Mode, the reflectors of the active mode (YSF, D-Star, P25 or NXDN), Link TG (while a station is heard), Talkgroups, Cancel private call (while private call
 mode is on), Disconnect TG (4000), Wi-Fi networks, Web page (QR code), Today, Radio setup,
-Brightness, Screen off, Screen timeout, Battery saver, Rotate screen, Language, Send CW ID, Firmware
+Profiles, Calibrate, Brightness, Screen off, Screen timeout, Battery saver, Rotate screen, Language, Send CW ID, Firmware
 update, Credits, Restart, Back. Every screen explained:
 [Screens](https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/screens/).
 
@@ -302,6 +316,16 @@ Pick a master from the list on the web page and the port and public password are
 [Networks](https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/networks/). On the air this edition
 has been tested with BrandMeister so far; reports from the other networks are welcome.
 
+**Other voice modes** (requested by users): YSF (System Fusion), D-Star (DCS, XLX and XRF reflectors),
+P25 and NXDN. One mode is active at a time; switch it from the knob (*Menu → Mode*), the dashboard or
+the console (`mode ysf`) with no restart, then pick a reflector or talkgroup from the lists. REF
+(DPlus) D-Star reflectors are not supported. The network side was tested; calls from a YSF, D-Star,
+P25 or NXDN radio have not been tested on the air yet. Details:
+[Networks](https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/networks/#ysf-system-fusion).
+
+**Profiles** (requested by users): up to 5 named sets of network and radio settings for home, the
+club or a trip, loaded from the knob, the DMR web page or `profile load <n>` without a restart.
+
 ## Talkgroups
 
 - **From the hotspot** (requested by users): push during a call to link the talkgroup you hear.
@@ -317,6 +341,14 @@ has been tested with BrandMeister so far; reports from the other networks are we
   favourites, and turn on *one talkgroup at a time* (the hotspot drops the old one before linking
   the new one).
 - **From the console:** `tg 91`, `unlink`, `fav add 3100 USA`, `private PU2XYZ`, `private off`.
+- **BM LIVE** (requested by users): a screen page and a dashboard card with the BrandMeister
+  talkgroups active right now, live calls first; push a row to link it. Console: `hose`.
+- **BrandMeister and TGIF Manager** (requested by users, not tested on air yet): see, add and remove
+  static talkgroups and drop the dynamic ones from the DMR page, the knob or `bm static|add|del|drop`,
+  with your own API key, which stays on the hotspot.
+- **Remote commands from your radio** (requested by users, off by default, not tested on air yet):
+  a private call from your own DMR ID to 999001 to 999005 restarts, loads the next profile,
+  reconnects, sends the IP address in CW or toggles one talkgroup at a time.
 
 Details: [Talkgroups](https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/talkgroups/).
 
@@ -353,6 +385,15 @@ ever printed back.
 | `get <key>`, `set <key> <value>` | Read or change a setting (saved at once) |
 | `tg <number>`, `unlink`, `fav ...` | Talkgroups |
 | `private <call>`, `private <id>`, `private off` | Private call mode |
+| `mode [dmr\|ysf\|dstar\|p25\|nxdn]` | Show or switch the active voice mode |
+| `ysf ...`, `dstar ...`, `p25 ...`, `nxdn ...` | Reflectors of each mode: link, unlink, find, favourites |
+| `hose [all\|country]` | BrandMeister talkgroups active right now (BM LIVE) |
+| `bm static\|add\|del\|drop` | BrandMeister / TGIF static talkgroups |
+| `profile list\|save\|load\|rename\|del` | Configuration profiles |
+| `calib`, `set rxoffset`, `set txoffset`, `caltx` | Modem frequency offsets and the BER of the last call |
+| `rfcmd` | Remote commands from your radio |
+| `jitter`, `support` | Network jitter test, support file for bug reports |
+| `aprs`, `aprs now` | APRS-IS position report |
 | `bootlogo reset` | Back to the default boot screen |
 | `today` | Today's calls, airtime and busiest talkgroups |
 | `update [check\|install]` | Online update |
@@ -367,6 +408,9 @@ Full list and every `set` key: [Serial console](https://fernandofatech.github.io
 
 `diag` checks Wi-Fi, DNS, the master, latency, audio, the modem and memory in one go and says what
 is wrong in plain words. The web page shows the same, with the reason for every refused login.
+The *Diagnostics* card on *System Status* runs a network jitter test with a plain verdict and
+downloads a support file with every password removed (also `jitter` and `support` on the console):
+attach it to bug reports.
 
 - [Diagnostics](https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/diagnostics/)
 - [Troubleshooting](https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/troubleshooting/)

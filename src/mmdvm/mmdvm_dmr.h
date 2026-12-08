@@ -73,6 +73,9 @@ void dmrLookupTask(void *parameter);
 
 // DMR user info cache
 String getCachedDmrUserInfo(uint32_t dmrId);
+// Queue an async lookup (cache, SD, radioid.net); the lookup task updates the call display when done.
+// Used by P25 too (P25 radio ids are DMR ids). false = queue full or no lookup task.
+bool dmrQueueUserLookup(uint32_t dmrId);
 
 // DMR network protocol functions
 void connectToDMRNetwork();
@@ -97,6 +100,9 @@ extern volatile bool dmrUnlinkRequested;     // send a 4000 (drop dynamic talkgr
 extern bool dmrSingleTg;                     // unlink automatically before the radio opens another TG
 extern uint32_t dmrLinkedTg[3];              // last group called from the radio per slot (0 = none)
 extern volatile uint32_t dmrLinkTgRequested; // link this TG from the hotspot (a short key-up), 0 = none
+// Configuration profiles (system_profiles.cpp): log out of the master (RPTCL) and log in again with the
+// settings in memory now (server, password, ID, options), then link `tgAfter` (0 = none). No restart.
+void dmrRequestReconnect(uint32_t tgAfter);
 
 // Private call mode (TFT menu, console): while a target is set, calls from the user's radio go to the
 // network as PRIVATE calls to that DMR ID instead of the radio's own destination (not 4000 / 9990).

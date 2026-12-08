@@ -6,7 +6,7 @@ hide:
 
 # ESP32 MMDVM Hotspot: Community Edition
 
-A DMR hotspot that fits in a pocket: an ESP32 with an MMDVM_HS hat (ADF7021), Wi-Fi, a battery and a
+A DMR, YSF, D-Star, P25 and NXDN hotspot that fits in a pocket: an ESP32 with an MMDVM_HS hat (ADF7021), Wi-Fi, a battery and a
 1.9" screen. This **community edition** builds on the
 [ESP32 MMDVM Hotspot](https://github.com/javastraat/esp32_mmdvm_hotspot) by **PD2EMC & PD8JO** and adds
 support for every Homebrew DMR network, talkgroup control from the hotspot itself, better network
@@ -20,8 +20,8 @@ audio and much deeper diagnostics.
     original software goes to PD2EMC & PD8JO. Report problems with this edition in
     [our issues](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/issues), not to the original authors.
 
-!!! tip "New in v2026.12.07.3, the first official release, requested by users"
-    Every BrandMeister talkgroup on the screen, type a talkgroup with the knob, and private call mode (not tested on air yet): see [Talkgroups](talkgroups.md). Your own boot screen from the web page: see [Screens](screens.md#custom-boot-screen).
+!!! tip "New in v2026.12.07.4, requested by users"
+    YSF, D-Star, P25 and NXDN next to DMR, one mode at a time: see [Networks](networks.md#ysf-system-fusion). BM LIVE and the BrandMeister / TGIF Manager: see [Screens](screens.md#bm-live) and [Talkgroups](talkgroups.md#bm-manager). Profiles, calibration by BER, remote commands from the radio, jitter test, support file, Live Caller page and APRS-IS: see the [Changelog](changelog.md). The radio side of the new modes, BER calibration, remote commands and the BrandMeister / TGIF Manager are not tested on air yet.
 
 [Online installer](web-installer.md){ .md-button .md-button--primary }
 [Install](install.md){ .md-button }
@@ -45,6 +45,16 @@ The new features, and one short video per feature: [Videos](videos.md).
     BrandMeister, TGIF, FreeDMR, ADN Systems, DMR+ (IPSC2), SystemX and XLX, with the right port,
     password and options for each one, and a fallback master.
 
+-   :material-radio-handheld: **DMR, YSF, D-Star, P25 and NXDN**
+
+    One voice mode at a time, switched from the knob, the web page or the console with no restart:
+    YSF, D-Star (DCS, XLX, XRF), P25 and NXDN reflectors next to DMR (requested by users).
+
+-   :material-broadcast: **BM LIVE and BrandMeister Manager**
+
+    The talkgroups active right now on BrandMeister, push to link. Static talkgroups on BrandMeister
+    and TGIF from the hotspot, with your own API key (requested by users).
+
 -   :material-swap-horizontal: **Talkgroups without the radio**
 
     Link and drop talkgroups from the hotspot: favourites and the whole BrandMeister list on the
@@ -60,6 +70,8 @@ The new features, and one short video per feature: [Videos](videos.md).
 
     Ping time to the master, the reason for every refused login, audio underruns, Wi-Fi quality,
     memory: on the serial console with `diag` and `stats`.
+    Network jitter test with a plain verdict, and a support file with every password removed
+    (requested by users).
 
 -   :material-console: **Serial console**
 
@@ -76,6 +88,21 @@ The new features, and one short video per feature: [Videos](videos.md).
 -   :material-image-edit: **Your own boot screen**
 
     Your callsign or a picture when the hotspot starts, set from the web page (requested by users).
+
+-   :material-folder-account: **Profiles**
+
+    Up to 5 profiles with the network and radio settings of each place, loaded from the knob without
+    a restart (requested by users).
+
+-   :material-tune-vertical: **Calibration and remote commands**
+
+    Tune the modem by the BER of your radio on the knob, and control the hotspot with private calls
+    from your radio (requested by users).
+
+-   :material-account-voice: **Live Caller and APRS-IS**
+
+    A full-screen page of who is talking, for a tablet or a phone, and your position on the APRS map
+    over the internet (requested by users).
 
 -   :material-cloud-download: **Online update**
 

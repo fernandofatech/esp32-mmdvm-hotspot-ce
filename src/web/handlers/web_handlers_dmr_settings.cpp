@@ -26,6 +26,7 @@
 #include "src/system/system_webserver.h"
 #include "src/system/system_logger.h"
 #include "include/config.h"
+#include "src/system/system_rfcmd.h"
 
 extern String userCallsign;
 extern uint32_t userDmrId;
@@ -209,7 +210,8 @@ void registerDmrSettingsRoutes()
   });
   // Favourite talkgroups: GET = list + linked TG, POST favs=91=World-wide;724=Brazil
   server.on("/api/tg-favs", HTTP_GET, []() {
-    String j = "{\"linked\":" + String(dmrLinkedTg[2]) + ",\"single\":" + (dmrSingleTg ? "true" : "false") + ",\"favs\":[";
+    String j = "{\"linked\":" + String(dmrLinkedTg[2]) + ",\"single\":" + (dmrSingleTg ? "true" : "false") +
+               ",\"rfcmd\":" + (rfCmdEnabled ? "true" : "false") + ",\"favs\":[";
     for (int i = 0; i < dmrFavoriteCount; i++) {
       if (i) j += ',';
       String n = dmrFavorites[i].name;
@@ -229,6 +231,14 @@ void registerDmrSettingsRoutes()
     dmrSingleTg = server.arg("on") == "1";
     saveSettings();
     server.send(200, "application/json", String("{\"on\":") + (dmrSingleTg ? "true" : "false") + "}");
+  });
+
+  // Remote commands from the user's own radio (private call to 999001..999005), off by default
+  server.on("/api/dmr-rfcmd", HTTP_POST, []() {
+    rfCmdEnabled = server.arg("on") == "1";
+    saveSettings();
+    addLogMessage(String("[Settings] Remote commands from the radio ") + (rfCmdEnabled ? "on" : "off"));
+    server.send(200, "application/json", String("{\"on\":") + (rfCmdEnabled ? "true" : "false") + "}");
   });
 
   // DMR test transmission: the DMR task checks the modem state and logs the result

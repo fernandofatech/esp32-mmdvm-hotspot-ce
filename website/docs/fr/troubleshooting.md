@@ -18,6 +18,13 @@
       faible : rapprochez-vous du point d'accès ou utilisez le profil d'alimentation `performance`.
     - Des underruns avec une bonne connexion : ouvrez une issue avec `stats`, s'il vous plaît.
 
+??? question "Audio haché depuis ma radio, ou BER élevé"
+    Le modem est sans doute un peu décalé en fréquence. Calibrez-le : menu de la molette,
+    *Calibrer* ([comment](screens.md#calibrate)). Émettez, tournez la molette jusqu'au BER le plus
+    bas et appuyez pour enregistrer. Sans écran : `calib` affiche le BER du dernier appel, et
+    `set rxoffset <Hz>` / `set txoffset <Hz>` changent les décalages tout de suite ; émettez de
+    nouveau et comparez.
+
 ??? question "Connexion refusée"
     Voir les [problèmes de connexion](networks.md#login-problems). Le cas le plus courant : BrandMeister ou TGIF avec
     le mot de passe du compte au lieu du mot de passe du **hotspot**, et deux hotspots sur le même ID
@@ -57,3 +64,4 @@
 Quand vous signalez un problème, indiquez la version : elle est en bas des menus, dans
 *Menu → Crédits*, en pied de la page web et dans la réponse à `version` sur la console. Ajoutez
 aussi la sortie de `diag`.
+Ou joignez simplement le [fichier d'assistance](diagnostics.md) : il contient tout cela, sans aucun mot de passe.

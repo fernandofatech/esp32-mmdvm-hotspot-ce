@@ -6,7 +6,7 @@ hide:
 
 # ESP32 MMDVM Hotspot: Community Edition
 
-ポケットに入る DMR ホットスポット。MMDVM_HS ハット（ADF7021）を載せた ESP32、Wi-Fi、バッテリー、
+ポケットに入る DMR、YSF、D-Star、P25、NXDN ホットスポット。MMDVM_HS ハット（ADF7021）を載せた ESP32、Wi-Fi、バッテリー、
 1.9 インチの画面を備えています。この**コミュニティエディション**は、**PD2EMC & PD8JO** による
 [ESP32 MMDVM Hotspot](https://github.com/javastraat/esp32_mmdvm_hotspot) をベースに、
 すべての Homebrew DMR ネットワークへの対応、ホットスポット自身によるトークグループ操作、より良いネットワーク音声、
@@ -20,8 +20,8 @@ hide:
     元のソフトウェアに関するすべての功績は PD2EMC & PD8JO にあります。このエディションの問題は、元の作者ではなく
     [こちらの issues](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/issues) へ報告してください。
 
-!!! tip "最初の正式リリース v2026.12.07.3 の新機能（ユーザーのリクエストによる）"
-    BrandMeister の全トークグループを画面に表示、ノブでトークグループ番号を入力、そして個別呼出モード（まだ実際の電波で試験していません）。詳しくは [トークグループ](talkgroups.md) をご覧ください。Web ページから自分の起動画面を設定することもできます。詳しくは [画面](screens.md) をご覧ください。
+!!! tip "v2026.12.07.4 の新機能（ユーザーのリクエストによる）"
+    DMR に加えて YSF、D-Star、P25、NXDN に対応（同時に 1 モード）。詳しくは [ネットワーク](networks.md#ysf-system-fusion) をご覧ください。BM LIVE と BrandMeister / TGIF マネージャーは [画面](screens.md#bm-live) と [トークグループ](talkgroups.md#bm-manager) を、プロファイル、BER による校正、無線機からのリモート操作、ジッターテスト、サポートファイル、ライブ通話ページ、APRS-IS は [変更履歴](changelog.md) をご覧ください。新しいモードの無線機側、BER による校正、リモート操作、BrandMeister / TGIF マネージャーはまだ実際の電波で試験していません。
 
 [オンラインインストーラー](web-installer.md){ .md-button .md-button--primary }
 [インストール](install.md){ .md-button }
@@ -45,6 +45,16 @@ hide:
     BrandMeister、TGIF、FreeDMR、ADN Systems、DMR+（IPSC2）、SystemX、XLX に対応し、それぞれに合ったポート、
     パスワード、オプションを設定でき、フォールバックマスターも使えます。
 
+-   :material-radio-handheld: **DMR、YSF、D-Star、P25、NXDN**
+
+    同時に有効な音声モードは 1 つで、ノブ、Web ページ、コンソールから再起動なしで切り替え。DMR に加えて
+    YSF、D-Star（DCS、XLX、XRF）、P25、NXDN のリフレクターに対応（ユーザーの要望による機能）。
+
+-   :material-broadcast: **BM LIVE と BrandMeister マネージャー**
+
+    いま BrandMeister でアクティブなトークグループを表示し、押すと接続。BrandMeister と TGIF の
+    スタティックトークグループを、自分の API キーでホットスポットから操作（ユーザーの要望による機能）。
+
 -   :material-swap-horizontal: **無線機を使わないトークグループ操作**
 
     ホットスポットからトークグループを接続・切断できます。画面ではお気に入りと BrandMeister 全リスト、
@@ -59,6 +69,8 @@ hide:
 
     マスターまでの ping 時間、ログイン拒否の理由、音声のアンダーラン、Wi-Fi の品質、メモリ。
     シリアルコンソールの `diag` と `stats` で確認できます。
+    わかりやすい判定付きのネットワークのジッターテストと、パスワードをすべて取り除いたサポートファイル
+    （ユーザーの要望による機能）。
 
 -   :material-console: **シリアルコンソール**
 
@@ -75,6 +87,19 @@ hide:
 -   :material-image-edit: **自分だけの起動画面**
 
     起動時にコールサインや画像を表示。Web ページから設定します（ユーザーの要望による機能）。
+
+-   :material-folder-account: **プロファイル**
+
+    場所ごとのネットワークと無線の設定を最大 5 つ保存し、ノブから再起動なしで読み込み（ユーザーの要望による機能）。
+
+-   :material-tune-vertical: **校正とリモート操作**
+
+    無線機の BER を見ながらノブでモデムを校正。無線機からの個別呼出でホットスポットを操作（ユーザーの要望による機能）。
+
+-   :material-account-voice: **ライブ通話と APRS-IS**
+
+    話している局をタブレットやスマートフォンに全画面で表示。インターネット経由で APRS の地図に位置を表示
+    （ユーザーの要望による機能）。
 
 -   :material-cloud-download: **オンライン更新**
 

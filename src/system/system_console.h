@@ -16,5 +16,10 @@
 void initConsole();
 // Call often (main loop): reads the serial port and runs complete command lines
 void pollConsole();
+// Shared with the support file (src/system/system_extras.cpp)
+#include <ArduinoJson.h>
+void consoleFillStatus(JsonDocument &doc);   // same as "status"
+void consoleFillStats(JsonDocument &doc);    // same as "stats"
+void consoleWriteDiag(Print &out);           // same as "diag"
 
 #endif // SYSTEM_CONSOLE_H

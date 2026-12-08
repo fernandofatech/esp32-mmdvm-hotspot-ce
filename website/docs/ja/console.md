@@ -20,6 +20,9 @@ python3 tools/console.py status diag
 | `status` | JSON 1 行: ファームウェア、メモリ、Wi-Fi、ネットワーク、周波数、バッテリー |
 | `stats` | ネットワークと音声のカウンターを JSON で表示（[診断](diagnostics.md)を参照） |
 | `diag` | 読みやすいチェック: Wi-Fi、DNS、マスター、レイテンシー、音声、モデム、メモリ |
+| `jitter` · `jitter result` | DMR マスターへの 30 秒の ping テスト：遅延、ジッター、失われた ping と判定（[診断](diagnostics.md)） |
+| `support` | 不具合報告用のサポートファイル。秘密情報はすべて除外（[診断](diagnostics.md)） |
+| `aprs` · `aprs now` | APRS-IS 位置レポート：状態と前回の結果、または今すぐ送信（[ネットワーク](networks.md)） |
 | `log on` / `log off` | このポートでライブログを表示または非表示 |
 | `logs [n]` | 直近の *n* 行のログ（デフォルトは 40） |
 | `wifi list` | 保存済みネットワーク（パスワードは表示されません）。`*` は使用中のもの |
@@ -31,16 +34,29 @@ python3 tools/console.py status diag
 | `reconnect` | DMR ネットワークへ再ログイン |
 | `tg <number>` | トークグループを接続 |
 | `private <call>` · `private <id>` · `private off` | 個別呼出モード：無線機の送信をその局へ（[トークグループ](talkgroups.md)） |
+| `bm static` | BrandMeister または TGIF 上のスタティック（とダイナミック）トークグループ（[BrandMeister マネージャー](talkgroups.md#bm-manager)） |
+| `bm add <tg> [slot]` · `bm del <tg> [slot]` | スタティックトークグループを追加または削除（slot を省略すると 2） |
+| `bm drop` | BrandMeister API でダイナミックトークグループを解除 |
 | `unlink` | ダイナミックトークグループを切断（4000） |
 | `fav [list\|add <tg> [name]\|del <tg>]` | お気に入りのトークグループ |
+| `profile [list]` | 保存したプロファイル (ネットワーク、サーバー、周波数、トークグループ)。`*` が使用中。パスワードは *set* / *not set* のみ表示 ([ネットワーク](networks.md#profiles)) |
+| `profile save <n> [名前]` | 現在のネットワーク/無線の設定をプロファイル 1–5 に保存 |
+| `profile load <n>` | プロファイル *n* を適用し、現在の設定として保存して再接続 (再起動なし) |
+| `profile rename <n> <名前>` · `profile del <n>` | プロファイルの名前を変更または削除 |
+| `hose [all\|country]` | いま BrandMeister で使われているトークグループ（BMライブ ページ）、通話中を先に表示。`all` / `country` で絞込を変更。フィードに約 15 秒接続します（[画面](screens.md#bm-live)） |
 | `power [performance\|balanced\|saver]` | 電源プロファイル |
 | `today` | 今日のコール数、通話時間、よく使われたトークグループを JSON で表示 |
+| `mode [dmr\|ysf\|dstar\|p25\|nxdn\|off]` | 有効な音声モードを表示・切り替え(再起動不要)。モデムのカウンタも表示 |
+| `ysf [link <n\|名前\|ホスト:ポート>\|unlink\|find <文字>\|fav [<n>]]` | YSF: リフレクター、接続状態、最近の発信者、送受信パケット数。接続、切断、一覧検索、お気に入り([ネットワーク](networks.md#ysf-system-fusion)) |
+| `dstar [link <リフレクター> <モジュール>\|unlink\|find <文字>\|fav [<リフレクター> <モジュール>]\|module <A-Z>]` | D-Star: リフレクター、接続状態、カウンター、最近の発信者。接続(`dstar link XLX123 B`)、切断、一覧検索、お気に入り、このホットスポットのモジュール([ネットワーク](networks.md#d-star)) |
+| `p25` / `nxdn [link <tg> [ホスト:ポート]\|unlink\|find <文字>\|fav [<tg>]\|follow on\|off]` | P25 / NXDN: トークグループ、接続状態、最近の発信者、送受信パケット数。接続、切断、一覧検索、お気に入り、無線機への追従。`p25 nac <hex>` と `nxdn ran <n>` で無線機のアクセスコードを設定([ネットワーク](networks.md#p25)) |
 | `update [check\|install]` | オンラインアップデート: 状態、GitHub への確認、最新リリースのインストール（[アップデート](update.md)） |
 | `txtest` | 2 秒間のテスト送信（あなたの ID で TG 9、TS2） |
 | `screen next\|prev\|push\|hold` | ノブと同じ操作: 右に回す、左に回す、押す、長押し |
 | `screenshot` | 画面を base64 の RGB565 で出力（`tools/screenshot.py` で PNG にできます） |
 | `demo [0-3]` | サンプルのコールを画面に表示（架空の局）。写真撮影用 |
 | `bootlogo reset` | 自分の起動画面を削除し、デフォルトに戻す（[画面](screens.md)） |
+| `calib` | RX と TX の補正値と、無線機からの最後のコールの BER（[Calibrate](screens.md#calibrate)） |
 | `reboot` | 再起動 |
 | `about` | プロジェクト、作者、ライセンス |
 
@@ -52,7 +68,14 @@ python3 tools/console.py status diag
 アドレスだけが表示され、コールは `demo` のものだけになります）。空白を含む値は引用符で囲みます:
 `set location "My Town"`。
 
+`bmkey` と `tgifkey` は [BrandMeister / TGIF マネージャー](talkgroups.md#bm-manager)の APIキーです。
+`set bmkey <キー>` の応答は *saved* だけ、`get bmkey` は *set* か *not set* を返し、`set bmkey -` で削除します。
+
 無線設定（`rx`、`tx`、`cc`、`power`）は `reboot` の後に、ネットワーク設定は `reconnect` の後に反映されます。
+
+`rxoffset` と `txoffset`（周波数補正、Hz、-100000 から 100000）は、送信の合間にすぐモデムへ送られ、
+再起動は不要です。`caltx`（0/1、既定 1）: *周波数校正* 画面で TX 補正を RX 補正に連動させます。
+`rfcmd`（0/1、既定 0）: [無線機からのリモート操作](talkgroups.md#remote-commands)。
 
 ## 機械可読の行
 

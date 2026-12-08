@@ -69,6 +69,8 @@ extern bool cwidAtBoot;
 
 // Set to true to trigger an immediate CW ID (used by /api/test-cwid)
 extern volatile bool cwidTestRequested;
+// Configuration profiles: send frequency, power and colour code to the modem again (no restart)
+extern volatile bool modemRadioReapplyRequested;
 
 // Modem state
 extern bool mmdvmReady;

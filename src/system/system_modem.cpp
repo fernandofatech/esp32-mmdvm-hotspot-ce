@@ -19,6 +19,7 @@
 #include "include/config.h"
 #include "src/mmdvm/mmdvm_pocsag.h"
 #include "src/mmdvm/mmdvm_dmr.h"
+#include "src/system/system_rfcmd.h"
 #include <Preferences.h>
 
 extern int mmdvmTxLevel;
@@ -33,6 +34,7 @@ TaskHandle_t modemTaskHandle = NULL;
 
 // Set to true by the /api/test-cwid handler to trigger an immediate CW ID.
 volatile bool cwidTestRequested = false;
+volatile bool modemRadioReapplyRequested = false;
 
 // Extern - defined in system_firmware.cpp
 extern String mqttModemTaskTopic;
@@ -696,7 +698,8 @@ void setupMMDVM()
  * Restore modem to DMR/idle configuration after CW ID transmission.
  * Mirrors restoreModemAfterPocsag() in mmdvm_pocsag.cpp.
  */
-static void restoreModemAfterCwid()
+// logLine nullptr = no log line (the caller logs its own)
+static void restoreModemAfterCwid(const char *logLine = "[MODEM Task] Modem restored after CW ID")
 {
   while (MMDVM_SERIAL.available()) MMDVM_SERIAL.read();
   sendFrequency(dmrRxFreq, dmrTxFreq, dmrRfPower);
@@ -726,7 +729,7 @@ static void restoreModemAfterCwid()
   sendMMDVMCommand(CMD_SET_CONFIG, config, 23);
   waitForModemAck(1000);
   vTaskDelay(50 / portTICK_PERIOD_MS);
-  addLogMessage("[MODEM Task] Modem restored after CW ID");
+  if (logLine) addLogMessage(logLine);
 }
 
 /*
@@ -787,6 +790,10 @@ void modemTask(void *parameter)
       if (isTestTx || millis() - lastCwidMs >= cwidIntervalMs)
       {
         cwidTestRequested = false;
+        // A text asked for by a remote command (IP address) goes out instead of the callsign
+        String cwText;
+        bool customText = cwidTakeText(cwText);
+        if (!customText) cwText = userCallsign;
 
         // Wait for any ongoing DMR TX or RF RX to finish before keying up
         if (dmrTxActive || dmrRfRxActive)
@@ -829,8 +836,8 @@ void modemTask(void *parameter)
         // Send CW ID callsign
         while (MMDVM_SERIAL.available()) MMDVM_SERIAL.read();
         sendMMDVMCommand(CMD_SEND_CWID,
-                         (uint8_t *)userCallsign.c_str(),
-                         (uint8_t)userCallsign.length());
+                         (uint8_t *)cwText.c_str(),
+                         (uint8_t)cwText.length());
 
         // Always wait the full TX time regardless of ACK detection.
         // The firmware processes SEND_CWID and starts transmitting before (or
@@ -838,11 +845,11 @@ void modemTask(void *parameter)
         // timeout, restoreModemAfterCwid() fires immediately and cuts the CW
         // off mid-callsign.  Waiting first guarantees the full callsign is sent.
         // At ~20 WPM: ~600 ms per character + 3 s end margin.
-        unsigned long txWaitMs = (unsigned long)userCallsign.length() * 600UL + 3000UL;
+        unsigned long txWaitMs = (unsigned long)cwText.length() * 600UL + 3000UL;
 
         waitForModemAck(1000); // consume ACK/NAK if it arrives; result not critical
-        String txReason = isTestTx ? " [TEST]" : "";
-        addLogMessage("[MODEM Task] CW ID TX" + txReason + ": " + userCallsign +
+        String txReason = customText ? " [TEXT]" : isTestTx ? " [TEST]" : "";
+        addLogMessage("[MODEM Task] CW ID TX" + txReason + ": " + cwText +
                       " (on " + String(cwidFreq / 1000) + " kHz)");
         publishMqtt(mqttModemTaskTopic.c_str(),
                     "{\"event\":\"cwid_tx\",\"callsign\":\"" + userCallsign +
@@ -854,6 +861,31 @@ void modemTask(void *parameter)
         pocsagTxInProgress = false;
         lastCwidMs = millis();
       }
+    }
+
+    // New frequency / colour code from a configuration profile: same commands as after a CW ID
+    if (modemRadioReapplyRequested && mmdvmReady && !pocsagTxInProgress && !dmrTxActive && !dmrRfRxActive)
+    {
+      modemRadioReapplyRequested = false;
+      pocsagTxInProgress = true;                     // gate the DMR serial reads meanwhile
+      restoreModemAfterCwid("[MODEM Task] Radio settings applied (profile)");
+      pocsagTxInProgress = false;
+    }
+
+    // New frequency offsets (Calibrate screen, console, web): sent to the running modem between
+    // transmissions, the same way the modem is set back after a CW ID (idle, SET_FREQ, SET_CONFIG).
+    if (modemRetuneRequested && mmdvmReady && !pocsagTxInProgress && !dmrTxActive && !dmrRfRxActive)
+    {
+      modemRetuneRequested = false;
+      pocsagTxInProgress = true;                 // gate the DMR serial reads meanwhile
+      while (MMDVM_SERIAL.available()) MMDVM_SERIAL.read();
+      uint8_t idleMode = MODE_IDLE;
+      sendMMDVMCommand(CMD_SET_MODE, &idleMode, 1);
+      waitForModemAck(1000);
+      restoreModemAfterCwid(nullptr);            // SET_FREQ (with the offsets) + SET_CONFIG
+      pocsagTxInProgress = false;
+      addLogMessage("[MODEM Task] Frequency correction applied live: RX " + String(mmdvmRxOffset) +
+                    " Hz, TX " + String(mmdvmTxOffset) + " Hz");
     }
 
     if (!modemPresent && millis() - lastModemRetryMs >= MODEM_RETRY_INTERVAL_MS)
@@ -869,6 +901,6 @@ void modemTask(void *parameter)
       }
     }
 
-    vTaskDelay(1000 / portTICK_PERIOD_MS);
+    vTaskDelay((dmrCalibActive ? 200 : 1000) / portTICK_PERIOD_MS);   // quicker while calibrating
   }
 }

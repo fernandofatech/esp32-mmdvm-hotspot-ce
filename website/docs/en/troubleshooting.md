@@ -18,6 +18,12 @@
       signal: move closer to the access point or use the `performance` power profile.
     - Underruns with a good connection: please open an issue with `stats`.
 
+??? question "Choppy audio from my radio, or a high BER"
+    The modem is probably a little off frequency. Calibrate it: knob menu, *Calibrate*
+    ([how](screens.md#calibrate)). Key up, turn the knob until the BER is lowest, push to save.
+    Without the screen: `calib` shows the BER of the last call, and `set rxoffset <Hz>` /
+    `set txoffset <Hz>` change the offsets at once; key up again and compare.
+
 ??? question "Login refused"
     See [login problems](networks.md#login-problems). The most common: BrandMeister or TGIF with
     the account password instead of the **hotspot** password, and two hotspots on the same ID
@@ -57,3 +63,4 @@
 When you report a problem, quote the version: it is at the bottom of the menus, in
 *Menu → Credits*, in the footer of the web page and in the answer to `version` on the console.
 Add the output of `diag` too.
+Or simply attach the [support file](diagnostics.md): it holds all of that, with every password removed.

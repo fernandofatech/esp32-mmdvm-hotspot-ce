@@ -6,7 +6,7 @@ hide:
 
 # ESP32 MMDVM Hotspot: Community Edition
 
-Un hotspot DMR que cabe en el bolsillo: un ESP32 con un hat MMDVM_HS (ADF7021), Wi-Fi, batería y una
+Un hotspot DMR, YSF, D-Star, P25 y NXDN que cabe en el bolsillo: un ESP32 con un hat MMDVM_HS (ADF7021), Wi-Fi, batería y una
 pantalla de 1,9". Esta **edición comunitaria** se basa en el
 [ESP32 MMDVM Hotspot](https://github.com/javastraat/esp32_mmdvm_hotspot) de **PD2EMC & PD8JO** y agrega
 soporte para todas las redes DMR Homebrew, control de talkgroups desde el propio hotspot, mejor audio
@@ -20,8 +20,8 @@ de red y diagnóstico mucho más profundo.
     software original es de PD2EMC & PD8JO. Reporta los problemas de esta edición en
     [nuestros issues](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/issues), no a los autores originales.
 
-!!! tip "Nuevo en v2026.12.07.3, la primera versión oficial, a pedido de los usuarios"
-    Todos los talkgroups de BrandMeister en la pantalla, escribir un talkgroup con la perilla y el modo llamada privada (aún no probado en el aire): ver [Talkgroups](talkgroups.md). Tu propia pantalla de arranque desde la página web: ver [Pantallas](screens.md#pantalla-de-arranque-personalizada).
+!!! tip "Nuevo en v2026.12.07.4, a pedido de los usuarios"
+    YSF, D-Star, P25 y NXDN junto a DMR, un modo a la vez: ver [Redes](networks.md#ysf-system-fusion). BM LIVE y el gestor de BrandMeister / TGIF: ver [Pantallas](screens.md#bm-live) y [Talkgroups](talkgroups.md#bm-manager). Perfiles, calibración por BER, comandos remotos desde la radio, prueba de jitter, archivo de soporte, página de llamada en vivo y APRS-IS: ver el [Registro de cambios](changelog.md). La parte de radio de los nuevos modos, la calibración por BER, los comandos remotos y el gestor de BrandMeister / TGIF aún no se han probado en el aire.
 
 [Instalador en línea](web-installer.md){ .md-button .md-button--primary }
 [Instalar](install.md){ .md-button }
@@ -45,6 +45,16 @@ Las novedades y un video corto por función: [Videos](videos.md).
     BrandMeister, TGIF, FreeDMR, ADN Systems, DMR+ (IPSC2), SystemX y XLX, con el puerto, la
     contraseña y las opciones correctas para cada una, y un master de respaldo.
 
+-   :material-radio-handheld: **DMR, YSF, D-Star, P25 y NXDN**
+
+    Un modo de voz a la vez, que se cambia con la perilla, la página web o la consola sin reiniciar:
+    reflectores YSF, D-Star (DCS, XLX, XRF), P25 y NXDN junto a DMR (pedido por los usuarios).
+
+-   :material-broadcast: **BM LIVE y gestor de BrandMeister**
+
+    Los talkgroups activos ahora mismo en BrandMeister, pulsa para enlazar. Talkgroups estáticos en
+    BrandMeister y TGIF desde el hotspot, con tu propia clave de API (pedido por los usuarios).
+
 -   :material-swap-horizontal: **Talkgroups sin la radio**
 
     Enlaza y suelta talkgroups desde el hotspot: favoritos y la lista completa de BrandMeister en la
@@ -60,6 +70,8 @@ Las novedades y un video corto por función: [Videos](videos.md).
 
     Tiempo de ping al master, el motivo de cada inicio de sesión rechazado, underruns de audio, calidad del Wi-Fi,
     memoria: en la consola serie con `diag` y `stats`.
+    Prueba de jitter de red con un veredicto claro, y un archivo de soporte sin ninguna contraseña
+    (pedido por los usuarios).
 
 -   :material-console: **Consola serie**
 
@@ -76,6 +88,21 @@ Las novedades y un video corto por función: [Videos](videos.md).
 -   :material-image-edit: **Tu propia pantalla de arranque**
 
     Tu indicativo o una imagen al encender el hotspot, desde la página web (pedido por los usuarios).
+
+-   :material-folder-account: **Perfiles**
+
+    Hasta 5 perfiles con los ajustes de red y radio de cada lugar, que se cargan con la perilla sin
+    reiniciar (pedido por los usuarios).
+
+-   :material-tune-vertical: **Calibración y comandos remotos**
+
+    Ajusta el módem según el BER de tu radio con la perilla, y controla el hotspot con llamadas
+    privadas desde tu radio (pedido por los usuarios).
+
+-   :material-account-voice: **Llamada en vivo y APRS-IS**
+
+    Una página a pantalla completa con quien habla, para una tableta o un teléfono, y tu posición en
+    el mapa APRS por internet (pedido por los usuarios).
 
 -   :material-cloud-download: **Actualización en línea**
 

@@ -17,6 +17,7 @@
  */
 
 #include "src/display/tft_display.h"
+#include "src/system/system_rfcmd.h"
 
 #if BOARD_HAS_TFT
 
@@ -37,7 +38,19 @@
 #include "src/display/flags_data.h"
 #include "src/system/system_modem.h"   // mmdvmReady, modemPresent
 #include "src/mmdvm/mmdvm_dmr.h"       // dmrLastNetTxMs / dmrLastNetRxMs (data arrows)
+#include "src/mmdvm/mmdvm_mode.h"      // multi-mode core: active mode, mode switch
+#include "src/mmdvm/mmdvm_ysf.h"       // YSF reflector, link state
+#include "src/system/system_ysfdir.h"   // YSF reflector list
+#include "src/mmdvm/mmdvm_dstar.h"     // D-Star reflector, link state
+#include "src/system/system_dstardir.h"  // D-Star reflector list
 #include "src/system/system_tgdir.h"    // BrandMeister talkgroup list, RadioID lookup
+#include "src/system/system_profiles.h"  // configuration profiles (menu: Profiles)
+#include "src/system/system_bmapi.h"    // BrandMeister / TGIF Manager (static talkgroups)
+#include "src/system/system_hose.h"     // BrandMeister talkgroups active now (BM LIVE page)
+#include "src/system/callsign_country.h" // flag from a callsign prefix (BM LIVE page)
+#include "src/mmdvm/mmdvm_p25.h"       // P25 talkgroup (reflector), link state
+#include "src/mmdvm/mmdvm_nxdn.h"      // NXDN talkgroup (reflector), link state
+#include "src/system/system_p25nxdndir.h"   // P25 / NXDN reflector lists
 #include "src/services/service_mqtt.h"  // publishMqtt (battery)
 
 extern String userCallsign;
@@ -134,6 +147,14 @@ const char *tftTr(const char *en) {
   return en;
 }
 #define TR(s) tftTr(s)
+
+// P25 / NXDN: the talkgroup link of the active mode (nullptr when neither is active)
+static TgReflLink *tgrLink() {
+  return mmdvmActiveMode == MMDVM_MODE_P25 ? &p25Link : mmdvmActiveMode == MMDVM_MODE_NXDN ? &nxdnLink : nullptr;
+}
+static String tgrLinkText(const TgReflLink &l) {      // "TG 31665" / "no talkgroup"
+  return l.s.reflId ? String("TG ") + String(l.s.reflId) : String(TR("no talkgroup"));
+}
 
 // Translated text with its "%s" filled in; the translation decides where they go
 static String TRF(const char *en, const String &a, const String &b = String()) {
@@ -248,6 +269,7 @@ static const uint16_t C_DIM    = RGB565(80, 95, 105);
 // Backlight brightness steps (same idea as the OLED contrast steps: full, mid, dim, off)
 static const uint8_t BRIGHTNESS_STEPS[] = {255, 102, 26, 0};
 static int brightnessStep = 0;
+static const int TFT_PAGE_COUNT = 6;  // pages the knob turns through (see PAGE_COUNT)
 static int footerDots = -1;          // page indicator: index of the page on screen, -1 = none
 static volatile int requestedStep = -1;   // from the web interface, applied by the TFT task
 static int lastOnStep = 0;                // brightness to return to when switched on again
@@ -621,7 +643,10 @@ static int16_t drawStateBadge(bool live, bool fromRf, bool draw) {
     state = "TX";      bg = RGB565(230, 40, 40);   fg = RGB565_WHITE;
   } else if (mmdvmReady && !modemPresent) {
     state = TR("NO MODEM"); bg = RGB565(220, 50, 50);  fg = RGB565_WHITE;
-  } else if (modeDmrEnabled && !dmrLoggedIn) {
+  } else if ((modeDmrEnabled && !dmrLoggedIn) || (mmdvmActiveMode == MMDVM_MODE_YSF && !ysfLinked()) ||
+             (tgrLink() && !tgrLink()->linked())) {
+    state = TR("OFFLINE"); bg = C_ORANGE;              fg = RGB565_BLACK;
+  } else if (mmdvmActiveMode == MMDVM_MODE_DSTAR && !dstarLinked()) {
     state = TR("OFFLINE"); bg = C_ORANGE;              fg = RGB565_BLACK;
   } else {
     state = TR("IDLE"); bg = RGB565(60, 75, 85);    fg = RGB565_WHITE;
@@ -687,8 +712,8 @@ static void drawHeader(const String &title, bool withBadge = false) {
 }
 
 static void drawFooter() {
-  if (footerDots >= 0) {                // five pages: where am I, for knob navigation
-    const int n = 5, gap = 10;
+  if (footerDots >= 0) {                // the pages: where am I, for knob navigation
+    const int n = TFT_PAGE_COUNT, gap = 10;
     int x0 = g->width() / 2 - (n - 1) * gap / 2;
     for (int i = 0; i < n; i++)
       if (i == footerDots) g->fillCircle(x0 + i * gap, g->height() - 7, 3, C_GREEN);
@@ -721,10 +746,22 @@ static void drawStatusPage() {
   g->setTextSize(1);
   g->setTextColor(C_MUTED);
   g->setCursor(6, 28);
-  g->print(TR("DMR NETWORK"));
+  bool ysfActive = mmdvmActiveMode == MMDVM_MODE_YSF;
+  bool dstarActive = mmdvmActiveMode == MMDVM_MODE_DSTAR;
+  TgReflLink *tgr = tgrLink();
+  g->print(dstarActive ? TR("D-STAR REFLECTOR") : ysfActive ? TR("YSF REFLECTOR") : tgr ? TRF("%s TALKGROUP", String(mmdvmModeName(mmdvmActiveMode))) : TR("DMR NETWORK"));
   g->setTextSize(2);
   g->setCursor(6, 40);
-  if (!modeDmrEnabled) {
+  if (dstarActive) {
+    g->setTextColor(dstarLinked() ? C_GREEN : C_ORANGE);
+    g->print(dstarLinked() ? TR("LINKED") : TR(dstarLinkStateName(dstarLinkState())));
+  } else if (tgr) {
+    g->setTextColor(tgr->linked() ? C_GREEN : C_ORANGE);
+    g->print(tgr->linked() ? TR("LINKED") : TR(tgLinkStateName(tgr->state())));
+  } else if (ysfActive) {
+    g->setTextColor(ysfLinked() ? C_GREEN : C_ORANGE);
+    g->print(ysfLinked() ? TR("LINKED") : TR(ysfLinkStateName(ysfLinkState())));
+  } else if (!modeDmrEnabled) {
     g->setTextColor(C_DIM);
     g->print(TR("DMR off"));
   } else if (dmrLoggedIn) {
@@ -737,7 +774,10 @@ static void drawStatusPage() {
   g->setTextSize(1);
   g->setTextColor(C_MUTED);
   g->setCursor(6, 60);
-  g->print(dmrServer.substring(0, 50));
+  if (dstarActive) g->print(dstarLinkedName());
+  else if (tgr) g->print(tgrLinkText(*tgr) + (tgr->s.reflHost[0] ? String("  ") + tgr->s.reflHost : String("")));
+  else if (ysfActive) g->print(String(ysfSettings.reflName) + (ysfSettings.reflHost[0] ? String("  ") + ysfSettings.reflHost : String("")));
+  else g->print(dmrServer.substring(0, 50));
 
   // Modes
   int16_t x = 6;
@@ -745,7 +785,7 @@ static void drawStatusPage() {
   drawModeChip(x, 76, "POCSAG", modePocsagEnabled);
   drawModeChip(x, 76, "DAPNET", dapnetEnabled);
   drawModeChip(x, 76, "YSF", modeYsfEnabled);
-  drawModeChip(x, 76, "D-STAR", modeDstarEnabled);
+  if (mmdvmModeImplemented(MMDVM_MODE_DSTAR)) drawModeChip(x, 76, "D-STAR", modeDstarEnabled);
   drawModeChip(x, 76, "MQTT", mqttEnabled);
 
   // WiFi
@@ -945,6 +985,8 @@ struct CallView {
   uint8_t  slot;
   bool     groupCall;
   String   bottomLine;    // duration (live) or "LAST HEARD hh:mm"
+  uint8_t  mode = MMDVM_MODE_DMR;   // multi-mode: YSF calls show the reflector instead of TG / slot
+  String   dest;
 };
 
 static void drawCallView(const CallView &v, int pulse) {
@@ -991,13 +1033,31 @@ static void drawCallView(const CallView &v, int pulse) {
   net = (net.indexOf("brandmeister") >= 0) ? String("BRANDMEISTER - DMR")
       : (net.indexOf("tgif") >= 0)       ? String("TGIF - DMR")
                                          : String("DMR - ") + dmrServer;
+  uint8_t viewMode = v.empty ? (uint8_t)mmdvmActiveMode : v.mode;
+  if (viewMode == MMDVM_MODE_YSF)
+    net = String("YSF - ") + (ysfSettings.reflName[0] ? String(ysfSettings.reflName) : String(TR("no reflector")));
+  if (viewMode == MMDVM_MODE_DSTAR) {                // D-Star: the slow data text while a call is on the air
+    String text = v.live ? dstarCallText() : String("");
+    net = text.length() ? String("D-STAR  ") + text
+                        : String("D-STAR - ") + (dstarSettings.reflName[0] ? dstarLinkedName() : String(TR("no reflector")));
+  }
+  TgReflLink *viewTgr = viewMode == MMDVM_MODE_P25 ? &p25Link : viewMode == MMDVM_MODE_NXDN ? &nxdnLink : nullptr;
+  if (viewTgr) net = String(mmdvmModeName(viewMode)) + " - " + tgrLinkText(*viewTgr);
   printFit(net, 6, 110, 1, C_MUTED, 31);
-  if (v.empty) {
+  if (v.empty && viewTgr) {
+    printFit(viewTgr->linked() ? TR("LINKED") : TR(tgLinkStateName(viewTgr->state())), 6, 126, 2,
+             viewTgr->linked() ? C_GREEN : C_ORANGE, 15);
+  } else if (v.empty && viewMode == MMDVM_MODE_YSF) {
+    printFit(ysfLinked() ? TR("LINKED") : TR(ysfLinkStateName(ysfLinkState())), 6, 126, 2, ysfLinked() ? C_GREEN : C_ORANGE, 15);
+  } else if (v.empty && viewMode == MMDVM_MODE_DSTAR) {
+    printFit(dstarLinked() ? TR("LINKED") : TR(dstarLinkStateName(dstarLinkState())), 6, 126, 2, dstarLinked() ? C_GREEN : C_ORANGE, 15);
+  } else if (v.empty) {
     bool connected = modeDmrEnabled && dmrLoggedIn;
     printFit(!modeDmrEnabled ? TR("DMR off") : (connected ? TR("CONNECTED") : TR("connecting...")),
              6, 126, 2, connected ? C_GREEN : C_ORANGE, 15);
   } else {
     String route;
+    if (v.mode != MMDVM_MODE_DMR) route = String(mmdvmModeName(v.mode)) + " " + v.dest;   // YSF: the reflector
     if (v.talkgroup) route = String(v.groupCall ? "TG " : "PRIV ") + String(v.talkgroup);
     if (v.slot) route += (route.length() ? "  TS" : "TS") + String(v.slot);
     printFit(route, 6, 126, 2, accent, 15);
@@ -1029,6 +1089,11 @@ static void drawCallView(const CallView &v, int pulse) {
   extern String dmrServer;
   String foot = dmrNetworkName(dmrNetStats.server.length() ? dmrNetStats.server : dmrServer);
   if (dmrLinkedTg[2]) foot += "  -  " + TRF("TG %s linked", String(dmrLinkedTg[2]));
+  if (mmdvmActiveMode == MMDVM_MODE_YSF)
+    foot = String("YSF  ") + (ysfSettings.reflName[0] ? String(ysfSettings.reflName) : String(TR("no reflector")));
+  if (mmdvmActiveMode == MMDVM_MODE_DSTAR)
+    foot = String("D-STAR  ") + (dstarSettings.reflName[0] ? dstarLinkedName() : String(TR("no reflector")));
+  if (tgrLink()) foot = String(mmdvmModeName(mmdvmActiveMode)) + "  " + tgrLinkText(*tgrLink());
   printFit(foot, 6, g->height() - 11, 1, C_DIM, footerDots >= 0 ? 40 : 50);
   if (footerDots >= 0) {                        // page indicator, right side (the left is the network)
     for (int i = 0; i < 5; i++) {
@@ -1048,6 +1113,7 @@ static void drawCallScreen(const DmrCallInfo &call, int pulse) {
   v.callsign = call.callsign.length() ? call.callsign : call.id;
   v.name = call.name; v.city = call.city; v.state = call.state; v.country = call.country;
   v.talkgroup = call.talkgroup; v.slot = call.slot; v.groupCall = call.groupCall;
+  v.mode = call.mode; v.dest = call.dest;
   unsigned long secs = (millis() - call.startMillis) / 1000;
   char dur[12];
   snprintf(dur, sizeof(dur), "%lu:%02lu", secs / 60, secs % 60);
@@ -1064,6 +1130,7 @@ static void drawLastHeardPage() {
   if (h.valid) {
     v.callsign = h.callsign; v.name = h.name; v.city = h.city; v.state = h.state; v.country = h.country;
     v.talkgroup = h.talkgroup; v.slot = h.slot; v.groupCall = h.groupCall;
+    v.mode = h.mode; v.dest = h.dest;
     v.bottomLine = TRF("LAST HEARD %s", h.time.substring(0, 5));
     if (!h.fromNetwork && h.berX10 >= 0)          // own RF call: time + bit error rate
       v.bottomLine = "RF " + h.time.substring(0, 5) + " BER " + String(h.berX10 / 10) + "." + String(h.berX10 % 10) + "%";
@@ -1113,7 +1180,7 @@ static void drawRecentCallsPage() {
       int16_t ageCol = g->width() - 6 - 3 * CW;
       printFit(ago, ageCol + (3 - (int16_t)ago.length()) * CW, y, 2, C_DIM, 3);
 
-      String tg = String(r.groupCall ? "TG" : "PV") + String(r.talkgroup);
+      String tg = r.mode != MMDVM_MODE_DMR ? String(mmdvmModeName(r.mode)) : String(r.groupCall ? "TG" : "PV") + String(r.talkgroup);
       int16_t tgX = ageCol - CW - (int16_t)tg.length() * CW;
       printFit(tg, tgX, y, 2, C_MUTED, 9);
 
@@ -1159,6 +1226,96 @@ static void drawTalkgroupsPage() {
   }
   centerText(tgSelectMode ? TR("turn: move   push: link   hold: back") : TR("push: menu"),
              g->height() - 26, 1, C_DIM);
+  drawFooter();
+  flush();
+}
+
+// Page 6: BrandMeister talkgroups active right now (like hose.brandmeister.network). Requested by
+// users. The feed (src/system/system_hose.cpp) is connected only while this page is on the screen.
+// Push: choose mode (turn moves over the filter and the rows, push on a row links it, push on the
+// filter switches My country / All, hold leaves).
+static bool hoseSelectMode = false;
+static int hoseSel = 0;                       // 0 = filter, 1.. = rows
+static unsigned long hoseSelectMs = 0;
+static const int HOSE_ROWS = 6;
+static HoseItem hoseRows[HOSE_ROWS];          // what is on the screen (the knob links from this)
+static int hoseRowCount = 0;
+static bool hoseVisible = true;              // false while the screen sleeps: no reason to keep the feed
+
+static String hoseFilterText() {
+  uint16_t home = hoseHomeCountry();
+  if (hoseAllTalkgroups || !home) return TR("All of BrandMeister");
+  const char *n = tgDirCountryName(home);
+  return n ? String(n) : "MCC " + String(home);
+}
+
+static void drawHosePage() {
+  g->fillScreen(C_BG);
+  drawHeader(TR("BM LIVE"), true);
+  bool onBm = hoseOnBrandmeister();
+  if (onBm && hoseVisible) hoseKeepAlive(8000);   // on screen: keep the feed open (closes ~8 s after)
+  HoseState st = hoseState();
+  // Choose mode freezes the list, so the row under the cursor stays the same talkgroup
+  if (!hoseSelectMode) hoseRowCount = onBm ? hoseSnapshot(hoseRows, HOSE_ROWS) : 0;
+  if (hoseSel > hoseRowCount) hoseSel = hoseRowCount;
+
+  // Filter line (the first item in choose mode) and the feed state on the right
+  String filt = TRF("Filter: %s", hoseFilterText());
+  bool filtSel = hoseSelectMode && hoseSel == 0;
+  if (filtSel) g->fillRoundRect(2, 23, tftCols(filt) * 6 + 10, 13, 3, C_BAR);
+  printFit(filt, 7, 26, 1, filtSel ? RGB565_WHITE : C_MUTED, 34);
+  const char *stText = nullptr;
+  uint16_t stColour = C_DIM;
+  if (st == HOSE_LIVE) { stText = TR("live"); stColour = C_GREEN; }
+  else if (st == HOSE_FAILED) { stText = TR("offline"); stColour = C_ORANGE; }
+  else if (onBm) stText = TR("connecting");
+  if (stText) {
+    int16_t w = tftCols(stText) * 6;
+    printFit(stText, g->width() - 6 - w, 26, 1, stColour, 12);
+    if (st == HOSE_LIVE) g->fillCircle(g->width() - 12 - w, 29, 2, C_GREEN);
+  }
+
+  const int16_t top = 38, rowH = 18;
+  if (!onBm) {
+    centerText(TR("BrandMeister only"), 70, 2, C_MUTED);
+    centerText(TR("This page shows the BrandMeister network"), 100, 1, C_DIM);
+  } else if (hoseRowCount == 0) {
+    if (st == HOSE_FAILED) {
+      centerText(TR("Feed unavailable"), 70, 2, C_ORANGE);
+      centerText(TR("BrandMeister Last Heard did not answer, retrying"), 100, 1, C_DIM);
+    } else if (st == HOSE_NO_NETWORK) {
+      centerText(TR("No network"), 80, 2, C_ORANGE);
+    } else if (st == HOSE_LIVE) {
+      centerText(TR("No activity yet"), 70, 2, C_MUTED);
+      centerText(hoseCountryFilterActive() ? TR("Nobody on your country's talkgroups yet")
+                                           : TR("Talkgroups show up as soon as someone talks"), 100, 1, C_DIM);
+    } else {
+      centerText(TR("Connecting to BrandMeister..."), 80, 1, C_MUTED);
+    }
+  } else {
+    static const char *const SAMPLE[] = {"Q1DEMO", "Q2TEST", "Q3DMR", "Q4RADIO", "Q5HAM", "Q6NET"};
+    for (int i = 0; i < hoseRowCount; i++) {
+      const HoseItem &r = hoseRows[i];
+      int16_t y = top + i * rowH;
+      bool sel = hoseSelectMode && hoseSel == i + 1;
+      bool linked = r.tg == dmrLinkedTg[2];
+      if (sel) g->fillRoundRect(2, y, g->width() - 4, rowH, 3, C_BAR);
+      g->fillCircle(9, y + 9, 3, r.live ? C_GREEN : linked ? RGB565(40, 110, 70) : C_ICON_OFF);
+      printFit(String(r.tg), 16, y + 5, 1, sel ? RGB565_WHITE : r.live ? C_ORANGE : C_MUTED, 8);
+      printFit(r.tgName, 66, y + 5, 1, sel ? RGB565_WHITE : C_MUTED, 19);
+      String call = tftPrivacy ? String(SAMPLE[i % 6]) : r.call[0] ? String(r.call) : r.srcId ? String(r.srcId) : String("");
+      if (!tftPrivacy && r.call[0]) {                // flag from the callsign prefix (cheap, no lookup)
+        float fLat, fLon;
+        const char *iso = nullptr;
+        if (findCountry(countryFromCallsign(call), fLat, fLon, &iso)) drawFlag(iso, 184, y);
+      }
+      printFit(call, 212, y + 5, 1, r.live ? RGB565_WHITE : C_MUTED, 9);
+      String age = r.live ? String(TR("now")) : r.ageS >= 100UL * 86400UL ? String("99d") : agoText(r.ageS);
+      printFit(age, g->width() - 6 - min(tftCols(age), 8) * 6, y + 5, 1, r.live ? C_GREEN : C_DIM, 8);
+    }
+  }
+  if (onBm) centerText(hoseSelectMode ? TR("turn: move   push: link   hold: back") : TR("push: choose"),
+                       g->height() - 22, 1, C_DIM);
   drawFooter();
   flush();
 }
@@ -1279,10 +1436,10 @@ static bool drawVoiceActivityScreen(int pulse) {
 // The commercial pocket hotspot has only the power switch and the rotary knob (turn + push), so
 // everything is reachable from here: push opens the menu, turn moves, push confirms, hold goes back.
 // The list is built each time: "Link TG <heard>" only shows when there is a talkgroup to link.
-enum MenuItem : uint8_t { MI_LINK_HEARD, MI_TALKGROUPS, MI_PRIV_CANCEL, MI_UNLINK, MI_WIFI, MI_QR, MI_TODAY, MI_RADIO,
-                          MI_BRIGHTNESS, MI_SCREEN_OFF, MI_TIMEOUT, MI_BATSAVER, MI_ROTATE, MI_LANG, MI_CWID,
-                          MI_UPDATE, MI_CREDITS, MI_RESTART, MI_BACK, MI_COUNT };
-enum SubPage : uint8_t { SUB_NONE, SUB_QR, SUB_WIFI, SUB_TODAY, SUB_RADIO, SUB_UPDATE, SUB_CREDITS, SUB_TG };
+enum MenuItem : uint8_t { MI_LINK_HEARD, MI_TALKGROUPS, MI_PRIV_CANCEL, MI_UNLINK, MI_WIFI, MI_QR, MI_TODAY, MI_RADIO, MI_CALIB,
+                          MI_PROFILES, MI_BRIGHTNESS, MI_SCREEN_OFF, MI_TIMEOUT, MI_BATSAVER, MI_ROTATE, MI_LANG, MI_CWID,
+                          MI_UPDATE, MI_CREDITS, MI_RESTART, MI_MODE, MI_YSF, MI_DSTAR, MI_TGREFL, MI_BACK, MI_COUNT };
+enum SubPage : uint8_t { SUB_NONE, SUB_QR, SUB_WIFI, SUB_TODAY, SUB_RADIO, SUB_UPDATE, SUB_CREDITS, SUB_TG, SUB_PROFILES, SUB_CALIB, SUB_MODE, SUB_YSF, SUB_DSTAR, SUB_TGREFL };
 static bool menuMode = false;
 static int menuSel = 0;                 // index in the list below
 static unsigned long menuMs = 0;
@@ -1308,7 +1465,16 @@ static void menuBuild() {
   }
   if (heardTg == dmrLinkedTg[2] || heardTg >= 4000 && heardTg <= 5000) heardTg = 0;   // linked already / control IDs
   menuCount = 0;
+  // Multi-mode: "YSF reflectors" and "Mode" come first; talkgroup items only while DMR is the active mode
+  bool dmrActive = mmdvmActiveMode == MMDVM_MODE_DMR;
+  if (mmdvmActiveMode == MMDVM_MODE_YSF) menuItems[menuCount++] = MI_YSF;
+  if (mmdvmActiveMode == MMDVM_MODE_DSTAR) menuItems[menuCount++] = MI_DSTAR;
+  if (tgrLink()) menuItems[menuCount++] = MI_TGREFL;            // P25 / NXDN talkgroups
+  menuItems[menuCount++] = MI_MODE;
   for (int i = 0; i < MI_COUNT; i++) {
+    if (i == MI_MODE || i == MI_YSF || i == MI_TGREFL) continue;
+    if (i == MI_DSTAR) continue;
+    if (!dmrActive && (i == MI_LINK_HEARD || i == MI_TALKGROUPS || i == MI_PRIV_CANCEL || i == MI_UNLINK)) continue;
     if (i == MI_LINK_HEARD && !heardTg) continue;
     if (i == MI_BATSAVER && !BOARD.hasBattery) continue;
     if (i == MI_PRIV_CANCEL && !dmrPrivateTarget) continue;
@@ -1336,6 +1502,8 @@ static String menuLabel(uint8_t item) {
     case MI_QR:         return TR("Web page (QR code)");
     case MI_TODAY:      return TR("Today");
     case MI_RADIO:      return TR("Radio setup");
+    case MI_PROFILES:   return TR("Profiles");
+    case MI_CALIB:      return TR("Calibrate");
     case MI_BRIGHTNESS: return TRF("Brightness: %s", TR(LEVEL[min(brightnessStep, 3)]));
     case MI_SCREEN_OFF: return TR("Screen off");
     case MI_TIMEOUT:    return tftScreenTimeoutMin ? TRF("Screen timeout: %s min", String(tftScreenTimeoutMin))
@@ -1348,6 +1516,12 @@ static String menuLabel(uint8_t item) {
     case MI_UPDATE:     return ceUpdateState() == CEU_AVAILABLE ? TRF("Firmware update: %s ready", ceUpdateLatest())
                                                                 : String(TR("Firmware update"));
     case MI_CREDITS:    return TR("Credits");
+    case MI_MODE:       return TRF("Mode: %s", mmdvmActiveMode == MMDVM_MODE_NONE ? String(TR("off")) : String(mmdvmModeName(mmdvmActiveMode)));
+    case MI_DSTAR:      return dstarSettings.reflName[0] ? TRF("D-Star: %s", dstarLinkedName()) : String(TR("D-Star reflectors"));
+    case MI_YSF:        return ysfSettings.reflName[0] ? TRF("YSF reflector: %s", String(ysfSettings.reflName)) : String(TR("YSF reflectors"));
+    case MI_TGREFL:     return tgrLink() && tgrLink()->s.reflId
+                               ? TRF("%s talkgroup: %s", String(mmdvmModeName(mmdvmActiveMode)), String(tgrLink()->s.reflId))
+                               : TRF("%s talkgroups", String(mmdvmModeName(mmdvmActiveMode)));
     case MI_RESTART:    return restartArmed ? TR("Push again to restart") : TR("Restart hotspot");
     default:            return TR("Back");
   }
@@ -1481,8 +1655,12 @@ static String scanShownName(int i) {
   return scanNets[i].ssid;
 }
 
+static uint8_t wifiScanRetries = 0;
+
 static void wifiStartScan() {
   memset(wifiRssi, 0, sizeof(wifiRssi));
+  wifiScanHold(15000);                       // no connection attempt while scanning: it aborts the scan
+  wifiScanRetries = 0;
   wifiScanning = WiFi.scanNetworks(true /* async */, false) == WIFI_SCAN_RUNNING;
 }
 
@@ -1490,7 +1668,14 @@ static bool wifiPollScan() {                 // true when results arrived
   if (!wifiScanning) return false;
   int n = WiFi.scanComplete();
   if (n == WIFI_SCAN_RUNNING) return false;
+  if (n < 0 && wifiScanRetries < 2) {        // failed (a connection attempt got in the way): again
+    wifiScanRetries++;
+    wifiScanHold(15000);
+    wifiScanning = WiFi.scanNetworks(true, false) == WIFI_SCAN_RUNNING;
+    if (wifiScanning) return false;
+  }
   wifiScanning = false;
+  wifiScanHold(5000);                        // time to pick one before reconnect attempts resume
   scanCount = 0;
   for (int k = 0; k < n; k++) {
     String ssid = WiFi.SSID(k);
@@ -1750,9 +1935,10 @@ static void drawWifiPage() {
 // Requested by users: Menu > Talkgroups is a small chooser. The BrandMeister list and the RadioID
 // lookup are downloaded by the web server task (src/system/system_tgdir.cpp); this page only asks and
 // shows the state. The keyboard is the Wi-Fi one with another set of keys.
-enum TgView : uint8_t { TV_CHOOSER, TV_GROUPS, TV_LIST, TV_TYPE, TV_PRIV_KEYS, TV_PRIV_LOOKUP, TV_PRIV_CONFIRM };
+enum TgView : uint8_t { TV_CHOOSER, TV_GROUPS, TV_LIST, TV_TYPE, TV_PRIV_KEYS, TV_PRIV_LOOKUP, TV_PRIV_CONFIRM,
+                        TV_BM_LIST, TV_BM_CONFIRM };
 static uint8_t tgView = TV_CHOOSER;
-static int tgChooseSel = 0;                  // 0 favourites, 1 BrandMeister, 2 type, 3 private call
+static int tgChooseSel = 0;                  // 0 favourites, 1 BrandMeister, 2 type, 3 private call, 4 static (BM/TGIF)
 static uint16_t tgGroupOrder[TGDIR_MAX_GROUPS];   // group indexes in the order shown (home country first)
 static int tgGroupOrderCount = 0;
 static const TgDirData *tgOrderFor = nullptr;     // list the order was made for
@@ -1821,18 +2007,29 @@ static String privShownCall() {
   return dmrPrivateTargetCall[0] ? String(dmrPrivateTargetCall) : String(dmrPrivateTarget);
 }
 
+// BrandMeister / TGIF Manager on the knob: only with an API key for the current network
+static const char *bmShortNet() { return bmApiNet() == BMNET_TGIF ? "TGIF" : "BM"; }
+static bool bmChooserOn() {
+  uint8_t net = bmApiNet();
+  return net != BMNET_OTHER && bmApiKeySet(net);
+}
+static int tgChooseCount() { return bmChooserOn() ? 5 : 4; }
+
 static void drawTgChooser() {
   g->fillScreen(C_BG);
   drawHeader(TR("TALKGROUPS"), true);
-  String items[4] = {TR("Favourites") + String(" (") + String(dmrFavoriteCount) + ")", TR("All BrandMeister talkgroups"),
-                     TR("Type a talkgroup"), TR("Private call")};
-  for (int i = 0; i < 4; i++) {
-    int16_t y = 32 + i * 22;
+  int n = tgChooseCount();
+  if (tgChooseSel >= n) tgChooseSel = 0;
+  String items[5] = {TR("Favourites") + String(" (") + String(dmrFavoriteCount) + ")", TR("All BrandMeister talkgroups"),
+                     TR("Type a talkgroup"), TR("Private call"), TRF("Static talkgroups (%s)", bmShortNet())};
+  int step = n > 4 ? 20 : 22, y0 = n > 4 ? 30 : 32;
+  for (int i = 0; i < n; i++) {
+    int16_t y = y0 + i * step;
     bool sel = i == tgChooseSel;
-    if (sel) g->fillRoundRect(2, y - 6, g->width() - 4, 20, 3, C_BAR);
+    if (sel) g->fillRoundRect(2, y - 6, g->width() - 4, step - 2, 3, C_BAR);
     printFit(items[i], 12, y, 1, sel ? RGB565_WHITE : C_MUTED, 50);
   }
-  if (dmrPrivateTarget) printFit(TRF("Private call mode: %s", privShownCall()), 12, 32 + 4 * 22 - 2, 1, C_PRIV, 50);
+  if (dmrPrivateTarget) printFit(TRF("Private call mode: %s", privShownCall()), 12, y0 + n * step - 2, 1, C_PRIV, 50);
   centerText(TR("turn: move   push: select   hold: back"), g->height() - 24, 1, C_DIM);
   drawFooter();
   flush();
@@ -1982,8 +2179,104 @@ static void drawTgPrivConfirm() {
   flush();
 }
 
+// ---- Static talkgroups on BrandMeister / TGIF (system_bmapi.cpp) -------------------------------
+// Requested by users, like the BM Manager of Pi-Star / WPSD: the list of static talkgroups, push on
+// one removes it (after a confirmation), and the first row makes the linked talkgroup static.
+static BmApiState *bmSnap = nullptr;               // PSRAM, refreshed at every drawing
+static int bmSel = 0;
+static BmTgSlot bmPick = {0, 0};                   // the talkgroup to remove (confirmation)
+
+// Talkgroup names come from the BrandMeister list: not for TGIF, whose numbers mean other groups
+static const char *bmTgName(uint32_t tg) { return bmApiNet() == BMNET_BM ? tgDirName(tg) : ""; }
+
+static const BmApiState *bmState() {
+  if (!bmSnap) {
+    bmSnap = (BmApiState *)ps_malloc(sizeof(BmApiState));
+    if (!bmSnap) bmSnap = (BmApiState *)malloc(sizeof(BmApiState));
+    if (!bmSnap) return nullptr;
+  }
+  bmApiSnapshot(bmSnap);
+  return bmSnap;
+}
+
+// The linked talkgroup (TS2) when it is not static yet: the first row offers to make it static
+static uint32_t bmAddCandidate(const BmApiState *s) {
+  uint32_t tg = dmrLinkedTg[2];
+  if (!tg || !s->fetched) return 0;
+  for (int i = 0; i < s->staticCount; i++) if (s->statics[i].tg == tg) return 0;
+  return tg;
+}
+
+static String bmErrScreen(const BmApiState *s) {
+  switch (s->err) {
+    case BME_NO_KEY:     return TR("No API key (web page or console)");
+    case BME_AUTH:       return TR("API key rejected (401)");
+    case BME_FORBIDDEN:  return TR("Key not allowed for this ID (403)");
+    case BME_NOT_FOUND:  return TR("The network does not know this ID");
+    case BME_OFFLINE:    return TR("Hotspot offline on TGIF (409)");
+    case BME_REJECTED:   return TR("Not accepted (TG, slot or limit)");
+    case BME_RATE:       return TR("Too many requests, try later");
+    case BME_NO_NETWORK: return TR("No internet connection");
+    case BME_CONNECT:
+    case BME_CLOCK:      return TR("API not reachable, try later");
+    default:             return TRF("API error %s", String(s->http));
+  }
+}
+
+static void drawBmList() {
+  g->fillScreen(C_BG);
+  drawHeader(TRF("STATIC TGS (%s)", bmShortNet()), true);
+  const BmApiState *s = bmState();
+  if (!s) { drawFooter(); flush(); return; }
+  uint32_t cand = bmAddCandidate(s);
+  int extra = cand ? 1 : 0, rows = s->staticCount + extra;
+  if (bmSel >= rows) bmSel = max(0, rows - 1);
+  if (!s->fetched) {
+    if (s->busy) centerText(TR("Asking the network..."), 62, 1, C_ORANGE);
+    else if (s->err != BME_NONE) { centerText(bmErrScreen(s), 62, 1, C_ORANGE); centerText(TR("push: try again   hold: back"), g->height() - 24, 1, C_DIM); }
+    drawFooter(); flush(); return;
+  }
+  if (rows == 0) centerText(TR("No static talkgroups"), 62, 1, C_MUTED);
+  int top = listTop(bmSel, rows);
+  for (int i = top; i < rows && i < top + LIST_ROWS - 1; i++) {   // the last row is the status line
+    int16_t y = 28 + (i - top) * 18;
+    bool sel = i == bmSel;
+    if (sel) g->fillRoundRect(2, y - 5, g->width() - 8, 18, 3, C_BAR);
+    if (i < extra) {
+      printFit(TRF("+ Make TG %s static", String(cand)), 12, y, 1, sel ? RGB565_WHITE : C_GREEN, 48);
+      continue;
+    }
+    const BmTgSlot &t = s->statics[i - extra];
+    g->fillCircle(10, y + 3, 3, t.tg == dmrLinkedTg[2] ? C_GREEN : C_ICON_OFF);
+    printFit(String(t.tg), 20, y, 1, sel ? RGB565_WHITE : C_ORANGE, 8);
+    printFit("TS" + String(t.slot), 74, y, 1, sel ? RGB565_WHITE : C_MUTED, 4);
+    printFit(bmTgName(t.tg), 104, y, 1, sel ? RGB565_WHITE : C_MUTED, 34);
+  }
+  int16_t ys = 28 + (LIST_ROWS - 1) * 18;
+  if (s->busy) printFit(TR("Asking the network..."), 12, ys, 1, C_ORANGE, 50);
+  else if (s->err != BME_NONE) printFit(bmErrScreen(s), 12, ys, 1, C_ORANGE, 50);
+  else if (s->lastOp != BMOP_LIST && s->doneMs && millis() - s->doneMs < 5000) printFit(TR("Done"), 12, ys, 1, C_GREEN, 50);
+  printFit(bmSel < extra ? TR("push: make static   hold: back") : TR("push: remove   hold: back"), 6, g->height() - 24, 1, C_DIM, 52);
+  drawFooter();
+  flush();
+}
+
+static void drawBmConfirm() {
+  g->fillScreen(C_BG);
+  drawHeader(TRF("STATIC TGS (%s)", bmShortNet()), true);
+  centerText("TG " + String(bmPick.tg) + "  TS" + String(bmPick.slot), 40, 2, C_ORANGE);
+  const char *name = bmTgName(bmPick.tg);
+  if (*name) centerText(name, 66, 1, C_MUTED);
+  centerText(TR("Remove it from the static list?"), 88, 1, RGB565_WHITE);
+  centerText(TR("push: remove   hold: cancel"), g->height() - 24, 1, C_DIM);
+  drawFooter();
+  flush();
+}
+
 static void drawTgPage() {
   switch (tgView) {
+    case TV_BM_LIST:      drawBmList(); break;
+    case TV_BM_CONFIRM:   drawBmConfirm(); break;
     case TV_GROUPS:       drawTgGroups(); break;
     case TV_LIST:         drawTgList(); break;
     case TV_TYPE:         drawTgType(); break;
@@ -2064,6 +2357,125 @@ static void drawRadioPage() {
   flush();
 }
 
+// ---- Calibrate: RX offset by BER, like Pi-Star's MMDVMCal, on the knob (requested by users) -------
+// The user keys up on the radio; the hotspot measures the BER of each transmission (bits with a known
+// value: sync, EMB, LC). Turning moves the RX offset 25 Hz (a quick spin: 100 Hz); the modem gets it
+// between transmissions. TX moves by the same amount (same crystal), unless "set caltx 0".
+// Push = save, hold = leave with the old values. While open, RF calls are not sent to the network.
+extern int32_t mmdvmRxOffset, mmdvmTxOffset;
+struct CalHist { int32_t off; float ber; };
+static CalHist calHist[6];
+static int calHistN = 0;
+static int32_t calRxStart = 0, calTxStart = 0;
+static int32_t calPending = 0, calApplied = 0, calCallOff = 0;
+static bool calDirty = false, calWaitApply = false, calOnAir = false;
+static unsigned long calChangedMs = 0, calTurnMs[3] = {0, 0, 0};
+static uint32_t calSeq = 0;
+
+static void calibOpen() {
+  calRxStart = calApplied = calPending = calCallOff = mmdvmRxOffset;
+  calTxStart = mmdvmTxOffset;
+  calHistN = 0; calDirty = calWaitApply = calOnAir = false;
+  calSeq = dmrRfBerSeq();
+  memset(calTurnMs, 0, sizeof(calTurnMs));
+  dmrCalibActive = true;
+  addLogMessage("[TFT Task] Calibrate: RX offset " + String(mmdvmRxOffset) + " Hz, TX " + String(mmdvmTxOffset) + " Hz");
+}
+
+static void calibClose(bool save) {
+  dmrCalibActive = false;
+  if (save) {
+    extern void saveSettings();
+    saveSettings();
+    if (calDirty) modemRetuneRequested = true;
+    addLogMessage("[TFT Task] Calibrate: saved RX " + String(mmdvmRxOffset) + " Hz, TX " + String(mmdvmTxOffset) + " Hz");
+    tftNotify(TFT_N("CALIBRATE"), TFT_N("Offset saved"), (String(mmdvmRxOffset) + " Hz").c_str(), 2000);
+  } else {
+    bool changed = mmdvmRxOffset != calRxStart || mmdvmTxOffset != calTxStart;
+    mmdvmRxOffset = calRxStart;
+    mmdvmTxOffset = calTxStart;
+    if (changed || calApplied != calRxStart || calWaitApply) modemRetuneRequested = true;   // back to what the modem had
+    addLogMessage("[TFT Task] Calibrate: cancelled, offsets unchanged");
+  }
+  calDirty = false;
+}
+
+static void calibTurn(int dir) {
+  unsigned long now = millis();
+  calTurnMs[0] = calTurnMs[1]; calTurnMs[1] = calTurnMs[2]; calTurnMs[2] = now;
+  uint8_t recent = 0;
+  for (int i = 0; i < 3; i++) if (calTurnMs[i] && now - calTurnMs[i] < 400) recent++;
+  mmdvmRxOffset = calibClamp((int64_t)mmdvmRxOffset + dir * calibStep(recent));
+  mmdvmTxOffset = calibTxFollow(calibTxFollowEnabled, calTxStart, calRxStart, mmdvmRxOffset);
+  calDirty = true;
+  calChangedMs = now;
+}
+
+// Called by the task loop while the screen is open: applies a new offset after the knob rests,
+// and adds each finished transmission to the history. True = redraw.
+static bool calibPoll() {
+  bool redraw = false;
+  if (calDirty && millis() - calChangedMs > 400 && calPending != mmdvmRxOffset) {
+    calPending = mmdvmRxOffset;
+    calWaitApply = true;
+    modemRetuneRequested = true;
+    redraw = true;
+  }
+  if (calWaitApply && !modemRetuneRequested) { calWaitApply = false; calApplied = calPending; redraw = true; }
+  bool onAir;
+  dmrRfBer(onAir);
+  if (onAir && !calOnAir) calCallOff = calApplied;    // this transmission is measured with that offset
+  calOnAir = onAir;
+  uint32_t seq = dmrRfBerSeq();
+  if (seq != calSeq) {
+    calSeq = seq;
+    float ber = dmrRfLastBer();
+    if (ber >= 0) {
+      if (calHistN == 6) { memmove(calHist, calHist + 1, sizeof(CalHist) * 5); calHistN = 5; }
+      calHist[calHistN++] = {calCallOff, ber};
+    }
+    redraw = true;
+  }
+  return redraw;
+}
+
+static uint16_t berColour(float ber) {
+  int l = berLevel(ber);
+  return l < 0 ? C_DIM : l == 0 ? C_GREEN : l == 1 ? C_ORANGE : RGB565_RED;
+}
+
+static String hzText(int32_t hz) { return (hz > 0 ? "+" : "") + String(hz) + " Hz"; }
+
+static void drawCalibPage() {
+  g->fillScreen(C_BG);
+  drawHeader(TR("CALIBRATE"), true);
+  g->setTextSize(1);
+  g->setTextColor(C_DIM);
+  g->setCursor(8, 27); g->print(TR("RX offset"));
+  g->setCursor(186, 27); g->print(TR("BER"));
+  printFit(hzText(mmdvmRxOffset), 8, 39, 3, calWaitApply || (calDirty && calPending != mmdvmRxOffset) ? C_ORANGE : RGB565_WHITE, 9);
+  bool onAir;
+  float ber = dmrRfBer(onAir);
+  printFit(ber < 0 ? String("--") : String(ber, 1) + "%", 186, 39, 3, berColour(ber), 7);
+  printFit(onAir ? String(TR("on the air")) : ber < 0 ? String(TR("no call yet")) : String(TR("last call")),
+           186, 66, 1, onAir ? C_GREEN : C_MUTED, 22);
+  String tx = TRF("TX offset: %s", hzText(mmdvmTxOffset));
+  if (calibTxFollowEnabled) tx += String(" ") + TR("(follows RX)");
+  printFit(tx, 8, 78, 1, C_MUTED, 50);
+  printFit(calWaitApply || (calDirty && calPending != mmdvmRxOffset) ? String(TR("applying after this call...")) : TRF("step %s Hz, spin fast: 100", String(CALIB_STEP_FINE)),
+           8, 89, 1, C_DIM, 50);
+  for (int i = 0; i < calHistN; i++) {                 // newest first, 3 per row
+    const CalHist &h = calHist[calHistN - 1 - i];
+    int x = 8 + (i % 3) * 102, y = 103 + (i / 3) * 12;
+    printFit(hzText(h.off), x, y, 1, C_MUTED, 9);
+    printFit(String(h.ber, 1) + "%", x + 60, y, 1, berColour(h.ber), 6);
+  }
+  centerText(TR("key up the radio, turn to adjust"), g->height() - 36, 1, C_MUTED);
+  centerText(TR("push: save   hold: cancel"), g->height() - 24, 1, C_DIM);
+  drawFooter();
+  flush();
+}
+
 // ---- Firmware update from the Community Edition releases ----------------------------------------
 static void drawUpdatePage() {
   g->fillScreen(C_BG);
@@ -2116,6 +2528,458 @@ static void drawCreditsPage() {
   flush();
 }
 
+// ---- Configuration profiles (knob): network + radio settings for each place ------------------------
+// The saved profiles (green dot = active), push loads one and logs in to its network again; the last
+// row saves the current settings as a new profile ("Profile N"). Requested by users.
+static ProfileSummary profList[PROFILE_MAX];
+static int profNum[PROFILE_MAX];
+static int profCount = 0, profSel = 0, profActiveN = 0, profFree = 0;
+
+static void profRefresh() {
+  profCount = 0;
+  profActiveN = profileActive();
+  profFree = profileFirstFree();
+  for (int n = 1; n <= PROFILE_MAX; n++) {
+    ProfileSummary p;
+    if (profileSummary(n, p)) { profList[profCount] = p; profNum[profCount++] = n; }
+  }
+  if (profSel > profCount) profSel = profCount;
+}
+
+static void drawProfilesPage() {
+  g->fillScreen(C_BG);
+  drawHeader(TR("PROFILES"), true);
+  int rows = profCount + 1, top = listTop(profSel, rows);
+  for (int i = top; i < rows && i < top + LIST_ROWS; i++) {
+    int16_t y = 28 + (i - top) * 18;
+    bool sel = i == profSel;
+    if (sel) g->fillRoundRect(2, y - 5, g->width() - 4, 18, 3, C_BAR);
+    if (i == profCount) {                               // last row: save as new
+      g->drawFastHLine(6, y + 3, 9, C_ORANGE);
+      g->drawFastVLine(10, y - 1, 9, C_ORANGE);
+      printFit(profFree ? TR("Save current as new profile") : TR("All 5 profiles in use"), 20, y, 1,
+               sel ? RGB565_WHITE : C_ORANGE, 48);
+      continue;
+    }
+    const ProfileSummary &p = profList[i];
+    bool act = profNum[i] == profActiveN;
+    g->fillCircle(10, y + 3, 3, act ? C_GREEN : C_ICON_OFF);
+    printFit(String(profNum[i]) + " " + p.name, 20, y, 1, sel ? RGB565_WHITE : act ? C_GREEN : C_MUTED, 20);
+    char f[12];
+    snprintf(f, sizeof(f), "%lu.%03lu", (unsigned long)(p.tx / 1000000UL), (unsigned long)(p.tx % 1000000UL / 1000));
+    printFit(p.network + " " + f, 148, y, 1, C_DIM, 28);
+  }
+  if (!profCount) {
+    centerText(TR("No profiles yet"), 70, 1, C_MUTED);
+    centerText(TR("Save one here or on the web page (DMR)"), 86, 1, C_DIM);
+  }
+  centerText(profSel == profCount ? TR("push: save   hold: back") : TR("turn: move   push: load   hold: back"),
+             g->height() - 24, 1, C_DIM);
+  drawFooter();
+  flush();
+}
+
+// ---- Multi-mode: choose the active mode, YSF reflectors (src/mmdvm/MODES.md) ---------------------
+// Mode page: the implemented modes and "Off"; push switches at once (no reboot), hold goes back.
+static int modeSel = 0;
+static uint8_t modeChoices[MMDVM_MODE_COUNT + 1];
+static int modeChoiceCount = 0;
+
+static void modeBuild() {
+  static const uint8_t ORDER[] = {MMDVM_MODE_DMR, MMDVM_MODE_YSF, MMDVM_MODE_P25, MMDVM_MODE_NXDN, MMDVM_MODE_DSTAR};
+  modeChoiceCount = 0;
+  for (uint8_t m : ORDER) if (mmdvmModeImplemented(m)) modeChoices[modeChoiceCount++] = m;
+  modeChoices[modeChoiceCount++] = MMDVM_MODE_NONE;
+}
+
+static void drawModePage() {
+  modeBuild();
+  g->fillScreen(C_BG);
+  drawHeader(TR("MODE"), true);
+  for (int i = 0; i < modeChoiceCount; i++) {
+    int16_t y = 32 + i * 22;
+    bool sel = i == modeSel;
+    uint8_t m = modeChoices[i];
+    if (sel) g->fillRoundRect(2, y - 6, g->width() - 4, 20, 3, C_BAR);
+    String label = m == MMDVM_MODE_NONE ? String(TR("Off (no voice mode)")) : String(mmdvmModeName(m));
+    if (m == mmdvmActiveMode) label += String("  ") + TR("(active)");
+    printFit(label, 12, y, 1, sel ? RGB565_WHITE : (m == mmdvmActiveMode ? C_GREEN : C_MUTED), 50);
+  }
+  if (mmdvmModeSwitching()) printFit(TR("switching..."), 12, 32 + modeChoiceCount * 22, 1, C_ORANGE, 50);
+  else if (mmdvmCoreStats.lastSwitchError[0]) printFit(mmdvmCoreStats.lastSwitchError, 12, 32 + modeChoiceCount * 22, 1, C_ORANGE, 50);
+  centerText(TR("turn: move   push: select   hold: back"), g->height() - 24, 1, C_DIM);
+  drawFooter();
+  flush();
+}
+
+// YSF page: chooser (favourites, by country, all, type a number, favourite on/off, unlink), lists
+enum YsfView : uint8_t { YV_CHOOSER, YV_GROUPS, YV_LIST, YV_TYPE };
+static uint8_t ysfView = YV_CHOOSER;
+static int ysfChooseSel = 0, ysfGroupSel = 0, ysfListSel = 0;
+static char ysfListCc[3] = "";
+static int8_t ysfListKind = 0;                 // 0 = all, 1 = favourites, 2 = one country
+static const int YSF_LIST_CAP = 700;           // entries of one country / the favourites (largest country ~560)
+static uint16_t *ysfListIdx = nullptr;         // PSRAM, made the first time a list opens
+static int ysfListCount = 0;
+static const YsfDirData *ysfListFor = nullptr;
+static char ysfKbText[8];
+static uint8_t ysfKbLen = 0;
+static const int YSF_CHOICES = 6;
+static bool kbInput(uint8_t ev, char *buf, uint8_t &len, int maxLen);
+
+static void ysfBuildList() {
+  const YsfDirData *d = ysfDirData();
+  ysfListFor = d;
+  ysfListCount = 0;
+  if (!d) return;
+  if (ysfListKind == 0) { ysfListCount = d->count; return; }   // all: the directory itself, by name
+  if (!ysfListIdx) ysfListIdx = (uint16_t *)ps_malloc(YSF_LIST_CAP * sizeof(uint16_t));
+  if (!ysfListIdx) ysfListIdx = (uint16_t *)malloc(YSF_LIST_CAP * sizeof(uint16_t));
+  if (!ysfListIdx) return;
+  const int cap = YSF_LIST_CAP;
+  for (int i = 0; i < d->count && ysfListCount < cap; i++)
+    if (ysfListKind == 1 ? ysfIsFavorite(d->entries[i].id) : ysfDirInGroup(d->entries[i], ysfListCc))
+      ysfListIdx[ysfListCount++] = (uint16_t)i;
+}
+
+static const YsfReflector *ysfItem(int i) {
+  const YsfDirData *d = ysfListFor;
+  if (!d || i < 0 || i >= ysfListCount) return nullptr;
+  return &d->entries[ysfListKind == 0 ? i : ysfListIdx[i]];
+}
+
+static void ysfOpenList(int kind, const char *cc) {
+  ysfListKind = kind;
+  strlcpy(ysfListCc, cc ? cc : "", sizeof(ysfListCc));
+  ysfBuildList();
+  ysfListSel = 0;
+  for (int i = 0; i < ysfListCount; i++) if (ysfItem(i)->id == ysfSettings.reflId) ysfListSel = i;
+  ysfView = YV_LIST;
+}
+
+static void ysfLinkFromScreen(const YsfReflector *r) {
+  ysfRequestLink(r->id, r->name, r->host, r->port);
+  addLogMessage("[TFT Task] YSF link " + String(r->name) + " from the knob menu");
+  tftNotify("YSF", r->name, TR("linking..."), 2500);
+  subPage = SUB_NONE; menuMode = false;
+}
+
+static String ysfDirStateText() {
+  YsfDirState st = ysfDirState();
+  if (st == YSD_FAILED) return TR("List download failed, push to retry");
+  return TR("Loading the reflector list...");
+}
+
+static void drawYsfRows(const String *rows, int count, int sel, const bool *green) {
+  const int rows6 = 6;
+  int first = max(0, min(sel - rows6 / 2, count - rows6));
+  for (int i = first; i < first + rows6 && i < count; i++) {
+    int16_t y = 32 + (i - first) * 19;
+    bool s = i == sel;
+    if (s) g->fillRoundRect(2, y - 5, g->width() - 4, 18, 3, C_BAR);
+    printFit(rows[i], 12, y, 1, s ? RGB565_WHITE : (green && green[i] ? C_GREEN : C_MUTED), 50);
+  }
+}
+
+static void drawYsfPage() {
+  g->fillScreen(C_BG);
+  const YsfDirData *d = ysfDirData();
+  switch (ysfView) {
+    case YV_GROUPS: {
+      drawHeader(TR("YSF COUNTRY"), true);
+      if (!d) { centerText(ysfDirStateText(), 70, 1, C_MUTED); break; }
+      int n = d->groupCount;
+      int first = max(0, min(ysfGroupSel - 3, n - 6));
+      String rows[6];
+      for (int i = 0; i < 6 && first + i < n; i++)
+        rows[i] = String(d->groups[first + i].cc[0] ? d->groups[first + i].cc : TR("Other")) + "  (" + String(d->groups[first + i].count) + ")";
+      drawYsfRows(rows, min(6, n - first), ysfGroupSel - first, nullptr);
+      centerText(TR("turn: move   push: select   hold: back"), g->height() - 24, 1, C_DIM);
+      break;
+    }
+    case YV_LIST: {
+      drawHeader(ysfListKind == 1 ? TR("YSF FAVOURITES") : ysfListKind == 2 ? String("YSF ") + ysfListCc : String(TR("YSF REFLECTORS")), true);
+      if (!d) { centerText(ysfDirStateText(), 70, 1, C_MUTED); break; }
+      if (d != ysfListFor) ysfBuildList();
+      if (!ysfListCount) { centerText(ysfListKind == 1 ? TR("No favourites yet") : TR("Nothing here"), 70, 1, C_MUTED); break; }
+      String rows[6];
+      bool green[6];
+      int first = max(0, min(ysfListSel - 3, ysfListCount - 6));
+      for (int i = 0; i < 6 && first + i < ysfListCount; i++) {
+        const YsfReflector *r = ysfItem(first + i);
+        char num[8];
+        snprintf(num, sizeof(num), "%05lu", (unsigned long)r->id);
+        rows[i] = String(ysfIsFavorite(r->id) ? "* " : "  ") + num + "  " + r->name + "  " + r->desc;
+        green[i] = r->id == ysfSettings.reflId && ysfLinked();
+      }
+      drawYsfRows(rows, min(6, ysfListCount - first), ysfListSel - first, green);
+      printFit(String(ysfListSel + 1) + "/" + String(ysfListCount), g->width() - 60, 24, 1, C_DIM, 10);
+      centerText(TR("turn: move   push: link   hold: back"), g->height() - 24, 1, C_DIM);
+      break;
+    }
+    case YV_TYPE: {
+      drawHeader(TR("YSF NUMBER"), false);
+      long id = ysfKbLen ? atol(ysfKbText) : 0;
+      const YsfReflector *r = id ? ysfDirFind(id) : nullptr;
+      if (r) printFit(String(r->name) + "  " + r->desc, 6, 24, 1, C_GREEN, 52);
+      else printFit(TR("Type the number, OK links it"), 6, 24, 1, C_MUTED, 52);
+      drawKeyboard(ysfKbText, ysfKbLen, false);
+      flush();
+      return;
+    }
+    default: {
+      drawHeader("YSF", true);
+      String state = ysfSettings.reflName[0] ? String(ysfSettings.reflName) + "  -  " + TR(ysfLinkStateName(ysfLinkState()))
+                                             : String(TR("No reflector linked"));
+      printFit(state, 12, 26, 1, ysfLinked() ? C_GREEN : C_ORANGE, 50);
+      bool fav = ysfSettings.reflId && ysfIsFavorite(ysfSettings.reflId);
+      String items[YSF_CHOICES] = {TR("Favourites") + String(" (") + String(ysfFavoriteCount) + ")", TR("By country"),
+                                   TR("All reflectors (by name)"), TR("Type a reflector number"),
+                                   fav ? TR("Remove from favourites") : TR("Add to favourites"), TR("Unlink")};
+      for (int i = 0; i < YSF_CHOICES; i++) {
+        int16_t y = 44 + i * 19;
+        bool sel = i == ysfChooseSel;
+        if (sel) g->fillRoundRect(2, y - 5, g->width() - 4, 18, 3, C_BAR);
+        bool off = (i == 4 && !ysfSettings.reflId) || (i == 5 && !ysfSettings.reflName[0]);
+        printFit(items[i], 12, y, 1, sel ? RGB565_WHITE : off ? C_DIM : (i == 5 ? C_ORANGE : C_MUTED), 50);
+      }
+      centerText(TR("turn: move   push: select   hold: back"), g->height() - 24, 1, C_DIM);
+      break;
+    }
+  }
+  drawFooter();
+  flush();
+}
+
+// D-Star page: chooser (favourites, XLX/DCS, XRF, type an XLX number, favourite on/off, unlink), the
+// lists, the number keyboard and the module picker (A-Z) that links
+enum DstarView : uint8_t { DV_CHOOSER, DV_LIST, DV_TYPE, DV_MODULE };
+static uint8_t dsView = DV_CHOOSER;
+static int dsChooseSel = 0, dsListSel = 0;
+static int8_t dsListKind = 0;                  // 0 = favourites, 1 = XLX / DCS, 2 = XRF
+static char dsPickName[7] = "";                // reflector waiting for its module
+static char dsPickModule = 'C';
+static char dsKbText[4];
+static uint8_t dsKbLen = 0;
+static const int DS_CHOICES = 6;
+
+// The list as a range of the directory (sorted by name: DCS... before XRF...) or the favourites
+static void dsListRange(int &first, int &count) {
+  first = 0; count = 0;
+  if (dsListKind == 0) { count = dstarFavoriteCount; return; }
+  const DStarDirData *d = dstarDirData();
+  if (!d) return;
+  int i = 0;
+  while (i < d->count && d->entries[i].proto != (dsListKind == 1 ? DSP_DCS : DSP_DEXTRA)) i++;
+  first = i;
+  while (i < d->count && d->entries[i].proto == (dsListKind == 1 ? DSP_DCS : DSP_DEXTRA)) i++;
+  count = i - first;
+}
+
+static void dsOpenList(int kind) {
+  dsListKind = kind;
+  dsListSel = 0;
+  int first, count;
+  dsListRange(first, count);
+  const DStarDirData *d = dstarDirData();
+  for (int i = 0; i < count; i++) {
+    const char *n = kind == 0 ? dstarFavorites[i] : (d ? d->entries[first + i].name : "");
+    if (!strncmp(n, dstarSettings.reflName, 6)) { dsListSel = i; break; }
+  }
+  dsView = DV_LIST;
+}
+
+static void dsOpenModule(const char *name) {
+  strlcpy(dsPickName, name, sizeof(dsPickName));
+  dsPickModule = dstarSettings.reflModule;
+  dsView = DV_MODULE;
+}
+
+static void dsLinkNow(const char *name, char module) {
+  if (!dstarRequestLink(name, module)) return;
+  addLogMessage(String("[TFT Task] D-Star link ") + name + " " + module + " from the knob menu");
+  String line = String(name) + " " + module;
+  tftNotify("D-STAR", line.c_str(), TR("linking..."), 2500);
+  subPage = SUB_NONE; menuMode = false;
+}
+
+static String dsDirStateText() {
+  if (dstarDirState() == DSD_FAILED) return TR("List download failed, push to retry");
+  return TR("Loading the reflector list...");
+}
+
+static void drawDstarPage() {
+  g->fillScreen(C_BG);
+  switch (dsView) {
+    case DV_LIST: {
+      drawHeader(dsListKind == 0 ? TR("D-STAR FAVOURITES") : dsListKind == 1 ? String("XLX / DCS") : String("XRF"), true);
+      const DStarDirData *d = dstarDirData();
+      if (dsListKind && !d) { centerText(dsDirStateText(), 70, 1, C_MUTED); break; }
+      int first, count;
+      dsListRange(first, count);
+      if (!count) { centerText(dsListKind == 0 ? TR("No favourites yet") : TR("Nothing here"), 70, 1, C_MUTED); break; }
+      if (dsListSel >= count) dsListSel = count - 1;
+      String rows[6];
+      bool green[6];
+      int top = max(0, min(dsListSel - 3, count - 6));
+      for (int i = 0; i < 6 && top + i < count; i++) {
+        if (dsListKind == 0) {
+          const char *f = dstarFavorites[top + i];
+          rows[i] = String(f).substring(0, 6) + " " + f[6];
+          green[i] = dstarLinked() && !strncmp(f, dstarSettings.reflName, 6) && f[6] == dstarSettings.reflModule;
+        } else {
+          const DStarReflector &r = d->entries[first + top + i];
+          rows[i] = String(r.name) + "  " + r.host;
+          green[i] = dstarLinked() && !strncmp(r.name, dstarSettings.reflName, 6);
+        }
+      }
+      drawYsfRows(rows, min(6, count - top), dsListSel - top, green);
+      printFit(String(dsListSel + 1) + "/" + String(count), g->width() - 60, 24, 1, C_DIM, 10);
+      centerText(dsListKind == 0 ? TR("turn: move   push: link   hold: back") : TR("turn: move   push: select   hold: back"),
+                 g->height() - 24, 1, C_DIM);
+      break;
+    }
+    case DV_TYPE:
+      drawHeader(TR("XLX NUMBER"), false);
+      printFit(dsKbLen ? String("XLX") + dsKbText : String(TR("Type the number, OK links it")), 6, 24, 1,
+               dsKbLen ? C_GREEN : C_MUTED, 52);
+      drawKeyboard(dsKbText, dsKbLen, false);
+      flush();
+      return;
+    case DV_MODULE: {
+      drawHeader(TR("MODULE"), true);
+      String big = String(dsPickName) + " " + dsPickModule;
+      printFit(big, (g->width() - (int16_t)big.length() * 18) / 2, 60, 3, RGB565_WHITE, 12);
+      centerText(TR("turn: module   push: link   hold: back"), g->height() - 24, 1, C_DIM);
+      break;
+    }
+    default: {
+      drawHeader("D-STAR", true);
+      String state = dstarSettings.reflName[0] ? dstarLinkedName() + "  -  " + TR(dstarLinkStateName(dstarLinkState()))
+                                               : String(TR("No reflector linked"));
+      printFit(state, 12, 26, 1, dstarLinked() ? C_GREEN : C_ORANGE, 50);
+      bool fav = dstarSettings.reflName[0] && dstarIsFavorite(dstarSettings.reflName, dstarSettings.reflModule);
+      String items[DS_CHOICES] = {TR("Favourites") + String(" (") + String(dstarFavoriteCount) + ")",
+                                  String("XLX / DCS"), String("XRF"), TR("Type an XLX number"),
+                                  fav ? TR("Remove from favourites") : TR("Add to favourites"), TR("Unlink")};
+      for (int i = 0; i < DS_CHOICES; i++) {
+        int16_t y = 44 + i * 19;
+        bool sel = i == dsChooseSel;
+        if (sel) g->fillRoundRect(2, y - 5, g->width() - 4, 18, 3, C_BAR);
+        bool off = (i == 4 || i == 5) && !dstarSettings.reflName[0];
+        printFit(items[i], 12, y, 1, sel ? RGB565_WHITE : off ? C_DIM : (i == 5 ? C_ORANGE : C_MUTED), 50);
+      }
+      centerText(TR("turn: move   push: select   hold: back"), g->height() - 24, 1, C_DIM);
+      break;
+    }
+  }
+  drawFooter();
+  flush();
+}
+
+// P25 / NXDN page (the active one of the two): chooser (favourites, all, type a number, favourite
+// on/off, unlink) and the lists. The reflector number is the talkgroup.
+enum TgrView : uint8_t { TRV_CHOOSER, TRV_LIST, TRV_TYPE };
+static uint8_t tgrView = TRV_CHOOSER;
+static int tgrChooseSel = 0, tgrListSel = 0;
+static bool tgrFavList = false;
+static char tgrKbText[8];
+static uint8_t tgrKbLen = 0;
+static const int TGR_CHOICES = 5;
+
+static RefDirKind tgrKind() { return mmdvmActiveMode == MMDVM_MODE_NXDN ? RFD_NXDN : RFD_P25; }
+
+static int tgrListCount() {                    // favourites: from the link (also when not in the list)
+  TgReflLink *l = tgrLink();
+  if (!l) return 0;
+  if (tgrFavList) return l->favCount;
+  const RefDirData *d = refDirData(tgrKind());
+  return d ? d->count : 0;
+}
+
+static uint32_t tgrListTg(int i) {
+  TgReflLink *l = tgrLink();
+  if (!l || i < 0) return 0;
+  if (tgrFavList) return i < l->favCount ? l->favs[i] : 0;
+  const RefDirData *d = refDirData(tgrKind());
+  return d && i < d->count ? d->entries[i].id : 0;
+}
+
+static void tgrLinkFromScreen(uint32_t tg) {
+  TgReflLink *l = tgrLink();
+  const char *mode = mmdvmModeName(mmdvmActiveMode);
+  const TgReflector *r = refDirFind(tgrKind(), tg);
+  if (!l || !r) { tftNotify(mode, TR("Not in the reflector list"), String(tg).c_str(), 2000); return; }
+  l->requestLink(r->id, r->host, r->port);
+  addLogMessage(String("[TFT Task] ") + mode + " link TG " + String(tg) + " from the knob menu");
+  tftNotify(mode, (String("TG ") + String(tg)).c_str(), TR("linking..."), 2500);
+  subPage = SUB_NONE; menuMode = false;
+}
+
+static void drawTgrPage() {
+  g->fillScreen(C_BG);
+  TgReflLink *l = tgrLink();
+  String mode = mmdvmModeName(mmdvmActiveMode);
+  if (!l) { drawHeader(mode, true); centerText(TR("Nothing here"), 70, 1, C_MUTED); drawFooter(); flush(); return; }
+  RefDirKind k = tgrKind();
+  switch (tgrView) {
+    case TRV_LIST: {
+      drawHeader(tgrFavList ? TRF("%s FAVOURITES", mode) : TRF("%s TALKGROUPS", mode), true);
+      if (!tgrFavList && !refDirData(k)) {
+        centerText(refDirState(k) == RFD_FAILED ? TR("List download failed, push to retry") : TR("Loading the reflector list..."),
+                   70, 1, C_MUTED);
+        break;
+      }
+      int n = tgrListCount();
+      if (!n) { centerText(tgrFavList ? TR("No favourites yet") : TR("Nothing here"), 70, 1, C_MUTED); break; }
+      if (tgrListSel >= n) tgrListSel = n - 1;
+      String rows[6];
+      bool green[6];
+      int first = max(0, min(tgrListSel - 3, n - 6));
+      for (int i = 0; i < 6 && first + i < n; i++) {
+        uint32_t tg = tgrListTg(first + i);
+        const TgReflector *r = refDirFind(k, tg);
+        rows[i] = String(l->isFavorite(tg) ? "* " : "  ") + "TG " + String(tg) + "  " + (r ? r->host : "");
+        green[i] = tg == l->s.reflId && l->linked();
+      }
+      drawYsfRows(rows, min(6, n - first), tgrListSel - first, green);
+      printFit(String(tgrListSel + 1) + "/" + String(n), g->width() - 60, 24, 1, C_DIM, 10);
+      centerText(TR("turn: move   push: link   hold: back"), g->height() - 24, 1, C_DIM);
+      break;
+    }
+    case TRV_TYPE: {
+      drawHeader(TRF("%s NUMBER", mode), false);
+      long tg = tgrKbLen ? atol(tgrKbText) : 0;
+      const TgReflector *r = tg ? refDirFind(k, tg) : nullptr;
+      if (r) printFit(String("TG ") + String(tg) + "  " + r->host, 6, 24, 1, C_GREEN, 52);
+      else printFit(TR("Type the number, OK links it"), 6, 24, 1, C_MUTED, 52);
+      drawKeyboard(tgrKbText, tgrKbLen, false);
+      flush();
+      return;
+    }
+    default: {
+      drawHeader(mode, true);
+      String state = l->s.reflId ? tgrLinkText(*l) + "  -  " + TR(tgLinkStateName(l->state())) : String(TR("No talkgroup linked"));
+      printFit(state, 12, 26, 1, l->linked() ? C_GREEN : C_ORANGE, 50);
+      bool fav = l->s.reflId && l->isFavorite(l->s.reflId);
+      String items[TGR_CHOICES] = {TR("Favourites") + String(" (") + String(l->favCount) + ")", TR("All talkgroups"),
+                                   TR("Type a talkgroup number"), fav ? TR("Remove from favourites") : TR("Add to favourites"),
+                                   TR("Unlink")};
+      for (int i = 0; i < TGR_CHOICES; i++) {
+        int16_t y = 44 + i * 19;
+        bool sel = i == tgrChooseSel;
+        if (sel) g->fillRoundRect(2, y - 5, g->width() - 4, 18, 3, C_BAR);
+        bool off = (i == 3 || i == 4) && !l->s.reflId;
+        printFit(items[i], 12, y, 1, sel ? RGB565_WHITE : off ? C_DIM : (i == 4 ? C_ORANGE : C_MUTED), 50);
+      }
+      centerText(TR("turn: move   push: select   hold: back"), g->height() - 24, 1, C_DIM);
+      break;
+    }
+  }
+  drawFooter();
+  flush();
+}
+
 static void drawSubPage() {
   switch (subPage) {
     case SUB_QR: drawQrPage(); break;
@@ -2124,6 +2988,12 @@ static void drawSubPage() {
     case SUB_RADIO: drawRadioPage(); break;
     case SUB_CREDITS: drawCreditsPage(); break;
     case SUB_TG: drawTgPage(); break;
+    case SUB_PROFILES: drawProfilesPage(); break;
+    case SUB_CALIB: drawCalibPage(); break;
+    case SUB_MODE: drawModePage(); break;
+    case SUB_YSF: drawYsfPage(); break;
+    case SUB_DSTAR: drawDstarPage(); break;
+    case SUB_TGREFL: drawTgrPage(); break;
     default: drawUpdatePage(); break;
   }
 }
@@ -2131,8 +3001,9 @@ static void drawSubPage() {
 // ------------------------------------------ Task -----------------------------------------------
 
 // Pages (button 2 cycles): main (live call / last heard), recent calls, status, system
-static const int PAGE_COUNT = 5;
+static const int PAGE_COUNT = TFT_PAGE_COUNT;
 static const int PAGE_TALKGROUPS = 4;
+static const int PAGE_HOSE = 5;        // BrandMeister talkgroups active now
 static int page = 0;
 
 static int pulsePhase = 0;
@@ -2155,6 +3026,7 @@ static void drawPage() {
     case 1:  drawRecentCallsPage(); break;
     case 2:  drawStatusPage(); break;
     case PAGE_TALKGROUPS: drawTalkgroupsPage(); break;
+    case PAGE_HOSE: drawHosePage(); break;
     default: drawSystemPage(); break;
   }
 }
@@ -2341,13 +3213,199 @@ static int tgMove(int sel, int count, int dir) {
   return constrain(sel + dir * step, 0, count - 1);
 }
 
+static bool modeInput(uint8_t ev, bool back) {
+  if (back) return true;
+  modeBuild();
+  if (ev == EV_RIGHT) modeSel = (modeSel + 1) % modeChoiceCount;
+  else if (ev == EV_LEFT) modeSel = (modeSel + modeChoiceCount - 1) % modeChoiceCount;
+  else if (ev == EV_PUSH && modeSel < modeChoiceCount) {
+    uint8_t m = modeChoices[modeSel];
+    if (m != mmdvmActiveMode) {
+      mmdvmRequestMode(m, "knob menu");
+      tftNotify(TR("MODE"), m == MMDVM_MODE_NONE ? TR("Off (no voice mode)") : mmdvmModeName(m), TR("switching..."), 2500);
+    }
+    return true;
+  }
+  return false;
+}
+
+static int ysfMove(int sel, int count, int dir) {
+  if (count <= 0) return 0;
+  int step = count > 200 ? 10 : 1;                 // long lists: ten at a time
+  if (step == 1) return (sel + dir + count) % count;
+  return constrain(sel + dir * step, 0, count - 1);
+}
+
+// Knob on the YSF page. Returns true when it goes back to the menu.
+static bool ysfInput(uint8_t ev, bool back) {
+  const YsfDirData *d = ysfDirData();
+  switch (ysfView) {
+    case YV_CHOOSER:
+      if (back) return true;
+      if (ev == EV_RIGHT) ysfChooseSel = (ysfChooseSel + 1) % YSF_CHOICES;
+      else if (ev == EV_LEFT) ysfChooseSel = (ysfChooseSel + YSF_CHOICES - 1) % YSF_CHOICES;
+      else if (ev == EV_PUSH) {
+        ysfDirRequest();
+        switch (ysfChooseSel) {
+          case 0: ysfOpenList(1, ""); break;
+          case 1: ysfView = YV_GROUPS; ysfGroupSel = 0; break;
+          case 2: ysfOpenList(0, ""); break;
+          case 3: ysfView = YV_TYPE; kbCharset = KBC_DIGITS; kbSel = 0; kbMode = 0; kbHide = false; ysfKbLen = 0; ysfKbText[0] = 0; break;
+          case 4: if (ysfSettings.reflId) ysfToggleFavorite(ysfSettings.reflId); break;
+          default:
+            if (ysfSettings.reflName[0]) {
+              ysfRequestUnlink();
+              tftNotify("YSF", TR("Unlink"), "", 2000);
+              subPage = SUB_NONE; menuMode = false;
+            }
+            break;
+        }
+      }
+      return false;
+    case YV_GROUPS:
+      if (back) { ysfView = YV_CHOOSER; return false; }
+      if (!d) { if (ev == EV_PUSH && ysfDirState() == YSD_FAILED) ysfDirRequest(); return false; }
+      if (ev == EV_RIGHT) ysfGroupSel = ysfMove(ysfGroupSel, d->groupCount, 1);
+      else if (ev == EV_LEFT) ysfGroupSel = ysfMove(ysfGroupSel, d->groupCount, -1);
+      else if (ev == EV_PUSH && ysfGroupSel < d->groupCount) ysfOpenList(2, d->groups[ysfGroupSel].cc);
+      return false;
+    case YV_LIST:
+      if (back) { ysfView = ysfListKind == 2 ? YV_GROUPS : YV_CHOOSER; return false; }
+      if (!d) { if (ev == EV_PUSH && ysfDirState() == YSD_FAILED) ysfDirRequest(); return false; }
+      if (d != ysfListFor) ysfBuildList();
+      if (ev == EV_RIGHT) ysfListSel = ysfMove(ysfListSel, ysfListCount, 1);
+      else if (ev == EV_LEFT) ysfListSel = ysfMove(ysfListSel, ysfListCount, -1);
+      else if (ev == EV_PUSH && ysfItem(ysfListSel)) ysfLinkFromScreen(ysfItem(ysfListSel));
+      return false;
+    case YV_TYPE:
+      if (back) { ysfView = YV_CHOOSER; return false; }
+      if (kbInput(ev, ysfKbText, ysfKbLen, 5) && ysfKbLen) {
+        const YsfReflector *r = ysfDirFind(atol(ysfKbText));
+        if (r) ysfLinkFromScreen(r);
+        else tftNotify("YSF", TR("Not in the reflector list"), ysfKbText, 2000);
+      }
+      return false;
+  }
+  return false;
+}
+
+// Knob on the D-Star page. Returns true when it goes back to the menu.
+static bool dstarInput(uint8_t ev, bool back) {
+  switch (dsView) {
+    case DV_CHOOSER:
+      if (back) return true;
+      if (ev == EV_RIGHT) dsChooseSel = (dsChooseSel + 1) % DS_CHOICES;
+      else if (ev == EV_LEFT) dsChooseSel = (dsChooseSel + DS_CHOICES - 1) % DS_CHOICES;
+      else if (ev == EV_PUSH) {
+        dstarDirRequest();
+        switch (dsChooseSel) {
+          case 0: dsOpenList(0); break;
+          case 1: dsOpenList(1); break;
+          case 2: dsOpenList(2); break;
+          case 3: dsView = DV_TYPE; kbCharset = KBC_DIGITS; kbSel = 0; kbMode = 0; kbHide = false; dsKbLen = 0; dsKbText[0] = 0; break;
+          case 4: if (dstarSettings.reflName[0]) dstarToggleFavorite(dstarSettings.reflName, dstarSettings.reflModule); break;
+          default:
+            if (dstarSettings.reflName[0]) {
+              dstarRequestUnlink();
+              tftNotify("D-STAR", TR("Unlink"), "", 2000);
+              subPage = SUB_NONE; menuMode = false;
+            }
+            break;
+        }
+      }
+      return false;
+    case DV_LIST: {
+      if (back) { dsView = DV_CHOOSER; return false; }
+      if (dsListKind && !dstarDirData()) { if (ev == EV_PUSH && dstarDirState() == DSD_FAILED) dstarDirRequest(); return false; }
+      int first, count;
+      dsListRange(first, count);
+      if (ev == EV_RIGHT) dsListSel = ysfMove(dsListSel, count, 1);
+      else if (ev == EV_LEFT) dsListSel = ysfMove(dsListSel, count, -1);
+      else if (ev == EV_PUSH && dsListSel < count) {
+        if (dsListKind == 0) {
+          char n[7];
+          memcpy(n, dstarFavorites[dsListSel], 6);
+          n[6] = 0;
+          dsLinkNow(n, dstarFavorites[dsListSel][6]);
+        } else {
+          dsOpenModule(dstarDirData()->entries[first + dsListSel].name);
+        }
+      }
+      return false;
+    }
+    case DV_TYPE:
+      if (back) { dsView = DV_CHOOSER; return false; }
+      if (kbInput(ev, dsKbText, dsKbLen, 3) && dsKbLen) {
+        char n[7];
+        if (dstarNormaliseReflector((String("XLX") + dsKbText).c_str(), n)) dsOpenModule(n);
+      }
+      return false;
+    case DV_MODULE:
+      if (back) { dsView = DV_CHOOSER; return false; }
+      if (ev == EV_RIGHT) dsPickModule = dsPickModule >= 'Z' ? 'A' : dsPickModule + 1;
+      else if (ev == EV_LEFT) dsPickModule = dsPickModule <= 'A' ? 'Z' : dsPickModule - 1;
+      else if (ev == EV_PUSH) dsLinkNow(dsPickName, dsPickModule);
+      return false;
+  }
+  return false;
+}
+
+// Knob on the P25 / NXDN page. Returns true when it goes back to the menu.
+static bool tgrInput(uint8_t ev, bool back) {
+  TgReflLink *l = tgrLink();
+  if (!l) return true;                         // the mode changed meanwhile
+  RefDirKind k = tgrKind();
+  switch (tgrView) {
+    case TRV_CHOOSER:
+      if (back) return true;
+      if (ev == EV_RIGHT) tgrChooseSel = (tgrChooseSel + 1) % TGR_CHOICES;
+      else if (ev == EV_LEFT) tgrChooseSel = (tgrChooseSel + TGR_CHOICES - 1) % TGR_CHOICES;
+      else if (ev == EV_PUSH) {
+        refDirRequest(k);
+        switch (tgrChooseSel) {
+          case 0:
+          case 1:
+            tgrFavList = tgrChooseSel == 0;
+            tgrListSel = 0;
+            for (int i = 0; i < tgrListCount(); i++) if (tgrListTg(i) == l->s.reflId) tgrListSel = i;
+            tgrView = TRV_LIST;
+            break;
+          case 2: tgrView = TRV_TYPE; kbCharset = KBC_DIGITS; kbSel = 0; kbMode = 0; kbHide = false; tgrKbLen = 0; tgrKbText[0] = 0; break;
+          case 3: if (l->s.reflId) l->toggleFavorite(l->s.reflId); break;
+          default:
+            if (l->s.reflId) {
+              l->requestUnlink();
+              tftNotify(mmdvmModeName(mmdvmActiveMode), TR("Unlink"), "", 2000);
+              subPage = SUB_NONE; menuMode = false;
+            }
+            break;
+        }
+      }
+      return false;
+    case TRV_LIST: {
+      if (back) { tgrView = TRV_CHOOSER; return false; }
+      if (!tgrFavList && !refDirData(k)) { if (ev == EV_PUSH && refDirState(k) == RFD_FAILED) refDirRequest(k); return false; }
+      int n = tgrListCount();
+      if (ev == EV_RIGHT) tgrListSel = ysfMove(tgrListSel, n, 1);
+      else if (ev == EV_LEFT) tgrListSel = ysfMove(tgrListSel, n, -1);
+      else if (ev == EV_PUSH && tgrListTg(tgrListSel)) tgrLinkFromScreen(tgrListTg(tgrListSel));
+      return false;
+    }
+    case TRV_TYPE:
+      if (back) { tgrView = TRV_CHOOSER; return false; }
+      if (kbInput(ev, tgrKbText, tgrKbLen, 5) && tgrKbLen) tgrLinkFromScreen(atol(tgrKbText));
+      return false;
+  }
+  return false;
+}
+
 // Knob on the Talkgroups page. Returns true when it goes back to the menu.
 static bool tgInput(uint8_t ev, bool back) {
   switch (tgView) {
     case TV_CHOOSER:
       if (back) return true;
-      if (ev == EV_RIGHT) tgChooseSel = (tgChooseSel + 1) % 4;
-      else if (ev == EV_LEFT) tgChooseSel = (tgChooseSel + 3) % 4;
+      if (ev == EV_RIGHT) tgChooseSel = (tgChooseSel + 1) % tgChooseCount();
+      else if (ev == EV_LEFT) tgChooseSel = (tgChooseSel + tgChooseCount() - 1) % tgChooseCount();
       else if (ev == EV_PUSH) {
         if (tgChooseSel == 0) {                         // favourites: the TG page in choose mode, as before
           tgCloseAll(); page = PAGE_TALKGROUPS;
@@ -2360,6 +3418,10 @@ static bool tgInput(uint8_t ev, bool back) {
           tgDirRequest();
         } else if (tgChooseSel == 2) {
           tgOpenKeys(TV_TYPE, KBC_DIGITS);
+        } else if (tgChooseSel == 4) {               // static talkgroups (BM / TGIF): read the list now
+          tgView = TV_BM_LIST; bmSel = 0;
+          if (bmApiNet() == BMNET_BM) tgDirRequest();   // names (cached in LittleFS)
+          bmApiRequest(BMOP_LIST);
         } else {
           tgOpenKeys(TV_PRIV_KEYS, KBC_CALL);
         }
@@ -2416,6 +3478,34 @@ static bool tgInput(uint8_t ev, bool back) {
         tgView = TV_PRIV_LOOKUP;
       }
       return false;
+    case TV_BM_LIST: {
+      if (back) { tgView = TV_CHOOSER; return false; }
+      const BmApiState *s = bmState();
+      if (!s || s->busy) return false;
+      if (!s->fetched) { if (ev == EV_PUSH) bmApiRequest(BMOP_LIST); return false; }   // try again
+      uint32_t cand = bmAddCandidate(s);
+      int extra = cand ? 1 : 0, rows = s->staticCount + extra;
+      if (ev == EV_RIGHT) bmSel = tgMove(bmSel, rows, 1);
+      else if (ev == EV_LEFT) bmSel = tgMove(bmSel, rows, -1);
+      else if (ev == EV_PUSH && bmSel < rows) {
+        if (bmSel < extra) {
+          bmApiRequest(BMOP_ADD, cand, 2);
+          addLogMessage("[TFT Task] Make TG " + String(cand) + " static (" + bmShortNet() + ")");
+        } else {
+          bmPick = s->statics[bmSel - extra];
+          tgView = TV_BM_CONFIRM;
+        }
+      }
+      return false;
+    }
+    case TV_BM_CONFIRM:
+      if (back) { tgView = TV_BM_LIST; return false; }
+      if (ev == EV_PUSH) {
+        bmApiRequest(BMOP_DEL, bmPick.tg, bmPick.slot);
+        addLogMessage("[TFT Task] Remove static TG " + String(bmPick.tg) + " TS" + String(bmPick.slot) + " (" + bmShortNet() + ")");
+        tgView = TV_BM_LIST;
+      }
+      return false;
     case TV_PRIV_LOOKUP:
       if (back) { tgView = TV_PRIV_KEYS; ridClear(); return false; }
       if (ev == EV_PUSH && ridState() == RID_FAILED) ridRequest(tgKbText);   // try again
@@ -2434,6 +3524,35 @@ static bool tgInput(uint8_t ev, bool back) {
       return false;
     }
   }
+}
+
+// Knob on the profiles page. Returns true when the page closes (hold).
+static bool profilesInput(uint8_t ev, bool back) {
+  if (back) return true;
+  if (ev == EV_RIGHT) profSel = min(profSel + 1, profCount);
+  else if (ev == EV_LEFT) profSel = max(profSel - 1, 0);
+  else if (ev == EV_PUSH && profSel == profCount) {    // save the current settings as a new profile
+    if (!profFree) {
+      tftNotify(TFT_N("PROFILES"), TFT_N("All 5 profiles in use"), TFT_N("Delete one on the web page"), 3000);
+      return false;
+    }
+    int n = profFree;
+    bool ok = profileSaveCurrent(n, "");
+    addLogMessage("[TFT Task] Current settings saved as profile " + String(n) + " from the knob menu");
+    tftNotify(TFT_N("PROFILES"), ok ? TFT_N("Saved as a new profile") : TFT_N("Could not save"), "", 2500);
+    profRefresh();
+    for (int i = 0; i < profCount; i++) if (profNum[i] == n) profSel = i;
+  } else if (ev == EV_PUSH) {                           // load: settings, save, reconnect
+    int n = profNum[profSel];
+    String what = String(n) + " " + profList[profSel].name;
+    drawMessageScreen(TR("PROFILE"), TR("Loading..."), what.c_str());   // at once: this task draws
+    addLogMessage("[TFT Task] Load profile " + String(n) + " from the knob menu");
+    ProfileResult r = profileLoad(n);                   // shows "Reconnecting..." / "Restarting..."
+    if (r == PROF_RESTART) profileRestartSoon(2500);
+    else if (r != PROF_OK) tftNotify(TFT_N("PROFILES"), TFT_N("Profile not loaded"), "", 3000);
+    tgCloseAll();                                       // back to the main screen
+  }
+  return false;
 }
 
 // Knob on the Wi-Fi page. Returns true when the page closes (hold on the saved list).
@@ -2603,6 +3722,7 @@ static void tftTask(void *) {
   unsigned long lastActivity = 0;
   unsigned long lastButtonMs = 0;               // 0 = no button pressed yet (automatic mode)
   const unsigned long MANUAL_HOLD_MS = 15000;   // manual mode lasts 15 s after the last button press
+  const unsigned long HOSE_HOLD_MS = 600000;    // BM live page: 10 minutes
   bool wasManual = false;
   bool activityShown = false;
   const unsigned long panelReadyMs = millis();
@@ -2658,6 +3778,19 @@ static void tftTask(void *) {
           back = wifiInput(ev, back);
         } else if (subPage == SUB_TG) {
           back = tgInput(ev, back);
+        } else if (subPage == SUB_PROFILES) {
+          back = profilesInput(ev, back);
+        } else if (subPage == SUB_CALIB) {
+          if (ev == EV_RIGHT || ev == EV_LEFT) calibTurn(ev == EV_RIGHT ? 1 : -1);
+          else if (ev == EV_PUSH || back) { calibClose(ev == EV_PUSH); back = true; }
+        } else if (subPage == SUB_MODE) {
+          back = modeInput(ev, back);
+        } else if (subPage == SUB_YSF) {
+          back = ysfInput(ev, back);
+        } else if (subPage == SUB_DSTAR) {
+          back = dstarInput(ev, back);
+        } else if (subPage == SUB_TGREFL) {
+          back = tgrInput(ev, back);
         } else if (subPage == SUB_UPDATE && !back && ev == EV_PUSH) {
           CeUpdateState st = ceUpdateState();
           if (st == CEU_AVAILABLE || st == CEU_INSTALL_FAILED) {
@@ -2693,6 +3826,22 @@ static void tftTask(void *) {
               dmrLinkTgRequested = heardTg;
               addLogMessage("[TFT Task] Link TG " + String(heardTg) + " (heard) from the knob menu");
               break;
+            case MI_MODE:                                   // active voice mode, switched without a reboot
+              menuMode = false; subPage = SUB_MODE; modeSel = 0;
+              modeBuild();
+              for (int i = 0; i < modeChoiceCount; i++) if (modeChoices[i] == mmdvmActiveMode) modeSel = i;
+              break;
+            case MI_DSTAR:                                  // D-Star: favourites, XLX/DCS, XRF, number, module
+              menuMode = false; subPage = SUB_DSTAR; dsView = DV_CHOOSER; dsChooseSel = 0;
+              dstarDirRequest();
+              break;
+            case MI_TGREFL:                                 // P25 / NXDN talkgroups: favourites, all, number
+              menuMode = false; subPage = SUB_TGREFL; tgrView = TRV_CHOOSER; tgrChooseSel = 0;
+              break;
+            case MI_YSF:                                    // YSF reflectors: favourites, country, all, number
+              menuMode = false; subPage = SUB_YSF; ysfView = YV_CHOOSER; ysfChooseSel = 0;
+              ysfDirRequest();
+              break;
             case MI_TALKGROUPS:                             // chooser: favourites, BrandMeister, type, private
               menuMode = false; subPage = SUB_TG; tgView = TV_CHOOSER; tgChooseSel = 0;
               break;
@@ -2716,6 +3865,12 @@ static void tftTask(void *) {
             case MI_QR:    menuMode = false; subPage = SUB_QR; break;
             case MI_TODAY: menuMode = false; subPage = SUB_TODAY; break;
             case MI_RADIO: menuMode = false; subPage = SUB_RADIO; break;
+            case MI_PROFILES:
+              menuMode = false; subPage = SUB_PROFILES; profRefresh();
+              profSel = 0;
+              for (int i = 0; i < profCount; i++) if (profNum[i] == profActiveN) profSel = i;
+              break;
+            case MI_CALIB: menuMode = false; subPage = SUB_CALIB; calibOpen(); break;
             case MI_CREDITS: menuMode = false; subPage = SUB_CREDITS; break;
             case MI_UPDATE:
               menuMode = false; subPage = SUB_UPDATE; updateArmed = false;
@@ -2793,6 +3948,32 @@ static void tftTask(void *) {
         lastDraw = 0;
         continue;
       }
+      if (page == PAGE_HOSE && ev != EV_RIGHT_LONG && (hoseSelectMode || ev == EV_PUSH) && hoseOnBrandmeister()) {
+        if (!hoseSelectMode) {                          // push on the page: choose mode, on the first row
+          hoseSelectMode = true;
+          hoseSel = hoseRowCount ? 1 : 0;
+        } else if (ev == EV_RIGHT) {
+          hoseSel = (hoseSel + 1) % (hoseRowCount + 1);
+        } else if (ev == EV_LEFT) {
+          hoseSel = (hoseSel + hoseRowCount) % (hoseRowCount + 1);
+        } else if (ev == EV_PUSH && hoseSel == 0) {     // the filter: My country <-> All
+          hoseSetAllTalkgroups(!hoseAllTalkgroups);
+          addLogMessage(String("[TFT Task] BM live filter: ") + (hoseAllTalkgroups ? "all talkgroups" : "my country"));
+          hoseRowCount = hoseSnapshot(hoseRows, HOSE_ROWS);   // the other list at once
+        } else if (ev == EV_PUSH && hoseSel <= hoseRowCount) {
+          const HoseItem &r = hoseRows[hoseSel - 1];
+          dmrLinkTgRequested = r.tg;
+          addLogMessage("[TFT Task] Link TG " + String(r.tg) + " from the BM live page");
+          tftNotify(TFT_N("LINK TG"), ("TG " + String(r.tg)).c_str(), r.tgName, 2500);
+          hoseSelectMode = false;
+        } else {
+          hoseSelectMode = false;                       // hold: back without linking
+        }
+        hoseSelectMs = millis();
+        lastButtonMs = millis();
+        lastDraw = 0;
+        continue;
+      }
       switch (ev) {
         case EV_PUSH: {                                // knob push: menu (opens where it was left)
           menuMode = true; restartArmed = false; menuMs = millis();
@@ -2822,10 +4003,14 @@ static void tftTask(void *) {
     // MANUAL_HOLD_MS without buttons. Then automatic again: back to the main screen, and calls /
     // pages take over the screen. System messages (updates, reboot) always take over.
     if (tgSelectMode && millis() - tgSelectMs > 10000) { tgSelectMode = false; lastDraw = 0; }
+    if (hoseSelectMode && (page != PAGE_HOSE || millis() - hoseSelectMs > 20000)) { hoseSelectMode = false; lastDraw = 0; }
     bool busyUpdate = ceUpdateState() == CEU_DOWNLOADING || ceUpdateState() == CEU_RESTARTING;
-    bool typing = (subPage == SUB_WIFI && wifiView >= WV_KEYS) || (subPage == SUB_TG && tgView >= TV_TYPE);
-    unsigned long idleLimit = !subPage ? 15000UL : typing ? 180000UL : 60000UL;
+    bool typing = (subPage == SUB_WIFI && wifiView >= WV_KEYS) || (subPage == SUB_TG && tgView >= TV_TYPE) ||
+                  (subPage == SUB_YSF && ysfView == YV_TYPE) || (subPage == SUB_DSTAR && dsView == DV_TYPE) ||
+                  (subPage == SUB_TGREFL && tgrView == TRV_TYPE);
+    unsigned long idleLimit = !subPage ? 15000UL : typing || subPage == SUB_CALIB ? 180000UL : 60000UL;
     if ((menuMode || subPage) && !busyUpdate && millis() - menuMs > idleLimit) {
+      if (subPage == SUB_CALIB) calibClose(false);              // left alone: nothing changes
       menuMode = false; subPage = SUB_NONE; restartArmed = updateArmed = false; menuSel = 0; lastDraw = 0;
     }
     if (subPage || menuMode) lastButtonMs = millis();             // keep manual mode while a menu is open
@@ -2860,14 +4045,23 @@ static void tftTask(void *) {
       if (rs == RID_FOUND || (allDigits(tgKbText) && rs != RID_IDLE)) { tgView = TV_PRIV_CONFIRM; lastDraw = 0; }   // an ID works without a name
       else if (rs == RID_NOT_FOUND) { tgView = TV_PRIV_KEYS; lastDraw = 0; }
     }
+    if (subPage == SUB_CALIB) {
+      static unsigned long calRefresh = 0;
+      if (calibPoll() || millis() - calRefresh > 300) { calRefresh = millis(); lastDraw = 0; }   // live BER
+    }
     static uint8_t shownUpd = 255;
     if (subPage == SUB_UPDATE && shownUpd != ceUpdateState()) { shownUpd = ceUpdateState(); lastDraw = 0; }
     static unsigned long subRefresh = 0;
-    if ((subPage == SUB_WIFI || subPage == SUB_TODAY || subPage == SUB_UPDATE || subPage == SUB_TG) && millis() - subRefresh > 1000) {
+    if ((subPage == SUB_WIFI || subPage == SUB_TODAY || subPage == SUB_UPDATE || subPage == SUB_TG ||
+         subPage == SUB_MODE || subPage == SUB_YSF || subPage == SUB_DSTAR || subPage == SUB_TGREFL) && millis() - subRefresh > 1000) {
       subRefresh = millis(); lastDraw = 0;
     }
     bool manual = lastButtonMs != 0 && millis() - lastButtonMs < MANUAL_HOLD_MS;
-    if (wasManual && !manual) {
+    // The BM live page stays up to 10 minutes without touching the knob (it is a page to watch); a
+    // call on this hotspot still takes over the screen, and the page comes back after it
+    bool hoseHold = page == PAGE_HOSE && !menuMode && !subPage && lastButtonMs != 0 && millis() - lastButtonMs < HOSE_HOLD_MS;
+    if (hoseHold && !manual) manual = !(getDmrCallInfo().active || getPocsagTxInfo().active);
+    if (wasManual && !manual && !hoseHold) {
       page = 0;
       lastDraw = 0;
     }
@@ -2894,6 +4088,7 @@ static void tftTask(void *) {
     }
     batteryReport();
     screenTimeoutCheck();
+    hoseVisible = !screenAsleep;                     // BM live page: no feed while the screen sleeps
     {                                                // panel keep-alive: every 5 s and after each call
       static unsigned long lastRefreshMs = 0;
       static bool wasActivity = false;

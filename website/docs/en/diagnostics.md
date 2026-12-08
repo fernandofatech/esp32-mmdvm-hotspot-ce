@@ -49,8 +49,51 @@ Memory    OK  63 KB free internal (min 59 KB), 8060 KB PSRAM
 - Web page: *Serial Monitor*.
 - MQTT: every call and event is published when MQTT is configured.
 
+## Network jitter test
+
+!!! tip "Requested by users"
+    Is your internet good enough for DMR? The hotspot pings the DMR master once a second for 30
+    seconds and answers in plain words.
+
+Start it on the web page (**Information → System Status**, card **Diagnostics**, *Run jitter test*)
+or with `jitter` on the serial console: the result follows after about 30 seconds, and
+`jitter result` shows it again later.
+
+```text
+--- jitter test, 2001.master.brandmeister.network ---
+Round trip  min 22 ms, avg 31 ms, max 64 ms
+Jitter      4.2 ms (average change between consecutive pings)
+Lost        0 of 30 pings (0.0 %)
+Verdict     good for voice
+```
+
+| Verdict | When |
+|---|---|
+| Good for voice | Under 2 % lost, average under 200 ms and jitter under 40 ms |
+| May sound robotic | Up to 10 % lost, average up to 400 ms or jitter up to 100 ms |
+| Bad | Worse than that, or no answer at all |
+
+*Jitter* is how much the round trip changes from one ping to the next. The hotspot buffers a little
+audio, so a steady path matters more than a fast one. Run the test while nobody is talking. It needs
+a connection to a Homebrew master (not on an ESP-NOW relay).
+
+## Support file
+
+!!! tip "Requested by users"
+    One file with everything needed to help you, safe to share.
+
+**Information → System Status → Diagnostics → Download support file** downloads
+`support-<callsign>-<version>-<date>.txt` with the version, board, uptime and reset reason, the
+output of `status`, `diag` and `stats`, the last jitter test, the APRS state, every setting and the
+recent log. Every password, key and token (Wi-Fi, web, DMR, MQTT, Telegram, DAPNET, WireGuard, OTA)
+is replaced by *(set, redacted)*: by name pattern and by a fixed list, so a setting added later is
+covered too. The file still holds your callsign, DMR ID, Wi-Fi network names, location and IP
+addresses: read it before posting it in public and remove what you prefer. `support` on the console
+prints the same text.
+
 ## Reporting a problem
 
 Please attach the output of `status`, `diag` and `stats`, and `logs 100` from around the moment it
 happened, to the [issue](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/issues/new/choose).
 They contain no passwords. Remove your IP addresses if you prefer.
+The easiest way: attach the [support file](diagnostics.md) described above, it holds all of this.

@@ -13,6 +13,8 @@
 Qualquer idioma é bem-vindo. Anexar a saída do `diag` (console USB, ou **Run diag** no
 [instalador online](web-installer.md)) responde à maioria das dúvidas de uma só vez.
 
+Para relatar um problema, anexe o arquivo de suporte: **Informações → Status do sistema → Diagnóstico → Baixar arquivo de suporte** (ou `support` no console). Ele tem a versão, `diag`, `stats`, as configurações e o log recente, sem nenhuma senha ([Diagnóstico](diagnostics.md)).
+
 ## Perguntas frequentes
 
 ??? question "Quais redes DMR são suportadas?"
@@ -56,9 +58,12 @@ Qualquer idioma é bem-vindo. Anexar a saída do `diag` (console USB, ou **Run d
     slot 2.
 
 ??? question "E D-Star, YSF, P25 e NXDN?"
-    Esta edição é desenvolvida e testada para DMR. Os outros modos ficam como no firmware
-    original; consulte o [projeto original](https://github.com/javastraat/esp32_mmdvm_hotspot)
-    para saber o estado deles.
+    YSF (System Fusion), D-Star, P25 e NXDN funcionam: escolha um como modo ativo na tela, na página web
+    ou no console, e escolha um refletor ou talkgroup (veja [YSF](networks.md#ysf-system-fusion),
+    [D-Star](networks.md#d-star), [P25](networks.md#p25) e [NXDN](networks.md#nxdn)). Um modo fica ativo
+    por vez e a troca não precisa reiniciar.
+    A parte de rede dos quatro modos foi testada; chamadas de um rádio YSF, D-Star, P25 ou NXDN ainda
+    não foram testadas no ar, então relatos são bem-vindos.
 
 ??? question "Como troco os talkgroups sem o rádio?"
     Na tela (página TALKGROUPS), na página web, ou com `tg 91` no console. Para soltar tudo,

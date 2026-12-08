@@ -49,8 +49,51 @@ Memory    OK  63 KB free internal (min 59 KB), 8060 KB PSRAM
 - Página web: *Serial Monitor*.
 - MQTT: cada chamada e evento é publicado quando o MQTT está configurado.
 
+## Teste de jitter da rede
+
+!!! tip "Pedido dos usuários"
+    A sua internet é boa o bastante para DMR? O hotspot faz ping no master DMR uma vez por segundo
+    durante 30 segundos e responde em palavras simples.
+
+Comece pela página web (**Informações → Status do sistema**, cartão **Diagnóstico**, *Executar teste
+de jitter*) ou com `jitter` no console serial: o resultado aparece depois de uns 30 segundos, e
+`jitter result` mostra de novo mais tarde.
+
+```text
+--- jitter test, 2001.master.brandmeister.network ---
+Round trip  min 22 ms, avg 31 ms, max 64 ms
+Jitter      4.2 ms (average change between consecutive pings)
+Lost        0 of 30 pings (0.0 %)
+Verdict     good for voice
+```
+
+| Resultado | Quando |
+|---|---|
+| Boa para voz | Menos de 2 % perdido, média abaixo de 200 ms e jitter abaixo de 40 ms |
+| Pode soar robotizada | Até 10 % perdido, média até 400 ms ou jitter até 100 ms |
+| Ruim | Pior que isso, ou nenhuma resposta |
+
+*Jitter* é o quanto o tempo de ida e volta muda de um ping para o seguinte. O hotspot guarda um pouco
+de áudio em buffer, então um caminho estável importa mais que um caminho rápido. Rode o teste quando
+ninguém estiver falando. Ele precisa de conexão com um master Homebrew (não funciona num relay ESP-NOW).
+
+## Arquivo de suporte
+
+!!! tip "Pedido dos usuários"
+    Um arquivo só, com tudo o que é preciso para ajudar você, seguro para compartilhar.
+
+**Informações → Status do sistema → Diagnóstico → Baixar arquivo de suporte** baixa
+`support-<indicativo>-<versão>-<data>.txt` com a versão, a placa, o tempo ligado e o motivo do último
+reinício, a saída de `status`, `diag` e `stats`, o último teste de jitter, o estado do APRS, todas as
+configurações e o log recente. Toda senha, chave e token (Wi-Fi, web, DMR, MQTT, Telegram, DAPNET,
+WireGuard, OTA) é trocado por *(set, redacted)*: pelo padrão do nome e por uma lista fixa, então uma
+configuração nova também fica coberta. O arquivo ainda tem seu indicativo, ID DMR, nomes das redes
+Wi-Fi, localização e endereços IP: leia antes de publicar e remova o que preferir. `support` no
+console imprime o mesmo texto.
+
 ## Como relatar um problema
 
 Anexe à [issue](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/issues/new/choose) a saída
 de `status`, `diag` e `stats`, e `logs 100` do momento em que aconteceu.
 Elas não contêm senhas. Remova seus endereços IP se preferir.
+O jeito mais fácil: anexe o [arquivo de suporte](diagnostics.md) descrito acima, ele tem tudo isso.

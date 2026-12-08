@@ -18,6 +18,13 @@
       acércate al punto de acceso o usa el perfil de energía `performance`.
     - Underruns con buena conexión: por favor abre un issue con `stats`.
 
+??? question "Audio entrecortado desde mi radio, o BER alto"
+    Lo más probable es que el módem esté un poco desviado de frecuencia. Calíbralo: menú de la
+    perilla, *Calibrar* ([cómo](screens.md#calibrate)). Transmite, gira la perilla hasta que el BER
+    sea el más bajo y pulsa para guardar. Sin pantalla: `calib` muestra el BER de la última
+    llamada, y `set rxoffset <Hz>` / `set txoffset <Hz>` cambian los ajustes enseguida; vuelve a
+    transmitir y compara.
+
 ??? question "Inicio de sesión rechazado"
     Ver [problemas de inicio de sesión](networks.md#login-problems). Lo más común: BrandMeister o TGIF con
     la contraseña de la cuenta en lugar de la contraseña del **hotspot**, y dos hotspots con el mismo ID
@@ -57,3 +64,4 @@
 Cuando reportes un problema, indica la versión: está abajo en los menús, en *Menú → Créditos*, en
 el pie de la página web y en la respuesta a `version` en la consola. Agrega también la salida de
 `diag`.
+O simplemente adjunta el [archivo de soporte](diagnostics.md): tiene todo eso, sin ninguna contraseña.

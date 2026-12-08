@@ -1,7 +1,7 @@
 # Pantallas
 
-El hotspot de bolsillo tiene un interruptor de encendido y una **perilla**: **gírala** para moverte entre las cinco
-páginas, **púlsala** para abrir el menú, **mantenla pulsada** para volver. Los puntos de la parte inferior indican cuál de las cinco páginas se muestra. Todas las imágenes de abajo se tomaron de un dispositivo real con
+El hotspot de bolsillo tiene un interruptor de encendido y una **perilla**: **gírala** para moverte entre las seis
+páginas, **púlsala** para abrir el menú, **mantenla pulsada** para volver. Los puntos de la parte inferior indican cuál de las seis páginas se muestra. Todas las imágenes de abajo se tomaron de un dispositivo real con
 `tools/screenshot.py`, usando estaciones de ejemplo (`set privacy 1` y `demo`).
 
 ## Durante una llamada
@@ -46,6 +46,34 @@ En una lista, gira para moverte y **pulsa** para enlazar; el punto verde marca e
 enlazado. Para soltarlos todos: menú → *Disconnect TG (4000)*. Cada opción, con imágenes:
 [Talkgroups](talkgroups.md#en-la-pantalla-el-menu-talkgroups).
 
+## BrandMeister en vivo { #bm-live }
+
+!!! tip "A pedido de los usuarios"
+    La sexta página, **BM AHORA**, muestra qué talkgroups de BrandMeister tienen actividad en este
+    momento, como [Hoseline](https://hose.brandmeister.network): número y nombre del talkgroup, quién
+    habla (con la bandera del país de su indicativo) e **ya** mientras la llamada está en el aire, o
+    hace cuánto terminó la última. Primero las llamadas en curso, después las más recientes; caben seis
+    filas en la pantalla.
+
+- **Filtro**: *Mi país* (por defecto) muestra los talkgroups del país de tu ID DMR, según sus tres
+  primeras cifras (724 Brasil: 724, 7240, 72411, ...). *Todo BrandMeister* lo muestra todo, también
+  los talkgroups mundiales como el 91. Si tu ID DMR no tiene código de país, la página lo muestra todo.
+- **Pulsa** la perilla para elegir: la lista deja de moverse, **gira** para moverte y **pulsa** sobre
+  una fila para enlazar ese talkgroup (igual que desde el menú Talkgroups). Pulsa sobre la línea
+  *Filtro* para cambiar entre *Mi país* y *Todo BrandMeister* (se guarda). **Mantén pulsada** para
+  salir sin enlazar.
+- La página se queda en pantalla hasta 10 minutos sin tocar la perilla. Una llamada en tu hotspot
+  sigue ocupando la pantalla, y la página vuelve después.
+- El hotspot se conecta al flujo Last Heard de BrandMeister **solo mientras esta página está en
+  pantalla** (o la tarjeta del panel web está en *Ver*, o se ejecuta el comando de consola `hose`) y
+  se desconecta unos segundos después de salir, así que nunca compite con tu audio DMR. No se conecta
+  mientras la pantalla duerme.
+- En otras redes (TGIF, FreeDMR, ...) la página solo dice *Solo BrandMeister*. Si el flujo no
+  responde, muestra *Sin datos* y sigue reintentando.
+- El panel web tiene la misma lista en la tarjeta **Talkgroups activos (BrandMeister)**: pulsa
+  **Ver** (solo se conecta mientras *Ver* está activo y la pestaña visible), elige el filtro y
+  **enlaza** un talkgroup.
+
 ## Menú de la perilla
 
 | Menú | Durante o después de una llamada |
@@ -54,6 +82,10 @@ enlazado. Para soltarlos todos: menú → *Disconnect TG (4000)*. Cada opción, 
 
 | Elemento | Qué hace |
 |---|---|
+| Modo: *DMR* | El modo de voz activo: DMR, YSF, D-Star, P25, NXDN o Apagado. Pulsa uno para cambiar al momento, sin reiniciar (ver [Redes](networks.md#ysf-system-fusion)). Solo aparecen los modos que este firmware soporta |
+| Reflectores YSF | Solo con YSF como modo activo (sale primero): favoritos, por país, todos por nombre, escribir un número, añadir o quitar el enlazado de favoritos, desenlazar. Con YSF activo se ocultan las opciones de talkgroups |
+| Reflectores D-Star | Solo con D-Star como modo activo (sale primero): favoritos, XLX / DCS, XRF, escribir un número XLX y luego girar hasta la letra del módulo y pulsar; añadir o quitar el enlazado de favoritos, desenlazar. Con D-Star activo se ocultan las opciones de talkgroups |
+| Talkgroups P25 / Talkgroups NXDN | Solo con P25 o NXDN como modo activo (sale primero): favoritos, todos los talkgroups, escribir un número, añadir o quitar el enlazado de favoritos, desenlazar. El número del reflector es el talkgroup (ver [Redes](networks.md#p25)) |
 | Link TG *n* (*indicativo*) | Aparece mientras una estación habla (o acaba de hablar) en un talkgroup al que no estás enlazado: una pulsación lo enlaza. Durante una llamada el menú se abre en este elemento |
 | Talkgroups | Favoritos, todos los talkgroups de BrandMeister por región, escribir un número o una llamada privada (ver [Talkgroups](talkgroups.md)) |
 | Cancelar llamada privada *indicativo* | Aparece solo mientras el modo llamada privada está activo: lo termina |
@@ -62,6 +94,8 @@ enlazado. Para soltarlos todos: menú → *Disconnect TG (4000)*. Cada opción, 
 | Web page (QR code) | Muestra un código QR: apunta la cámara del teléfono para abrir el panel web |
 | Today | Llamadas, tiempo en el aire y talkgroups más activos desde la medianoche |
 | Radio setup | Qué programar en tu radio: frecuencia, color code, time slot, ID |
+| Profiles | Tus perfiles de red y radio guardados, el activo con un punto verde: pulsa uno para cargarlo y reconectar sin reiniciar; la última fila guarda los ajustes actuales como perfil nuevo. Sin perfiles, explica cómo crear uno (ver [Redes](networks.md#perfiles)) |
+| Calibrate | Ajusta la frecuencia del módem según el BER de las transmisiones de tu radio (ver [Calibrate](#calibrate)) |
 | Brightness | alto, medio, bajo (se guarda) |
 | Screen off | Apaga la retroiluminación; gira o pulsa la perilla para despertarla |
 | Screen timeout | nunca, 1, 5, 15 o 30 minutos sin uso (se guarda) |
@@ -180,6 +214,39 @@ llamada más larga y los talkgroups más activos. Los mismos datos en la consola
 Todo lo que necesita el canal de tu radio, en letra grande: frecuencia, color code, time slot, un
 talkgroup para empezar y tu DMR ID. Útil al programar una radio lejos de casa.
 
+## Calibrate { #calibrate }
+
+!!! tip "A pedido de los usuarios"
+    Como la calibración de Pi-Star (MMDVMCal), pero con la perilla y sin ordenador.
+
+!!! warning "Aún no probado en el aire"
+    La pantalla Calibrate funciona, pero la calibración por el BER de una radio real todavía no se ha
+    probado en el aire. Si la usas, cuéntanos cómo fue en [Ayuda](help.md).
+
+Un módem MMDVM_HS económico suele estar desviado algunos cientos de Hz. El hotspot sigue
+decodificando tu radio, pero con errores: audio entrecortado o robótico en la red, `RS FAILED` en
+el registro. **Pulsa la perilla** y elige *Calibrar*:
+
+- el número grande de la izquierda es el **ajuste de RX** en Hz; a la derecha, el **BER** (tasa de
+  errores de bit) de la transmisión de tu radio, en vivo mientras hablas y guardado después: verde
+  por debajo del 1 %, amarillo por debajo del 3 %, rojo por encima;
+- **transmite con tu radio** y habla unos segundos. Sirve cualquier talkgroup: mientras esta
+  pantalla está abierta no se envía nada a la red;
+- **gira** la perilla para mover el ajuste 25 Hz (un giro rápido mueve 100 Hz). El módem recibe el
+  valor nuevo en cuanto sueltas el PTT, sin reiniciar (mientras tanto se ve *se aplica al
+  terminar...*);
+- vuelve a transmitir y compara. Cada transmisión agrega una entrada al historial de abajo (ajuste
+  y BER, la más reciente primero);
+- **pulsar** guarda el ajuste con el BER más bajo; **mantener** sale y deja los valores anteriores.
+
+El ajuste de TX se mueve lo mismo (*(sigue a RX)* en la pantalla), porque en estos módems RX y TX
+usan el mismo cristal. Para calibrar solo RX: `set caltx 0` en la consola. Los ajustes también
+están en la página web (*Modem Settings*, *RF Settings*, con el BER de la última llamada) y en la
+consola: `calib`, `set rxoffset -150`.
+
+Un buen resultado es un BER por debajo del 1 %. Si nunca baja del 3 %, revisa la distancia, el
+color code y la antena antes de ir más allá de unos 2 kHz hacia cualquier lado.
+
 ## Firmware update
 
 ![Firmware update](../assets/screens/tft-update.png){ width="480" }
@@ -221,6 +288,20 @@ y la tarjeta **Talkgroups** con favoritos, el catálogo de BrandMeister, el bot�
 La interfaz web habla inglés, español, portugués, italiano, francés y japonés. Sigue el idioma del
 navegador; el selector de arriba a la derecha (EN, ES, PT, IT, FR, JA) lo cambia, y la elección se
 guarda en ese navegador.
+
+### Llamada en vivo
+
+!!! tip "Pedido por los usuarios"
+    Una página a pantalla completa que muestra quién habla, grande para leerla desde lejos: pon una
+    tableta o un teléfono viejo al lado de la radio.
+
+Abre `http://<hotspot>/live`, o *⛶ Llamada en vivo* arriba a la izquierda de la tarjeta *On Air* del
+panel. Durante una llamada muestra el indicativo con la bandera del país, el nombre, la ciudad, el
+estado y el país, el talkgroup y su nombre, el slot, la duración corriendo, si la llamada viene de tu
+radio (*RF*) o de la red, y el talker alias cuando la radio lo envía. Cuando nadie habla, lista las
+últimas 10 estaciones escuchadas y hace cuánto. Fondo oscuro, en horizontal o vertical, en los seis
+idiomas de la interfaz web; el botón ⛶ de arriba pasa a pantalla completa. Usa el mismo inicio de
+sesión que las demás páginas.
 
 ## Tus propias capturas de pantalla
 

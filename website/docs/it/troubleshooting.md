@@ -18,6 +18,12 @@
       avvicinati al punto di accesso oppure usa il profilo di alimentazione `performance`.
     - Underrun con una buona connessione: apri una issue con `stats`.
 
+??? question "Audio a scatti dalla mia radio, o BER alto"
+    Probabilmente il modem è un po' fuori frequenza. Calibralo: menu della manopola, *Calibra*
+    ([come](screens.md#calibrate)). Trasmetti, ruota la manopola finché il BER è al minimo e premi
+    per salvare. Senza schermo: `calib` mostra il BER dell'ultima chiamata, e `set rxoffset <Hz>` /
+    `set txoffset <Hz>` cambiano subito gli offset; trasmetti di nuovo e confronta.
+
 ??? question "Login rifiutato"
     Vedi i [problemi di login](networks.md#login-problems). Il caso più comune: BrandMeister o TGIF con
     la password dell'account invece della password **hotspot**, e due hotspot con lo stesso ID
@@ -57,3 +63,4 @@
 Quando segnali un problema, indica la versione: è in basso nei menu, in *Menu → Crediti*, nel piè
 di pagina della pagina web e nella risposta a `version` sulla console. Aggiungi anche l'output di
 `diag`.
+Oppure allega semplicemente il [file di supporto](diagnostics.md): contiene tutto questo, senza alcuna password.

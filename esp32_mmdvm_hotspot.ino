@@ -56,7 +56,7 @@ MMDVM/Protocol Tasks:
 Modem task (initModemTask)
 DMR protocol task (initDmrTask)
 D-STAR protocol task (initDstarTask)
-YSF protocol task (initYsfTask)
+YSF mode (runs in the multi-mode core, initModeCore)
 P25 protocol task (initP25Task)
 NXDN protocol task (initNxdnTask)
 POCSAG protocol task (initPocsagTask)
@@ -92,6 +92,7 @@ POCSAG protocol task (initPocsagTask)
 #include "src/system/system_origin.h"
 #include "src/system/system_improv.h"
 #include "src/system/system_heapdebug.h"
+#include "src/system/system_extras.h"
 #if BOARD_HAS_TFT
 #include "src/display/tft_display.h"
 #endif
@@ -100,10 +101,12 @@ POCSAG protocol task (initPocsagTask)
 #include "src/mmdvm/mmdvm_dmr.h"
 #include "src/mmdvm/mmdvm_dstar.h"
 #include "src/mmdvm/mmdvm_ysf.h"
+#include "src/mmdvm/mmdvm_mode.h"
 #include "src/mmdvm/mmdvm_p25.h"
 #include "src/mmdvm/mmdvm_nxdn.h"
 #include "src/mmdvm/mmdvm_pocsag.h"
 #include "src/mmdvm/mmdvm_dapnet.h"
+#include "src/system/system_rfcmd.h"
 
 // Preferences for persistent storage
 Preferences preferences;
@@ -388,6 +391,7 @@ void loadSettings()
     tftLangChosen = preferences.isKey("tft_lang");   // only stored once chosen (see saveSettings)
     tftLang = min<uint8_t>(preferences.getUChar("tft_lang", 0), 5);
     tftBatterySaver = preferences.getBool("tft_batsave", true);
+    { extern bool hoseAllTalkgroups; hoseAllTalkgroups = preferences.getBool("hose_all", false); }   // BM live page filter
     encoderAPin = preferences.getInt("enc_a", BOARD.encoderAPin);
     encoderBPin = preferences.getInt("enc_b", BOARD.encoderBPin);
     // Earlier builds had no knob pins in the board profile, so every save stored -1 ("none") and the
@@ -427,6 +431,8 @@ void loadSettings()
     dmrOptions = preferences.getString("dmr_opts", DMR_OPTIONS);
     powerMode = preferences.getUChar("pwr_mode", 1);
     dmrSingleTg = preferences.getBool("dmr_single", false);
+    rfCmdEnabled = preferences.getBool("dmr_rfcmd", false);           // remote commands from the radio
+    calibTxFollowEnabled = preferences.getBool("cal_txfollow", true);  // calibration: TX moves with RX
     dmrFavoritesFromString(preferences.getString("tg_favs", DMR_FAVORITES));
     dmrHistorySize = preferences.getUShort("dmr_hist_size", DMR_HISTORY_SIZE);
     dmrActivityTimeout = preferences.getUShort("dmr_act_tout", DMR_ACTIVITY_TIMEOUT);
@@ -830,6 +836,7 @@ void saveSettings()
   if (tftLangChosen)                // absent = never chosen: the browser of the first setup may still set it
     nvsCheck(preferences.putUChar("tft_lang", tftLang), "tft_lang");
   nvsCheck(preferences.putBool("tft_batsave", tftBatterySaver), "tft_batsave");
+  { extern bool hoseAllTalkgroups; nvsCheck(preferences.putBool("hose_all", hoseAllTalkgroups), "hose_all"); }
   nvsCheck(preferences.putInt("enc_a", encoderAPin), "enc_a");
   nvsCheck(preferences.putInt("enc_b", encoderBPin), "enc_b");
   preferences.putBool("enc_chk", true);
@@ -863,6 +870,8 @@ void saveSettings()
   nvsPutString("dmr_opts", dmrOptions);
   nvsCheck(preferences.putUChar("pwr_mode", powerMode), "pwr_mode");
   nvsCheck(preferences.putBool("dmr_single", dmrSingleTg), "dmr_single");
+  nvsCheck(preferences.putBool("dmr_rfcmd", rfCmdEnabled), "dmr_rfcmd");
+  nvsCheck(preferences.putBool("cal_txfollow", calibTxFollowEnabled), "cal_txfollow");
   nvsPutString("tg_favs", dmrFavoritesToString());
   nvsCheck(preferences.putUShort("dmr_hist_size", dmrHistorySize), "dmr_hist_size");
   nvsCheck(preferences.putUShort("dmr_act_tout", dmrActivityTimeout), "dmr_act_tout");
@@ -1103,6 +1112,8 @@ void setup()
 
   // Load settings from NVS (or defaults on first boot)
   loadSettings();
+  // Multi-mode core: pick the active voice mode (NVS) and set the mode flags to match (src/mmdvm/MODES.md)
+  mmdvmModeBoot();
   // Write keys that are missing in NVS (new firmware version, first boot). Unchanged values are
   // skipped by ESP-IDF NVS itself (it compares before writing), so this causes no flash wear.
   saveSettings();
@@ -1234,21 +1245,17 @@ void setup()
   // addLogMessage("");
   addLogMessage("[Setup] Initializing MMDVM Protocol Tasks...");
 
-  if (modeDmrEnabled)
-  {
-    initDmrTask();
-    initDmrLookupTask();
-  }
+  // DMR task always runs: it parks itself while another mode is active, so switching modes needs
+  // no reboot. The mode core runs YSF (and the next modes) and switches between them.
+  initDmrTask();
+  initDmrLookupTask();
+  initModeCore();
 
   if (modeDstarEnabled)
   {
     initDstarTask();
   }
 
-  if (modeYsfEnabled)
-  {
-    initYsfTask();
-  }
 
   if (modeP25Enabled)
   {
@@ -1273,6 +1280,7 @@ void setup()
   addLogMessage("[Setup] All system modules initialized!");
   addLogMessage("[Setup] RTOS scheduler managing all tasks");
   initPower();
+  initAprsTask();                        // APRS-IS position report (off by default, internet only)
   addLogMessage("[Setup] --- System is up and running ---");
   HEAP_MARK("setup done");
 }

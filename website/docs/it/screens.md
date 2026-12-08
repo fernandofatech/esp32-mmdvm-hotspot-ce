@@ -1,7 +1,7 @@
 # Schermate
 
-L'hotspot tascabile ha un interruttore di accensione e una **manopola**: **ruotala** per spostarti tra le cinque
-pagine, **premila** per aprire il menu, **tienila premuta** per tornare indietro. I puntini in basso indicano quale delle cinque pagine è sullo schermo. Tutte le immagini qui sotto sono state scattate da un dispositivo reale con
+L'hotspot tascabile ha un interruttore di accensione e una **manopola**: **ruotala** per spostarti tra le sei
+pagine, **premila** per aprire il menu, **tienila premuta** per tornare indietro. I puntini in basso indicano quale delle sei pagine è sullo schermo. Tutte le immagini qui sotto sono state scattate da un dispositivo reale con
 `tools/screenshot.py`, usando stazioni di esempio (`set privacy 1` e `demo`).
 
 ## Durante una chiamata
@@ -46,6 +46,34 @@ elenco, ruota per spostarti e **premi** per collegare; il punto verde indica il 
 Per scollegarli tutti: menu → *Disconnect TG (4000)*. Ogni opzione, con immagini:
 [Talkgroup](talkgroups.md#sullo-schermo-il-menu-talkgroups).
 
+## BrandMeister in diretta { #bm-live }
+
+!!! tip "Su richiesta degli utenti"
+    La sesta pagina, **BM LIVE**, mostra quali talkgroup di BrandMeister sono attivi in questo
+    momento, come [Hoseline](https://hose.brandmeister.network): numero e nome del talkgroup, chi sta
+    parlando (con la bandiera del paese del nominativo) e **ora** mentre la chiamata è in aria, oppure
+    quanto tempo fa è finita l'ultima. Prima le chiamate in corso, poi le più recenti; sullo schermo
+    stanno sei righe.
+
+- **Filtro**: *Il mio paese* (predefinito) mostra i talkgroup del paese del tuo ID DMR, dalle prime
+  tre cifre (724 Brasile: 724, 7240, 72411, ...). *Tutto BrandMeister* mostra tutto, anche i
+  talkgroup mondiali come il 91. Se il tuo ID DMR non ha un prefisso di paese, la pagina mostra tutto.
+- **Premi** la manopola per scegliere: la lista si ferma, **ruota** per spostarti e **premi** su una
+  riga per collegare quel talkgroup (come dal menu Talkgroups). Premi sulla riga *Filtro* per
+  passare da *Il mio paese* a *Tutto BrandMeister* (salvato). **Tieni premuto** per uscire senza
+  collegare.
+- La pagina resta sullo schermo fino a 10 minuti senza toccare la manopola. Una chiamata sul tuo
+  hotspot occupa comunque lo schermo, e poi la pagina ritorna.
+- L'hotspot si collega al flusso Last Heard di BrandMeister **solo mentre questa pagina è sullo
+  schermo** (o la scheda della dashboard è su *Guarda*, o gira il comando di console `hose`) e si
+  scollega pochi secondi dopo che la lasci, così non disturba mai l'audio DMR. Non si collega mentre
+  lo schermo dorme.
+- Sulle altre reti (TGIF, FreeDMR, ...) la pagina dice solo *Solo BrandMeister*. Se il flusso non
+  risponde mostra *Dati assenti* e continua a riprovare.
+- La dashboard web ha la stessa lista nella scheda **Talkgroup attivi (BrandMeister)**: premi
+  **Guarda** (si collega solo mentre *Guarda* è attivo e la scheda del browser è visibile), scegli il
+  filtro e **collega** un talkgroup.
+
 ## Menu della manopola
 
 | Menu | Durante o dopo una chiamata |
@@ -54,6 +82,10 @@ Per scollegarli tutti: menu → *Disconnect TG (4000)*. Ogni opzione, con immagi
 
 | Voce | Cosa fa |
 |---|---|
+| Modo: *DMR* | Il modo voce attivo: DMR, YSF, D-Star, P25, NXDN o Spento. Premine uno per cambiare subito, senza riavvio (vedi [Reti](networks.md#ysf-system-fusion)). Compaiono solo i modi supportati da questo firmware |
+| Reflector YSF | Solo con YSF come modo attivo (compare per primo): preferiti, per paese, tutti per nome, digita un numero, aggiungi o togli dai preferiti quello collegato, scollega. Con YSF attivo le voci dei talkgroup sono nascoste |
+| Reflector D-Star | Solo con D-Star come modo attivo (compare per primo): preferiti, XLX / DCS, XRF, digita un numero XLX, poi gira fino alla lettera del modulo e premi; aggiungi o togli dai preferiti quello collegato, scollega. Con D-Star attivo le voci dei talkgroup sono nascoste |
+| Talkgroup P25 / Talkgroup NXDN | Solo con P25 o NXDN come modo attivo (compare per primo): preferiti, tutti i talkgroup, digita un numero, aggiungi o togli dai preferiti quello collegato, scollega. Il numero del reflector è il talkgroup (vedi [Reti](networks.md#p25)) |
 | Link TG *n* (*callsign*) | Compare mentre una stazione parla (o ha appena parlato) su un talkgroup a cui non sei collegato: una pressione lo collega. Durante una chiamata il menu si apre su questa voce |
 | Talkgroups | Preferiti, tutti i talkgroup BrandMeister per regione, scrivere un numero o una chiamata privata (vedi [Talkgroup](talkgroups.md)) |
 | Annulla chiamata privata *nominativo* | Compare solo mentre la modalità chiamata privata è attiva: la termina |
@@ -62,6 +94,8 @@ Per scollegarli tutti: menu → *Disconnect TG (4000)*. Ogni opzione, con immagi
 | Web page (QR code) | Mostra un codice QR: inquadralo con la fotocamera del telefono per aprire la dashboard |
 | Today | Chiamate, tempo in aria e talkgroup più attivi da mezzanotte |
 | Radio setup | Cosa programmare nella tua radio: frequenza, color code, time slot, ID |
+| Profiles | I tuoi profili di rete e radio salvati, quello attivo con un punto verde: premine uno per caricarlo e riconnettere senza riavvio; l'ultima riga salva le impostazioni attuali come nuovo profilo. Se non ce ne sono, spiega come crearne uno (vedi [Reti](networks.md#profili)) |
+| Calibrate | Regola la frequenza del modem in base al BER delle trasmissioni della tua radio (vedi [Calibrate](#calibrate)) |
 | Brightness | alto, medio, basso (viene salvato) |
 | Screen off | Spegne la retroilluminazione; ruota o premi la manopola per riaccenderla |
 | Screen timeout | mai, 1, 5, 15 o 30 minuti senza uso (viene salvato) |
@@ -179,6 +213,40 @@ chiamata più lunga e i talkgroup più attivi. Gli stessi dati nella console: `t
 Tutto ciò che serve al canale della tua radio, a caratteri grandi: frequenza, color code, time slot,
 un talkgroup da cui partire e il tuo DMR ID. Comodo quando programmi una radio lontano da casa.
 
+## Calibrate { #calibrate }
+
+!!! tip "Su richiesta degli utenti"
+    Come la calibrazione di Pi-Star (MMDVMCal), ma con la manopola e senza computer.
+
+!!! warning "Non ancora provato in aria"
+    La schermata Calibrate funziona, ma la calibrazione con il BER di una radio vera non è ancora stata
+    provata in aria. Se la provi, raccontaci com'è andata in [Aiuto](help.md).
+
+Un modem MMDVM_HS economico è spesso fuori frequenza di qualche centinaio di Hz. L'hotspot decodifica
+ancora la tua radio, ma con errori: audio a scatti o robotico sulla rete, `RS FAILED` nel log.
+**Premi la manopola** e scegli *Calibra*:
+
+- il numero grande a sinistra è l'**offset RX** in Hz; a destra il **BER** (tasso di errore sui
+  bit) della trasmissione della tua radio, dal vivo mentre parli e conservato dopo: verde sotto
+  l'1 %, giallo sotto il 3 %, rosso sopra;
+- **trasmetti con la radio** e parla per qualche secondo. Va bene qualsiasi talkgroup: con questa
+  schermata aperta non viene inviato nulla alla rete;
+- **ruota** la manopola per spostare l'offset di 25 Hz (una rotazione veloce sposta 100 Hz). Il
+  modem riceve il nuovo valore appena rilasci il PTT, senza riavvio (nel frattempo compare
+  *applicato a fine chiamata...*);
+- trasmetti di nuovo e confronta. Ogni trasmissione aggiunge una voce alla cronologia in basso
+  (offset e BER, la più recente per prima);
+- **premere** salva l'offset con il BER più basso; **tenere premuto** esce e rimette i valori di
+  prima.
+
+L'offset TX si sposta della stessa quantità (*(segue RX)* sullo schermo), perché su questi modem RX
+e TX usano lo stesso quarzo. Per calibrare solo l'RX: `set caltx 0` sulla console. Gli offset sono
+anche sulla pagina web (*Modem Settings*, *RF Settings*, con il BER dell'ultima chiamata) e sulla
+console: `calib`, `set rxoffset -150`.
+
+Un buon risultato è un BER sotto l'1 %. Se non scende mai sotto il 3 %, controlla la distanza, il
+color code e l'antenna prima di spingerti oltre circa 2 kHz in un senso o nell'altro.
+
 ## Firmware update
 
 ![Firmware update](../assets/screens/tft-update.png){ width="480" }
@@ -220,6 +288,20 @@ e la scheda **Talkgroups** con i preferiti, il catalogo BrandMeister, il pulsant
 L'interfaccia web parla inglese, spagnolo, portoghese, italiano, francese e giapponese. Segue la
 lingua del browser; il selettore in alto a destra (EN, ES, PT, IT, FR, JA) la cambia e la scelta
 resta salvata in quel browser.
+
+### Chiamata in diretta
+
+!!! tip "Richiesto dagli utenti"
+    Una pagina a schermo intero che mostra chi sta parlando, leggibile da lontano: metti un vecchio
+    tablet o telefono accanto alla radio.
+
+Apri `http://<hotspot>/live`, oppure *⛶ Chiamata in diretta* in alto a sinistra nella scheda *On Air*
+del pannello. Durante una chiamata mostra il nominativo con la bandiera del paese, il nome, città,
+regione e paese, il talkgroup e il suo nome, lo slot, la durata che scorre, se la chiamata arriva
+dalla tua radio (*RF*) o dalla rete, e il talker alias quando la radio lo invia. Quando nessuno parla
+elenca le ultime 10 stazioni ascoltate e quanto tempo fa. Sfondo scuro, in orizzontale o verticale,
+nelle sei lingue dell'interfaccia web; il pulsante ⛶ in alto passa a schermo intero. Usa lo stesso
+login delle altre pagine.
 
 ## Le tue schermate
 

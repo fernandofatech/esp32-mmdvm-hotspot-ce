@@ -22,6 +22,7 @@
 #include "src/web/include/styles.h"
 #include "src/web/include/navigation.h"
 #include "src/web/include/utils.h"
+#include "src/web/pages/diag_tools.h"
 
 // WiFi / Network
 extern bool softAPActive;
@@ -559,6 +560,7 @@ String getSystemStatusPageHTML()
   html += "<button class='btn' id='toggleBtn' onclick='toggleAutoRefresh()'>Pause</button>";
   html += "</div>";
 
+  html += getDiagToolsHTML();   // jitter test + support file
   html += "</div>"; // Close container
   html += getFooter();
   html += "</body></html>";
@@ -585,7 +587,9 @@ String getSystemStatusAPIJSON()
   if (modeP25Enabled) { if (!firstMode) json += ","; json += "\"P25\""; firstMode = false; }
   if (modeNxdnEnabled) { if (!firstMode) json += ","; json += "\"NXDN\""; firstMode = false; }
   if (modePocsagEnabled) { if (!firstMode) json += ","; json += "\"POCSAG\""; firstMode = false; }
-  json += "]";
+  json += "],";
+  { extern volatile uint8_t mmdvmActiveMode; extern const char *mmdvmActiveModeKey();
+    json += "\"activeMode\":\"" + String(mmdvmActiveModeKey()) + "\""; }   // multi-mode core
   json += "},";
 
   // WiFi Status

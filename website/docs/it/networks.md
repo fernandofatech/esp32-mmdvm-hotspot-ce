@@ -15,6 +15,9 @@ compilate per te.
 | **SystemX (FreeSTAR)** | 62031 | `passw0rd` | `TS2=23426,2350;PASS=…` | Host `dmr.freestar.network`, `europe.…`, `usa.…`. |
 | **Riflettori XLX** | **62030** | `passw0rd` | Non usate | Inserisci l'IP del riflettore come server personalizzato. |
 
+I talkgroup statici di BrandMeister e TGIF si possono gestire anche dall'hotspot, con una chiave API:
+vedi la [gestione BrandMeister](talkgroups.md#bm-manager).
+
 Fonti: l'[elenco host DMR di Pi-Star](https://www.pistar.uk/downloads/DMR_Hosts.txt), i siti web delle
 reti e i sorgenti di [DMRGateway](https://github.com/g4klx/DMRGateway). Gli host cambiano: se un
 master smette di rispondere, controlla la pagina della rete.
@@ -48,3 +51,246 @@ passo e che cosa significa di solito:
 | Configuration | Questo ID è già collegato da un altro hotspot: dai a ogni hotspot il suo ESSID |
 | Running | Il master ha chiuso la sessione: spesso lo stesso ID è connesso altrove |
 | No answer | L'host è sbagliato, spento o bloccato dalla tua connessione internet: non è un problema di password |
+
+## Profili
+
+!!! tip "Richiesto dagli utenti"
+    Un hotspot tascabile cambia posto: casa, il radioclub, un viaggio. I **profili** conservano le
+    impostazioni di rete e radio di ogni posto e le cambiano tutte insieme, come il gestore dei profili di WPSD.
+
+Un profilo contiene esattamente le impostazioni di rete e radio: l'origine DMR (rete o relay ESP-NOW),
+master e master di riserva, porta, password, opzioni (RPTO), il suffisso dell'ID dell'hotspot (ESSID),
+frequenza RX e TX, color code, potenza RF, i talkgroup preferiti, *un talkgroup alla volta* e il
+talkgroup collegato dall'hotspot quando l'hai salvato. Reti Wi-Fi, accesso web, schermo, lingua e
+servizi (Telegram, MQTT, DAPNET...) **non** fanno parte di un profilo: restano come sono.
+
+Fino a **5 profili**, ognuno con un nome di massimo 16 caratteri.
+
+- **Pagina web**: *DMR Mode*, scheda **Profili**. Scegli un numero, scrivi un nome e salva le
+  impostazioni attuali; ogni profilo salvato mostra rete, server, frequenza, color code e talkgroup, con
+  *Carica*, *Rinomina* ed *Elimina*. La password non viene mai mostrata: la pagina sa solo che ce n'è una salvata.
+- **Sull'hotspot**: premi la manopola, **Profiles**. Il profilo attivo ha un punto verde; premine uno per
+  caricarlo. L'ultima riga, *Salva le attuali come nuovo profilo*, salva le impostazioni in uso come *Profile N*.
+- **Console**: `profile list`, `profile save 2 Club`, `profile load 2`, `profile rename 2 Club`,
+  `profile del 2` (vedi [Console](console.md)).
+
+Caricare un profilo applica le sue impostazioni, le salva come attuali e rientra nella sua rete **senza
+riavvio**: l'hotspot chiude la sessione con il vecchio master, entra nel nuovo, invia al modem la nuova
+frequenza e il color code e, dopo il login, collega il talkgroup del profilo. Solo un profilo che passa
+tra una rete e il relay ESP-NOW riavvia l'hotspot.
+
+I profili stanno nella flash interna (`/profiles/<n>.json`, senza password) e le loro password nella
+memoria delle impostazioni (NVS), come le impostazioni principali. **Non** fanno parte di *Export
+configuration* né degli snapshot della configurazione: dopo *Reset all settings* i file restano ma le
+password no, e caricandone uno resta la password in uso (salvalo di nuovo con quella giusta).
+## Rapporto di posizione APRS
+
+!!! tip "Richiesto dagli utenti"
+    Come su Pi-Star, l'hotspot può comparire sulla mappa APRS (aprs.fi e altre).
+
+Nell'interfaccia web: **Messaggistica → Posizione APRS**. Spento per impostazione predefinita.
+
+| Impostazione | Predefinito | Note |
+|---|---|---|
+| Attiva | Spento | |
+| SSID | 10 | Inviato come `NOMINATIVO-10`; 0 significa nessun SSID |
+| Intervallo | 30 min | Minimo 10 min |
+| Simbolo | `/r` | Tabella e codice, due caratteri |
+| Commento | `ESP32 MMDVM Hotspot <frequenza> MHz CC<color code>` | Fino a 60 caratteri |
+| Latitudine, longitudine | La posizione di Configurazione hotspot | Gradi decimali. *Usa la posizione di questo telefono* le compila dal browser |
+
+L'hotspot si collega a `rotate.aprs2.net:14580`, entra con il tuo nominativo e il passcode standard
+APRS-IS (calcolato dal nominativo, niente da digitare), invia un rapporto di posizione e si
+scollega. Il primo parte un minuto dopo l'avvio, o subito quando attivi l'opzione, poi uno per
+intervallo. Gira in un proprio task in background, quindi un server lento non tocca mai l'audio DMR.
+Ogni rapporto è nel log (`[APRS]`). Console: `aprs` mostra lo stato e l'ultimo esito, `aprs now` ne
+invia uno subito.
+
+!!! note "Solo internet"
+    Questo comunica la posizione solo alla rete internet APRS-IS. L'hotspot non trasmette APRS in RF
+    e nulla viene inviato via DMR.
+
+*Usa la posizione di questo telefono* richiede un browser che dia la posizione alla pagina. La
+maggior parte lo fa solo su pagine sicure (https) e la pagina dell'hotspot è in http, quindi potresti
+dover scrivere le coordinate a mano (qualsiasi app di mappe le mostra).
+## YSF (System Fusion)
+
+!!! tip "Su richiesta degli utenti"
+    L'hotspot parla anche **Yaesu System Fusion (C4FM)** tramite i reflector YSF. È attivo un solo modo
+    alla volta: DMR o YSF. Il cambio richiede un secondo e nessun riavvio.
+
+!!! warning "Non ancora provato in aria"
+    La parte di rete è stata provata (elenco dei reflector, collegamento, chiamate dal reflector alla
+    radio), ma le chiamate da una radio YSF non sono ancora state provate in aria. Se lo provi,
+    raccontaci com'è andata in [Aiuto](help.md).
+
+**Scegliere il modo.** Sullo schermo: premi la manopola → *Modo* → *YSF*. Nella pagina web: il
+selettore *Modo attivo* della dashboard, oppure *Modo YSF → Rendi YSF il modo attivo*. Dalla console:
+`mode ysf` (e `mode dmr` per tornare). La scelta resta dopo un riavvio. L'hotspot non scorre i modi da
+solo: funziona il modo attivo.
+
+**Scegliere il reflector.** L'elenco dei reflector YSF (l'[elenco host YSF di
+Pi-Star](https://www.pistar.uk/downloads/YSF_Hosts.txt)) viene scaricato la prima volta che lo apri e
+conservato per una settimana.
+
+* Schermo: premi la manopola → *Reflector YSF*: preferiti, per paese, tutti per nome, oppure digita il
+  numero del reflector. *Aggiungi ai preferiti* mette quello collegato nel tuo elenco.
+* Pagina web: *Modo YSF → Reflector*: cerca per nome, descrizione o numero, filtra per paese, segna i
+  preferiti con la stella, oppure scrivi host e porta di un reflector non in elenco.
+* Console: `ysf link 21080`, `ysf link <nome>`, `ysf link host:porta`, `ysf unlink`, `ysf find <testo>`.
+
+Il reflector salvato viene ricollegato a ogni avvio (impostazione *Collega il reflector salvato
+all'avvio*).
+
+**La radio.** Programma un canale C4FM sulla frequenza dell'hotspot, modo digitale *DN* o *VW*, senza
+DG-ID (o 00). Lo schermo mostra chi parla, il reflector e se la chiamata arriva dalla tua radio (RF) o
+dal reflector (NET); il nome arriva da RadioID tramite il nominativo, quando la stazione è registrata.
+
+**Impostazioni** (*Modo YSF → Impostazioni YSF*): suffisso del nominativo (inviato come
+*NOMINATIVO-SUFFISSO*, lascialo vuoto se il reflector non lo chiede), tempo di hang, livello TX (0 =
+quello globale) e deviazione bassa.
+
+Non supportati: i comandi Wires-X dalla radio (il reflector si sceglie sull'hotspot) e il modo
+incrociato "YSF via DMR".
+
+## D-Star { #d-star }
+
+!!! tip "Su richiesta degli utenti"
+    L'hotspot parla anche **D-Star** tramite i reflector DCS, XLX e XRF. È attivo un modo alla volta:
+    DMR, YSF o D-Star. Il cambio richiede un secondo e nessun riavvio.
+
+!!! warning "Non ancora provato in aria"
+    La parte di rete è stata provata (collegamenti DCS e XRF, chiamate dal reflector), ma le chiamate da
+    una radio D-Star, i comandi UR e il test eco non sono ancora stati provati in aria. Se li provi,
+    raccontaci com'è andata in [Aiuto](help.md).
+
+**Scegliere il modo.** Sullo schermo: premi la manopola → *Modo* → *D-STAR*. Nella pagina web: il
+selettore *Modo attivo* nella dashboard, oppure *Modo D-Star → Rendi D-Star il modo attivo*. Dalla
+console: `mode dstar`. La scelta resta dopo un riavvio.
+
+**Reflector supportati.**
+
+| Tipo | Protocollo | Esempio |
+|---|---|---|
+| XLX | DCS (UDP 30051) | `XLX123 B` |
+| DCS | DCS (UDP 30051) | `DCS001 C` |
+| XRF | DExtra (UDP 30001) | `XRF012 A` |
+| REF | DPlus | non supportato |
+
+I reflector REF (DPlus) accettano solo gateway registrati sulla rete D-Star, quindi l'hotspot non può
+collegarli. Quasi tutti sono raggiungibili anche da un reflector XLX o DCS: usa quello. Gli elenchi dei
+reflector ([DCS](https://www.pistar.uk/downloads/DCS_Hosts.txt) e
+[XRF](https://www.pistar.uk/downloads/DExtra_Hosts.txt), di Pi-Star) si scaricano la prima volta che
+li apri e restano per una settimana.
+
+* Schermo: premi la manopola → *Reflector D-Star*: preferiti, XLX / DCS, XRF, oppure digita un numero
+  XLX; poi gira fino alla lettera del modulo e premi per collegare. *Aggiungi ai preferiti* tiene nel
+  tuo elenco il reflector e il modulo collegati.
+* Pagina web: *Modo D-Star → Reflector*: cerca per nome o host, filtra per tipo, metti la stella ai
+  preferiti o digita un nome. I pulsanti *Collega* usano il modulo scelto in alto.
+* Console: `dstar link XLX123 B`, `dstar unlink`, `dstar find <testo>`, `dstar fav XLX123 B`.
+
+Il reflector salvato viene ricollegato a ogni avvio (impostazione *Collega il reflector salvato
+all'avvio*).
+
+**La radio.** Programma un canale D-Star (modo DR) sulla frequenza dell'hotspot:
+
+| Campo | Valore |
+|---|---|
+| MY | il tuo nominativo |
+| RPT1 | il nominativo dell'hotspot con la lettera del modulo all'8ª posizione, per esempio `PA1ABC B` |
+| RPT2 | il nominativo dell'hotspot con `G` all'8ª posizione, per esempio `PA1ABC G` |
+| UR | `CQCQCQ` per parlare sul reflector |
+
+La lettera del modulo è quella di *Impostazioni D-Star* (B di default). L'hotspot accetta qualsiasi
+RPT1 e RPT2, ma con questi valori la radio si comporta come con Pi-Star.
+
+**Comandi dalla radio (campo UR).** Metti il comando in UR, trasmetti per un secondo e rilascia.
+L'hotspot lo esegue, non lo invia mai al reflector, e risponde con una breve trasmissione il cui testo
+mostra il risultato sulla radio:
+
+| UR | Cosa fa |
+|---|---|
+| `XLX123BL` | collega XLX123 modulo B (reflector, modulo, `L`); anche `DCS001CL`, `XRF012AL` |
+| `       U` | scollega (7 spazi, poi `U`) |
+| `       I` | dice quale reflector è collegato |
+| `       E` | test eco: quello che dici viene riprodotto quando rilasci |
+
+Rimetti `CQCQCQ` in UR per parlare. Le risposte si possono disattivare in *Impostazioni D-Star*.
+
+**Lo schermo** mostra chi parla, il nome (da RadioID per nominativo, se la stazione ne ha uno), il
+reflector e il modulo, se la chiamata arriva dalla tua radio (RF) o dal reflector (NET), e il testo
+che invia la radio (dati lenti).
+
+**Impostazioni** (*Modo D-Star → Impostazioni D-Star*): modulo dell'hotspot, suffisso delle risposte
+dell'hotspot, risposta via radio dopo i comandi UR, livello TX (0 = quello globale) e *Collega il
+reflector salvato all'avvio*.
+
+Non supportati: reflector REF (DPlus), instradamento per nominativo via ircDDB (UR = un nominativo),
+GPS / DPRS e dati veloci.
+
+## P25
+
+!!! tip "Su richiesta degli utenti"
+    L'hotspot parla anche **APCO P25 (fase 1)** tramite i reflector P25. È un modo attivo in più, come
+    YSF: il cambio richiede un secondo e nessun riavvio.
+
+!!! warning "Non ancora provato in aria"
+    Le chiamate dalla rete alla radio sono state provate, ma le chiamate da una radio P25 non sono
+    ancora state provate in aria. Se lo provi, raccontaci com'è andata in [Aiuto](help.md).
+
+**Scegliere il modo.** Sullo schermo: premi la manopola → *Modo* → *P25*. Nella pagina web: *P25 Mode →
+Rendi P25 il modo attivo*. Nella console: `mode p25` (e `mode dmr` per tornare).
+
+**Scegliere il talkgroup.** In P25 il numero del reflector è il talkgroup (per esempio 10200). L'elenco
+dei reflector (la [lista host P25 di Pi-Star](https://www.pistar.uk/downloads/P25_Hosts.txt)) viene
+scaricato all'avvio del modo e tenuto per una settimana.
+
+* Schermo: premi la manopola → *Talkgroup P25*: preferiti, tutti, oppure digita il numero. *Aggiungi ai
+  preferiti* tiene quello collegato nel tuo elenco.
+* Pagina web: *P25 Mode → Talkgroup*: cerca per numero o host, segna i preferiti con la stella, oppure
+  digita numero, host e porta che non sono nell'elenco.
+* Console: `p25 link 10200`, `p25 link 12345 host:porta`, `p25 unlink`, `p25 find <testo>`, `p25 fav`.
+* Radio: con *Segui il talkgroup della radio* attivo (predefinito), una chiamata verso un altro
+  talkgroup dell'elenco collega quello, come fa P25Gateway. Il TG 9999 scollega.
+
+Le chiamate dalla tua radio vanno sempre al talkgroup collegato. Il talkgroup salvato viene ricollegato
+a ogni avvio (impostazione *Collega il talkgroup salvato all'avvio*).
+
+**La radio.** Programma un canale P25 convenzionale sulla frequenza dell'hotspot con NAC 293 e il
+talkgroup del reflector. L'ID della tua radio è il tuo ID DMR: lo schermo mostra chi parla con il nome da
+RadioID.
+
+**Impostazioni** (*P25 Mode → Impostazioni P25*): NAC (3 cifre esadecimali; F7E accetta qualsiasi NAC),
+tempo di hang, livello TX (0 = quello globale), collegamento all'avvio e segui la radio. Console:
+`p25 nac 293`, `p25 follow off`.
+
+Non supportati: fase 2 (TDMA), trunking e dati (TSDU, PDU).
+
+## NXDN
+
+!!! tip "Su richiesta degli utenti"
+    L'hotspot parla anche **NXDN** (Kenwood NXDN, Icom IDAS) tramite i reflector NXDN. È un modo attivo
+    in più, come YSF: il cambio richiede un secondo e nessun riavvio.
+
+!!! warning "Non ancora provato in aria"
+    Le chiamate dalla rete alla radio sono state provate, ma le chiamate da una radio NXDN non sono
+    ancora state provate in aria. Se lo provi, raccontaci com'è andata in [Aiuto](help.md).
+
+**Scegliere il modo.** Sullo schermo: premi la manopola → *Modo* → *NXDN*. Nella pagina web: *NXDN Mode
+→ Rendi NXDN il modo attivo*. Nella console: `mode nxdn`.
+
+**Scegliere il talkgroup.** Come in P25, il numero del reflector è il talkgroup (per esempio 65000).
+L'elenco (la [lista host NXDN di Pi-Star](https://www.pistar.uk/downloads/NXDN_Hosts.txt)) viene
+scaricato all'avvio del modo e tenuto per una settimana. Schermo (*Talkgroup NXDN*), pagina web (*NXDN
+Mode → Talkgroup*) e console (`nxdn link 65000`, `nxdn unlink`, `nxdn find <testo>`, `nxdn fav`)
+funzionano come in P25, e così anche *Segui il talkgroup della radio* (il TG 9999 scollega).
+
+**La radio.** Programma un canale NXDN convenzionale sulla frequenza dell'hotspot: NXDN 4800 (6,25 kHz),
+RAN 1, chiamata di gruppo al talkgroup del reflector. Il tuo ID NXDN viene da RadioID: lo schermo mostra
+chi parla con il nominativo del database NXDN di RadioID.
+
+**Impostazioni** (*NXDN Mode → Impostazioni NXDN*): RAN (da 0 a 63), tempo di hang, livello TX,
+collegamento all'avvio e segui la radio. Console: `nxdn ran 1`.
+
+Non supportati: NXDN 9600 (12,5 kHz), trunking e chiamate dati.

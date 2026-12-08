@@ -25,6 +25,7 @@ may see your callsign for a moment.
 | *All BrandMeister talkgroups* | The whole BrandMeister list by region: your own country first (the first three digits of your DMR ID), then *Worldwide* (numbers below 1000), then every other country. Open one, turn to a talkgroup, **push** to link it |
 | *Type a talkgroup* | A number keyboard (up to 7 digits). The name shows when the number is in the BrandMeister list; **OK** links it |
 | *Private call* | Type a callsign or a DMR ID: see [private call mode](#private-call-mode-new) below |
+| *Static talkgroups (BM)* | Only when an API key is saved: the static talkgroups of the hotspot on BrandMeister or TGIF, see the [BrandMeister Manager](#bm-manager) |
 
 **Hold** the knob to go back one step. Turning quickly through a long list moves five rows at a time.
 
@@ -88,6 +89,92 @@ BrandMeister, TGIF and XLX receive a private call to 4000; FreeDMR, ADN and Syst
 TG 4000, which is what each of them expects. Static talkgroups (set in BrandMeister SelfCare or with
 RPTO options) are not affected.
 
+## BrandMeister Manager and TGIF Manager { #bm-manager }
+
+!!! tip "Requested by users"
+    Like the BM Manager of Pi-Star and WPSD: see, add and remove the **static** talkgroups of your
+    hotspot on BrandMeister or TGIF, and drop the dynamic ones, from the hotspot itself.
+
+!!! warning "Not tested on air yet"
+    BrandMeister Manager and TGIF Manager are new and have not been tested on the air yet (they need
+    your own API key). If you try them, please tell us how it went in [Help](help.md).
+
+Static talkgroups stay linked on the network all the time, also after a reboot, until you remove
+them. Dynamic ones (linked by keying up) drop after a while or with 4000.
+
+The manager appears when the DMR master is BrandMeister (`*.brandmeister.network`) or TGIF
+(`tgif.network`). It uses the ID your hotspot logs in with: the DMR ID, or the DMR ID followed by the
+two ESSID digits (`724123401`). The card on the web page shows it.
+
+### The API key
+
+Changes need a personal key. The hotspot keeps it in its settings and never shows it again: the web
+page and the console only say whether one is saved, and it is left out of the configuration export.
+
+**BrandMeister**
+
+1. Log in to [BrandMeister SelfCare](https://brandmeister.network/).
+2. Open *Profile settings* (your callsign, top right) → *API keys* → *Add*.
+3. Give it a name, create it and **copy the whole key** right away: it is long, and BrandMeister
+   shows it only once.
+4. Paste it on the hotspot: *DMR Mode → BrandMeister Manager → API key* → **Save key**, or
+   `set bmkey <key>` on the [console](console.md).
+
+Reading the list works without a key; adding, removing and dropping need it. The key must belong to
+the account that owns the hotspot's DMR ID.
+
+**TGIF**
+
+1. Log in to [TGIF Self Care](https://tgif.network/).
+2. Open *Static Talkgroups & API Tokens*, type the hotspot's exact ID (with the ESSID, as the card
+   shows it), add a label if you like and create the token.
+3. Copy it right away: TGIF shows it only once, and it works only for that ID. It is not the hotspot
+   password.
+4. Paste it on the hotspot: *DMR Mode → TGIF Manager → API key*, or `set tgifkey <token>`.
+
+TGIF asks clients not to poll: the hotspot reads the list once when you open the page and after each
+change; **Refresh** reads it again. TGIF has no API for dynamic talkgroups: use **Disconnect
+talkgroups (4000)** for those. The timeslots offered follow what TGIF reports (simplex hotspots: TS2),
+and so does the limit per timeslot.
+
+### On the web page
+
+*DMR Mode*, below *Talkgroups*: the static talkgroups with **✕** to remove one, a number and a
+timeslot with **Add static** (TS2 by default), the dynamic talkgroups with **Drop dynamic
+talkgroups** (BrandMeister only) and **Refresh**. Problems are explained on the card: no key, key
+rejected (401), key not allowed for this ID (403), the network does not know the hotspot yet, no
+internet.
+
+!!! note "Which timeslot?"
+    A simplex hotspot works on TS2, so TS2 is the default. Older BrandMeister setups used TS0 for
+    simplex hotspots: if a static talkgroup does not come through on TS2, try TS0. **Drop dynamic
+    talkgroups** clears TS0, TS1 and TS2.
+
+### On the screen
+
+With a key saved for the current network, **Push the knob** → *Talkgroups* has one more option,
+*Static talkgroups (BM)* (or *(TGIF)*). It reads the list from the network:
+
+- the first row, *+ Make TG 91 static*, makes the talkgroup you are linked to static (TS2). It only
+  shows when that talkgroup is not static yet;
+- turn to a static talkgroup and **push**: *Remove it from the static list?* **Push** removes it,
+  **hold** cancels.
+
+The line under the list shows *Asking the network...*, *Done* or what went wrong. The key itself is
+set on the web page or the console.
+
+### On the console
+
+| Command | What it does |
+|---|---|
+| `bm static` | The static (and, on BrandMeister, dynamic) talkgroups of the hotspot |
+| `bm add <tg> [slot]` | Add a static talkgroup (slot 2 when not given) |
+| `bm del <tg> [slot]` | Remove a static talkgroup |
+| `bm drop` | Drop the dynamic talkgroups (BrandMeister) |
+| `set bmkey <key>` · `set tgifkey <token>` | Save the key; the answer is only *saved*. `set bmkey -` removes it |
+| `get bmkey` · `get tgifkey` | *set* or *not set* (the key is never printed) |
+
+
 ## One talkgroup at a time
 
 Turn it on with the switch on the web page or `set single 1`. When your radio calls a different
@@ -95,6 +182,35 @@ talkgroup, the call goes through as usual; when you release PTT, the hotspot dro
 and links the new one again. You always end up on just the talkgroup you last called.
 
 FreeDMR has the same idea built in: `SINGLE=1` in the [options](networks.md#options-rpto).
+
+## Remote commands from your radio { #remote-commands }
+
+!!! tip "Requested by users"
+    Like Pi-Star's RemoteCommand: control the hotspot from the radio, handy when the screen and the
+    web page are out of reach.
+
+!!! warning "Not tested on air yet"
+    Remote commands from the radio have not been tested on the air yet. If you try them, please tell us
+    how it went in [Help](help.md).
+
+Turn it on with the switch **Remote commands from my radio** on the DMR page of the web interface,
+or `set rfcmd 1` on the console (off by default). Then a **private call** from your radio to one
+of these IDs runs a command:
+
+| Private call to | What happens |
+|---|---|
+| 999001 | Restart the hotspot (3 seconds later) |
+| 999002 | Load the next saved profile (the screen says *No profiles* when none is saved) |
+| 999003 | Log in to the DMR network again |
+| 999004 | Send your callsign and the hotspot's IP address in CW on the hotspot frequency: listen on the radio when there is no screen |
+| 999005 | Turn "one talkgroup at a time" on or off |
+
+Program one private call contact per command in the radio. The rules:
+
+- only calls from **your own DMR ID** (the one in the hotspot settings) count. Other radios in
+  range calling the same number are ignored, and so is anything that comes from the network;
+- the call is **not sent to the network**, and it does not link or drop any talkgroup;
+- the screen shows *REMOTE COMMAND* with what was done, and the log a `[RFCMD]` line.
 
 ## Favourites
 
@@ -113,6 +229,10 @@ name or number, then **Link** or **★**.
 !!! note
     Some regional talkgroups are not in BrandMeister's public list. Type their number instead.
     Other networks have no public list: use numbers and favourites.
+
+To see which talkgroups are busy right now before you link one, turn the knob to the **BM LIVE**
+page ([Screens](screens.md#bm-live)) or press **Watch** on the dashboard card *Active talkgroups
+(BrandMeister)*: push on a row (or **Link**) to link it.
 
 ## XLX reflectors
 

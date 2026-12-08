@@ -14,7 +14,17 @@
 #include "src/system/system_wifi.h"
 #include "src/system/system_improv.h"
 #include "src/system/system_tgdir.h"
+#include "src/system/system_profiles.h"
+#include "src/system/system_extras.h"
+#include "src/system/system_bmapi.h"
+#include "src/system/system_hose.h"
 #include "src/mmdvm/mmdvm_dmr.h"
+#include "src/system/system_rfcmd.h"
+#include "src/mmdvm/mmdvm_mode.h"
+#include "src/mmdvm/mmdvm_ysf.h"
+#include "src/system/system_ysfdir.h"
+#include "src/mmdvm/mmdvm_dstar.h"
+#include "src/system/system_dstardir.h"
 #include "src/boards/board.h"
 #include "include/config.h"
 #include <WiFi.h>
@@ -36,6 +46,7 @@ extern uint32_t userDmrId;
 extern uint8_t userDmrSsid;
 extern uint32_t dmrRxFreq, dmrTxFreq;
 extern uint8_t dmrColorCode, dmrRfPower;
+extern int32_t mmdvmRxOffset, mmdvmTxOffset;
 extern String dmrServer, dmrServer2, dmrOptions, dmrPassword;
 extern String hotspotLatitude, hotspotLongitude, hotspotLocation, hotspotDescription, hotspotUrl;
 extern uint16_t dmrPort;
@@ -50,7 +61,7 @@ extern bool tftLangChosen;   // the user chose it (the browser of the first setu
 bool tftPrivacy = false;   // screen privacy mode (TFT uses it; harmless on OLED boards)
 void saveSettings();
 
-static char lineBuf[256];
+static char lineBuf[1024];   // long enough for a BrandMeister API key (set bmkey ...)
 static size_t lineLen = 0;
 
 #if defined(ARDUINO_USB_CDC_ON_BOOT) && ARDUINO_USB_CDC_ON_BOOT && defined(ARDUINO_USB_MODE) && ARDUINO_USB_MODE
@@ -121,7 +132,7 @@ static void printJson(const char *tag, JsonDocument &doc)
   Serial.println();
 }
 
-static void fillStatus(JsonDocument &doc)
+void consoleFillStatus(JsonDocument &doc)
 {
   doc["version"] = ceVersion();           // Community Edition release (what users report)
   doc["fw"] = firmwareVersion;
@@ -147,6 +158,7 @@ static void fillStatus(JsonDocument &doc)
   w["ap_clients"] = WiFi.softAPgetStationNum();
   doc["eth"] = ethConnected;
   JsonObject d = doc["dmr"].to<JsonObject>();
+  doc["mode"] = mmdvmModeKey(mmdvmActiveMode);     // multi-mode: the active voice mode
   d["state"] = dmrStateName(dmrState);
   d["network"] = dmrNetworkName(dmrNetStats.server.length() ? dmrNetStats.server : dmrServer);
   d["server"] = dmrNetStats.server.length() ? dmrNetStats.server : dmrServer;
@@ -173,7 +185,7 @@ static void fillStatus(JsonDocument &doc)
 #endif
 }
 
-static void fillStats(JsonDocument &doc)
+void consoleFillStats(JsonDocument &doc)
 {
   const DmrNetStats &s = dmrNetStats;
   doc["server"] = s.server;
@@ -213,8 +225,12 @@ static void cmdHelp()
       "  status                  one-line JSON status (@status)\n"
       "  stats                   network and audio counters (@stats)\n"
       "  diag                    readable diagnosis: Wi-Fi, DNS, master, latency, audio\n"
+      "  jitter [result]         30 s ping test to the DMR master: latency, jitter, lost pings\n"
+      "  support                 support file for bug reports (secrets removed)\n"
+      "  aprs [now]              APRS-IS position report: status, or send one now\n"
       "  log on|off              echo the log on this port\n"
       "  logs [n]                last n lines of the log (default 40)\n"
+      "  fs                      LittleFS: total, used, free and every file with its size\n"
       "  wifi list               configured networks (no passwords)\n"
       "  wifi scan               visible networks\n"
       "  wifi add <ssid> [pass]  store in the first free slot (quote names with spaces)\n"
@@ -222,13 +238,25 @@ static void cmdHelp()
       "  wifi del <slot>         clear a slot (0-5)\n"
       "  get <key>               callsign id essid rx tx cc power server server2 port options single flip\n"
       "                          lat lon location description url privacy lang\n"
+      "                          rxoffset txoffset (Hz, applied live) caltx rfcmd\n"
       "  set <key> <value>       same keys, plus password; saved at once\n"
+      "  calib                   frequency offsets and the BER of the last RF call\n"
       "  reconnect               log in to the DMR network again\n"
       "  unlink                  drop the dynamic talkgroups (sends 4000)\n"
       "  tg <number>             link a talkgroup from the hotspot\n"
       "  fav [list|add <tg> [name]|del <tg>]  favourite talkgroups\n"
+      "  profile [list]          configuration profiles (network + radio), * = active\n"
+      "  profile save <n> [name] save the current network/radio settings as profile n (1-5)\n"
+      "  profile load <n>        apply profile n and reconnect (no restart)\n"
+      "  profile rename <n> <name> | profile del <n>\n"
+      "  hose [all|country]      BrandMeister talkgroups active now (connects ~15 s)\n"
       "  private <call|id>       private call mode: calls from your radio go to that station\n"
       "  private off             end private call mode (also after 10 min without a call)\n"
+      "  bm static               static (and dynamic) talkgroups of this hotspot on BrandMeister / TGIF\n"
+      "  bm add <tg> [slot]      add a static talkgroup (slot 2 when not given)\n"
+      "  bm del <tg> [slot]      remove a static talkgroup\n"
+      "  bm drop                 drop the dynamic talkgroups (BrandMeister API)\n"
+      "  set bmkey|tgifkey <key> API key for the BrandMeister / TGIF Manager (get: set or not set)\n"
       "  power [performance|balanced|saver]  power profile\n"
       "  txtest                  2 s test transmission on the radio (own ID to TG 9, TS2)\n"
       "  screen next|prev|push|hold   use the TFT like the knob (turn, push, hold)\n"
@@ -236,53 +264,273 @@ static void cmdHelp()
       "  bootlogo reset          TFT: back to the default boot screen\n"
       "  demo [n]                show sample call n (0-3) on the screen, for photos and docs\n"
       "  today                   calls, airtime and busiest talkgroups of the day (JSON)\n"
+      "  mode [dmr|ysf|dstar|p25|nxdn|off]  show or switch the active mode (no reboot)\n"
+      "  ysf                     YSF: reflector, link state, packets, last callers\n"
+      "  ysf link <number|name>  link a reflector from the list (ysf link host:port for others)\n"
+      "  ysf unlink              unlink and forget the reflector\n"
+      "  ysf find <text>         search the reflector list\n"
+      "  ysf fav [<number>]      list favourites or toggle one"
+      "\n  dstar                   D-Star: reflector, link state, packets, last callers\n"
+      "  dstar link <refl> <mod> link a reflector + module (XLX123 B, DCS001 C, XRF012 A)\n"
+      "  dstar unlink            unlink and forget the reflector\n"
+      "  dstar find <text>       search the D-Star reflector list\n"
+      "  dstar fav [<refl> <mod>] list favourites or toggle one\n"
+      "  dstar module <A-Z>      this hotspot's module (RPT1 = callsign + module)\n"
+      "  p25 | nxdn              P25 / NXDN: talkgroup, link state, packets, last callers\n"
+      "  p25|nxdn link <tg> [host[:port]]  link a talkgroup (reflector)\n"
+      "  p25|nxdn unlink         unlink and forget the talkgroup\n"
+      "  p25|nxdn find <text>    search the reflector list\n"
+      "  p25|nxdn fav [<tg>]     list favourites or toggle one\n"
+      "  p25 nac <hex> | nxdn ran <n>  access code of your radio (NAC 293, RAN 1)\n"
+      "  p25|nxdn follow on|off  link the talkgroup the radio calls (TG 9999 unlinks)\n"
       "  update [check|install]  online update from the latest Community Edition release\n"
       "  reboot\n"
       "  about                   project, authors and license"));
 }
 
-static void cmdDiag()
+static void cmdMode(int argc, char *argv[])
 {
-  Serial.println(F("--- diagnosis ---"));
+  if (argc > 1) {
+    String m = argv[1];
+    m.toLowerCase();
+    uint8_t mode = (m == "off" || m == "none") ? (uint8_t)MMDVM_MODE_NONE : mmdvmModeFromName(m.c_str());
+    if (mode == MMDVM_MODE_NONE && m != "off" && m != "none") { Serial.println(F("mode dmr|ysf|dstar|p25|nxdn|off")); return; }
+    if (!mmdvmRequestMode(mode, "console")) { Serial.printf("%s is not available in this firmware yet\n", mmdvmModeName(mode)); return; }
+    Serial.printf("switching to %s\n", mmdvmModeName(mode));
+    return;
+  }
+  Serial.printf("active mode: %s%s\n", mmdvmModeName(mmdvmActiveMode), mmdvmModeSwitching() ? " (switching)" : "");
+  Serial.print(F("available:"));
+  for (uint8_t m = 1; m < MMDVM_MODE_COUNT; m++) if (mmdvmModeImplemented(m)) Serial.printf(" %s", mmdvmModeKey(m));
+  Serial.println();
+  const MmdvmCoreStats &c = mmdvmCoreStats;
+  Serial.printf("core: modem frames %lu, tx frames %lu, queue drops %lu, underruns %lu, status %lu, modem modes 0x%02X, space %u\n",
+                (unsigned long)c.modemFrames, (unsigned long)c.txFrames, (unsigned long)c.queueDrops,
+                (unsigned long)c.underruns, (unsigned long)c.statusReplies, c.modemModes, c.modemSpace);
+  if (c.lastSwitchError[0]) Serial.printf("last switch error: %s\n", c.lastSwitchError);
+}
+
+void cmdP25Nxdn(bool p25, int argc, char *argv[]);   // system_console_p25nxdn.cpp
+
+static void printReflector(const YsfReflector &r)
+{
+  Serial.printf("  %05lu  %-16s %-14s%s\n", (unsigned long)r.id, r.name, r.desc, ysfIsFavorite(r.id) ? "  *" : "");
+}
+
+static void cmdYsf(int argc, char *argv[])
+{
+  String sub = argc > 1 ? String(argv[1]) : String("");
+  sub.toLowerCase();
+  if (sub == "link" && argc > 2) {
+    String a = argv[2];
+    for (int i = 3; i < argc; i++) { a += ' '; a += argv[i]; }
+    bool digits = a.length() > 0;
+    for (size_t i = 0; i < a.length(); i++) if (!isdigit((unsigned char)a[i])) digits = false;
+    const YsfReflector *r = digits ? ysfDirFind(a.toInt()) : ysfDirFindName(a.c_str());
+    if (r) { ysfRequestLink(r->id, r->name, r->host, r->port); Serial.printf("linking to %s\n", r->name); return; }
+    int colon = a.lastIndexOf(':');
+    if (!digits && colon > 0) {
+      long port = a.substring(colon + 1).toInt();
+      String host = a.substring(0, colon);
+      if (port > 0 && port < 65536) { ysfRequestLink(0, host.c_str(), host.c_str(), port); Serial.printf("linking to %s\n", a.c_str()); return; }
+    }
+    ysfDirRequest();
+    Serial.println(ysfDirState() == YSD_READY ? F("not in the reflector list (ysf find <text>)")
+                                              : F("reflector list not loaded yet, try again in a moment"));
+    return;
+  }
+  if (sub == "unlink") { ysfRequestUnlink(); Serial.println(F("unlink requested")); return; }
+  if (sub == "find") {
+    ysfDirRequest();
+    if (ysfDirState() != YSD_READY) { Serial.println(F("reflector list not loaded yet, try again in a moment")); return; }
+    String t = argc > 2 ? String(argv[2]) : String("");
+    for (int i = 3; i < argc; i++) { t += ' '; t += argv[i]; }
+    const YsfReflector *res[30];
+    int n = ysfDirSearch(t.c_str(), res, 30);
+    for (int i = 0; i < n; i++) printReflector(*res[i]);
+    Serial.printf("%d found%s\n", n, n == 30 ? " (first 30)" : "");
+    return;
+  }
+  if (sub == "fav") {
+    if (argc > 2) {
+      long id = atol(argv[2]);
+      if (id < 1 || id > 99999) { Serial.println(F("ysf fav <number>")); return; }
+      Serial.println(ysfToggleFavorite(id) ? F("added") : F("removed"));
+    }
+    for (int i = 0; i < ysfFavoriteCount; i++) {
+      const YsfReflector *r = ysfDirFind(ysfFavorites[i]);
+      if (r) printReflector(*r);
+      else Serial.printf("  %05lu\n", (unsigned long)ysfFavorites[i]);
+    }
+    return;
+  }
+  if (sub.length() && sub != "status") { Serial.println(F("ysf [status|link <n>|unlink|find <text>|fav [<n>]]")); return; }
+  Serial.printf("active mode %s; reflector %s (%s:%u), %s, gateway %s%s%s\n", mmdvmModeName(mmdvmActiveMode),
+                ysfSettings.reflName[0] ? ysfSettings.reflName : "none", ysfSettings.reflHost, ysfSettings.reflPort,
+                ysfLinkStateName(ysfLinkState()), userCallsign.c_str(), ysfSettings.suffix[0] ? "-" : "", ysfSettings.suffix);
+  const YsfStats &s = ysfStats;
+  Serial.printf("packets in %lu out %lu, frames in %lu out %lu, polls %lu/%lu answered, duplicates %lu, reconnects %lu, FICH repairs %lu\n",
+                (unsigned long)s.pktIn, (unsigned long)s.pktOut, (unsigned long)s.dataIn, (unsigned long)s.dataOut,
+                (unsigned long)s.pollReplies, (unsigned long)s.polls, (unsigned long)s.duplicates,
+                (unsigned long)s.reconnects, (unsigned long)s.fichRepairs);
+  Serial.printf("calls: %lu from the radio, %lu from the reflector; hang %u s, TX level %s, low deviation %s\n",
+                (unsigned long)s.rfCalls, (unsigned long)s.netCalls, ysfSettings.hang,
+                ysfSettings.txLevel ? String(ysfSettings.txLevel).c_str() : "global", ysfSettings.lowDev ? "on" : "off");
+  YsfCaller c[8];
+  int n = ysfLastCallers(c, 8);
+  time_t now = time(nullptr);
+  for (int i = 0; i < n; i++)
+    Serial.printf("  %-10s %s  %lu s ago, %u s\n", c[i].call, c[i].rf ? "RF " : "NET",
+                  (unsigned long)(now > (time_t)c[i].epoch ? now - c[i].epoch : 0), c[i].secs);
+}
+
+static void cmdDstar(int argc, char *argv[])
+{
+  String sub = argc > 1 ? String(argv[1]) : String("");
+  sub.toLowerCase();
+  // "XLX123 B", "XLX123B" or "xlx 123 b": name and module from the rest of the line
+  auto nameModule = [&](int from, String &name, char &module) -> bool {
+    String a;
+    for (int i = from; i < argc; i++) a += argv[i];
+    a.trim();
+    a.toUpperCase();
+    if (a.length() < 7) return false;
+    module = a[a.length() - 1];
+    name = a.substring(0, a.length() - 1);
+    char n[7];
+    if (module < 'A' || module > 'Z' || !dstarNormaliseReflector(name.c_str(), n)) return false;
+    name = n;
+    return true;
+  };
+  if (sub == "link") {
+    String name;
+    char module;
+    if (!nameModule(2, name, module)) { Serial.println(F("dstar link <reflector> <module>, e.g. dstar link XLX123 B")); return; }
+    if (dstarReflectorProto(name.c_str()) == DSP_DPLUS)
+      Serial.println(F("REF (DPlus) reflectors need a registered gateway and are not supported; try the XLX / DCS one"));
+    dstarRequestLink(name.c_str(), module);
+    Serial.printf("linking to %s %c%s\n", name.c_str(), module, mmdvmActiveMode == MMDVM_MODE_DSTAR ? "" : " (when D-Star is the active mode: mode dstar)");
+    return;
+  }
+  if (sub == "unlink") { dstarRequestUnlink(); Serial.println(F("unlink requested")); return; }
+  if (sub == "find") {
+    dstarDirRequest();
+    if (dstarDirState() != DSD_READY) { Serial.println(F("reflector list not loaded yet, try again in a moment")); return; }
+    String t = argc > 2 ? String(argv[2]) : String("");
+    const DStarReflector *res[30];
+    int n = dstarDirSearch(t.c_str(), res, 30);
+    for (int i = 0; i < n; i++) Serial.printf("  %-7s %-6s %s\n", res[i]->name, dstarProtoName((DStarProto)res[i]->proto), res[i]->host);
+    Serial.printf("%d found%s\n", n, n == 30 ? " (first 30)" : "");
+    return;
+  }
+  if (sub == "fav") {
+    if (argc > 2) {
+      String name;
+      char module;
+      if (!nameModule(2, name, module)) { Serial.println(F("dstar fav <reflector> <module>")); return; }
+      Serial.println(dstarToggleFavorite(name.c_str(), module) ? F("added") : F("removed"));
+    }
+    for (int i = 0; i < dstarFavoriteCount; i++) Serial.printf("  %.6s %c\n", dstarFavorites[i], dstarFavorites[i][6]);
+    return;
+  }
+  if (sub == "module") {
+    char m = argc > 2 ? (char)toupper((unsigned char)argv[2][0]) : 0;
+    if (m < 'A' || m > 'Z' || (argc > 2 && argv[2][1])) { Serial.printf("module %c (dstar module <A-Z>)\n", dstarSettings.module); return; }
+    dstarSettings.module = m;
+    dstarSaveSettings();
+    if (dstarSettings.reflName[0] && mmdvmActiveMode == MMDVM_MODE_DSTAR) dstarRequestLink(dstarSettings.reflName, dstarSettings.reflModule);
+    Serial.printf("module %c: set RPT1 on the radio to \"%-7.7s%c\"\n", m, userCallsign.c_str(), m);
+    return;
+  }
+  if (sub.length() && sub != "status") { Serial.println(F("dstar [status|link <refl> <mod>|unlink|find <text>|fav [<refl> <mod>]|module <A-Z>]")); return; }
+  Serial.printf("active mode %s; reflector %s (%s), %s; hotspot %s module %c\n", mmdvmModeName(mmdvmActiveMode),
+                dstarSettings.reflName[0] ? dstarLinkedName().c_str() : "none",
+                dstarSettings.reflName[0] ? dstarProtoName(dstarReflectorProto(dstarSettings.reflName)) : "-",
+                dstarLinkStateName(dstarLinkState()), userCallsign.c_str(), dstarSettings.module);
+  const DStarStats &s = dstarStats;
+  Serial.printf("packets in %lu out %lu, polls %lu in %lu out, frames RF %lu NET %lu (filled %lu, duplicates %lu), "
+                "header CRC errors %lu, frames without header %lu, reconnects %lu\n",
+                (unsigned long)s.pktIn, (unsigned long)s.pktOut, (unsigned long)s.pollsIn, (unsigned long)s.pollsOut,
+                (unsigned long)s.framesRf, (unsigned long)s.framesNet, (unsigned long)s.framesFilled,
+                (unsigned long)s.duplicates, (unsigned long)s.crcErrors, (unsigned long)s.noHeader, (unsigned long)s.reconnects);
+  Serial.printf("calls: %lu from the radio, %lu from the reflector, %lu UR commands; TX level %s, replies %s, auto-link %s\n",
+                (unsigned long)s.rfCalls, (unsigned long)s.netCalls, (unsigned long)s.commands,
+                dstarSettings.txLevel ? String(dstarSettings.txLevel).c_str() : "global", dstarSettings.replies ? "on" : "off",
+                dstarSettings.autoLink ? "on" : "off");
+  DStarCaller c[8];
+  int n = dstarLastCallers(c, 8);
+  time_t now = time(nullptr);
+  for (int i = 0; i < n; i++)
+    Serial.printf("  %-8s%s%-4s %s  %lu s ago, %u s  %s\n", c[i].call, c[i].suffix[0] ? "/" : " ", c[i].suffix,
+                  c[i].rf ? "RF " : "NET", (unsigned long)(now > (time_t)c[i].epoch ? now - c[i].epoch : 0), c[i].secs, c[i].text);
+}
+
+// LittleFS use: total / used / free, then every file (downloaded lists, caches, logos) with its size
+static void fsList(File dir, const String &path, int depth, size_t &files)
+{
+  for (File f = dir.openNextFile(); f; f = dir.openNextFile()) {
+    String p = path + "/" + f.name();
+    if (f.isDirectory()) { if (depth < 4) fsList(f, p, depth + 1, files); }
+    else { Serial.printf("  %8u  %s\n", (unsigned)f.size(), p.c_str()); files++; }
+    f.close();
+  }
+}
+
+static void cmdFs()
+{
+  size_t total = LittleFS.totalBytes(), used = LittleFS.usedBytes();
+  if (!total) { Serial.println(F("LittleFS is not mounted")); return; }
+  Serial.printf("LittleFS: %u KB total, %u KB used, %u KB free (%u%% used)\n", (unsigned)(total / 1024),
+                (unsigned)(used / 1024), (unsigned)((total - used) / 1024), (unsigned)(used * 100 / total));
+  File root = LittleFS.open("/");
+  size_t files = 0;
+  if (root) { fsList(root, "", 0, files); root.close(); }
+  Serial.printf("%u files (sizes in bytes; the file system also uses blocks for its own records)\n", (unsigned)files);
+}
+
+// Readable diagnosis; also part of the support file (supportWrite)
+void consoleWriteDiag(Print &out)
+{
+  out.println(F("--- diagnosis ---"));
   // Wi-Fi
   if (WiFi.status() == WL_CONNECTED) {
     int rssi = WiFi.RSSI();
-    Serial.printf("Wi-Fi     OK  %s, %d dBm (%s), IP %s\n", WiFi.SSID().c_str(), rssi,
+    out.printf("Wi-Fi     OK  %s, %d dBm (%s), IP %s\n", WiFi.SSID().c_str(), rssi,
                   rssi > -60 ? "good" : rssi > -72 ? "fair" : "weak: expect audio gaps", WiFi.localIP().toString().c_str());
   } else if (ethConnected) {
-    Serial.println(F("Network   OK  Ethernet"));
+    out.println(F("Network   OK  Ethernet"));
   } else {
-    Serial.println(F("Wi-Fi     --  not connected (wifi list / wifi add)"));
+    out.println(F("Wi-Fi     --  not connected (wifi list / wifi add)"));
   }
   // DNS + master
   String srv = dmrNetStats.server.length() ? dmrNetStats.server : dmrServer;
   IPAddress ip;
   unsigned long t0 = millis();
   bool dnsOk = (WiFi.status() == WL_CONNECTED || ethConnected) && (ip.fromString(srv) || WiFi.hostByName(srv.c_str(), ip) == 1);
-  if (dnsOk) Serial.printf("DNS       OK  %s -> %s (%lu ms)\n", srv.c_str(), ip.toString().c_str(), millis() - t0);
-  else       Serial.printf("DNS       --  cannot resolve %s\n", srv.c_str());
-  Serial.printf("Network   %s  %s, state %s\n", dmrState == DMR_STATE::CONNECTED ? "OK" : "--",
+  if (dnsOk) out.printf("DNS       OK  %s -> %s (%lu ms)\n", srv.c_str(), ip.toString().c_str(), millis() - t0);
+  else       out.printf("DNS       --  cannot resolve %s\n", srv.c_str());
+  out.printf("Network   %s  %s, state %s\n", dmrState == DMR_STATE::CONNECTED ? "OK" : "--",
                 dmrNetworkName(srv).c_str(), dmrStateName(dmrState));
   if (dmrNetStats.naks)
-    Serial.printf("          last refusal at stage %s (%lu s ago)\n", dmrNetStats.lastNakStage.c_str(),
+    out.printf("          last refusal at stage %s (%lu s ago)\n", dmrNetStats.lastNakStage.c_str(),
                   (millis() - dmrNetStats.lastNakMs) / 1000);
   if (dmrNetStats.pongs)
-    Serial.printf("Latency   %s  %u ms (min %u, max %u), %u/%u pings answered\n",
+    out.printf("Latency   %s  %u ms (min %u, max %u), %u/%u pings answered\n",
                   dmrNetStats.rttMs < 250 ? "OK" : "!!", dmrNetStats.rttMs, dmrNetStats.rttMinMs, dmrNetStats.rttMaxMs,
                   dmrNetStats.pongs, dmrNetStats.pings);
   // Audio
-  Serial.printf("Audio     %s  %u calls, %u frames, %u underruns, %u dropped, %u overlapping ignored\n",
+  out.printf("Audio     %s  %u calls, %u frames, %u underruns, %u dropped, %u overlapping ignored\n",
                 dmrNetStats.modemUnderruns == 0 ? "OK" : "!!", dmrNetStats.netCalls, dmrNetStats.netFrames,
                 dmrNetStats.modemUnderruns, dmrNetStats.netQueueDrops, dmrNetStats.netContention);
-  Serial.printf("Modem     %s  %s\n", modemFirmwareVersion.length() ? "OK" : "--",
+  out.printf("Modem     %s  %s\n", modemFirmwareVersion.length() ? "OK" : "--",
                 modemFirmwareVersion.length() ? modemFirmwareVersion.c_str() : "no answer");
-  Serial.printf("Memory    %s  %u KB free internal (min %u KB), %u KB PSRAM\n",
+  out.printf("Memory    %s  %u KB free internal (min %u KB), %u KB PSRAM\n",
                 heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL) > 20000 ? "OK" : "!!",
                 heap_caps_get_free_size(MALLOC_CAP_INTERNAL) / 1024, heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL) / 1024,
                 heap_caps_get_free_size(MALLOC_CAP_SPIRAM) / 1024);
   if (dmrNetStats.foreignPackets)
-    Serial.printf("Security  !!  %u packets from addresses other than the master were ignored\n", dmrNetStats.foreignPackets);
-  Serial.println(F("-----------------"));
+    out.printf("Security  !!  %u packets from addresses other than the master were ignored\n", dmrNetStats.foreignPackets);
+  out.println(F("-----------------"));
 }
 
 static bool keyValue(const String &key, String &out)
@@ -310,6 +558,10 @@ static bool keyValue(const String &key, String &out)
   else if (key == "lang") out = tftLangCode(tftLang);
 #endif
   else if (key == "privacy") out = tftPrivacy ? "1" : "0";
+  else if (key == "rxoffset") out = String(mmdvmRxOffset);
+  else if (key == "txoffset") out = String(mmdvmTxOffset);
+  else if (key == "caltx") out = calibTxFollowEnabled ? "1" : "0";
+  else if (key == "rfcmd") out = rfCmdEnabled ? "1" : "0";
   else return false;
   return true;
 }
@@ -345,6 +597,16 @@ static void cmdSet(const String &key, const String &val)
     tftLangChosen = true;
   }
 #endif
+  else if (key == "rxoffset" || key == "txoffset") {     // frequency correction in Hz, sent to the modem at once
+    if (n < -100000 || n > 100000 || (n == 0 && val != "0")) { Serial.println(F("offset: -100000..100000 Hz")); return; }
+    if (key == "rxoffset") mmdvmRxOffset = n; else mmdvmTxOffset = n;
+    saveSettings();
+    modemRetuneRequested = true;
+    Serial.println(F("saved; applied to the modem between transmissions"));
+    return;
+  }
+  else if (key == "caltx") calibTxFollowEnabled = n != 0;
+  else if (key == "rfcmd") rfCmdEnabled = n != 0;
   else if (key == "privacy") {
     tftPrivacy = n != 0;
     setDmrDemoMode(tftPrivacy);      // real calls off the screen, the list starts empty
@@ -374,7 +636,7 @@ static void cmdWifi(int argc, char *argv[])
     wifiSwitchSlot = slot;
     Serial.printf("connecting to slot %d (falls back to the usual order if it fails)\n", slot);
   } else if (sub == "scan") {
-    int n = WiFi.scanNetworks(false, false);
+    int n = wifiScanSync();
     for (int i = 0; i < n; i++)
       Serial.printf("  %4d dBm  ch %2d  %s%s\n", WiFi.RSSI(i), WiFi.channel(i), WiFi.SSID(i).c_str(),
                     WiFi.encryptionType(i) == WIFI_AUTH_OPEN ? "  (open)" : "");
@@ -401,6 +663,126 @@ static void cmdWifi(int argc, char *argv[])
   }
 }
 
+// Configuration profiles (system_profiles.h). Passwords are never printed: only "password set".
+static void cmdProfile(int argc, char *argv[])
+{
+  String sub = argc > 1 ? String(argv[1]) : String("list");
+  int n = argc > 2 ? atoi(argv[2]) : 0;
+  String name;
+  for (int i = 3; i < argc; i++) { if (name.length()) name += ' '; name += argv[i]; }
+  bool needN = sub == "save" || sub == "load" || sub == "del" || sub == "rename";
+  if (needN && (n < 1 || n > PROFILE_MAX)) { Serial.printf("profile number 1-%d\n", PROFILE_MAX); return; }
+  if (sub == "save") {
+    Serial.println(profileSaveCurrent(n, name) ? F("saved") : F("could not save (LittleFS)"));
+  } else if (sub == "load") {
+    ProfileResult r = profileLoad(n);
+    Serial.println(profileResultText(r));
+    if (r == PROF_RESTART) { Serial.flush(); profileRestartSoon(1500); }
+    return;
+  } else if (sub == "del") {
+    Serial.println(profileDelete(n) ? F("deleted") : F("no such profile"));
+  } else if (sub == "rename") {
+    Serial.println(profileRename(n, name) ? F("renamed") : F("no such profile, or empty name"));
+  } else if (sub != "list") {
+    Serial.println(F("profile list | save <n> [name] | load <n> | rename <n> <name> | del <n>"));
+    return;
+  }
+  int active = profileActive();
+  int shown = 0;
+  for (int i = 1; i <= PROFILE_MAX; i++) {
+    ProfileSummary p;
+    if (!profileSummary(i, p)) continue;
+    shown++;
+    Serial.printf("%c%d %-16s %-14s %s  RX %lu TX %lu CC %u  TG %s  %d favs%s  password %s\n",
+                  i == active ? '*' : ' ', i, p.name.c_str(), p.network.c_str(),
+                  p.espnow ? "" : p.server.c_str(), (unsigned long)p.rx, (unsigned long)p.tx, p.cc,
+                  p.tg ? String(p.tg).c_str() : "-", p.favCount, p.single ? ", one TG" : "",
+                  p.hasPassword ? "set" : "not set");
+  }
+  if (!shown) Serial.println(F("no profiles yet: profile save 1 [name]"));
+}
+
+// BrandMeister / TGIF Manager: the call runs in the web server task; wait here for the answer
+static void cmdBm(int argc, char *argv[])
+{
+  String sub = argc > 1 ? String(argv[1]) : String("static");
+  BmOp op = sub == "static" || sub == "list" ? BMOP_LIST : sub == "add" ? BMOP_ADD
+          : sub == "del" || sub == "remove" ? BMOP_DEL : sub == "drop" ? BMOP_DROP : BMOP_NONE;
+  if (op == BMOP_NONE) { Serial.println(F("bm static | bm add <tg> [slot] | bm del <tg> [slot] | bm drop")); return; }
+  uint8_t net = bmApiNet();
+  if (net == BMNET_OTHER) { Serial.println(F("bm: the DMR master is not BrandMeister or TGIF")); return; }
+  long tg = 0, slot = 2;
+  if (op == BMOP_ADD || op == BMOP_DEL) {
+    tg = argc > 2 ? atol(argv[2]) : 0;
+    slot = argc > 3 ? atol(argv[3]) : 2;
+    if (tg < 1 || tg > 16777215 || slot < 0 || slot > 2) { Serial.println(F("bm: talkgroup number, slot 0-2")); return; }
+  }
+  if (bmApiBusy()) { Serial.println(F("bm: busy, try again in a moment")); return; }
+  bmApiRequest(op, tg, slot);
+  unsigned long t0 = millis();
+  while (bmApiBusy() && millis() - t0 < 45000) vTaskDelay(50 / portTICK_PERIOD_MS);
+  BmApiState *s = (BmApiState *)ps_malloc(sizeof(BmApiState));
+  if (!s) s = (BmApiState *)malloc(sizeof(BmApiState));
+  if (!s) return;
+  bmApiSnapshot(s);
+  bool bm = s->net == BMNET_BM;                       // names from the BrandMeister list (not for TGIF)
+  Serial.printf("%s, device %lu\n", bmApiNetName(net), (unsigned long)s->deviceId);
+  if (s->busy) Serial.println(F("still waiting for the network (bm static later)"));
+  else if (s->err != BME_NONE)
+    Serial.printf("error: %s (HTTP %d%s%s)\n", bmApiErrText(s->err), s->http, s->detail[0] ? ", " : "", s->detail);
+  else if (op != BMOP_LIST) Serial.println(F("done"));
+  if (s->devFound) Serial.printf("  %s, master %ld, last seen %s\n", s->devCallsign, s->devMaster, s->devLastSeen);
+  if (s->net == BMNET_TGIF && s->fetched)
+    Serial.printf("  static TG %s, limit %d per slot, TS1 %s, TS2 %s\n", s->tgifEnabled ? "enabled" : "disabled",
+                  s->tgifLimit, s->tgifTs1 ? "yes" : "no", s->tgifTs2 ? "yes" : "no");
+  if (s->fetched) {
+    Serial.printf("  static talkgroups: %d\n", s->staticCount);
+    for (int i = 0; i < s->staticCount; i++)
+      Serial.printf("    TG %-8lu TS%u %s\n", (unsigned long)s->statics[i].tg, s->statics[i].slot, bm ? tgDirName(s->statics[i].tg) : "");
+  }
+  if (s->dynamicCount >= 0) {
+    Serial.printf("  dynamic talkgroups: %d\n", s->dynamicCount);
+    for (int i = 0; i < s->dynamicCount; i++)
+      Serial.printf("    TG %-8lu TS%u %s\n", (unsigned long)s->dynamics[i].tg, s->dynamics[i].slot, bm ? tgDirName(s->dynamics[i].tg) : "");
+  }
+  free(s);
+}
+
+// BrandMeister talkgroups active now (the BM LIVE screen page): keeps the feed open 15 s, waits up to
+// 8 s for the first events when it was closed, then prints the table
+static void cmdHose(int argc, char *argv[])
+{
+  if (argc > 1) {
+    String a = argv[1];
+    if (a == "all") hoseSetAllTalkgroups(true);
+    else if (a == "country") hoseSetAllTalkgroups(false);
+    else { Serial.println(F("hose [all|country]")); return; }
+  }
+  if (!hoseOnBrandmeister()) { Serial.println(F("BrandMeister only: the hotspot is on another DMR network")); return; }
+  bool wasOpen = hoseState() == HOSE_LIVE;
+  hoseKeepAlive(15000);
+  if (!wasOpen) {
+    Serial.println(F("connecting to the BrandMeister Last Heard feed..."));
+    for (int i = 0; i < 80 && (hoseState() != HOSE_LIVE || i < 30); i++) vTaskDelay(pdMS_TO_TICKS(100));
+  }
+  static const char *const STATE[] = {"off", "connecting", "live", "feed unavailable (retrying)", "not BrandMeister", "no network"};
+  uint16_t home = hoseHomeCountry();
+  const char *cn = home ? tgDirCountryName(home) : nullptr;
+  Serial.printf("feed: %s, %lu events, filter: %s\n", STATE[hoseState()], (unsigned long)hoseMessageCount(),
+                hoseCountryFilterActive() ? (cn ? cn : "my country") : "all of BrandMeister");
+  HoseItem rows[12];
+  int n = hoseSnapshot(rows, 12);
+  if (!n) { Serial.println(F("  no talkgroups yet")); return; }
+  for (int i = 0; i < n; i++) {
+    char age[12];
+    if (rows[i].live) snprintf(age, sizeof(age), "now %lus", (unsigned long)rows[i].ageS);
+    else snprintf(age, sizeof(age), "%lus ago", (unsigned long)rows[i].ageS);
+    Serial.printf("  TG %-8lu %-27s %-9s %-10s%s\n", (unsigned long)rows[i].tg, rows[i].tgName,
+                  tftPrivacy ? "N0CALL" : rows[i].call[0] ? rows[i].call : "-", age,
+                  rows[i].tg == dmrLinkedTg[2] ? "  (linked)" : "");
+  }
+}
+
 static void runLine(char *line)
 {
   char *argv[8];
@@ -412,9 +794,9 @@ static void runLine(char *line)
 
   if (cmd == "help" || cmd == "?") cmdHelp();
   else if (cmd == "version") Serial.println(String("Community Edition ") + ceVersion() + " (" + firmwareVersion + ")");
-  else if (cmd == "status") { JsonDocument d; fillStatus(d); printJson("status", d); }
-  else if (cmd == "stats") { JsonDocument d; fillStats(d); printJson("stats", d); }
-  else if (cmd == "diag") cmdDiag();
+  else if (cmd == "status") { JsonDocument d; consoleFillStatus(d); printJson("status", d); }
+  else if (cmd == "stats") { JsonDocument d; consoleFillStats(d); printJson("stats", d); }
+  else if (cmd == "diag") consoleWriteDiag(Serial);
   else if (cmd == "log") { logSerialEcho = !(argc > 1 && String(argv[1]) == "off"); Serial.println(logSerialEcho ? "log on" : "log off"); }
   else if (cmd == "logs") {
     int n = argc > 1 ? atoi(argv[1]) : 40;
@@ -425,7 +807,21 @@ static void runLine(char *line)
       xSemaphoreGive(logMutex);
     }
   }
+  else if (cmd == "fs") cmdFs();
   else if (cmd == "wifi") cmdWifi(argc, argv);
+  else if ((cmd == "get" || cmd == "set") && argc >= 2 && (String(argv[1]) == "bmkey" || String(argv[1]) == "tgifkey")) {
+    uint8_t net = String(argv[1]) == "bmkey" ? BMNET_BM : BMNET_TGIF;
+    if (cmd == "get") Serial.printf("%s = %s\n", argv[1], bmApiKeySet(net) ? "set" : "not set");
+    else if (argc < 3) Serial.printf("set %s <key>   (set %s - removes it)\n", argv[1], argv[1]);
+    else {
+      String k = String(argv[2]);
+      if (k == "-" || k == "none") k = "";                // "set bmkey -" removes the key
+      bool ok = bmApiSetKey(net, k.c_str());
+      memset(lineBuf, 0, sizeof(lineBuf));                // the key does not stay in the line buffer
+      Serial.println(ok ? (k.length() ? "saved" : "removed") : "not saved (too long?)");
+    }
+  }
+  else if (cmd == "bm") cmdBm(argc, argv);
   else if (cmd == "get" && argc >= 2) {
     String v;
     if (keyValue(argv[1], v)) Serial.printf("%s = %s\n", argv[1], v.c_str());
@@ -435,6 +831,15 @@ static void runLine(char *line)
     String val = argv[2];
     for (int i = 3; i < argc; i++) { val += ' '; val += argv[i]; }   // options may contain spaces
     cmdSet(argv[1], val);
+  }
+  else if (cmd == "calib") {
+    bool onAir;
+    float ber = dmrRfBer(onAir);
+    Serial.printf("rx offset %ld Hz, tx offset %ld Hz, TX follows RX in Calibrate: %s\n", (long)mmdvmRxOffset,
+                  (long)mmdvmTxOffset, calibTxFollowEnabled ? "yes" : "no");
+    if (ber < 0) Serial.println(F("BER: no RF call measured yet (key up on your radio)"));
+    else Serial.printf("BER %.1f%% (%s)%s\n", ber, onAir ? "call on the air" : "last RF call",
+                       ber < 1 ? ", good" : ber < 3 ? ", fair: try calibrating" : ", high: calibrate (knob menu: Calibrate)");
   }
   else if (cmd == "reconnect") {
     dmrLoggedIn = false;
@@ -543,6 +948,7 @@ static void runLine(char *line)
       Serial.printf("  TG %-8lu %s%s\n", (unsigned long)dmrFavorites[i].tg, dmrFavorites[i].name,
                     dmrFavorites[i].tg == dmrLinkedTg[2] ? "  (linked)" : "");
   }
+  else if (cmd == "hose") cmdHose(argc, argv);
   else if (cmd == "demo") {
     // Clearly fictitious stations: the Q prefix is not allocated to any country
     static const char *const DEMO[][7] = {
@@ -556,6 +962,39 @@ static void runLine(char *line)
     Serial.printf("demo call %s -> TG %s\n", DEMO[i][0], DEMO[i][6]);
   }
   else if (cmd == "today") Serial.println(getDmrTodayJson());
+  else if (cmd == "jitter") {
+    if (argc > 1 && String(argv[1]) == "result") { jitterPrint(Serial); return; }
+    if (jitterRunning()) { jitterPrint(Serial); return; }
+    String why;
+    if (jitterStart(true, &why)) Serial.printf("jitter test started: %d pings in about %d s, the result follows\n", JITTER_PINGS, JITTER_PINGS * JITTER_INTERVAL_MS / 1000);
+    else Serial.println("jitter: " + why);
+  }
+  else if (cmd == "support") {
+#if defined(ARDUINO_USB_CDC_ON_BOOT) && ARDUINO_USB_CDC_ON_BOOT && defined(ARDUINO_USB_MODE) && ARDUINO_USB_MODE
+    Serial.setTxTimeoutMs(1000);                         // a reader is waiting: block instead of dropping
+#endif
+    Serial.println("@support " + supportFileName());
+    supportWrite(Serial);
+    Serial.println(F("@end"));
+    Serial.flush();
+#if defined(ARDUINO_USB_CDC_ON_BOOT) && ARDUINO_USB_CDC_ON_BOOT && defined(ARDUINO_USB_MODE) && ARDUINO_USB_MODE
+    Serial.setTxTimeoutMs(0);
+#endif
+  }
+  else if (cmd == "aprs") {
+    if (argc > 1 && String(argv[1]) == "now") {
+      if (!aprsEnabled) { Serial.println(F("APRS is off: turn it on in the web interface (Messaging > APRS)")); return; }
+      aprsRequestNow();
+      Serial.println(F("position report requested (see logs)"));
+      return;
+    }
+    aprsPrintStatus(Serial);
+  }
+  else if (cmd == "mode") cmdMode(argc, argv);
+  else if (cmd == "ysf") cmdYsf(argc, argv);
+  else if (cmd == "dstar" || cmd == "d-star") cmdDstar(argc, argv);
+  else if (cmd == "p25") cmdP25Nxdn(true, argc, argv);
+  else if (cmd == "nxdn") cmdP25Nxdn(false, argc, argv);
   else if (cmd == "update") {
     static const char *const NAMES[] = {"idle", "checking", "up to date", "update available", "check failed",
                                         "downloading", "install failed", "restarting"};
@@ -567,6 +1006,7 @@ static void runLine(char *line)
                   ceUpdateLatest().length() ? ceUpdateLatest().c_str() : "?", NAMES[ceUpdateState()],
                   ceUpdateError().length() ? ", " : "", ceUpdateError().c_str());
   }
+  else if (cmd == "profile" || cmd == "profiles") cmdProfile(argc, argv);
   else if (cmd == "unlink") { dmrUnlinkRequested = true; Serial.println(F("disconnect (4000) requested")); }
   else if (cmd == "txtest") { dmrTestTxRequested = true; Serial.println(F("test transmission requested")); }
   else if (cmd == "reboot") { Serial.println(F("rebooting")); Serial.flush(); delay(200); ESP.restart(); }
@@ -577,6 +1017,7 @@ static void runLine(char *line)
 void pollConsole()
 {
   improvTick();
+  extrasConsoleTick();                             // jitter test result, when started here
   while (Serial.available() > 0) {
     char c = (char)Serial.read();
     if (improvFeed((uint8_t)c)) continue;          // Improv Wi-Fi packet from the online installer

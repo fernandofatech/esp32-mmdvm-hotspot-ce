@@ -122,7 +122,7 @@ String getMainPageHTML(int requestCount, float cpuUsage, uint32_t heapSize)
     // Card 1: On Air
     html += "<div class='feature' id='onair-card' style='transition:box-shadow 0.4s,border-color 0.4s;'>";
     html += "<div style='display:flex;align-items:center;margin-bottom:16px;'>";
-    html += "<div style='flex:1;'></div>";
+    html += "<div style='flex:1;'><a href='/live' title='Full screen page for a tablet or phone' style='font-size:0.85em;color:var(--text-secondary);text-decoration:none;'>&#x26F6; Live Caller</a></div>";
     html += "<div id='onair-badge' style='display:inline-block;padding:6px 20px;border-radius:20px;font-size:1.1em;font-weight:bold;background:#555;color:#fff;'>IDLE</div>";
     html += "<div style='flex:1;display:flex;justify-content:flex-end;'><span id='onair-timer' style='font-size:1.1em;font-weight:bold;letter-spacing:1px;'></span></div>";
     html += "</div>";
@@ -293,6 +293,11 @@ String getMainPageHTML(int requestCount, float cpuUsage, uint32_t heapSize)
   html += "<div id='mode-status-list' style='display:flex;flex-direction:column;gap:8px;'>";
   html += "<span style='color:var(--text-secondary);font-size:0.85em;'>Loading...</span>";
   html += "</div>";
+  // Active voice mode (multi-mode core): one at a time, switched without a reboot
+  html += "<div style='display:flex;align-items:center;justify-content:space-between;margin-top:12px;'>";
+  html += "<span style='font-size:0.9em;'>Active mode</span>";
+  html += "<select id='active-mode' onchange='selectMode(this.value)' style='background:var(--bg-primary);color:var(--text-primary);border:1px solid var(--border-color);border-radius:6px;padding:3px 8px;'></select>";
+  html += "</div>";
   html += "</div>";
 
   // Card 7: Service Status
@@ -304,6 +309,56 @@ String getMainPageHTML(int requestCount, float cpuUsage, uint32_t heapSize)
   html += "</div>";
 
   html += "</div>"; // end cards 5/6/7 row
+
+  // Card: BrandMeister talkgroups active now (like hose.brandmeister.network). Requested by users.
+  // The hotspot only connects to the BrandMeister feed while "Watch" is on and this tab is visible.
+  html += "<div class='feature' id='hose-card' style='margin-top:16px;'>";
+  html += "<div style='display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin-bottom:10px;'>";
+  html += "<h3 style='margin:0;'>Active talkgroups (BrandMeister)</h3>";
+  html += "<div style='display:flex;gap:8px;align-items:center;'>";
+  html += "<select id='hose-filter' onchange='hoseFilter(this.value)' style='padding:3px 6px;border-radius:6px;'>";
+  html += "<option value='0' id='hose-opt-country'>My country</option><option value='1'>All of BrandMeister</option></select>";
+  html += "<button id='hose-btn' onclick='hoseToggle()' style='padding:3px 12px;border-radius:6px;border:1px solid #555;cursor:pointer;'>Watch</button>";
+  html += "</div></div>";
+  html += "<div id='hose-state' style='color:var(--text-secondary);font-size:0.85em;margin-bottom:6px;'>Press Watch to see which talkgroups are busy on BrandMeister right now.</div>";
+  html += "<div style='overflow-x:auto;'><table id='hose-table' style='width:100%;border-collapse:collapse;font-size:0.9em;'></table></div>";
+  html += "</div>";
+  html += "<script>";
+  html += "(function(){";
+  html += "var on=localStorage.getItem('hoseWatch')==='1',timer=null;";
+  html += "function esc(s){return String(s).replace(/[&<>\"']/g,function(c){return '&#'+c.charCodeAt(0)+';';});}";
+  html += "function age(r){if(r.live)return '<span style=\"color:#28a745;font-weight:600;\">now</span>';var s=r.age;return s<60?s+'s':s<3600?Math.floor(s/60)+'m':Math.floor(s/3600)+'h';}";
+  html += "function S(){return document.getElementById('hose-state')||{};}";
+  html += "function show(d){";
+  html += "  var f=document.getElementById('hose-filter');if(f)f.value=d.all?'1':'0';";
+  html += "  var o=document.getElementById('hose-opt-country');if(o&&d.country)o.textContent=d.country;";
+  html += "  if(d.state==='not_bm'){S().textContent='BrandMeister only: the hotspot is on another DMR network.';}";
+  html += "  else if(d.state==='unavailable'){S().textContent='Feed unavailable: BrandMeister Last Heard did not answer, retrying.';}";
+  html += "  else if(d.state==='no_network'){S().textContent='No network.';}";
+  html += "  else if(d.state==='live'){if(d.rows.length)S().textContent='Live from BrandMeister Last Heard.';else S().textContent='Connected, waiting for the first calls.';}";
+  html += "  else {S().textContent='Connecting to BrandMeister...';}";
+  html += "  var h='';";
+  html += "  d.rows.forEach(function(r){";
+  html += "    var who=r.call||(r.id?r.id:'');";
+  html += "    h+='<tr style=\"border-top:1px solid var(--border-color,#333);\"><td style=\"padding:4px 6px;font-weight:600;\">'+r.tg+'</td>';";
+  html += "    h+='<td style=\"padding:4px 6px;color:var(--text-secondary);\">'+esc(r.name)+'</td><td style=\"padding:4px 6px;\">'+esc(who)+'</td>';";
+  html += "    h+='<td style=\"padding:4px 6px;text-align:right;\">'+age(r)+'</td><td style=\"padding:4px 6px;text-align:right;\">';";
+  html += "    h+=r.tg===d.linked?'&#10003;':'<button data-tg=\"'+r.tg+'\" class=\"hose-link\" style=\"padding:2px 8px;border-radius:6px;border:1px solid #555;cursor:pointer;font-size:0.85em;\">Link</button>';";
+  html += "    h+='</td></tr>';});";
+  html += "  var t=document.getElementById('hose-table');if(t)t.innerHTML=h;";
+  html += "}";
+  html += "function poll(){timer=null;if(!on)return;";
+  html += "  if(document.hidden){timer=setTimeout(poll,2000);return;}";
+  html += "  fetch('/api/hose').then(function(r){return r.json();}).then(show).catch(function(){}).then(function(){if(on&&!timer)timer=setTimeout(poll,2000);});}";
+  html += "function paint(){var b=document.getElementById('hose-btn');if(b){if(on)b.textContent='Stop';else b.textContent='Watch';}";
+  html += "  if(!on){var t=document.getElementById('hose-table');if(t)t.innerHTML='';S().textContent='Press Watch to see which talkgroups are busy on BrandMeister right now.';}}";
+  html += "window.hoseToggle=function(){on=!on;localStorage.setItem('hoseWatch',on?'1':'0');paint();if(on&&!timer)poll();};";
+  html += "window.hoseFilter=function(v){fetch('/api/hose-filter?all='+v,{method:'POST'}).then(function(r){return r.json();}).then(function(d){if(on)show(d);}).catch(function(){});};";
+  html += "document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.hose-link');if(!b)return;";
+  html += "  fetch('/api/dmr-link?tg='+b.getAttribute('data-tg'),{method:'POST'}).then(function(){b.textContent='...';}).catch(function(){});});";
+  html += "paint();if(on)poll();";
+  html += "})();";
+  html += "</script>";
 
   html += "</div>"; // end stacked cards section
 
@@ -472,7 +527,7 @@ String getMainPageHTML(int requestCount, float cpuUsage, uint32_t heapSize)
   html += "    rows += '<td style=\"padding:4px 6px;font-weight:bold;\">' + flagHtml + (h.callsign||'') + '</td>';";
   // TG column: destination + direction (RF = from the user's radio, NET = from BrandMeister)
   html += "    var dir = h.rf ? '<span style=\"background:#28a745;color:#fff;border-radius:3px;padding:0 4px;font-size:0.75em;margin-left:4px;\">RF</span>' : '<span style=\"background:#6c757d;color:#fff;border-radius:3px;padding:0 4px;font-size:0.75em;margin-left:4px;\">NET</span>';";
-  html += "    var tg = h.tg ? ((h.group ? 'TG ' : '') + h.tg) : '';";
+  html += "    var tg = (h.mode && h.mode !== 'dmr') ? '<span style=\"background:#6f42c1;color:#fff;border-radius:3px;padding:0 4px;font-size:0.75em;margin-right:4px;\">' + h.mode.toUpperCase() + '</span>' + (h.dest||'') : h.tg ? ((h.group ? 'TG ' : '') + h.tg) : '';";
   html += "    rows += '<td style=\"padding:4px 6px;white-space:nowrap;\">' + tg + dir + '</td>';";
   html += "    rows += '<td style=\"padding:4px 6px;\">' + (h.name||'') + '</td>';";
   html += "    rows += '<td style=\"padding:4px 6px;\">' + (h.city||'') + '</td>';";
@@ -533,6 +588,7 @@ String getMainPageHTML(int requestCount, float cpuUsage, uint32_t heapSize)
   html += "        ih += '<span style=\"font-size:1.6em;font-weight:bold;letter-spacing:2px;color:var(--text-primary);\">'+c.callsign+'</span>';";
   html += "        if(c.name) ih += '<span style=\"color:var(--text-secondary);padding:0 4px;\">·</span><span style=\"font-size:1em;\">'+c.name+'</span>';";
   html += "        if(loc)    ih += '<span style=\"color:var(--text-secondary);padding:0 4px;\">·</span><span style=\"font-size:0.9em;color:var(--text-secondary);\">'+loc+'</span>';";
+  html += "        if(c.mode && c.mode !== 'dmr') ih += '<span style=\"color:var(--text-secondary);padding:0 4px;\">·</span><span style=\"background:#6f42c1;color:#fff;border-radius:3px;padding:0 6px;font-size:0.8em;\">'+c.mode.toUpperCase()+'</span> <span style=\"font-size:0.9em;\">'+(c.dest||'')+'</span>';";
   html += "        info.innerHTML = ih;";
   html += "      } else { info.innerHTML = ''; }";
   html += "    }";
@@ -643,8 +699,21 @@ String getMainPageHTML(int requestCount, float cpuUsage, uint32_t heapSize)
   html += "    renderStatusList('mode-status-list', d);";
   html += "  }).catch(function(){});";
   html += "}";
+  html += "function pollModeCore() {";
+  html += "  fetch('/api/mode-core').then(function(r){return r.json();}).then(function(d){";
+  html += "    var s=document.getElementById('active-mode'); if(!s||document.activeElement===s) return;";
+  html += "    var o='';d.modes.forEach(function(m){ if(m.implemented) o+='<option value=\"'+m.key+'\">'+m.name+'</option>'; });";
+  html += "    o+='<option value=\"off\">Off</option>';";
+  html += "    if(s.innerHTML!==o) s.innerHTML=o; s.value=d.active;";
+  html += "  }).catch(function(){});";
+  html += "}";
+  html += "function selectMode(m) {";
+  html += "  fetch('/api/mode-select',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'mode='+m}).then(function(){setTimeout(function(){pollModeStatus();pollModeCore();},2500);});";
+  html += "}";
   html += "setInterval(pollModeStatus, 5000);";
   html += "pollModeStatus();";
+  html += "setInterval(pollModeCore, 5000);";
+  html += "pollModeCore();";
 
   html += "</script>";
 

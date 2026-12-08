@@ -23,6 +23,7 @@
 #include "src/web/include/utils.h"
 #include "src/web/include/board_presets.h"
 #include "src/boards/board.h"
+#include "src/system/system_rfcmd.h"
 
 extern String userCallsign;
 extern uint32_t dmrRxFreq;
@@ -89,6 +90,16 @@ String getSystemModemPageHTML()
   html += "</div>";
   html += "<p style='font-size:0.85em;color:#666;margin-top:10px;'>Frequency in Hz (e.g. 434000000 for 434 MHz). Color Code typically 1. ";
   html += "RX/TX correction: small offset in Hz (e.g. -150) added to what is sent to the modem, for a modem that is slightly off frequency. Normally 0.</p>";
+  {
+    bool onAir;
+    float ber = dmrRfBer(onAir);
+    html += "<div class='metric'><span class='metric-label'>BER of the last RF call:</span>";
+    if (ber < 0) html += "<b>none yet</b>";
+    else html += "<b style='color:" + String(ber < 1 ? "#28a745" : ber < 3 ? "#fd7e14" : "#dc3545") + ";'>" + String(ber, 1) + " %</b>";
+    html += "</div>";
+    html += "<p style='font-size:0.85em;color:#666;'>Choppy audio from your radio or a high BER? Calibrate on the hotspot: knob menu, Calibrate. Key up on your radio and turn the knob until the BER is lowest.</p>";
+    html += "<p style='font-size:0.85em;color:#666;'>Console: <code>calib</code>, <code>set rxoffset -150</code></p>";
+  }
   html += "<div class='action-buttons-vertical' style='margin-top:15px;'>";
   html += "<button class='btn btn-success' onclick='saveRfSettings()'>Save</button>";
   html += "<button class='btn btn-danger' onclick='resetRfSettings()'>Reset to Default</button>";

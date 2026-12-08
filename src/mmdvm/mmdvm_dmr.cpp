@@ -29,8 +29,10 @@
 #endif
 #include <SD.h>
 
+#include "src/system/system_extras.h"
 #include "src/mmdvm/mmdvm_dmr.h"
 #include "src/mmdvm/mmdvm_pocsag.h"
+#include "src/mmdvm/mmdvm_mode.h"           // multi-mode core: DMR parks while another mode is active
 #include "src/system/system_logger.h"
 #include "src/system/system_modem.h"
 #include "src/services/service_mqtt.h"
@@ -44,6 +46,7 @@
 #include "src/system/system_heapdebug.h"
 #include "src/mmdvm/dmr_lc.h"
 #include "src/mmdvm/dmr_encode.h"
+#include "src/system/system_rfcmd.h"
 #include "src/web/include/bm_servers.h"
 #if BOARD_HAS_TFT
 #include "src/display/tft_display.h"
@@ -180,6 +183,32 @@ static void putId(uint8_t *p, uint32_t id)
   p[0] = (id >> 24) & 0xFF; p[1] = (id >> 16) & 0xFF; p[2] = (id >> 8) & 0xFF; p[3] = id & 0xFF;
 }
 
+// ===== Profiles: reconnect with new settings (dmrRequestReconnect) =====
+// The session is closed with the ID and port it was opened with: the profile may already have
+// changed both in memory when the DMR task handles the request.
+static volatile bool dmrReconnectRequested = false;
+static volatile uint32_t dmrTgAfterLogin = 0;   // link this TG once logged in again (0 = none)
+static bool dmrReconnectNow = false;            // skip the 30 s reconnect delay once
+static uint32_t dmrSessionId = 0;
+static uint16_t dmrSessionPort = 0;
+
+void dmrRequestReconnect(uint32_t tgAfter)
+{
+  dmrTgAfterLogin = tgAfter;
+  dmrReconnectRequested = true;
+}
+
+static void dmrSendClose()
+{
+  if (!dmrMasterIpOk || !dmrSessionId || !dmrSessionPort) return;
+  uint8_t p[9];
+  memcpy(p, "RPTCL", 5);
+  putId(p + 5, dmrSessionId);
+  dmrUdp.beginPacket(dmrMasterIp, dmrSessionPort);
+  dmrUdp.write(p, sizeof(p));
+  dmrUdp.endPacket();
+}
+
 // Network→RF transmission state
 volatile bool dmrTxActive = false;       // Modem is in DMR TX mode (extern in mmdvm_dmr.h)
 // (lastDMRFrameTime removed — TX start/stop is now driven by netRxActive session)
@@ -234,6 +263,19 @@ static void rfEmbeddedLcReset();
 static uint32_t rfQBits = 0, rfQErrs = 0, rfQBadHdr = 0;
 static uint32_t rfQSrc = 0;           // caller of the measured call
 static float    rfLastBer = -1.0f;    // result of the last report (for the rf_ended event), -1 = none
+static volatile float    rfFinalBer = -1.0f;   // last final BER, kept (Calibrate screen, console, web)
+static volatile uint32_t rfBerSeq = 0;        // +1 per final BER
+
+// Calibration screen / console / web (system_rfcmd.h)
+float dmrRfBer(bool &onAir) {
+  onAir = rfCallSrc[1] != 0 || rfCallSrc[2] != 0;
+  uint32_t bits = rfQBits, errs = rfQErrs;
+  if (onAir && bits >= 200) return 100.0f * errs / bits;   // running value once there is enough to say
+  onAir = false;
+  return rfFinalBer;
+}
+uint32_t dmrRfBerSeq() { return rfBerSeq; }
+float dmrRfLastBer() { return rfFinalBer; }
 
 static void rfQualityReset() {
   rfQBits = rfQErrs = rfQBadHdr = 0;
@@ -242,6 +284,8 @@ static void rfQualityReset() {
 static void rfQualityReport() {
   if (rfQBits == 0) { rfLastBer = -1.0f; return; }
   rfLastBer = 100.0f * rfQErrs / rfQBits;
+  rfFinalBer = rfLastBer;
+  rfBerSeq++;
   if (rfQSrc) setDmrLastCallBer(String(rfQSrc), rfLastBer);   // call history / web / TFT
   char line[128];
   int n = snprintf(line, sizeof(line), "[DMR] RF quality: BER %.1f%% (%lu/%lu bits)",
@@ -652,8 +696,19 @@ static void handleRfFrame(uint8_t slot, const uint8_t *payload, uint8_t length) 
         rfCallGroup[slot] = lc.groupCall;
         if (newCall && getCachedDmrUserInfo(lc.src).isEmpty() && dmrLookupQueue != nullptr)
           xQueueSend(dmrLookupQueue, &lc.src, 0);    // async lookup, like the network path
+        // Remote command from the user's own radio (option, off by default): run it, never send it
+        // to the network. Once per call (the header repeats). Calibrate screen open: nothing goes out.
+        uint32_t cmd = rfCmdFor(rfCmdEnabled, lc.src, userDmrId, lc.dst, lc.groupCall);
+        if (cmd != RFCMD_NONE) {
+          if (newCall) {
+            addLogMessage("[DMR] RF remote command " + String(cmd) + " (" + rfCmdName(cmd) + "), not sent to the network");
+            if (!rfCmdPost(cmd)) addLogMessage("[DMR] RF remote command dropped (busy)");
+          }
+        } else if (dmrCalibActive && newCall) {
+          addLogMessage("[DMR] Calibrating: RF call not sent to the network");
+        }
         showRfCall(slot);
-        if (!rfNetActive && rfNetCanSend()) startRfToNet(slot);
+        if (cmd == RFCMD_NONE && !dmrCalibActive && !rfNetActive && rfNetCanSend()) startRfToNet(slot);
       }
       // Forward headers and the terminator of a running stream (a later header copy may have bit
       // errors: the network side checks it again; the data type itself is protected by the slot type)
@@ -823,6 +878,8 @@ void connectToDMRNetwork()
   addLogMessage("[DMR] Connecting to " + dmrNetworkName(dmrActiveServer) + " (" + dmrActiveServer + ":" + String(dmrPort) + ")");
   dmrNetStats.server = dmrActiveServer;
   if (!dmrResolveMaster(dmrActiveServer)) return;   // stays WAITING_LOGIN: the login timeout retries
+  dmrSessionId = idToSend;                          // for a clean RPTCL later (profiles)
+  dmrSessionPort = dmrPort;
   addLogMessage("[DMR] Callsign: " + userCallsign + " ID: " + String(idToSend));
   publishMqtt(mqttDmrTaskTopic.c_str(),
               "{\"event\":\"connecting\",\"server\":\"" + jsonStr(dmrServer) +
@@ -960,6 +1017,7 @@ void sendDMRKeepalive()
   memcpy(keepalive, "RPTPING", 7);
   dmrPingSentMs = millis();
   dmrNetStats.pings++;
+  jitterOnPingSent();                      // network jitter test (system_extras)
   keepalive[7] = (idToSend >> 24) & 0xFF;
   keepalive[8] = (idToSend >> 16) & 0xFF;
   keepalive[9] = (idToSend >> 8) & 0xFF;
@@ -1063,6 +1121,7 @@ static void processDMRDPacket(const uint8_t* packet, int len)
       static String lastTa;
       if (isNewTx) lastTa = "";
       String ta = tryExtractTA(&packet[20], isNewTx);
+      if (ta.length() > 0) liveNoteTalkerAlias(srcId, ta);   // Live Caller page
       if (ta.length() > 0 && userInfo.isEmpty() && ta != lastTa) {
           setDmrTxUserInfo(ta, String(srcId), "", "", "", "");
           addLogMessage("[DMR-TA] Talker Alias: " + ta);
@@ -1295,6 +1354,7 @@ void handleDMRNetwork()
       dmrNetStats.rttMs = rtt;
       if (dmrNetStats.rttMinMs == 0 || rtt < dmrNetStats.rttMinMs) dmrNetStats.rttMinMs = rtt;
       if (rtt > dmrNetStats.rttMaxMs) dmrNetStats.rttMaxMs = rtt;
+      jitterOnPong(rtt);
     }
     return;
   }
@@ -1380,6 +1440,47 @@ static int dmrModemTxSpace()
  * - Incoming network DMR data
  * - Incoming modem DMR frames
  */
+// ===== Multi-mode: DMR stands aside while another mode is active (src/mmdvm/MODES.md) =====
+// Only one mode runs at a time. When the active mode is not DMR, this task closes its network
+// session (RPTCL), stops any call, empties the TX queue and leaves the modem serial port to the
+// mode core. When DMR becomes active again it logs in at once.
+volatile bool dmrParked = false;
+static bool dmrResumeNow = false;
+
+static bool dmrParkStep()
+{
+  if (mmdvmActiveMode == MMDVM_MODE_DMR) {
+    if (dmrParked) {
+      dmrParked = false;
+      dmrResumeNow = true;
+      dmrLoginStatus = "Connecting";
+      addLogMessage("[DMR] Active mode again - logging in");
+    }
+    return false;
+  }
+  if (!dmrParked) {
+    endRfToNet("mode change");
+    netRxActive = false;
+    if (dmrTxActive) { writeDMRStart(false); dmrTxActive = false; }
+    dmrRfRxActive = false;
+    dmrTxHead = 0;
+    dmrTxTail = 0;
+    if (!dmrServerEspNow && dmrLoggedIn) {
+      uint8_t pkt[9];
+      memcpy(pkt, "RPTCL", 5);
+      putId(pkt + 5, getDmrIdToSend());
+      dmrSendToMaster(pkt, sizeof(pkt));
+      addLogMessage("[DMR] Network session closed (RPTCL): another mode is active");
+    }
+    dmrLoggedIn = false;
+    dmrState = DMR_STATE::DISCONNECTED;
+    dmrLoginStatus = "Standby";
+    dmrParked = true;
+  }
+  while (dmrUdp.parsePacket() > 0) dmrUdp.flush();    // nothing from an old session piles up
+  return true;
+}
+
 void dmrTask(void *parameter)
 {
   // Buffer for incoming modem serial frames
@@ -1426,6 +1527,7 @@ void dmrTask(void *parameter)
 
   while (true)
   {
+    if (dmrParkStep()) { vTaskDelay(50 / portTICK_PERIOD_MS); continue; }
     unsigned long now = millis();
 
     // ===== 1. Handle incoming DMR network packets (UDP or ESP-NOW queue) =====
@@ -1472,8 +1574,9 @@ void dmrTask(void *parameter)
         // Auto-reconnect: immediate on first boot, 30s delay after a disconnect
         static unsigned long lastReconnectAttempt = 0;
         static bool firstConnect = true;
-        if (firstConnect || (now - lastReconnectAttempt >= 30000))
+        if (firstConnect || dmrReconnectNow || dmrResumeNow || (now - lastReconnectAttempt >= 30000))
         {
+          dmrReconnectNow = false;
           if (firstConnect)
             addLogMessage("[DMR] Connecting to the DMR network...");
           else {
@@ -1481,6 +1584,7 @@ void dmrTask(void *parameter)
             dmrNetStats.reconnects++;
           }
           firstConnect = false;
+          dmrResumeNow = false;
           publishMqtt(mqttDmrTaskTopic.c_str(), "{\"event\":\"reconnecting\"}");
           loginAttempts = 0;
           connectToDMRNetwork();
@@ -1490,9 +1594,11 @@ void dmrTask(void *parameter)
     }
 
     // ===== 3. Keepalive (BrandMeister only) =====
+    // (a running jitter test asks for one extra ping per second, see system_extras)
+    bool jitterPing = jitterTick(now, !dmrServerEspNow && dmrLoggedIn && dmrState == DMR_STATE::CONNECTED);
     if (!dmrServerEspNow && dmrLoggedIn && dmrState == DMR_STATE::CONNECTED)
     {
-      if (now - lastKeepalive >= DMR_KEEPALIVE_INTERVAL)
+      if (now - lastKeepalive >= DMR_KEEPALIVE_INTERVAL || jitterPing)
       {
         sendDMRKeepalive();
         lastKeepalive = now;
@@ -1572,6 +1678,35 @@ void dmrTask(void *parameter)
       dmrLinkTgRequested = 0;
       if (rfCallBusy() || rfNetActive) addLogMessage("[DMR] Link refused: your radio is transmitting");
       else linkTalkgroup(tg);
+    }
+
+    // ===== 4a2. Reconnect with new settings (configuration profiles) =====
+    if (dmrReconnectRequested && !rfCallBusy() && !rfNetActive) {
+      dmrReconnectRequested = false;
+      if (!dmrServerEspNow) {
+        if (dmrLoggedIn) {
+          dmrSendClose();
+          addLogMessage("[DMR] Logged out of the master (RPTCL) to apply new settings");
+        }
+        dmrLoggedIn = false;
+        dmrLoginStatus = "Reconnecting...";
+        dmrActiveServer = "";                         // start again on the (new) main master
+        dmrLinkedTg[1] = dmrLinkedTg[2] = 0;          // dynamic talkgroups stay with the old session
+        dmrState = DMR_STATE::DISCONNECTED;
+        dmrReconnectNow = true;
+      }
+    }
+    // Talkgroup of the profile: linked 3 s after the new login, like a short key-up on it
+    static unsigned long tgAfterSinceMs = 0;
+    if (dmrTgAfterLogin && !dmrReconnectRequested && dmrLoggedIn && dmrState == DMR_STATE::CONNECTED) {
+      if (!tgAfterSinceMs) tgAfterSinceMs = now ? now : 1;
+      else if (now - tgAfterSinceMs > 3000 && !rfCallBusy() && !rfNetActive) {
+        dmrLinkTgRequested = dmrTgAfterLogin;
+        dmrTgAfterLogin = 0;
+        tgAfterSinceMs = 0;
+      }
+    } else {
+      tgAfterSinceMs = 0;
     }
 
     // ===== 4b. DMR test transmission (requested from the web interface) =====
@@ -1952,6 +2087,11 @@ static void parseDmrUserInfo(const String &userInfo,
     } else {
         callsign = userInfo;
     }
+}
+
+bool dmrQueueUserLookup(uint32_t dmrId) {
+    if (dmrLookupQueue == nullptr || dmrId == 0) return false;
+    return xQueueSend(dmrLookupQueue, &dmrId, 0) == pdTRUE;
 }
 
 void dmrLookupTask(void *parameter) {

@@ -15,6 +15,7 @@
 #include "src/system/system_ceupdate.h"
 #include "src/system/system_webserver.h"
 #include "src/system/system_tgdir.h"
+#include "src/system/system_bmapi.h"
 #include "src/system/system_wifi.h"
 #include "src/system/system_eth.h"
 #include "src/system/system_logger.h"
@@ -74,6 +75,13 @@
 #include "src/web/handlers/web_handlers_dmr_settings.h"
 #include "src/web/handlers/web_handlers_setup.h"
 #include "src/web/handlers/web_handlers_tft.h"
+#include "src/web/handlers/web_handlers_bmapi.h"
+#include "src/web/handlers/web_handlers_modes.h"
+#include "src/system/system_ysfdir.h"
+#include "src/web/handlers/web_handlers_dstar.h"
+#include "src/system/system_dstardir.h"
+#include "src/system/system_p25nxdndir.h"
+#include "src/web/handlers/web_handlers_p25nxdn.h"
 #include "src/web/handlers/web_handlers_mqtt_settings.h"
 #include "src/web/handlers/web_handlers_wg_settings.h"
 #include "src/web/handlers/web_handlers_network_settings.h"
@@ -81,12 +89,17 @@
 #include "src/web/handlers/web_handlers_radio.h"
 #include "src/web/handlers/web_handlers_pocsag.h"
 #include "src/web/handlers/web_handlers_wifi.h"
+#include "src/web/handlers/web_handlers_hose.h"
 #include "src/web/handlers/web_handlers_snapshots.h"
 #include "src/web/handlers/web_handlers_telegram_settings.h"
 #include "src/web/pages/service_telegram.h"
 #include "src/web/handlers/web_handlers_espnow_settings.h"
 #include "src/web/pages/service_espnow.h"
 #include "src/web/handlers/web_handlers_bootlogos.h"
+#include "src/web/handlers/web_handlers_profiles.h"
+#include "src/web/handlers/web_handlers_extras.h"
+#include "src/web/pages/live_caller.h"
+#include "src/web/pages/service_aprs.h"
 
 extern "C"
 {
@@ -273,6 +286,7 @@ void webServerTask(void *parameter) {
   registerRadioRoutes();
   registerPocsagRoutes();
   registerWifiRoutes();
+  registerHoseRoutes();
   // Origin header on every response (added before auth, so 401 replies carry it too)
   server.addMiddleware([](WebServer &srv, Middleware::Callback next) -> bool {
     srv.sendHeader("X-Powered-By", ORIGIN_POWERED_BY);
@@ -471,6 +485,7 @@ void webServerTask(void *parameter) {
   registerOtaRoutes();
 
   registerDmrSettingsRoutes();
+  registerProfileRoutes();
   registerSetupRoutes();
   registerMqttSettingsRoutes();
   registerTelegramSettingsRoutes();
@@ -485,6 +500,13 @@ void webServerTask(void *parameter) {
   registerSnapshotRoutes();
   registerBootlogosRoutes();
   registerTftRoutes();
+  registerExtrasRoutes();         // jitter test, support file, /api/live, APRS-IS
+  server.on("/live", HTTP_GET, []() { server.send(200, "text/html", getLiveCallerPageHTML()); });
+  server.on("/service-aprs", HTTP_GET, []() { requestCount++; server.send(200, "text/html", getServiceAprsPageHTML()); });
+  registerBmApiRoutes();           // BrandMeister / TGIF Manager (DMR page)
+  registerModeRoutes();            // multi-mode core + YSF (src/mmdvm/MODES.md)
+  registerDstarRoutes();           // D-Star
+  registerP25NxdnRoutes();         // P25 / NXDN reflectors
 
   // Captive portal detection endpoints (iOS, Android, Windows, Firefox).
   // When in AP mode these redirect the device's portal-check to the main page,
@@ -510,6 +532,10 @@ void webServerTask(void *parameter) {
     processRemoteFirmwareCheck();
     processCeUpdate();
     processTgDirectory();          // BrandMeister talkgroup list / RadioID lookup (TFT, console)
+    processBmApi();                // BrandMeister / TGIF Manager requests from the screen and console
+    processYsfDirectory();         // YSF reflector list / caller names (YSF mode)
+    processDstarDirectory();       // D-Star reflector list (D-Star mode)
+    processP25NxdnDirectories();   // P25 / NXDN reflector lists, NXDN caller names
 
     // Process captive portal DNS queries while AP is active
     if (softAPActive)

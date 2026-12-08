@@ -25,9 +25,14 @@ body:
       label: Network
       options: [BrandMeister, TGIF, FreeDMR, ADN Systems, DMR+, SystemX, XLX, Other / not network related]
   - type: textarea
+    id: support
+    attributes:
+      label: Support file
+      description: "Please attach the support file: web interface > Information > System Status > Diagnostics > Download support file (or the console command `support`). It holds the version, status, diagnosis, counters, settings and recent log, with every password, key and token removed. Drag the .txt file into this box."
+  - type: textarea
     id: diag
     attributes:
-      label: Output of `status`, `diag`, `stats` and `logs 100`
+      label: Output of `status`, `diag`, `stats` and `logs 100` (only if you cannot attach the support file)
       description: From the USB console (115200 baud). No passwords are printed; remove IP addresses if you like.
       render: text
   - type: textarea

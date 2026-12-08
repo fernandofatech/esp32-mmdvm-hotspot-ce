@@ -18,6 +18,12 @@
       chegue mais perto do ponto de acesso ou use o perfil de energia `performance`.
     - Underruns com boa conexão: abra uma issue com o `stats`.
 
+??? question "Áudio picotado vindo do meu rádio, ou BER alto"
+    Provavelmente o modem está um pouco fora da frequência. Calibre: menu do knob, *Calibrar*
+    ([como](screens.md#calibrate)). Transmita, gire o knob até o BER ficar o mais baixo possível e
+    aperte para salvar. Sem a tela: `calib` mostra o BER da última chamada, e `set rxoffset <Hz>` /
+    `set txoffset <Hz>` mudam os ajustes na hora; transmita de novo e compare.
+
 ??? question "Login recusado"
     Veja [problemas de login](networks.md#login-problems). Os mais comuns: BrandMeister ou TGIF com
     a senha da conta em vez da senha do **hotspot**, e dois hotspots com o mesmo ID
@@ -55,3 +61,4 @@
 
 Ao relatar um problema, informe a versão: ela está embaixo nos menus, em *Menu → Créditos*, no
 rodapé da página web e na resposta a `version` no console. Junte também a saída do `diag`.
+Ou simplesmente anexe o [arquivo de suporte](diagnostics.md): ele tem tudo isso, sem nenhuma senha.

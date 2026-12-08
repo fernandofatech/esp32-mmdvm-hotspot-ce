@@ -20,6 +20,9 @@ python3 tools/console.py status diag
 | `status` | One line of JSON: firmware, memory, Wi-Fi, network, frequencies, battery |
 | `stats` | Network and audio counters as JSON (see [Diagnostics](diagnostics.md)) |
 | `diag` | Readable check: Wi-Fi, DNS, master, latency, audio, modem, memory |
+| `jitter` · `jitter result` | 30 s ping test to the DMR master: latency, jitter, lost pings and a verdict ([Diagnostics](diagnostics.md)) |
+| `support` | The support file for bug reports, every secret removed ([Diagnostics](diagnostics.md)) |
+| `aprs` · `aprs now` | APRS-IS position report: state and last result, or send one now ([Networks](networks.md)) |
 | `log on` / `log off` | Show or hide the live log on this port |
 | `logs [n]` | The last *n* log lines (default 40) |
 | `wifi list` | Saved networks (no passwords); `*` marks the one in use |
@@ -31,16 +34,29 @@ python3 tools/console.py status diag
 | `reconnect` | Log in to the DMR network again |
 | `tg <number>` | Link a talkgroup |
 | `private <call>` · `private <id>` · `private off` | Private call mode: calls from your radio go to that station ([Talkgroups](talkgroups.md)) |
+| `bm static` | Static (and dynamic) talkgroups of the hotspot on BrandMeister or TGIF ([BrandMeister Manager](talkgroups.md#bm-manager)) |
+| `bm add <tg> [slot]` · `bm del <tg> [slot]` | Add or remove a static talkgroup (slot 2 when not given) |
+| `bm drop` | Drop the dynamic talkgroups through the BrandMeister API |
 | `unlink` | Drop the dynamic talkgroups (4000) |
 | `fav [list\|add <tg> [name]\|del <tg>]` | Favourite talkgroups |
+| `profile [list]` | Saved profiles (network, server, frequencies, talkgroup); `*` marks the active one. Passwords only as *set* / *not set* ([Networks](networks.md#profiles)) |
+| `profile save <n> [name]` | Save the current network/radio settings as profile 1–5 |
+| `profile load <n>` | Apply profile *n*, save it as the current settings and reconnect (no restart) |
+| `profile rename <n> <name>` · `profile del <n>` | Rename or delete a profile |
+| `hose [all\|country]` | BrandMeister talkgroups active right now (the BM LIVE page), live calls first; `all` / `country` change the filter. Connects to the feed for about 15 s ([Screens](screens.md#bm-live)) |
 | `power [performance\|balanced\|saver]` | Power profile |
 | `today` | Today's calls, airtime and busiest talkgroups, as JSON |
+| `mode [dmr\|ysf\|dstar\|p25\|nxdn\|off]` | Show or switch the active voice mode (no restart), with the modem counters |
+| `ysf [link <n\|name\|host:port>\|unlink\|find <text>\|fav [<n>]]` | YSF: reflector, link state, last callers and packets in/out; link, unlink, search the reflector list, favourites ([Networks](networks.md#ysf-system-fusion)) |
+| `dstar [link <refl> <module>\|unlink\|find <text>\|fav [<refl> <module>]\|module <A-Z>]` | D-Star: reflector, link state, counters and last callers; link (`dstar link XLX123 B`), unlink, search the reflector list, favourites, this hotspot's module ([Networks](networks.md#d-star)) |
+| `p25` / `nxdn [link <tg> [host:port]\|unlink\|find <text>\|fav [<tg>]\|follow on\|off]` | P25 / NXDN: talkgroup, link state, last callers and packets in/out; link, unlink, search the reflector list, favourites, follow the radio. `p25 nac <hex>` and `nxdn ran <n>` set the access code of your radio ([Networks](networks.md#p25)) |
 | `update [check\|install]` | Online update: state, ask GitHub, install the latest release ([Updating](update.md)) |
 | `txtest` | 2 s test transmission (your ID to TG 9, TS2) |
 | `screen next\|prev\|push\|hold` | Same as the knob: turn right, turn left, push, hold |
 | `screenshot` | The screen as base64 RGB565 (`tools/screenshot.py` makes a PNG) |
 | `demo [0-3]` | Show a sample call on the screen (fictitious stations), for photos |
 | `bootlogo reset` | Remove your own boot screen and go back to the default ([Screens](screens.md#custom-boot-screen)) |
+| `calib` | RX and TX offsets and the BER of the last call from your radio ([Calibrate](screens.md#calibrate)) |
 | `reboot` | Restart |
 | `about` | Project, authors and license |
 
@@ -52,7 +68,15 @@ python3 tools/console.py status diag
 addresses, and only `demo` calls, until the next reboot). Quote values with spaces:
 `set location "My Town"`.
 
+`bmkey` and `tgifkey` are the API keys of the [BrandMeister and TGIF Manager](talkgroups.md#bm-manager):
+`set bmkey <key>` answers only *saved*, `get bmkey` says *set* or *not set*, `set bmkey -` removes it.
+
 Radio settings (`rx`, `tx`, `cc`, `power`) apply after `reboot`; network settings after `reconnect`.
+
+`rxoffset` and `txoffset` (frequency correction in Hz, -100000 to 100000) are sent to the modem
+at once, between transmissions, without a reboot. `caltx` (0/1, default 1): on the *Calibrate*
+screen the TX offset follows the RX offset. `rfcmd` (0/1, default 0): [remote commands from your
+radio](talkgroups.md#remote-commands).
 
 ## Machine-readable lines
 

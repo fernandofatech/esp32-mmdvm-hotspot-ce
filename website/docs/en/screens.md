@@ -1,8 +1,8 @@
 # Screens
 
-The pocket hotspot has a power switch and one **knob**: **turn** it to move between the five
+The pocket hotspot has a power switch and one **knob**: **turn** it to move between the six
 pages, **push** it to open the menu, **hold** it to go back. The dots at the bottom show which of the
-five pages is on screen. All pictures below were taken from a real device with
+six pages is on screen. All pictures below were taken from a real device with
 `tools/screenshot.py`, using sample stations (`set privacy 1` and `demo`).
 
 ## During a call
@@ -46,6 +46,32 @@ official list, by region), *Type a talkgroup* and *Private call*. In a list, tur
 **push** to link; the green dot marks the linked talkgroup. To drop them all: menu →
 *Disconnect TG (4000)*. Every option, with pictures: [Talkgroups](talkgroups.md#on-the-screen-the-talkgroups-menu).
 
+## BrandMeister live { #bm-live }
+
+!!! tip "Requested by users"
+    The sixth page, **BM LIVE**, shows which BrandMeister talkgroups are busy right now, like
+    [Hoseline](https://hose.brandmeister.network): talkgroup number and name, who is talking (with
+    the flag of the callsign's country) and **now** while the call is on the air, or how long ago the
+    last call ended. Live calls come first, then the most recent ones; six rows fit on the screen.
+
+- **Filter**: *My country* (the default) shows the talkgroups of the country in your DMR ID, from
+  its first three digits (724 Brazil: 724, 7240, 72411, ...). *All of BrandMeister* shows everything,
+  including worldwide talkgroups such as 91. If your DMR ID has no country code, the page shows all.
+- **Push** the knob to choose: the list stops moving, **turn** to move, **push** on a row to link
+  that talkgroup (the same as linking it from the Talkgroups menu). Push on the *Filter* line to
+  switch between *My country* and *All of BrandMeister* (saved). **Hold** to leave without linking.
+- The page stays on the screen for up to 10 minutes without touching the knob. A call on your
+  hotspot still takes over the screen, and the page comes back after it.
+- The hotspot connects to the BrandMeister Last Heard feed **only while this page is on the screen**
+  (or the dashboard card is watching, or the `hose` console command runs) and disconnects a few
+  seconds after you leave it, so it never competes with your DMR audio. It does not connect while
+  the screen sleeps.
+- On other networks (TGIF, FreeDMR, ...) the page only says *BrandMeister only*. If the feed does not
+  answer it shows *Feed unavailable* and keeps retrying.
+- The web dashboard has the same list in the **Active talkgroups (BrandMeister)** card: press
+  **Watch** (it only connects while Watch is on and the tab is visible), choose the filter, and
+  **Link** a talkgroup.
+
 ## Knob menu
 
 | Menu | During or after a call |
@@ -54,6 +80,10 @@ official list, by region), *Type a talkgroup* and *Private call*. In a list, tur
 
 | Item | What it does |
 |---|---|
+| Mode: *DMR* | The active voice mode: DMR, YSF, D-Star, P25, NXDN or Off. Push one to switch at once, no restart (see [Networks](networks.md#ysf-system-fusion)). Only the modes this firmware supports are listed |
+| YSF reflectors | Only while YSF is the active mode (it then comes first): favourites, by country, all by name, type a number, add or remove the linked one from favourites, unlink. While YSF is active the talkgroup items are hidden |
+| D-Star reflectors | Only while D-Star is the active mode (it then comes first): favourites, XLX / DCS, XRF, type an XLX number, then turn to the module letter and push; add or remove the linked one from favourites, unlink. While D-Star is active the talkgroup items are hidden |
+| P25 talkgroups / NXDN talkgroups | Only while P25 or NXDN is the active mode (it then comes first): favourites, all talkgroups, type a talkgroup number, add or remove the linked one from favourites, unlink. The reflector number is the talkgroup (see [Networks](networks.md#p25)) |
 | Link TG *n* (*callsign*) | Appears while a station is talking (or just talked) on a talkgroup you are not linked to: one push links it. The menu opens on this item during a call |
 | Talkgroups | Favourites, every BrandMeister talkgroup by region, type a number, or a private call (see [Talkgroups](talkgroups.md)) |
 | Cancel private call *callsign* | Appears only while private call mode is on: ends it |
@@ -62,6 +92,8 @@ official list, by region), *Type a talkgroup* and *Private call*. In a list, tur
 | Web page (QR code) | Shows a QR code: point the phone camera at it to open the dashboard |
 | Today | Calls, airtime and busiest talkgroups since midnight |
 | Radio setup | What to program in your radio: frequency, color code, time slot, ID |
+| Profiles | Your saved network/radio profiles, the active one with a green dot: push one to load it and reconnect without a restart; the last row saves the current settings as a new profile. With none saved it says how to make one (see [Networks](networks.md#profiles)) |
+| Calibrate | Fine-tune the modem frequency by the BER of your radio's transmissions (see [Calibrate](#calibrate)) |
 | Brightness | high, medium, low (saved) |
 | Screen off | Backlight off; turn or push the knob to wake it |
 | Screen timeout | never, 1, 5, 15 or 30 minutes without use (saved) |
@@ -179,6 +211,39 @@ call, and the busiest talkgroups. The same data on the console: `today`.
 Everything your radio's channel needs, in large type: frequency, color code, time slot, a
 talkgroup to start with, and your DMR ID. Handy when programming a radio away from home.
 
+## Calibrate { #calibrate }
+
+!!! tip "Requested by users"
+    Like the calibration in Pi-Star (MMDVMCal), but on the knob, with no computer.
+
+!!! warning "Not tested on air yet"
+    The Calibrate screen works, but calibrating by the BER of a real radio has not been tested on the
+    air yet. If you try it, please tell us how it went in [Help](help.md).
+
+A cheap MMDVM_HS modem is often a few hundred Hz off frequency. The hotspot still decodes your
+radio, but with errors: choppy or robotic audio on the network, `RS FAILED` in the log.
+**Push the knob** and choose *Calibrate*:
+
+- the big number on the left is the **RX offset** in Hz; on the right, the **BER** (bit error
+  rate) of your radio's transmission, live while you talk and kept afterwards: green below 1 %,
+  yellow below 3 %, red above;
+- **key up on your radio** and talk for a few seconds. Any talkgroup will do: while this screen
+  is open, nothing is sent to the network;
+- **turn** the knob to move the offset by 25 Hz (a quick spin moves 100 Hz). The modem gets the
+  new value as soon as you release PTT, without a restart (*applying after this call...* is shown
+  meanwhile);
+- key up again and compare. Each transmission adds an entry to the history below (offset and BER,
+  newest first);
+- **push** saves the offset with the lowest BER; **hold** leaves and puts the old values back.
+
+The TX offset moves by the same amount (*(follows RX)* on the screen), because RX and TX share the
+same crystal on these modems. To calibrate RX only: `set caltx 0` on the console. The offsets are
+also on the web page (*Modem Settings*, *RF Settings*, with the BER of the last call) and on the
+console: `calib`, `set rxoffset -150`.
+
+A good result is a BER below 1 %. If it never goes under 3 %, check the distance, the color code
+and the antenna before going further than about 2 kHz either way.
+
 ## Firmware update
 
 ![Firmware update](../assets/screens/tft-update.png){ width="480" }
@@ -220,6 +285,20 @@ and the **Talkgroups** card with favourites, the BrandMeister catalogue, the dis
 The web interface speaks English, Spanish, Portuguese, Italian, French and Japanese. It follows the
 browser language; the selector at the top right (EN, ES, PT, IT, FR, JA) changes it, and the choice
 is kept in that browser.
+
+### Live Caller
+
+!!! tip "Requested by users"
+    A full-screen page that shows who is talking, big enough to read across the room: put an old
+    tablet or phone next to the radio.
+
+Open `http://<hotspot>/live`, or *⛶ Live Caller* at the top left of the *On Air* card of the
+dashboard. During a call it shows the callsign with the country flag, the name, city, state and
+country, the talkgroup and its name, the slot, the duration counting up, whether the call comes from
+your radio (*RF*) or from the network, and the talker alias when the radio sends one. When nobody
+talks it lists the last 10 stations heard and how long ago. Dark background, landscape or portrait,
+in the six languages of the web interface; the ⛶ button at the top switches to full screen. It uses
+the same login as the other pages.
 
 ## Your own screenshots
 

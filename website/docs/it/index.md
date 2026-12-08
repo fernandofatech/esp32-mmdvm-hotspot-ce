@@ -6,7 +6,7 @@ hide:
 
 # ESP32 MMDVM Hotspot: Community Edition
 
-Un hotspot DMR che sta in tasca: un ESP32 con un hat MMDVM_HS (ADF7021), Wi-Fi, una batteria e uno
+Un hotspot DMR, YSF, D-Star, P25 e NXDN che sta in tasca: un ESP32 con un hat MMDVM_HS (ADF7021), Wi-Fi, una batteria e uno
 schermo da 1,9". Questa **community edition** si basa sull'
 [ESP32 MMDVM Hotspot](https://github.com/javastraat/esp32_mmdvm_hotspot) di **PD2EMC & PD8JO** e aggiunge
 il supporto a tutte le reti DMR Homebrew, il controllo dei talkgroup dall'hotspot stesso, un audio di rete migliore e una
@@ -20,8 +20,8 @@ diagnostica molto più approfondita.
     software originale va a PD2EMC & PD8JO. Segnala i problemi di questa edizione nelle
     [nostre issue](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/issues), non agli autori originali.
 
-!!! tip "Novità della v2026.12.07.3, la prima versione ufficiale, su richiesta degli utenti"
-    Tutti i talkgroup BrandMeister sullo schermo, scrivere un talkgroup con la manopola e la modalità chiamata privata (non ancora provata in aria): vedi [Talkgroup](talkgroups.md). La tua schermata di avvio dalla pagina web: vedi [Schermate](screens.md#schermata-di-avvio-personalizzata).
+!!! tip "Novità della v2026.12.07.4, su richiesta degli utenti"
+    YSF, D-Star, P25 e NXDN accanto al DMR, un modo alla volta: vedi [Reti](networks.md#ysf-system-fusion). BM LIVE e la gestione BrandMeister / TGIF: vedi [Schermate](screens.md#bm-live) e [Talkgroup](talkgroups.md#bm-manager). Profili, calibrazione con il BER, comandi remoti dalla radio, test del jitter, file di supporto, pagina della chiamata in diretta e APRS-IS: vedi il [Registro delle modifiche](changelog.md). La parte radio dei nuovi modi, la calibrazione con il BER, i comandi remoti e la gestione BrandMeister / TGIF non sono ancora stati provati in aria.
 
 [Installer online](web-installer.md){ .md-button .md-button--primary }
 [Installa](install.md){ .md-button }
@@ -45,6 +45,16 @@ Le novità e un breve video per funzione: [Video](videos.md).
     BrandMeister, TGIF, FreeDMR, ADN Systems, DMR+ (IPSC2), SystemX e XLX, con la porta, la
     password e le opzioni giuste per ciascuna, e un master di riserva.
 
+-   :material-radio-handheld: **DMR, YSF, D-Star, P25 e NXDN**
+
+    Un modo voce alla volta, da cambiare con la manopola, la pagina web o la console senza riavvio:
+    reflector YSF, D-Star (DCS, XLX, XRF), P25 e NXDN accanto al DMR (richiesto dagli utenti).
+
+-   :material-broadcast: **BM LIVE e gestione BrandMeister**
+
+    I talkgroup attivi in questo momento su BrandMeister, premi per collegarti. Talkgroup statici su
+    BrandMeister e TGIF dall'hotspot, con la tua chiave API (richiesto dagli utenti).
+
 -   :material-swap-horizontal: **Talkgroup senza il ricetrasmettitore**
 
     Collega e scollega i talkgroup dall'hotspot: preferiti e l'elenco completo di BrandMeister sullo
@@ -60,6 +70,8 @@ Le novità e un breve video per funzione: [Video](videos.md).
 
     Tempo di ping verso il master, il motivo di ogni login rifiutato, underrun audio, qualità del Wi-Fi,
     memoria: sulla console seriale con `diag` e `stats`.
+    Test del jitter di rete con un verdetto chiaro, e un file di supporto senza alcuna password
+    (richiesto dagli utenti).
 
 -   :material-console: **Console seriale**
 
@@ -76,6 +88,21 @@ Le novità e un breve video per funzione: [Video](videos.md).
 -   :material-image-edit: **La tua schermata di avvio**
 
     Il tuo nominativo o un'immagine all'accensione dell'hotspot, dalla pagina web (richiesto dagli utenti).
+
+-   :material-folder-account: **Profili**
+
+    Fino a 5 profili con le impostazioni di rete e radio di ogni luogo, caricati dalla manopola senza
+    riavvio (richiesto dagli utenti).
+
+-   :material-tune-vertical: **Calibrazione e comandi remoti**
+
+    Regola il modem in base al BER della tua radio con la manopola, e comanda l'hotspot con chiamate
+    private dalla tua radio (richiesto dagli utenti).
+
+-   :material-account-voice: **Chiamata in diretta e APRS-IS**
+
+    Una pagina a schermo intero con chi sta parlando, per un tablet o un telefono, e la tua posizione
+    sulla mappa APRS via internet (richiesto dagli utenti).
 
 -   :material-cloud-download: **Aggiornamento online**
 

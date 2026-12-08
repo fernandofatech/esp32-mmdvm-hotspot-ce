@@ -3,6 +3,43 @@
 Os números de versão seguem a data do firmware original (`YYYYMMDD`); as versões desta edição são
 marcadas como `vYYYY.MM.DD` no GitHub.
 
+## Community Edition, v2026.12.07.4 (dezembro de 2026): DMR, YSF, D-Star, P25 e NXDN
+
+**Novos modos de voz**
+
+- **Novo, a pedido dos usuários:** o hotspot também fala YSF (System Fusion), D-Star, P25 e NXDN. Um modo de voz fica ativo por vez: DMR, YSF, D-Star, P25 ou NXDN, trocado pelo knob (*Menu → Modo*), pela página web ou pelo console (`mode ysf`) sem reiniciar; a escolha fica salva. O painel tem um seletor de modo ativo, e o painel e as chamadas recentes mostram o modo de cada chamada. Veja [Redes](networks.md#ysf-system-fusion).
+- Refletores YSF: favoritos, por país, por nome ou por número na tela; busca, filtro, favoritos ou o seu próprio host na página web; `ysf` no console.
+- D-Star: conecte refletores DCS, XLX e XRF e seus módulos pela tela, pela página web ou pelo console (`dstar link XLX123 B`). Pelo rádio, o campo UR conecta (`XLX123BL`), desconecta (`       U`), diz qual refletor está conectado (`       I`) e faz um teste de eco (`       E`); o hotspot responde com uma mensagem curta de texto. A tela mostra o texto que o rádio envia. Refletores REF (DPlus) não são suportados: use o refletor XLX ou DCS ligado a eles. Veja [D-Star](networks.md#d-star).
+- P25 (fase 1) e NXDN: o número do refletor é o talkgroup. Conecte pela tela, pela página web ou pelo console (`p25`, `nxdn`), com favoritos e a lista do Pi-Star. NAC do P25 (293 por padrão) e RAN do NXDN (1 por padrão); com *Seguir o talkgroup do rádio*, chamar um talkgroup pelo rádio conecta ele e o TG 9999 desconecta. Veja [P25](networks.md#p25) e [NXDN](networks.md#nxdn).
+- A tela de chamada mostra o indicativo com o nome do RadioID, o refletor ou talkgroup, e RF ou NET.
+
+**BrandMeister**
+
+- **Novo, a pedido dos usuários:** página *BM LIVE* na tela, como o Hoseline da BrandMeister: os talkgroups ativos agora na BrandMeister, primeiro as chamadas em andamento, com quem fala, a bandeira e há quanto tempo. Aperte para escolher e aperte numa linha para conectar; filtro *Meu país* ou *Toda a BrandMeister* (fica salvo). Também o card **Talkgroups ativos (BrandMeister)** no painel e `hose` no console. A conexão com o feed só fica aberta enquanto você está olhando. Veja [Telas](screens.md#bm-live).
+- **Novo, a pedido dos usuários:** gerenciador BrandMeister e TGIF: ver, adicionar e remover os talkgroups estáticos do hotspot e derrubar os dinâmicos pela página DMR, pelo knob (*Talkgroups → Talkgroups estáticos (BM)*) ou pelo console (`bm static|add|del|drop`). Precisa da sua chave de API da BrandMeister ou do token do TGIF, que fica no hotspot, nunca é mostrado de novo e não é exportado. Ainda não testado no ar. Veja [Talkgroups](talkgroups.md#bm-manager).
+
+**Ferramentas**
+
+- **Novo, a pedido dos usuários:** perfis de configuração. Até 5 perfis com nome, com a rede DMR, o servidor e o de reserva, porta, senha, opções, ESSID, frequências de RX e TX, color code, potência de RF, favoritos, "um talkgroup de cada vez" e o talkgroup conectado. Carregue um pelo knob (*Menu → Profiles*), pela página DMR ou pelo console (`profile list|save|load|rename|del`): o hotspot entra no novo servidor e resintoniza o modem sem reiniciar. As senhas dos perfis nunca aparecem na página web nem no console. Veja [Redes](networks.md).
+- **Novo, a pedido dos usuários:** *Calibrate* no menu do knob: ajuste o desvio de frequência do modem pelo BER das transmissões do seu rádio, ao vivo, com um histórico por passo. O TX acompanha o mesmo valor; apertar salva, segurar cancela. Aplicado entre transmissões, sem reiniciar. *Modem Settings* mostra o BER da última chamada do seu rádio, e os ajustes de RF são aplicados sem reiniciar. Console: `calib`, `set rxoffset`, `set txoffset`, `caltx`. A calibração pelo BER ainda não foi testada no ar. Veja [Telas](screens.md#calibrate).
+- **Novo, a pedido dos usuários:** comandos remotos pelo seu rádio (desligados por padrão). Uma chamada privada do seu próprio DMR ID para 999001 reinicia, 999002 carrega o próximo perfil, 999003 entra de novo na rede, 999004 envia o seu indicativo e o endereço IP em CW, 999005 liga ou desliga "um talkgroup de cada vez". Nunca vai para a rede; outros rádios são ignorados. Console `rfcmd`. Ainda não testado no ar. Veja [Talkgroups](talkgroups.md#remote-commands).
+- **Novo, a pedido dos usuários:** teste de jitter da rede: 30 pings para o servidor DMR dão a latência, o jitter, os pings perdidos e um veredito claro ("bom para voz", "pode soar robótico", "ruim"). No cartão **Diagnóstico** do *Status do sistema* e com `jitter` no console. Veja [Diagnóstico](diagnostics.md).
+- **Novo, a pedido dos usuários:** arquivo de suporte: um só arquivo de texto com a versão, o status, o diagnóstico, os contadores, as configurações e o log recente, sem nenhuma senha, chave ou token. Baixe pelo cartão **Diagnóstico** ou com `support` no console; o formulário de relato de bug pede esse arquivo.
+- **Novo, a pedido dos usuários:** página *Chamada ao vivo* (`/live`): a chamada atual em tela cheia (indicativo, bandeira, nome, localização, talkgroup e o nome dele, slot, duração, RF ou rede, talker alias) e as últimas 10 estações ouvidas, para um tablet ou um celular. Tem link no painel. Veja [Telas](screens.md).
+- **Novo, a pedido dos usuários:** relatório de posição no APRS-IS (desligado por padrão): só pela internet, nunca por RF. **Mensagens → Posição APRS** na página web, `aprs` e `aprs now` no console. Veja [Redes](networks.md).
+
+**Correções**
+
+- Voz em qualquer modo, não só em DMR, mantém a CPU em velocidade máxima nos perfis de energia *balanced* e *saver*.
+- Chamadas P25 e NXDN de refletores distantes não se quebram mais em várias chamadas curtas: até 3 s de jitter da rede são tolerados.
+- A busca de Wi-Fi não achava nenhuma rede quando o hotspot estava desconectado (relatado por um usuário): as tentativas de reconexão cancelavam a busca. Agora a busca pausa as tentativas, e uma busca que falha é refeita.
+- A BM AGORA guarda a pilha na PSRAM: cerca de 9 KB a mais de RAM interna com a página aberta, junto com o DMR e o TLS.
+
+**O que foi testado**
+
+- Testado num hotspot T-Display-S3: perfis, as telas *Calibrate* e *Profiles*, o teste de jitter, o arquivo de suporte (sem segredos dentro), o status do APRS-IS, o BM LIVE com o filtro de país, YSF (lista e conexão a dois refletores), D-Star (conexões DCS e XRF), chamadas P25 e NXDN da rede tocadas no rádio, e a troca entre DMR e cada modo sem reiniciar.
+- Ainda não testado no ar, porque precisa de um rádio desse modo ou da sua própria chave de API: chamadas de um rádio YSF, D-Star, P25 ou NXDN, os comandos UR e o teste de eco do D-Star, a calibração pelo BER, os comandos remotos pelo rádio e o gerenciador BrandMeister / TGIF. Se você usar, conte como foi na [Ajuda](help.md).
+
 ## Community Edition, v2026.12.07.3 (dezembro de 2026): primeira versão oficial
 
 - **Novo, a pedido dos usuários:** sua própria tela de inicialização pela interface web (*Configurações → Configurações de hardware → Tela de inicialização*): uma imagem ou seu indicativo, com prévia ao vivo; a versão e os créditos ficam embaixo. Veja [Telas](screens.md).

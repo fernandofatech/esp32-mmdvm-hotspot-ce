@@ -11,11 +11,43 @@ test_dmr: test_dmr.cpp $(SRC)
 test_ce: test_ce.cpp ../src/system/ce_logic.h
 	$(CXX) $(CXXFLAGS) -o $@ test_ce.cpp
 
-run: test_dmr test_ce
+test_profiles: test_profiles.cpp ../src/system/profile_logic.h
+	$(CXX) $(CXXFLAGS) -o $@ test_profiles.cpp
+
+test_extras: test_extras.cpp ../src/system/ce_extras_logic.h
+	$(CXX) $(CXXFLAGS) -o $@ test_extras.cpp
+
+test_rfcmd: test_rfcmd.cpp ../src/system/rfcmd_logic.h
+	$(CXX) $(CXXFLAGS) -o $@ test_rfcmd.cpp
+
+test_bmapi: test_bmapi.cpp ../src/system/bm_api_logic.h
+	$(CXX) $(CXXFLAGS) -o $@ test_bmapi.cpp
+
+test_hose: test_hose.cpp ../src/system/hose_logic.h
+	$(CXX) $(CXXFLAGS) -o $@ test_hose.cpp
+
+test_ysf: test_ysf.cpp ../src/mmdvm/ysf_codec.cpp ../src/mmdvm/ysf_codec.h ../src/mmdvm/mmdvm_mode_logic.h
+	$(CXX) $(CXXFLAGS) -o $@ test_ysf.cpp ../src/mmdvm/ysf_codec.cpp
+
+test_dstar: test_dstar.cpp ../src/mmdvm/dstar_codec.cpp ../src/mmdvm/dstar_codec.h ../src/mmdvm/mmdvm_mode_logic.h
+	$(CXX) $(CXXFLAGS) -o $@ test_dstar.cpp ../src/mmdvm/dstar_codec.cpp
+
+test_p25nxdn: test_p25nxdn.cpp ../src/mmdvm/p25_codec.cpp ../src/mmdvm/p25_codec.h ../src/mmdvm/nxdn_codec.cpp ../src/mmdvm/nxdn_codec.h ../src/mmdvm/tgrefl_logic.h ../src/mmdvm/ysf_codec.cpp
+	$(CXX) $(CXXFLAGS) -o $@ test_p25nxdn.cpp ../src/mmdvm/p25_codec.cpp ../src/mmdvm/nxdn_codec.cpp ../src/mmdvm/ysf_codec.cpp
+
+run: test_dmr test_ce test_profiles test_extras test_rfcmd test_bmapi test_hose test_ysf test_dstar test_p25nxdn
 	./test_dmr
 	./test_ce
+	./test_profiles
+	./test_extras
+	./test_rfcmd
+	./test_bmapi
+	./test_hose
+	./test_ysf
+	./test_dstar
+	./test_p25nxdn
 
 clean:
-	rm -f test_dmr test_ce
+	rm -f test_dmr test_ce test_profiles test_extras test_rfcmd test_bmapi test_hose test_ysf test_dstar test_p25nxdn
 
 .PHONY: all run clean

@@ -25,6 +25,7 @@ talkgroup podem ver seu indicativo por um instante.
 | *Todos os talkgroups do BrandMeister* | A lista inteira do BrandMeister por região: primeiro o seu país (os três primeiros dígitos do seu DMR ID), depois *Mundial* (números abaixo de 1000) e depois todos os outros países. Abra um, gire até o talkgroup e **aperte** para conectar |
 | *Digitar um talkgroup* | Um teclado numérico (até 7 dígitos). O nome aparece quando o número está na lista do BrandMeister; **OK** conecta |
 | *Chamada privada* | Digite um indicativo ou um DMR ID: veja o [modo chamada privada](#modo-chamada-privada-novo) abaixo |
+| *Talkgroups estáticos (BM)* | Só com uma chave de API salva: os talkgroups estáticos do hotspot no BrandMeister ou no TGIF, veja o [gerenciador BrandMeister](#bm-manager) |
 
 **Segure** o knob para voltar um passo. Girando rápido por uma lista longa, a seleção anda cinco linhas por vez.
 
@@ -92,6 +93,92 @@ BrandMeister, TGIF e XLX recebem uma chamada privada para 4000; FreeDMR, ADN e S
 grupo para o TG 4000, que é o que cada uma delas espera. Talkgroups estáticos (definidos no SelfCare
 da BrandMeister ou com opções RPTO) não são afetados.
 
+## Gerenciador BrandMeister e TGIF { #bm-manager }
+
+!!! tip "Pedido pelos usuários"
+    Como o BM Manager do Pi-Star e do WPSD: ver, adicionar e remover os talkgroups **estáticos** do seu
+    hotspot no BrandMeister ou no TGIF, e derrubar os dinâmicos, pelo próprio hotspot.
+
+!!! warning "Ainda não testado no ar"
+    O gerenciador BrandMeister e o do TGIF são novos e ainda não foram testados no ar (precisam da sua
+    própria chave de API). Se você usar, conte como foi na [Ajuda](help.md).
+
+Talkgroups estáticos ficam ligados na rede o tempo todo, inclusive depois de reiniciar, até você
+removê-los. Os dinâmicos (ligados ao transmitir) caem depois de um tempo ou com 4000.
+
+O gerenciador aparece quando o master DMR é BrandMeister (`*.brandmeister.network`) ou TGIF
+(`tgif.network`). Ele usa o ID com que o hotspot entra na rede: o DMR ID, ou o DMR ID seguido dos dois
+dígitos do ESSID (`724123401`). O cartão da página web mostra esse ID.
+
+### A chave de API
+
+Para mudar alguma coisa é preciso uma chave pessoal. O hotspot guarda a chave nos ajustes e nunca
+mais a mostra: a página web e o console só dizem se há uma salva, e ela fica fora da exportação da
+configuração.
+
+**BrandMeister**
+
+1. Entre no [BrandMeister SelfCare](https://brandmeister.network/).
+2. Abra *Profile settings* (o seu indicativo, no canto de cima à direita) → *API keys* → *Add*.
+3. Dê um nome, crie e **copie a chave inteira** na hora: ela é longa e o BrandMeister mostra só uma
+   vez.
+4. Cole no hotspot: *DMR Mode → Gerenciador BrandMeister → Chave de API* → **Salvar chave**, ou
+   `set bmkey <chave>` no [console](console.md).
+
+Ver a lista funciona sem chave; adicionar, remover e derrubar precisam dela. A chave tem de ser da
+conta dona do DMR ID do hotspot.
+
+**TGIF**
+
+1. Entre no [TGIF Self Care](https://tgif.network/).
+2. Abra *Static Talkgroups & API Tokens*, digite o ID exato do hotspot (com o ESSID, como o cartão
+   mostra), um rótulo se quiser, e crie o token.
+3. Copie na hora: o TGIF mostra uma vez só e ele vale só para esse ID. Não é a senha do hotspot.
+4. Cole no hotspot: *DMR Mode → Gerenciador TGIF → Chave de API*, ou `set tgifkey <token>`.
+
+O TGIF pede que os clientes não fiquem consultando sem parar: o hotspot lê a lista uma vez ao abrir a
+página e depois de cada mudança; **Refresh** lê de novo. O TGIF não tem API para talkgroups
+dinâmicos: para eles use **Disconnect talkgroups (4000)**. Os timeslots oferecidos seguem o que o
+TGIF informa (hotspots simplex: TS2), assim como o limite por timeslot.
+
+### Na página web
+
+*DMR Mode*, abaixo de *Talkgroups*: os talkgroups estáticos com **✕** para remover um, um número e um
+timeslot com **Adicionar estático** (TS2 por padrão), os talkgroups dinâmicos com **Derrubar
+talkgroups dinâmicos** (só BrandMeister) e **Refresh**. Os problemas aparecem explicados no cartão:
+sem chave, chave recusada (401), chave que não vale para este ID (403), a rede ainda não conhece o
+hotspot, sem internet.
+
+!!! note "Qual timeslot?"
+    Um hotspot simplex trabalha no TS2, por isso o TS2 é o padrão. Configurações antigas do
+    BrandMeister usavam TS0 para hotspots simplex: se um talkgroup estático não chegar no TS2, tente o
+    TS0. **Derrubar talkgroups dinâmicos** limpa TS0, TS1 e TS2.
+
+### Na tela
+
+Com uma chave salva para a rede atual, **Aperte o knob** → *Talkgroups* ganha mais uma opção,
+*Talkgroups estáticos (BM)* (ou *(TGIF)*). Ela lê a lista na rede:
+
+- a primeira linha, *+ Tornar o TG 91 estático*, torna estático o talkgroup em que você está ligado
+  (TS2). Ela só aparece quando esse talkgroup ainda não é estático;
+- gire até um talkgroup estático e **aperte**: *Remover da lista de estáticos?* **Aperte** para
+  remover, **segure** para cancelar.
+
+A linha embaixo da lista mostra *Consultando a rede...*, *Feito* ou o que deu errado. A chave em si se
+põe pela página web ou pelo console.
+
+### No console
+
+| Comando | O que faz |
+|---|---|
+| `bm static` | Os talkgroups estáticos (e, no BrandMeister, os dinâmicos) do hotspot |
+| `bm add <tg> [slot]` | Adiciona um talkgroup estático (slot 2 se não informar) |
+| `bm del <tg> [slot]` | Remove um talkgroup estático |
+| `bm drop` | Derruba os talkgroups dinâmicos (BrandMeister) |
+| `set bmkey <chave>` · `set tgifkey <token>` | Salva a chave; a resposta é só *saved*. `set bmkey -` apaga |
+| `get bmkey` · `get tgifkey` | *set* ou *not set* (a chave nunca é impressa) |
+
+
 ## Um talkgroup de cada vez
 
 Ative com a chave na página web ou `set single 1`. Quando o seu rádio chama um talkgroup diferente,
@@ -99,6 +186,35 @@ a chamada passa normalmente; quando você solta o PTT, o hotspot desconecta os o
 e conecta o novo de novo. Você sempre fica só no talkgroup que chamou por último.
 
 A FreeDMR tem a mesma ideia embutida: `SINGLE=1` nas [opções](networks.md#options-rpto).
+
+## Comandos remotos pelo seu rádio { #remote-commands }
+
+!!! tip "A pedido dos usuários"
+    Como o RemoteCommand do Pi-Star: comande o hotspot pelo rádio, útil quando a tela e a página web
+    estão fora de alcance.
+
+!!! warning "Ainda não testado no ar"
+    Os comandos remotos pelo rádio ainda não foram testados no ar. Se você usar, conte como foi na
+    [Ajuda](help.md).
+
+Ligue com a chave **Remote commands from my radio** na página DMR da interface web, ou com
+`set rfcmd 1` no console (vem desligado). Aí uma **chamada privada** do seu rádio para um destes IDs
+executa um comando:
+
+| Chamada privada para | O que acontece |
+|---|---|
+| 999001 | Reinicia o hotspot (3 segundos depois) |
+| 999002 | Carrega o próximo perfil salvo (a tela diz *Sem perfis* quando não há nenhum) |
+| 999003 | Entra de novo na rede DMR |
+| 999004 | Envia o seu indicativo e o endereço IP do hotspot em CW na frequência do hotspot: ouça no rádio quando não houver tela |
+| 999005 | Liga ou desliga "um talkgroup de cada vez" |
+
+Programe no rádio um contato de chamada privada para cada comando. As regras:
+
+- só valem chamadas do **seu próprio DMR ID** (o das configurações do hotspot). Outros rádios por
+  perto chamando o mesmo número são ignorados, assim como tudo o que vem da rede;
+- a chamada **não vai para a rede**, e não conecta nem derruba nenhum talkgroup;
+- a tela mostra *COMANDO REMOTO* com o que foi feito, e o log uma linha `[RFCMD]`.
 
 ## Favoritos
 
@@ -117,6 +233,10 @@ por nome ou número, e depois **Link** ou **★**.
 !!! note "Nota"
     Alguns talkgroups regionais não estão na lista pública da BrandMeister. Digite o número deles.
     Outras redes não têm lista pública: use números e favoritos.
+
+Para ver quais talkgroups estão em uso agora antes de conectar um, gire o knob até a página
+**BM AGORA** ([Telas](screens.md#bm-live)) ou clique em **Acompanhar** no card do painel
+*Talkgroups ativos (BrandMeister)*: aperte numa linha (ou **Vincular**) para conectar.
 
 ## Refletores XLX
 

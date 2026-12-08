@@ -17,6 +17,7 @@
 
 #include <Arduino.h>
 #include "include/config.h"
+#include "src/mmdvm/mmdvm_mode.h"   // mmdvmModeImplemented(): hide modes not in this firmware
 
 extern String userCallsign;
 extern bool sdcardEnabled;
@@ -60,10 +61,11 @@ String getNavigation(String currentPage = "home", String currentTime = "") {
   nav += "<div class='dropdown-submenu-menu'>";
   //nav += "<a href='/mode-select'>Mode Selection</a>";
   nav += "<a href='/mode-dmr'>DMR Mode</a>";
-  nav += "<a href='/mode-dstar'>D-Star Mode</a>";
-  nav += "<a href='/mode-ysf'>YSF Mode</a>";
-  nav += "<a href='/mode-p25'>P25 Mode</a>";
-  nav += "<a href='/mode-nxdn'>NXDN Mode</a>";
+  // Only the modes this firmware can run (capability flag of the multi-mode core)
+  if (mmdvmModeImplemented(MMDVM_MODE_DSTAR)) nav += "<a href='/mode-dstar'>D-Star Mode</a>";
+  if (mmdvmModeImplemented(MMDVM_MODE_YSF)) nav += "<a href='/mode-ysf'>YSF Mode</a>";
+  if (mmdvmModeImplemented(MMDVM_MODE_P25)) nav += "<a href='/mode-p25'>P25 Mode</a>";
+  if (mmdvmModeImplemented(MMDVM_MODE_NXDN)) nav += "<a href='/mode-nxdn'>NXDN Mode</a>";
   nav += "<a href='/mode-pocsag'>POCSAG Mode</a>";
   nav += "</div>";
   nav += "</div>";
@@ -87,6 +89,7 @@ String getNavigation(String currentPage = "home", String currentTime = "") {
   nav += "<a href='/service-hampager'>HamPager Config</a>";
   nav += "<a href='/service-telegram'>Telegram Config</a>";
   nav += "<a href='/service-mqtt'>MQTT Config</a>";
+  nav += "<a href='/service-aprs'>APRS Position</a>";
   nav += "</div>";
   nav += "</div>";
   

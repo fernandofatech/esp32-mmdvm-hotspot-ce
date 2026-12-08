@@ -23,6 +23,8 @@
 #include "src/web/include/utils.h"
 #include "src/web/include/bm_servers.h"
 #include "src/mmdvm/mmdvm_dmr.h"
+#include "src/web/pages/dmr_profiles.h"
+#include "src/web/pages/mode_dmr_bm.h"
 
 extern String dmrServer;
 extern String dmrPassword;
@@ -150,6 +152,11 @@ String getModeDmrPageHTML()
 <p style='font-size:0.85em;opacity:0.8'>Linking sends a short call with no audio to the talkgroup, like keying up on it from the radio.
 With "one talkgroup at a time" the hotspot sends 4000 first, so only the new one stays linked.
 On the hotspot: push the knob for the menu (Talkgroups, Disconnect TG, or Link TG of the station just heard). Console: <code>tg 91</code>, <code>unlink</code>.</p>
+<div class='metric' style='margin-top:12px'><span class='metric-label'>Remote commands from my radio:</span>
+<label class='switch'><input type='checkbox' id='dmr-rfcmd' onchange='dmrRfcmd(this.checked)'><span class='slider'></span></label></div>
+<p style='font-size:0.85em;opacity:0.8'>A private call from your own DMR ID runs a command on the hotspot and is not sent to the network:
+999001 restart, 999003 reconnect to the network, 999004 send the IP address in CW, 999005 one talkgroup at a time on/off.
+Calls from other radios are ignored.</p>
 </div>
 <script>
 var tgFavs = [], tgCat = null;
@@ -167,6 +174,7 @@ function tgLoad() {
     tgFavs = d.favs;
     document.getElementById('tg-linked').textContent = d.linked ? 'TG ' + d.linked : 'none';
     document.getElementById('dmr-single').checked = d.single;
+    document.getElementById('dmr-rfcmd').checked = d.rfcmd;
     var box = document.getElementById('tg-favs'); box.innerHTML = '';
     tgFavs.forEach(function(f, i) {
       box.appendChild(tgRow(f.tg, f.name, f.tg == d.linked, [
@@ -222,6 +230,9 @@ tgLoad();
 if (location.hash == '#browse') { document.getElementById('tg-browse').open = true; tgBrowse(); }
 </script>
 )TGCARD";
+  html += getDmrProfilesCardHTML();   // configuration profiles (needs tgEl/tgBtn of the card above)
+
+  html += getBmManagerCardHTML();   // BrandMeister / TGIF Manager (only on those networks)
 
   // Card 3: test transmission (TX path check without a network call)
   html += "<div class='card'>";
@@ -310,6 +321,7 @@ if (location.hash == '#browse') { document.getElementById('tg-browse').open = tr
 
   html += "function dmrUnlink() { fetch('/api/dmr-unlink', {method:'POST'}).then(function(r){return r.text();}).then(showAlert); }\n";
   html += "function dmrSingle(on) { fetch('/api/dmr-single?on=' + (on ? 1 : 0), {method:'POST'}); }\n";
+  html += "function dmrRfcmd(on) { fetch('/api/dmr-rfcmd?on=' + (on ? 1 : 0), {method:'POST'}); }\n";
   html += "function netExtra() {\n";
   html += "  var v = function(n) { return encodeURIComponent(document.querySelector('[name=' + n + ']').value); };\n";
   html += "  return '&port=' + v('dmr_port') + '&server2=' + v('dmr_server2') + '&options=' + v('dmr_options');\n";

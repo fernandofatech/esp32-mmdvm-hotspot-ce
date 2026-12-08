@@ -21,6 +21,7 @@
 #include "src/system/system_webserver.h"   // extern WebServer server
 #include "src/system/system_logger.h"      // addLogMessage()
 #include "include/config.h"            // DMR_RX_FREQ, DMR_TX_FREQ, DMR_COLOR_CODE, DMR_RF_POWER
+#include "src/system/system_rfcmd.h"
 
 // Runtime settings (defined in esp32-rtos-mmdvm.ino)
 extern uint32_t dmrRxFreq;
@@ -80,6 +81,7 @@ void registerRadioRoutes()
     mmdvmRxOffset = rxOffset;
     mmdvmTxOffset = txOffset;
     saveSettings();
+    modemRetuneRequested = true;   // the modem gets the new frequencies between transmissions, no reboot
 
     addLogMessage("[Settings] RF settings updated: RX=" + String(dmrRxFreq) + " TX=" + String(dmrTxFreq) + " CC=" + String(dmrColorCode) + " Power=" + String(dmrRfPower) +
                   " RXcorr=" + String(mmdvmRxOffset) + " TXcorr=" + String(mmdvmTxOffset));

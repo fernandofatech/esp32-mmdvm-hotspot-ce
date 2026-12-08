@@ -184,13 +184,38 @@ void stopSoftAP()
   softAPActive = false;
 }
 
+static volatile unsigned long scanHoldUntil = 0;
+
+bool wifiScanHeld() { return scanHoldUntil && (long)(scanHoldUntil - millis()) > 0; }
+
+void wifiScanHold(uint32_t ms)
+{
+  if (!ms) { scanHoldUntil = 0; return; }
+  scanHoldUntil = (millis() + ms) | 1;
+  // Not connected: a connection attempt may be running, and it would abort the scan
+  if (WiFi.status() != WL_CONNECTED) WiFi.disconnect(false, false);
+}
+
+int wifiScanSync()
+{
+  wifiScanHold(15000);
+  vTaskDelay(pdMS_TO_TICKS(200));
+  int n = WiFi.scanNetworks(false, false);
+  for (int i = 0; i < 2 && n < 0; i++) {                    // failed: try again, now nothing competes
+    vTaskDelay(pdMS_TO_TICKS(300));
+    n = WiFi.scanNetworks(false, false);
+  }
+  wifiScanHold(2000);                                       // a moment to read the results
+  return n < 0 ? 0 : n;
+}
+
 /*
  * Try connecting to a single WiFi slot. Returns true if connected.
  * Checks for Ethernet connection and respects timeout.
  */
 bool tryConnectSlot(int slot)
 {
-  if (!wifiSlotUsed(wifiSlotSsid[slot]))
+  if (!wifiSlotUsed(wifiSlotSsid[slot]) || wifiScanHeld())
     return false;
 
   extern uint8_t wifiMaxRetries;
@@ -208,6 +233,8 @@ bool tryConnectSlot(int slot)
   {
     if (tryRequested())
       return false; // new credentials (Improv) go first
+    if (wifiScanHeld())
+      return false; // a scan was asked for: it goes first, the loop tries again after it
     if (ethConnected)
     {
       addLogMessage("[WiFi Task] Ethernet connected - WiFi optional");
@@ -234,7 +261,7 @@ bool tryAllSlots()
 {
   for (int i = 0; i < WIFI_SLOT_COUNT; i++)
   {
-    if (ethConnected || tryRequested())
+    if (ethConnected || tryRequested() || wifiScanHeld())
       return false;
     if (tryConnectSlot(i))
       return true;
@@ -359,6 +386,7 @@ void wifiTask(void *parameter)
   {
     // Network chosen on the screen (knob menu "Wi-Fi networks"): try that slot now, back to the
     // usual order if it does not connect. Nothing is saved: the slots stay as they are.
+    if (wifiSwitchSlot >= 0 || tryRequested()) wifiScanHold(0);   // a network was chosen: no more waiting
     int want = wifiSwitchSlot;
     if (want >= 0 && want < WIFI_SLOT_COUNT)
     {
@@ -400,7 +428,7 @@ void wifiTask(void *parameter)
     }
 
     // Reconnect if WiFi lost and no AP/Ethernet
-    if (WiFi.status() != WL_CONNECTED && !softAPActive && !ethConnected)
+    if (WiFi.status() != WL_CONNECTED && !softAPActive && !ethConnected && !wifiScanHeld())
     {
       addLogMessage("[WiFi Task] Connection lost! Trying all slots...");
       publishMqtt(mqttWifiTaskTopic.c_str(), "{\"event\":\"connection_lost\"}");
@@ -410,7 +438,7 @@ void wifiTask(void *parameter)
         onWiFiConnected();
         retryCount = 0;
       }
-      else if (!ethConnected)
+      else if (!ethConnected && !wifiScanHeld())
       {
         retryCount++;
         addLogMessage("[WiFi Task] All slots failed (attempt " + String(retryCount) + "/" + String(wifiMaxRetries) + ")");
