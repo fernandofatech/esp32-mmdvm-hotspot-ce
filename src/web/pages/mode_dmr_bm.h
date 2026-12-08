@@ -17,6 +17,7 @@
  * never sent back to the browser, the page only knows whether one is saved.
  */
 #pragma once
+#include "../include/html_out.h"
 #include <Arduino.h>
 #include "src/system/system_bmapi.h"
 
@@ -25,7 +26,7 @@ String getBmManagerCardHTML()
   uint8_t net = bmApiNet();
   if (net == BMNET_OTHER) return String();
   bool bm = net == BMNET_BM;
-  String html;
+  HtmlOut html;
   html.reserve(9000);
   html += "<div class='card' id='bm-card'>";
   html += bm ? "<h3>BrandMeister Manager</h3>" : "<h3>TGIF Manager</h3>";

@@ -1,3 +1,5 @@
+#include "../include/web_assets.h"
+#include "../include/html_out.h"
 /*
  * ESP32 MMDVM Hotspot
  * Copyright (c) 2025-2026 PD2EMC and PD8JO
@@ -33,29 +35,29 @@
 
 String getSystemInfoPageHTML()
 {
-  String html;
+  HtmlOut html;
   html.reserve(36000);
   html = "<!DOCTYPE html><html><head>";
-  html += "<meta charset='UTF-8'>";
-  html += "<meta name='viewport' content='width=device-width, initial-scale=1'>";
-  html += "<title>System Info - ESP32 RTOS MMDVM</title>";
+  html += "<meta charset='UTF-8'>"
+          "<meta name='viewport' content='width=device-width, initial-scale=1'>"
+          "<title>System Info - ESP32 RTOS MMDVM</title>";
   html += getSharedStyles();
-  html += "<style>";
-  html += ".admin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px; margin: 20px 0; }";
-  html += ".metric { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #eee; }";
-  html += ".metric:last-child { border-bottom: none; }";
-  html += ".metric-label { font-weight: bold; color: #555; }";
-  html += ".metric-value { color: #333; }";
-  html += "</style></head><body>";
+  html += "<style>"
+          ".admin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px; margin: 20px 0; }"
+          ".metric { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #eee; }"
+          ".metric:last-child { border-bottom: none; }"
+          ".metric-label { font-weight: bold; color: #555; }"
+          ".metric-value { color: #333; }"
+          "</style></head><body>";
   html += getNavigation("system-info");
-  html += "<div class='container'>";
-  html += "<h1>System Information</h1>";
-  html += "<p>Hardware details, software versions, and build information.</p>";
-  html += "<div class='admin-grid'>";
+  html += "<div class='container'>"
+          "<h1>System Information</h1>"
+          "<p>Hardware details, software versions, and build information.</p>"
+          "<div class='admin-grid'>";
 
   // ==================== System Hardware Card ====================
-  html += "<div class='card'>";
-  html += "<h3>System Hardware</h3>";
+  html += "<div class='card'>"
+          "<h3>System Hardware</h3>";
 
   html += "<div class='metric'><span class='metric-label'>Board:</span><span class='metric-value'>" + String(BOARD.name) + " (" + String(BOARD.id) + ")</span></div>";
   html += "<div class='metric'><span class='metric-label'>Chip Model:</span><span class='metric-value'>" + String(ESP.getChipModel()) + "</span></div>";
@@ -91,8 +93,8 @@ String getSystemInfoPageHTML()
   html += "</div>";
 
   // ==================== Memory Card ====================
-  html += "<div class='card'>";
-  html += "<h3>Memory</h3>";
+  html += "<div class='card'>"
+          "<h3>Memory</h3>";
 
   html += "<div class='metric'><span class='metric-label'>Heap Size:</span><span class='metric-value'>" + String(ESP.getHeapSize() / 1024.0, 1) + " KB</span></div>";
   html += "<div class='metric'><span class='metric-label'>Free Heap:</span><span class='metric-value'>" + String(ESP.getFreeHeap() / 1024.0, 1) + " KB (" + String(ESP.getFreeHeap() * 100 / ESP.getHeapSize()) + "%)</span></div>";
@@ -120,8 +122,8 @@ String getSystemInfoPageHTML()
   html += "</div>";
 
   // ==================== Task Stack Usage Card ====================
-  html += "<div class='card'>";
-  html += "<h3>Task Stack Usage</h3>";
+  html += "<div class='card'>"
+          "<h3>Task Stack Usage</h3>";
 
   {
     UBaseType_t taskCount = uxTaskGetNumberOfTasks();
@@ -170,8 +172,8 @@ String getSystemInfoPageHTML()
   html += "</div>";
 
   // ==================== All Tasks Card ====================
-  html += "<div class='card'>";
-  html += "<h3>All Tasks</h3>";
+  html += "<div class='card'>"
+          "<h3>All Tasks</h3>";
 
   UBaseType_t taskCount = uxTaskGetNumberOfTasks();
   TaskStatus_t *taskArray = (TaskStatus_t *)pvPortMalloc(taskCount * sizeof(TaskStatus_t));
@@ -182,15 +184,15 @@ String getSystemInfoPageHTML()
     html += "<details>";
     html += "<summary style='cursor:pointer;color:#007bff;font-size:0.9em;margin-bottom:8px;'>" + String(actualCount) + " tasks &mdash; click to expand</summary>";
 
-    html += "<table id='tasks-table' style='width:100%;font-size:0.82em;'>";
-    html += "<thead><tr>";
-    html += "<th style='padding:3px 4px;cursor:pointer;' onclick='sortTaskTable(this,0,\"str\")'><span>Name</span><span class='si'></span></th>";
-    html += "<th style='padding:3px 4px;text-align:center;cursor:pointer;' onclick='sortTaskTable(this,1,\"str\")'><span>State</span><span class='si'></span></th>";
-    html += "<th style='padding:3px 4px;text-align:center;cursor:pointer;' onclick='sortTaskTable(this,2,\"num\")'><span>Pri</span><span class='si'></span></th>";
-    html += "<th style='padding:3px 4px;text-align:center;cursor:pointer;' onclick='sortTaskTable(this,3,\"str\")'><span>Core</span><span class='si'></span></th>";
-    html += "<th style='padding:3px 4px;text-align:right;cursor:pointer;' onclick='sortTaskTable(this,4,\"bytes\")'><span>Stack Free</span><span class='si'></span></th>";
-    html += "</tr></thead>";
-    html += "<tbody>";
+    html += "<table id='tasks-table' style='width:100%;font-size:0.82em;'>"
+            "<thead><tr>"
+            "<th style='padding:3px 4px;cursor:pointer;' onclick='sortTaskTable(this,0,\"str\")'><span>Name</span><span class='si'></span></th>"
+            "<th style='padding:3px 4px;text-align:center;cursor:pointer;' onclick='sortTaskTable(this,1,\"str\")'><span>State</span><span class='si'></span></th>"
+            "<th style='padding:3px 4px;text-align:center;cursor:pointer;' onclick='sortTaskTable(this,2,\"num\")'><span>Pri</span><span class='si'></span></th>"
+            "<th style='padding:3px 4px;text-align:center;cursor:pointer;' onclick='sortTaskTable(this,3,\"str\")'><span>Core</span><span class='si'></span></th>"
+            "<th style='padding:3px 4px;text-align:right;cursor:pointer;' onclick='sortTaskTable(this,4,\"bytes\")'><span>Stack Free</span><span class='si'></span></th>"
+            "</tr></thead>"
+            "<tbody>";
 
     const char* stateNames[] = { "Run", "Ready", "Block", "Susp", "Del", "?" };
 
@@ -217,9 +219,9 @@ String getSystemInfoPageHTML()
       html += "<td style='padding:3px 4px;text-align:right;" + stackStyle + "'>" + freeStr + "</td>";
       html += "</tr>";
     }
-    html += "</tbody></table>";
-    html += "<p style='font-size:0.78em;color:var(--text-muted);margin-top:6px;'>* = any core. Red &lt;512B, orange &lt;1KB.</p>";
-    html += "</details>";
+    html += "</tbody></table>"
+            "<p style='font-size:0.78em;color:var(--text-muted);margin-top:6px;'>* = any core. Red &lt;512B, orange &lt;1KB.</p>"
+            "</details>";
     vPortFree(taskArray);
   } else {
     html += "<p style='color:red;'>Memory allocation failed.</p>";
@@ -227,8 +229,8 @@ String getSystemInfoPageHTML()
   html += "</div>";
 
   // ==================== Storage Card ====================
-  html += "<div class='card'>";
-  html += "<h3>Storage</h3>";
+  html += "<div class='card'>"
+          "<h3>Storage</h3>";
 
   html += "<div class='metric'><span class='metric-label'>Flash Size:</span><span class='metric-value'>" + String(ESP.getFlashChipSize() / 1024 / 1024) + " MB</span></div>";
   html += "<div class='metric'><span class='metric-label'>Flash Speed:</span><span class='metric-value'>" + String(ESP.getFlashChipSpeed() / 1000000) + " MHz</span></div>";
@@ -253,8 +255,8 @@ String getSystemInfoPageHTML()
   html += "</div>";
 
   // ==================== Software Card ====================
-  html += "<div class='card'>";
-  html += "<h3>Software</h3>";
+  html += "<div class='card'>"
+          "<h3>Software</h3>";
 
   // Uptime calculation
   unsigned long uptimeSeconds = millis() / 1000;
@@ -291,8 +293,8 @@ String getSystemInfoPageHTML()
   // ==================== Modem Information Card ====================
   // Uncomment when you have modemFirmwareVersion available
   /*
-  html += "<div class='card'>";
-  html += "<h3>Modem Information</h3>";
+  html += "<div class='card'>"
+          "<h3>Modem Information</h3>";
 
   // Parse modem firmware version string
   // Example: "MMDVM_HS_Hat-v1.5.2 20201108 14.7456MHz ADF7021 FW by CA6JAU GitID #89daa20"
@@ -422,27 +424,7 @@ String getSystemInfoPageHTML()
   html += getFooter();
   html += "</div>"; // Close container
 
-  html += "<script>";
-  html += "var _tsd={};";
-  html += "function sortTaskTable(th,col,type){";
-  html += "  var dir=_tsd[col]==='asc'?'desc':'asc';";
-  html += "  _tsd={};_tsd[col]=dir;";
-  html += "  var tbody=document.getElementById('tasks-table').querySelector('tbody');";
-  html += "  var rows=Array.from(tbody.querySelectorAll('tr'));";
-  html += "  function toB(s){var m=s.match(/([\\d.]+)\\s*(KB|B)/);if(!m)return 0;return m[2]==='KB'?parseFloat(m[1])*1024:parseFloat(m[1]);}";
-  html += "  rows.sort(function(a,b){";
-  html += "    var av=a.cells[col].textContent.trim();";
-  html += "    var bv=b.cells[col].textContent.trim();";
-  html += "    if(type==='num'){av=parseFloat(av)||0;bv=parseFloat(bv)||0;}";
-  html += "    else if(type==='bytes'){av=toB(av);bv=toB(bv);}";
-  html += "    if(av<bv)return dir==='asc'?-1:1;";
-  html += "    if(av>bv)return dir==='asc'?1:-1;";
-  html += "    return 0;";
-  html += "  });";
-  html += "  rows.forEach(function(r){tbody.appendChild(r);});";
-  html += "  document.getElementById('tasks-table').querySelectorAll('th .si').forEach(function(s,i){s.textContent=i===col?(dir==='asc'?' \u25b2':' \u25bc'):'';});";
-  html += "}";
-  html += "</script>";
+  html += "<script src='/js/system-info-1.js?v=" WEB_ASSETS_HASH "'></script>";   // web/js/system-info-1.js
 
   html += "</body></html>";
 

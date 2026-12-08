@@ -1,3 +1,4 @@
+#include "../include/html_out.h"
 /*
  * ESP32 MMDVM Hotspot
  * Copyright (c) 2025-2026 PD2EMC and PD8JO
@@ -26,63 +27,63 @@
 
 String getModeYsf2DmrPageHTML()
 {
-  String html;
+  HtmlOut html;
   html.reserve(9000);
   html = "<!DOCTYPE html><html lang='en'><head>";
-  html += "<meta charset='UTF-8'>";
-  html += "<meta name='viewport' content='width=device-width, initial-scale=1.0'>";
-  html += "<title>C4FM to DMR</title>";
+  html += "<meta charset='UTF-8'>"
+          "<meta name='viewport' content='width=device-width, initial-scale=1.0'>"
+          "<title>C4FM to DMR</title>";
   html += getSharedStyles();
   html += "</head><body>";
   html += getNavigation("mode-ysf2dmr");
 
-  html += "<div class='container'>";
-  html += "<h1>C4FM to DMR (cross mode)</h1>";
-  html += "<div id='x-msg' class='info' style='display:none;margin-bottom:15px;'></div>";
-  html += "<p>A Yaesu C4FM radio talks on a DMR talkgroup through the DMR network you already set up. Set the radio to DN (digital narrow): VW / FR voice cannot be converted without a vocoder.</p>";
-  html += "<div class='admin-grid'>";
+  html += "<div class='container'>"
+          "<h1>C4FM to DMR (cross mode)</h1>"
+          "<div id='x-msg' class='info' style='display:none;margin-bottom:15px;'></div>"
+          "<p>A Yaesu C4FM radio talks on a DMR talkgroup through the DMR network you already set up. Set the radio to DN (digital narrow): VW / FR voice cannot be converted without a vocoder.</p>"
+          "<div class='admin-grid'>";
 
   // Card 1: status and the active mode
   bool on = mmdvmActiveMode == MMDVM_MODE_YSF2DMR;
-  html += "<div class='card'>";
-  html += "<h3>Cross mode status</h3>";
+  html += "<div class='card'>"
+          "<h3>Cross mode status</h3>";
   html += "<div class='metric'><span class='metric-label'>Active mode:</span><span class='metric-value' id='x-mode'>" + String(mmdvmModeName(mmdvmActiveMode)) + "</span></div>";
-  html += "<div class='metric'><span class='metric-label'>Talkgroup:</span><span class='metric-value' id='x-tg'>-</span></div>";
-  html += "<div class='metric'><span class='metric-label'>DMR network:</span><span class='metric-value' id='x-net'>-</span></div>";
-  html += "<div class='metric'><span class='metric-label'>Calls (radio / network):</span><span class='metric-value' id='x-calls'>-</span></div>";
-  html += "<div class='metric'><span class='metric-label'>Frames not in DN:</span><span class='metric-value' id='x-notdn'>-</span></div>";
-  html += "<div class='metric'><span class='metric-label'>Note:</span><span class='metric-value' id='x-note'>-</span></div>";
-  html += "<div class='action-buttons-vertical' style='margin-top:15px;'>";
+  html += "<div class='metric'><span class='metric-label'>Talkgroup:</span><span class='metric-value' id='x-tg'>-</span></div>"
+          "<div class='metric'><span class='metric-label'>DMR network:</span><span class='metric-value' id='x-net'>-</span></div>"
+          "<div class='metric'><span class='metric-label'>Calls (radio / network):</span><span class='metric-value' id='x-calls'>-</span></div>"
+          "<div class='metric'><span class='metric-label'>Frames not in DN:</span><span class='metric-value' id='x-notdn'>-</span></div>"
+          "<div class='metric'><span class='metric-label'>Note:</span><span class='metric-value' id='x-note'>-</span></div>"
+          "<div class='action-buttons-vertical' style='margin-top:15px;'>";
   html += "<button class='btn btn-success' id='x-on' onclick='xMode(\"ysf2dmr\")'" + String(on ? " style='display:none'" : "") + ">Make C4FM to DMR the active mode</button>";
   html += "<button class='btn btn-secondary' id='x-off' onclick='xMode(\"dmr\")'" + String(on ? "" : " style='display:none'") + ">Back to DMR</button>";
-  html += "</div>";
-  html += "</div>";
+  html += "</div>"
+          "</div>";
 
   // Card 2: talkgroup
-  html += "<div class='card'>";
-  html += "<h3>DMR talkgroup</h3>";
+  html += "<div class='card'>"
+          "<h3>DMR talkgroup</h3>";
   html += "<div class='metric'><span class='metric-label'>Talkgroup:</span><input id='x-num' type='text' maxlength='8' inputmode='numeric' value='" + String(ysf2dmrTg ? String(ysf2dmrTg) : String("")) + "'></div>";
   html += "<button class='btn btn-success' type='button' onclick='xSetTg(document.getElementById(\"x-num\").value)'>Use this talkgroup</button>";
   html += "<p style='font-size:0.85em;opacity:0.8;'>One talkgroup at a time, on time slot 2, with your DMR ID " + String(userDmrId) + ". When the mode is active the hotspot links the talkgroup on the network at once, so you hear it before you talk.</p>";
-  html += "<h4 style='margin-top:15px;'>Favourite talkgroups</h4>";
-  html += "<div id='x-favs'>";
+  html += "<h4 style='margin-top:15px;'>Favourite talkgroups</h4>"
+          "<div id='x-favs'>";
   if (!dmrFavoriteCount) html += "<p style='font-size:0.85em;opacity:0.8;'>No favourite talkgroups yet (DMR page).</p>";
   for (int i = 0; i < dmrFavoriteCount; i++) {
     String tg = String(dmrFavorites[i].tg);
     html += "<div class='metric'><span class='metric-label'><b>TG " + tg + "</b> <span style='opacity:0.7'>" + htmlEscape(dmrFavorites[i].name) +
             "</span></span><button class='btn btn-success' style='padding:2px 10px' onclick='xSetTg(" + tg + ")'>Use</button></div>";
   }
-  html += "</div>";
-  html += "</div>";
+  html += "</div>"
+          "</div>";
 
   // Card 3: how to
-  html += "<div class='card'>";
-  html += "<h3>Radio setup</h3>";
-  html += "<p>1. Set the radio to the hotspot frequency, digital mode DN (not VW), DG-ID 00.</p>";
-  html += "<p>2. Make C4FM to DMR the active mode and pick the talkgroup here, on the screen or with the console command xmode tg.</p>";
-  html += "<p>3. Talk: the call goes to the talkgroup with your DMR ID. Calls on the talkgroup come back to the radio with the callsign of the DMR station.</p>";
-  html += "<p style='font-size:0.85em;opacity:0.8;'>TX level, hang time and low deviation are the ones of the YSF page.</p>";
-  html += "</div>";
+  html += "<div class='card'>"
+          "<h3>Radio setup</h3>"
+          "<p>1. Set the radio to the hotspot frequency, digital mode DN (not VW), DG-ID 00.</p>"
+          "<p>2. Make C4FM to DMR the active mode and pick the talkgroup here, on the screen or with the console command xmode tg.</p>"
+          "<p>3. Talk: the call goes to the talkgroup with your DMR ID. Calls on the talkgroup come back to the radio with the callsign of the DMR station.</p>"
+          "<p style='font-size:0.85em;opacity:0.8;'>TX level, hang time and low deviation are the ones of the YSF page.</p>"
+          "</div>";
 
   html += "</div>";  // admin-grid
 

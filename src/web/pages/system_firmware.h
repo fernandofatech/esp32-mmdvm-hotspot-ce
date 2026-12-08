@@ -1,3 +1,5 @@
+#include "../include/web_assets.h"
+#include "../include/html_out.h"
 /*
  * ESP32 MMDVM Hotspot
  * Copyright (c) 2025-2026 PD2EMC and PD8JO
@@ -39,24 +41,24 @@ extern int arduinoOtaPort;
 
 String getSystemFirmwarePageHTML()
 {
-  String html;
+  HtmlOut html;
   html.reserve(63000);
   html = "<!DOCTYPE html><html lang='en'><head>";
-  html += "<meta charset='UTF-8'>";
-  html += "<meta name='viewport' content='width=device-width, initial-scale=1.0'>";
-  html += "<title>Firmware Update - ESP32 MMDVM</title>";
+  html += "<meta charset='UTF-8'>"
+          "<meta name='viewport' content='width=device-width, initial-scale=1.0'>"
+          "<title>Firmware Update - ESP32 MMDVM</title>";
   html += getSharedStyles();
   html += "</head><body>";
   html += getNavigation("system-firmware");
 
-  html += "<div class='container'>";
-  html += "<h1>Firmware Update</h1>";
-  html += "<p>Upload new firmware to update the device over the air (OTA).</p>";
-  html += "<div class='admin-grid'>";
+  html += "<div class='container'>"
+          "<h1>Firmware Update</h1>"
+          "<p>Upload new firmware to update the device over the air (OTA).</p>"
+          "<div class='admin-grid'>";
 
   // Card 1 : OTA Firmware Update
-  html += "<div class='card'>";
-  html += "<h3>ESP32 Firmware</h3>";
+  html += "<div class='card'>"
+          "<h3>ESP32 Firmware</h3>";
   const esp_partition_t *running = esp_ota_get_running_partition();
   size_t running_size = running ? running->size : 0;
   size_t sketch_size = ESP.getSketchSize();
@@ -80,62 +82,25 @@ String getSystemFirmwarePageHTML()
           "<div style='font-size:0.85em;opacity:0.8;margin:6px 0;'>Any version listed here can be installed, older ones too. Stable versions are tested by more people. Beta versions bring the newest changes first.</div>"
           "<div id='ce-list' style='font-size:0.9em;'>Check first</div></details>";
   // texts the list is built from: in the page so the translation covers them
-  html += "<span id='ce-t' hidden><span>Install</span><span>installed</span><span>stable</span><span>beta</span><span>newest</span></span>";
-  html += "<script>";
-  html += "function ceT(i){return document.getElementById('ce-t').children[i].textContent;}";
-  html += "function ceList(d){var l=document.getElementById('ce-list');if(!d.releases||!d.releases.length)return;l.textContent='';"
-          "var busy=d.state=='downloading'||d.state=='restarting'||d.state=='checking';"
-          "d.releases.forEach(function(r){var row=document.createElement('div');row.style.cssText='display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid var(--border-color);';"
-          "var t=document.createElement('b');t.textContent=r.tag;row.appendChild(t);"
-          "var c=document.createElement('span');c.className='status-badge '+(r.beta?'badge-warning':'badge-success');c.style.cssText='padding:1px 6px;font-size:0.8em;';c.textContent=r.beta?ceT(3):ceT(2);row.appendChild(c);"
-          "var dt=document.createElement('span');dt.style.opacity='0.7';dt.textContent=r.date+(r.tag==d.latest?' \u2022 '+ceT(4):'');row.appendChild(dt);"
-          "var sp=document.createElement('span');sp.style.flex='1';row.appendChild(sp);"
-          "if(d.current.indexOf(r.tag)==0&&(d.current.length==r.tag.length||d.current.charAt(r.tag.length)=='-'&&d.current.substr(r.tag.length,5)!='-beta')){var i=document.createElement('i');i.textContent=ceT(1);row.appendChild(i);}"
-          "else if(!busy){var a=document.createElement('a');a.href='javascript:void(0)';a.className='btn btn-primary';a.style.cssText='padding:2px 10px;font-size:0.85em;';a.textContent=ceT(0);"
-          "a.onclick=function(){ceInstall(r.tag);};row.appendChild(a);}l.appendChild(row);});}";
-  html += "function ceShow(d){var s=document.getElementById('ce-status'),w=document.getElementById('ce-install-wrap');"
-          "document.getElementById('ce-latest').textContent=d.latest||'-';document.getElementById('ce-chan').value=d.channel;w.style.display='none';"
-          "var m={checking:['badge-warning','Checking GitHub...'],up_to_date:['badge-success','Up to date'],available:['badge-danger','Update available:',d.latest],"
-          "check_failed:['badge-warning','Could not check:',d.error],downloading:['badge-warning','Downloading, do not power off:',d.target||d.latest],"
-          "install_failed:['badge-danger','Update failed:',d.error],restarting:['badge-success','Restarting to install',d.target||d.latest],idle:['badge-warning','Not checked yet']}[d.state];"
-          "s.className='status-badge '+m[0];s.textContent='';var t=document.createElement('span');t.textContent=m[1];s.appendChild(t);"
-          "if(m[2])s.appendChild(document.createTextNode(' '+m[2]));if(d.state=='available'||d.state=='install_failed'||d.state=='check_failed')w.style.display='block';ceList(d);"
-          "if(d.state=='checking'||d.state=='downloading')setTimeout(cePoll,1500);if(d.state=='restarting')setTimeout(function(){location.reload();},70000);}";
-  html += "function cePoll(){fetch('/api/ce-update').then(function(r){return r.json();}).then(ceShow).catch(function(){setTimeout(cePoll,3000);});}";
-  html += "function cePost(b){return fetch('/api/ce-update',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:b});}";
-  html += "function ceCheck(){cePost('action=check').then(function(){setTimeout(cePoll,800);});}";
-  html += "function ceChan(c){cePost('action=channel&channel='+c).then(ceCheck);}";
-  html += "function ceInstall(tag){showConfirm('Install this version now? The hotspot restarts, downloads it and restarts again (about a minute). Your settings stay.',function(){"
-          "cePost('action=install'+(tag?'&tag='+encodeURIComponent(tag):'')).then(function(){setTimeout(cePoll,800);});});}";
-  html += "window.addEventListener('load',ceCheck);";
-  html += "</script>";
-  html += "<details style='margin-top:10px;'>";
-  html += "<summary style='cursor:pointer;color:#007bff;font-size:0.9em;'>Other update options</summary>";
-  html += "<div style='margin-top:8px;'>";
-  html += "<p>Download first, flash when you confirm:</p>";
-  html += "<div style='margin-bottom: 10px;'>";
-  html += "<label for='version-select' style='display: block; margin-bottom: 5px; font-weight: bold;'>Update Version:</label>";
-  html += "<select id='version-select' style='width: 100%; padding: 8px; border: 1px solid var(--border-color); border-radius: 4px; background: var(--input-bg); color: var(--text-color);'>";
-  html += "<option value='ce' selected>Community Edition (latest release)</option>";
-  html += "<option value='original'>Original firmware (PD2EMC &amp; PD8JO)</option>";
+  html += "<span id='ce-t' hidden><span>Install</span><span>installed</span><span>stable</span><span>beta</span><span>newest</span></span><script src='/js/system-firmware-1.js?v=" WEB_ASSETS_HASH "'></script><details style='margin-top:10px;'><summary style='cursor:pointer;color:#007bff;font-size:0.9em;'>Other update options</summary><div style='margin-top:8px;'><p>Download first, flash when you confirm:</p><div style='margin-bottom: 10px;'><label for='version-select' style='display: block; margin-bottom: 5px; font-weight: bold;'>Update Version:</label><select id='version-select' style='width: 100%; padding: 8px; border: 1px solid var(--border-color); border-radius: 4px; background: var(--input-bg); color: var(--text-color);'><option value='ce' selected>Community Edition (latest release)</option><option value='original'>Original firmware (PD2EMC &amp; PD8JO)</option>";   // web/js/system-firmware-1.js
 #if !BOARD_HAS_TFT
   html += "<option value='factory'>Factory Setup</option>";   // ETH-Elite tool, not for TFT boards
 #endif
-  html += "</select>";
-  html += "</div>";
-  html += "<div class='action-buttons-vertical'>";
-  html += "<a href='javascript:void(0)' onclick='startOnlineUpdate()' class='btn btn-success'>Online Update</a>";
-  html += "<a href='javascript:void(0)' onclick='document.getElementById(\"firmware-file\").click()' class='btn btn-primary'>Upload File</a>";
+  html += "</select>"
+          "</div>"
+          "<div class='action-buttons-vertical'>"
+          "<a href='javascript:void(0)' onclick='startOnlineUpdate()' class='btn btn-success'>Online Update</a>"
+          "<a href='javascript:void(0)' onclick='document.getElementById(\"firmware-file\").click()' class='btn btn-primary'>Upload File</a>";
 
-  html += "</div>";
-  html += "<input type='file' id='firmware-file' accept='.bin' style='display: none;' />";
-  html += "<div id='update-status' style='margin-top: 10px; padding: 10px; display: none;'></div>";
+  html += "</div>"
+          "<input type='file' id='firmware-file' accept='.bin' style='display: none;' />"
+          "<div id='update-status' style='margin-top: 10px; padding: 10px; display: none;'></div>";
 
   //html += "<hr style='border:0;border-top:1px solid var(--border-color);margin:15px 0;'>";
   //html += "<div style='font-size:0.85em;color:#888;margin-top:5px;'>OTA URL: " + ota_url + "</div>";
-  html += "</div>";
-  html += "</details>";
-  html += "</div>";
+  html += "</div>"
+          "</details>"
+          "</div>";
 
   // // Card 1: ESP32 Firmware OTA
   // html += "<div class='card'>";
@@ -178,8 +143,8 @@ String getSystemFirmwarePageHTML()
   // html += "</div>";
 
   // Card 2: MMDVM Modem Firmware
-  html += "<div class='card'>";
-  html += "<h3>MMDVM Modem Firmware</h3>";
+  html += "<div class='card'>"
+          "<h3>MMDVM Modem Firmware</h3>";
 
   // Parse modem firmware version into structured fields (same as system_status)
   if (modemFirmwareVersion.length() > 0) {
@@ -248,61 +213,61 @@ String getSystemFirmwarePageHTML()
       }
       // Latest is 1.6.1
       if (curMajor > 1 || (curMajor == 1 && curMinor > 6) || (curMajor == 1 && curMinor == 6 && curPatch >= 1)) {
-        html += "<div class='status-badge-wrap'><div class='status-badge badge-success'>Modem firmware up to date</div></div>";
-        html += "<details style='margin-top:10px;'>";
+        html += "<div class='status-badge-wrap'><div class='status-badge badge-success'>Modem firmware up to date</div></div>"
+                "<details style='margin-top:10px;'>";
       } else {
-        html += "<div class='status-badge-wrap'><div class='status-badge badge-danger'>Modem update available</div></div>";
-        html += "<details style='margin-top:10px;' open>";
+        html += "<div class='status-badge-wrap'><div class='status-badge badge-danger'>Modem update available</div></div>"
+                "<details style='margin-top:10px;' open>";
       }
     } else {
       html += "<div class='metric'><span class='metric-label'>Firmware:</span><span class='metric-value'>" + fw + "</span></div>";
-      html += "<div class='metric'><span class='metric-label'>Latest Version:</span><span class='metric-value'>1.6.1</span></div>";
-      html += "<details style='margin-top:10px;' open>";
+      html += "<div class='metric'><span class='metric-label'>Latest Version:</span><span class='metric-value'>1.6.1</span></div>"
+              "<details style='margin-top:10px;' open>";
     }
   } else {
-    html += "<div class='metric'><span class='metric-label'>Firmware:</span><span class='metric-value'>Not detected</span></div>";
-    html += "<div class='metric'><span class='metric-label'>Latest Version:</span><span class='metric-value'>1.6.1</span></div>";
-    html += "<div class='status-badge-wrap'><div class='status-badge badge-warning'>Modem not detected</div></div>";
-    html += "<details style='margin-top:10px;' open>";
+    html += "<div class='metric'><span class='metric-label'>Firmware:</span><span class='metric-value'>Not detected</span></div>"
+            "<div class='metric'><span class='metric-label'>Latest Version:</span><span class='metric-value'>1.6.1</span></div>"
+            "<div class='status-badge-wrap'><div class='status-badge badge-warning'>Modem not detected</div></div>"
+            "<details style='margin-top:10px;' open>";
   }
-  html += "<summary style='cursor:pointer;color:#007bff;font-size:0.9em;'>Update Options</summary>";
-  html += "<div style='margin-top:8px;'>";
-  html += "<div id='modem-update-status' style='text-align: center; font-size: 0.9em; display: flex; justify-content: center;'></div>";
-  html += "<p>Flash firmware to your MMDVM modem (STM32):</p>";
-  html += "<div style='margin-bottom: 10px;'>";
-  html += "<label for='modem-firmware-select' style='display: block; margin-bottom: 5px; font-weight: bold;'>Firmware Version:</label>";
-  html += "<select id='modem-firmware-select' style='width: 100%; padding: 8px; border: 1px solid var(--border-color); border-radius: 4px; background: var(--input-bg); color: var(--text-color);'>";
-  html += "<option value=''>Select firmware version...</option>";
+  html += "<summary style='cursor:pointer;color:#007bff;font-size:0.9em;'>Update Options</summary>"
+          "<div style='margin-top:8px;'>"
+          "<div id='modem-update-status' style='text-align: center; font-size: 0.9em; display: flex; justify-content: center;'></div>"
+          "<p>Flash firmware to your MMDVM modem (STM32):</p>"
+          "<div style='margin-bottom: 10px;'>"
+          "<label for='modem-firmware-select' style='display: block; margin-bottom: 5px; font-weight: bold;'>Firmware Version:</label>"
+          "<select id='modem-firmware-select' style='width: 100%; padding: 8px; border: 1px solid var(--border-color); border-radius: 4px; background: var(--input-bg); color: var(--text-color);'>"
+          "<option value=''>Select firmware version...</option>";
   html += "<option value='" + String(MMDVM_FIRMWARE_SINGLE_V161_URL) + "'>Single MMDVM Modem v1.6.1</option>";
   html += "<option value='" + String(MMDVM_FIRMWARE_DUAL_V161_URL) + "'>Dual MMDVM Modem v1.6.1</option>";
   html += "<option value='" + String(MMDVM_FIRMWARE_SINGLE_V152_URL) + "'>Single MMDVM Modem v1.5.2</option>";
-  html += "<option value='custom'>Enter custom URL...</option>";
-  html += "</select>";
-  html += "</div>";
-  html += "<input type='text' id='modem-custom-url' placeholder='Enter custom firmware URL...' style='display: none; width: 100%; padding: 8px; margin: 10px 0; border: 1px solid var(--border-color); border-radius: 4px; background: var(--input-bg); color: var(--text-color);' />";
-  html += "<div class='action-buttons-vertical'>";
-  html += "<button class='btn btn-success' onclick='flashModemFromURL()'>Download & Flash</button>";
-  html += "<button class='btn btn-primary' onclick='document.getElementById(\"modem-file-input\").click()'>Upload File</button>";
-  html += "<button class='btn btn-info' onclick='testMmdvm()'>Test MMDVM</button>";
-  html += "</div>";
-  html += "<input type='file' id='modem-file-input' accept='.bin' style='display: none;' />";
+  html += "<option value='custom'>Enter custom URL...</option>"
+          "</select>"
+          "</div>"
+          "<input type='text' id='modem-custom-url' placeholder='Enter custom firmware URL...' style='display: none; width: 100%; padding: 8px; margin: 10px 0; border: 1px solid var(--border-color); border-radius: 4px; background: var(--input-bg); color: var(--text-color);' />"
+          "<div class='action-buttons-vertical'>"
+          "<button class='btn btn-success' onclick='flashModemFromURL()'>Download & Flash</button>"
+          "<button class='btn btn-primary' onclick='document.getElementById(\"modem-file-input\").click()'>Upload File</button>"
+          "<button class='btn btn-info' onclick='testMmdvm()'>Test MMDVM</button>"
+          "</div>"
+          "<input type='file' id='modem-file-input' accept='.bin' style='display: none;' />";
 
-  html += "<div id='modem-flash-progress' class='progress-container' style='display:none;'>";
-  html += "  <div class='progress-bar'>";
-  html += "    <div id='modem-progress-bar' class='progress-fill'></div>";
-  html += "    <div id='modem-progress-text' class='progress-text'>0%</div>";
-  html += "  </div>";
-  html += "</div>";
+  html += "<div id='modem-flash-progress' class='progress-container' style='display:none;'>"
+          "  <div class='progress-bar'>"
+          "    <div id='modem-progress-bar' class='progress-fill'></div>"
+          "    <div id='modem-progress-text' class='progress-text'>0%</div>"
+          "  </div>"
+          "</div>";
 
-  html += "<div id='modem-flash-status' style='margin-top: 10px; padding: 10px; display: none; border-radius: 4px;'></div>";
-  html += "</div>";
-  html += "</details>";
-  html += "</div>";
+  html += "<div id='modem-flash-status' style='margin-top: 10px; padding: 10px; display: none; border-radius: 4px;'></div>"
+          "</div>"
+          "</details>"
+          "</div>";
 
   // Card 3: Partition Management
-  html += "<div class='card'>";
-  html += "<h3>Partition Management</h3>";
-  html += "<p>Switch between firmware versions:</p>";
+  html += "<div class='card'>"
+          "<h3>Partition Management</h3>"
+          "<p>Switch between firmware versions:</p>";
 
   // Get partition info
   // 'running' already declared above
@@ -369,394 +334,380 @@ String getSystemFirmwarePageHTML()
     String app1BtnText = (running && strcmp(running->label, "app1") == 0) ? "app1 (Running)" : "Boot app1";
     html += "<a href='javascript:void(0)' onclick='switchPartition(\"app1\")' class='" + app1Class + "'>" + app1BtnText + "</a>";
   }
-  html += "</div>";
-  html += "<p style='font-size:0.85em;color:#666;margin-top:10px;'>Switch partitions to rollback to a previous firmware version.</p>";
-  html += "</div>";
+  html += "</div>"
+          "<p style='font-size:0.85em;color:#666;margin-top:10px;'>Switch partitions to rollback to a previous firmware version.</p>"
+          "</div>";
 
   // Card 4: ArduinoOTA Settings
-  html += "<div class='card'>";
-  html += "<h3>ArduinoOTA Settings</h3>";
+  html += "<div class='card'>"
+          "<h3>ArduinoOTA Settings</h3>";
 
-  html += "<div class='metric'>";
-  html += "<span class='metric-label'>OTA Enabled:</span>";
-  html += "<label class='switch'>";
+  html += "<div class='metric'>"
+          "<span class='metric-label'>OTA Enabled:</span>"
+          "<label class='switch'>";
   html += "<input type='checkbox' id='ota-enabled' " + String(arduinoOtaEnabled ? "checked" : "") + ">";
-  html += "<span class='slider'></span>";
-  html += "</label>";
-  html += "</div>";
+  html += "<span class='slider'></span>"
+          "</label>"
+          "</div>";
 
-  html += "<form onsubmit='return false;'>";
-  html += "<input type='text' name='username' id='ota-username' value='' autocomplete='username' style='position:absolute;left:-9999px;width:1px;height:1px;opacity:0;' tabindex='-1' aria-hidden='true'>";
-  html += "<div class='metric' style='position:relative;'>";
-  html += "<span class='metric-label'>OTA Password:</span>";
+  html += "<form onsubmit='return false;'>"
+          "<input type='text' name='username' id='ota-username' value='' autocomplete='username' style='position:absolute;left:-9999px;width:1px;height:1px;opacity:0;' tabindex='-1' aria-hidden='true'>"
+          "<div class='metric' style='position:relative;'>"
+          "<span class='metric-label'>OTA Password:</span>";
   html += "<input type='password' id='ota-password' value='" + arduinoOtaPassword + "' placeholder='Leave empty for no password' style='width: 120px; padding-right: 24px;' autocomplete='current-password'>";
-  html += "<span id='ota-password-eye' style=\"position:absolute; right:8px; top:50%; transform:translateY(-50%); cursor:pointer;\" onclick=\"togglePasswordVisibility('ota-password', this)\"><svg width=18 height=18 viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z'/><circle cx='12' cy='12' r='3'/></svg></span>";
-  html += "</div>";
-  html += "</form>";
-  html += "<script>";
-  html += "function togglePasswordVisibility(id, icon) {";
-  html += "  var input = document.getElementById(id);";
-  html += "  if (input.type === 'password') {";
-  html += "    input.type = 'text';";
-  html += "    icon.innerHTML = \"<svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z'/><circle cx='12' cy='12' r='3'/><line x1='1' y1='1' x2='23' y2='23'/></svg>\";";
-  html += "  } else {";
-  html += "    input.type = 'password';";
-  html += "    icon.innerHTML = \"<svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z'/><circle cx='12' cy='12' r='3'/></svg>\";";
-  html += "  }";
-  html += "}";
-  html += "</script>";
+  html += "<span id='ota-password-eye' style=\"position:absolute; right:8px; top:50%; transform:translateY(-50%); cursor:pointer;\" onclick=\"togglePasswordVisibility('ota-password', this)\"><svg width=18 height=18 viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z'/><circle cx='12' cy='12' r='3'/></svg></span></div></form><script src='/js/system-firmware-2.js?v=" WEB_ASSETS_HASH "'></script>";   // web/js/system-firmware-2.js
 
-  html += "<div class='metric' style='position:relative;'>";
-  html += "<span class='metric-label'>OTA Port:</span>";
+  html += "<div class='metric' style='position:relative;'>"
+          "<span class='metric-label'>OTA Port:</span>";
   html += "<input type='text' id='ota-port' value='" + String(arduinoOtaPort) + "' style='width: 120px; padding-right: 24px;'>";
   html += "</div>";
 
   html += "<p style='font-size:0.85em;color:#666;margin-top:10px;'>ArduinoOTA allows firmware uploads from Arduino IDE over WiFi/Ethernet.</p>";
 
-  html += "<div class='action-buttons-vertical' style='margin-top:15px;'>";
-  html += "<button class='btn btn-success' id='ota-save-btn' onclick='saveOtaSettings()'>Save</button>";
-  html += "<button class='btn btn-danger' id='ota-reset-btn' onclick='resetOtaSettings()'>Reset to Default</button>";
-  html += "</div>";
-  html += "<div id='ota-settings-status' style='margin-top: 10px; padding: 10px; display: none;'></div>";
-  html += "</div>";
+  html += "<div class='action-buttons-vertical' style='margin-top:15px;'>"
+          "<button class='btn btn-success' id='ota-save-btn' onclick='saveOtaSettings()'>Save</button>"
+          "<button class='btn btn-danger' id='ota-reset-btn' onclick='resetOtaSettings()'>Reset to Default</button>"
+          "</div>"
+          "<div id='ota-settings-status' style='margin-top: 10px; padding: 10px; display: none;'></div>"
+          "</div>";
 
   html += "</div>"; // Close admin-grid
 
   // Warning message
-  html += "<div class='info' style='background: var(--info-bg); border-left-color: #ffc107; color: var(--text-color);'>";
-  html += "<strong>Warning:</strong> Firmware updates will cause the system to restart. ";
-  html += "Make sure you have saved any important configuration changes before proceeding.";
-  html += "</div>";
+  html += "<div class='info' style='background: var(--info-bg); border-left-color: #ffc107; color: var(--text-color);'>"
+          "<strong>Warning:</strong> Firmware updates will cause the system to restart. "
+          "Make sure you have saved any important configuration changes before proceeding."
+          "</div>";
 
   // JavaScript functions
   html += "<script>";
   // Modal helpers (from system_wifi.h)
-  html += "window.showModal = function(contentFn) { var overlay = document.createElement('div'); overlay.className = 'modal-overlay'; var box = document.createElement('div'); box.className = 'modal-box'; contentFn(box, function() { document.body.removeChild(overlay); }); overlay.appendChild(box); overlay.addEventListener('click', function(e) { if (e.target === overlay) document.body.removeChild(overlay); }); document.body.appendChild(overlay); return overlay; };";
-  html += "window.showAlert = function(msg) { showModal(function(box, close) { box.innerHTML = '<h4>' + msg + '</h4>'; var btns = document.createElement('div'); btns.className = 'modal-buttons'; var ok = document.createElement('button'); ok.textContent = 'OK'; ok.className = 'btn btn-primary'; ok.onclick = close; btns.appendChild(ok); box.appendChild(btns); }); };";
-  html += "window.showConfirm = function(msg, onYes, onNo) { showModal(function(box, close) { box.innerHTML = '<h4>' + msg + '</h4>'; var btns = document.createElement('div'); btns.className = 'modal-buttons'; var yes = document.createElement('button'); yes.textContent = 'Yes'; yes.className = 'btn btn-success'; yes.onclick = function() { close(); if(onYes)onYes(); }; var no = document.createElement('button'); no.textContent = 'Cancel'; no.className = 'btn btn-danger'; no.onclick = function() { close(); if(onNo)onNo(); }; btns.appendChild(yes); btns.appendChild(no); box.appendChild(btns); }); };";
+  html += "window.showModal = function(contentFn) { var overlay = document.createElement('div'); overlay.className = 'modal-overlay'; var box = document.createElement('div'); box.className = 'modal-box'; contentFn(box, function() { document.body.removeChild(overlay); }); overlay.appendChild(box); overlay.addEventListener('click', function(e) { if (e.target === overlay) document.body.removeChild(overlay); }); document.body.appendChild(overlay); return overlay; };"
+          "window.showAlert = function(msg) { showModal(function(box, close) { box.innerHTML = '<h4>' + msg + '</h4>'; var btns = document.createElement('div'); btns.className = 'modal-buttons'; var ok = document.createElement('button'); ok.textContent = 'OK'; ok.className = 'btn btn-primary'; ok.onclick = close; btns.appendChild(ok); box.appendChild(btns); }); };"
+          "window.showConfirm = function(msg, onYes, onNo) { showModal(function(box, close) { box.innerHTML = '<h4>' + msg + '</h4>'; var btns = document.createElement('div'); btns.className = 'modal-buttons'; var yes = document.createElement('button'); yes.textContent = 'Yes'; yes.className = 'btn btn-success'; yes.onclick = function() { close(); if(onYes)onYes(); }; var no = document.createElement('button'); no.textContent = 'Cancel'; no.className = 'btn btn-danger'; no.onclick = function() { close(); if(onNo)onNo(); }; btns.appendChild(yes); btns.appendChild(no); box.appendChild(btns); }); };";
 
   // ESP32 OTA Update functions
-  html += "function startOnlineUpdate() {";
-  html += "  var selectedVersion = document.getElementById('version-select').value;";
-  html += "  var versionText = selectedVersion === 'original' ? 'the original' : selectedVersion === 'factory' ? 'Factory Setup' : 'the Community Edition';";
-  html += "  showConfirm('Download ' + versionText + ' firmware update from GitHub? This will check for the latest version.', function() {";
-  html += "    disableFwButtons();";
-  html += "    document.getElementById('update-status').style.display = 'block';";
-  html += "    document.getElementById('update-status').innerHTML = '<div class=\"status status-info\"><strong>Downloading ' + versionText + ' firmware from GitHub...</strong><br><br><div class=\"progress-bar\"><div id=\"progress-bar\" class=\"progress-fill\"></div><div id=\"progress-text\" class=\"progress-text\">0%</div></div><div id=\"progress-status\">Initializing download...</div></div>';";
-  html += "    var startTime = Date.now();";
-  html += "    var progressInterval = setInterval(() => {";
-  html += "      var elapsed = Math.floor((Date.now() - startTime) / 1000);";
-  html += "      var fakeProgress = Math.min(90, elapsed * 3);";
-  html += "      document.getElementById('progress-bar').style.width = fakeProgress + '%';";
-  html += "      document.getElementById('progress-text').textContent = fakeProgress + '%';";
-  html += "      document.getElementById('progress-status').textContent = 'Downloading... (' + elapsed + 's)';";
-  html += "    }, 1000);";
-  html += "    fetch('/download-update', {method: 'POST', headers: {'Content-Type': 'application/x-www-form-urlencoded'}, body: 'version=' + encodeURIComponent(selectedVersion)}).then(response => response.text()).then(data => {";
-  html += "      clearInterval(progressInterval);";
-  html += "      if (data.includes('SUCCESS')) {";
-  html += "        document.getElementById('progress-bar').style.width = '100%';";
-  html += "        document.getElementById('progress-text').textContent = '100%';";
-  html += "        document.getElementById('progress-status').textContent = 'Download complete!';";
-  html += "        setTimeout(() => {";
-  html += "showConfirm('Firmware downloaded successfully!\\n\\nSize: ' + data.split('(')[1]?.split(')')[0] + '\\n\\nFlash the new firmware now?', function() { confirmFlash(); }, function() { fetch('/cancel-flash',{method:'POST'}); enableFwButtons(); document.getElementById('update-status').innerHTML = '<div class=\\\"status status-success\\\">Download complete! <button onclick=\\\"confirmFlash()\\\" class=\\\"btn btn-danger\\\">Flash Now</button></div>'; });";
+  html += "function startOnlineUpdate() {"
+          "  var selectedVersion = document.getElementById('version-select').value;"
+          "  var versionText = selectedVersion === 'original' ? 'the original' : selectedVersion === 'factory' ? 'Factory Setup' : 'the Community Edition';"
+          "  showConfirm('Download ' + versionText + ' firmware update from GitHub? This will check for the latest version.', function() {"
+          "    disableFwButtons();"
+          "    document.getElementById('update-status').style.display = 'block';"
+          "    document.getElementById('update-status').innerHTML = '<div class=\"status status-info\"><strong>Downloading ' + versionText + ' firmware from GitHub...</strong><br><br><div class=\"progress-bar\"><div id=\"progress-bar\" class=\"progress-fill\"></div><div id=\"progress-text\" class=\"progress-text\">0%</div></div><div id=\"progress-status\">Initializing download...</div></div>';"
+          "    var startTime = Date.now();"
+          "    var progressInterval = setInterval(() => {"
+          "      var elapsed = Math.floor((Date.now() - startTime) / 1000);"
+          "      var fakeProgress = Math.min(90, elapsed * 3);"
+          "      document.getElementById('progress-bar').style.width = fakeProgress + '%';"
+          "      document.getElementById('progress-text').textContent = fakeProgress + '%';"
+          "      document.getElementById('progress-status').textContent = 'Downloading... (' + elapsed + 's)';"
+          "    }, 1000);"
+          "    fetch('/download-update', {method: 'POST', headers: {'Content-Type': 'application/x-www-form-urlencoded'}, body: 'version=' + encodeURIComponent(selectedVersion)}).then(response => response.text()).then(data => {"
+          "      clearInterval(progressInterval);"
+          "      if (data.includes('SUCCESS')) {"
+          "        document.getElementById('progress-bar').style.width = '100%';"
+          "        document.getElementById('progress-text').textContent = '100%';"
+          "        document.getElementById('progress-status').textContent = 'Download complete!';"
+          "        setTimeout(() => {"
+          "showConfirm('Firmware downloaded successfully!\\n\\nSize: ' + data.split('(')[1]?.split(')')[0] + '\\n\\nFlash the new firmware now?', function() { confirmFlash(); }, function() { fetch('/cancel-flash',{method:'POST'}); enableFwButtons(); document.getElementById('update-status').innerHTML = '<div class=\\\"status status-success\\\">Download complete! <button onclick=\\\"confirmFlash()\\\" class=\\\"btn btn-danger\\\">Flash Now</button></div>'; });";
   //  html += "          showConfirm('Firmware downloaded successfully!\\n\\nSize: ' + data.split('(')[1]?.split(')')[0] + '\\n\\nFlash the new firmware now?', function() { confirmFlash(); }, function() { document.getElementById('update-status').innerHTML = '<div class=\\"status status-success\\">Download complete! <button onclick=\\"confirmFlash()\\" class=\\"btn btn-danger\\">Flash Now</button></div>'; });";
-  html += "        }, 500);";
-  html += "      } else {";
-  html += "        enableFwButtons();";
-  html += "        document.getElementById('update-status').innerHTML = '<div class=\"status status-danger\"><strong>ERROR: Download failed</strong><br>' + data + '</div>';";
-  html += "      }";
-  html += "    }).catch(err => {";
-  html += "      clearInterval(progressInterval);";
-  html += "      enableFwButtons();";
-  html += "      document.getElementById('update-status').innerHTML = '<div class=\"status status-danger\"><strong>ERROR: Network error</strong><br>' + err + '</div>';";
-  html += "    });";
-  html += "  });";
-  html += "}";
+  html += "        }, 500);"
+          "      } else {"
+          "        enableFwButtons();"
+          "        document.getElementById('update-status').innerHTML = '<div class=\"status status-danger\"><strong>ERROR: Download failed</strong><br>' + data + '</div>';"
+          "      }"
+          "    }).catch(err => {"
+          "      clearInterval(progressInterval);"
+          "      enableFwButtons();"
+          "      document.getElementById('update-status').innerHTML = '<div class=\"status status-danger\"><strong>ERROR: Network error</strong><br>' + err + '</div>';"
+          "    });"
+          "  });"
+          "}";
 
-  html += "function disableFwButtons() {";
-  html += "  document.querySelectorAll('.btn').forEach(function(b) { b.classList.add('btn-disabled'); b.style.pointerEvents = 'none'; b.style.opacity = '0.5'; });";
-  html += "}";
-  html += "function enableFwButtons() {";
-  html += "  document.querySelectorAll('.btn').forEach(function(b) { b.classList.remove('btn-disabled'); b.style.pointerEvents = ''; b.style.opacity = ''; });";
-  html += "}";
+  html += "function disableFwButtons() {"
+          "  document.querySelectorAll('.btn').forEach(function(b) { b.classList.add('btn-disabled'); b.style.pointerEvents = 'none'; b.style.opacity = '0.5'; });"
+          "}"
+          "function enableFwButtons() {"
+          "  document.querySelectorAll('.btn').forEach(function(b) { b.classList.remove('btn-disabled'); b.style.pointerEvents = ''; b.style.opacity = ''; });"
+          "}";
 
-  html += "function rebootESP32() {";
-  html += "  fetch('/flash-firmware', {method: 'POST'}).then(() => {";
-  html += "    document.body.innerHTML = '<div style=\"display:flex;justify-content:center;align-items:center;height:100vh;font-family:sans-serif;font-size:24px;flex-direction:column;\"><div style=\"margin-bottom:20px;font-size:32px;font-weight:bold;\">Rebooting...</div><div>Page will reload in 10 seconds.</div></div>';";
-  html += "    setTimeout(() => { location.reload(); }, 10000);";
-  html += "  });";
-  html += "}";
+  html += "function rebootESP32() {"
+          "  fetch('/flash-firmware', {method: 'POST'}).then(() => {"
+          "    document.body.innerHTML = '<div style=\"display:flex;justify-content:center;align-items:center;height:100vh;font-family:sans-serif;font-size:24px;flex-direction:column;\"><div style=\"margin-bottom:20px;font-size:32px;font-weight:bold;\">Rebooting...</div><div>Page will reload in 10 seconds.</div></div>';"
+          "    setTimeout(() => { location.reload(); }, 10000);"
+          "  });"
+          "}";
 
-  html += "function confirmFlash() {";
-  html += "  showConfirm('WARNING: This will flash new firmware and reboot the system.\\n\\nThe hotspot will be unavailable for 1-2 minutes during update.\\n\\nContinue with firmware flash?', function() {";
-  html += "    document.getElementById('update-status').innerHTML = '<div class=\"status status-warning\">FLASHING FIRMWARE... DO NOT POWER OFF!</div>';";
-  html += "    fetch('/flash-firmware', {method: 'POST'}).then(() => {";
-  html += "      document.body.innerHTML = '<div style=\"display:flex;justify-content:center;align-items:center;height:100vh;font-family:sans-serif;font-size:24px;flex-direction:column;\"><div style=\"margin-bottom:20px;font-size:32px;font-weight:bold;\">Rebooting...</div><div>Page will reload in 10 seconds.</div></div>';";
-  html += "      setTimeout(() => { location.reload(); }, 10000);";
-  html += "    });";
-  html += "  }, function() { fetch('/cancel-flash',{method:'POST'}); enableFwButtons(); document.getElementById('update-status').innerHTML = '<div class=\"status status-success\">Download complete! <button onclick=\"confirmFlash()\" class=\"btn btn-danger\">Flash Now</button></div>'; });";
-  html += "}";
+  html += "function confirmFlash() {"
+          "  showConfirm('WARNING: This will flash new firmware and reboot the system.\\n\\nThe hotspot will be unavailable for 1-2 minutes during update.\\n\\nContinue with firmware flash?', function() {"
+          "    document.getElementById('update-status').innerHTML = '<div class=\"status status-warning\">FLASHING FIRMWARE... DO NOT POWER OFF!</div>';"
+          "    fetch('/flash-firmware', {method: 'POST'}).then(() => {"
+          "      document.body.innerHTML = '<div style=\"display:flex;justify-content:center;align-items:center;height:100vh;font-family:sans-serif;font-size:24px;flex-direction:column;\"><div style=\"margin-bottom:20px;font-size:32px;font-weight:bold;\">Rebooting...</div><div>Page will reload in 10 seconds.</div></div>';"
+          "      setTimeout(() => { location.reload(); }, 10000);"
+          "    });"
+          "  }, function() { fetch('/cancel-flash',{method:'POST'}); enableFwButtons(); document.getElementById('update-status').innerHTML = '<div class=\"status status-success\">Download complete! <button onclick=\"confirmFlash()\" class=\"btn btn-danger\">Flash Now</button></div>'; });"
+          "}";
 
   // Version check functions
   html += "function checkLatestVersion() {";
   html += "  fetch('" + String(OTA_VERSION_URL) + "')";
-  html += "    .then(response => response.text())";
-  html += "    .then(data => {";
-  html += "      var latestVersion = data.trim();";
+  html += "    .then(response => response.text())"
+          "    .then(data => {"
+          "      var latestVersion = data.trim();";
   html += "      var currentVersion = '" + firmwareVersion + "';";
-  html += "      var latestSpan = document.getElementById('latest-version');";
-  html += "      var statusDiv = document.getElementById('update-status-text');";
-  html += "      latestSpan.innerHTML = latestVersion;";
-  html += "      var currentBase = currentVersion.replace('_BETA', '').replace('_RTOS', '');";
-  html += "      if (latestVersion === currentVersion) {";
-  html += "        statusDiv.innerHTML = '<div class=\"status-badge badge-success\">Up to date</div>';";
-  html += "      } else if (currentBase < latestVersion) {";
-  html += "        statusDiv.innerHTML = '<div class=\"status-badge badge-danger\">Update available</div>';";
-  html += "      } else {";
-  html += "        statusDiv.innerHTML = '<div class=\"status-badge badge-warning\">Development Build</div>';";
-  html += "      }";
-  html += "    })";
-  html += "    .catch(err => {";
-  html += "      document.getElementById('latest-version').innerHTML = '<span style=\"color: #dc3545;\">Error checking version</span>';";
-  html += "    });";
-  html += "}";
+  html += "      var latestSpan = document.getElementById('latest-version');"
+          "      var statusDiv = document.getElementById('update-status-text');"
+          "      latestSpan.innerHTML = latestVersion;"
+          "      var currentBase = currentVersion.replace('_BETA', '').replace('_RTOS', '');"
+          "      if (latestVersion === currentVersion) {"
+          "        statusDiv.innerHTML = '<div class=\"status-badge badge-success\">Up to date</div>';"
+          "      } else if (currentBase < latestVersion) {"
+          "        statusDiv.innerHTML = '<div class=\"status-badge badge-danger\">Update available</div>';"
+          "      } else {"
+          "        statusDiv.innerHTML = '<div class=\"status-badge badge-warning\">Development Build</div>';"
+          "      }"
+          "    })"
+          "    .catch(err => {"
+          "      document.getElementById('latest-version').innerHTML = '<span style=\"color: #dc3545;\">Error checking version</span>';"
+          "    });"
+          "}";
 
   html += "function checkLatestBetaVersion() {";
   html += "  fetch('" + String(OTA_VERSION_BETA_URL) + "')";
-  html += "    .then(response => response.text())";
-  html += "    .then(data => {";
-  html += "      var latestBetaVersion = data.trim();";
-  html += "      var latestBetaSpan = document.getElementById('latest-beta-version');";
-  html += "      latestBetaSpan.innerHTML = latestBetaVersion;";
-  html += "    })";
-  html += "    .catch(err => {";
-  html += "      document.getElementById('latest-beta-version').innerHTML = '<span style=\"color: #dc3545;\">Error checking version</span>';";
-  html += "    });";
-  html += "}";
+  html += "    .then(response => response.text())"
+          "    .then(data => {"
+          "      var latestBetaVersion = data.trim();"
+          "      var latestBetaSpan = document.getElementById('latest-beta-version');"
+          "      latestBetaSpan.innerHTML = latestBetaVersion;"
+          "    })"
+          "    .catch(err => {"
+          "      document.getElementById('latest-beta-version').innerHTML = '<span style=\"color: #dc3545;\">Error checking version</span>';"
+          "    });"
+          "}";
 
   // Partition switching function
-  html += "function switchPartition(partition) {";
-  html += "  showConfirm('Switch boot partition to ' + partition + '?\\n\\nThe system will reboot and start from ' + partition + '.\\n\\nContinue?', function() {";
-  html += "    fetch('/switch-partition', {method: 'POST', headers: {'Content-Type': 'application/x-www-form-urlencoded'}, body: 'partition=' + partition})";
-  html += "      .then(r => r.text())";
-  html += "      .then(msg => {";
-  html += "        if (msg.includes('SUCCESS')) {";
-  html += "          showAlert('Boot partition set to ' + partition + '. Rebooting...');";
-  html += "          setTimeout(() => { window.location.href = '/'; }, 10000);";
-  html += "        } else {";
-  html += "          showAlert('Error: ' + msg);";
-  html += "        }";
-  html += "      })";
-  html += "      .catch(err => {";
-  html += "        showAlert('Rebooting to ' + partition + '...');";
-  html += "        setTimeout(() => { window.location.href = '/'; }, 10000);";
-  html += "      });";
-  html += "  });";
-  html += "}";
+  html += "function switchPartition(partition) {"
+          "  showConfirm('Switch boot partition to ' + partition + '?\\n\\nThe system will reboot and start from ' + partition + '.\\n\\nContinue?', function() {"
+          "    fetch('/switch-partition', {method: 'POST', headers: {'Content-Type': 'application/x-www-form-urlencoded'}, body: 'partition=' + partition})"
+          "      .then(r => r.text())"
+          "      .then(msg => {"
+          "        if (msg.includes('SUCCESS')) {"
+          "          showAlert('Boot partition set to ' + partition + '. Rebooting...');"
+          "          setTimeout(() => { window.location.href = '/'; }, 10000);"
+          "        } else {"
+          "          showAlert('Error: ' + msg);"
+          "        }"
+          "      })"
+          "      .catch(err => {"
+          "        showAlert('Rebooting to ' + partition + '...');"
+          "        setTimeout(() => { window.location.href = '/'; }, 10000);"
+          "      });"
+          "  });"
+          "}";
 
-  html += "function uploadFirmware() {";
-  html += "  var fileInput = document.getElementById('firmware-file');";
-  html += "  var file = fileInput.files[0];";
-  html += "  if (!file) { showAlert('Please select a firmware file (.bin)'); return; }";
-  html += "  if (!file.name.endsWith('.bin')) { showAlert('Please select a valid .bin firmware file'); return; }";
-  html += "  showConfirm('Upload and flash firmware: ' + file.name + ' (' + (file.size / 1024).toFixed(1) + ' KB)?', function() {";
-  html += "    disableFwButtons();";
-  html += "    var formData = new FormData();";
-  html += "    formData.append('firmware', file);";
-  html += "    document.getElementById('update-status').style.display = 'block';";
-  html += "    document.getElementById('update-status').innerHTML = '<div class=\"status status-info\"><strong>Uploading firmware...</strong><br><br><div class=\"progress-bar\"><div id=\"upload-progress-bar\" class=\"progress-fill\"></div><div id=\"upload-progress-text\" class=\"progress-text\">0%</div></div></div>';";
-  html += "    var xhr = new XMLHttpRequest();";
-  html += "    xhr.upload.onprogress = function(e) {";
-  html += "      if (e.lengthComputable) {";
-  html += "        var percent = Math.round((e.loaded / e.total) * 100);";
-  html += "        document.getElementById('upload-progress-bar').style.width = percent + '%';";
-  html += "        document.getElementById('upload-progress-text').textContent = percent + '%';";
-  html += "      }";
-  html += "    };";
-  html += "    xhr.onload = function() {";
-  html += "      if (xhr.responseText.includes('SUCCESS')) {";
-  html += "        document.getElementById('update-status').innerHTML = '<div class=\"status status-success\">' + xhr.responseText + '</div>';";
-  html += "        setTimeout(() => {";
-  html += "          showConfirm('Firmware uploaded successfully!\\n\\nSize: ' + (file.size / 1024).toFixed(1) + ' KB\\n\\nFlash the new firmware now?', function() { rebootESP32(); }, function() { fetch('/cancel-flash',{method:'POST'}); enableFwButtons(); document.getElementById('update-status').innerHTML = '<div class=\"status status-success\">Upload complete! <button onclick=\"rebootESP32()\" class=\"btn btn-danger\">Flash Now</button></div>'; });";
-  html += "        }, 500);";
-  html += "      } else {";
-  html += "        enableFwButtons();";
-  html += "        document.getElementById('update-status').innerHTML = '<div class=\"status status-danger\">' + xhr.responseText + '</div>';";
-  html += "      }";
-  html += "    };";
-  html += "    xhr.onerror = function() {";
-  html += "      enableFwButtons();";
-  html += "      document.getElementById('update-status').innerHTML = '<div class=\"status status-danger\">Upload error</div>';";
-  html += "    };";
-  html += "    xhr.open('POST', '/upload-firmware?size=' + file.size);";
-  html += "    xhr.send(formData);";
-  html += "  });";
-  html += "}";
+  html += "function uploadFirmware() {"
+          "  var fileInput = document.getElementById('firmware-file');"
+          "  var file = fileInput.files[0];"
+          "  if (!file) { showAlert('Please select a firmware file (.bin)'); return; }"
+          "  if (!file.name.endsWith('.bin')) { showAlert('Please select a valid .bin firmware file'); return; }"
+          "  showConfirm('Upload and flash firmware: ' + file.name + ' (' + (file.size / 1024).toFixed(1) + ' KB)?', function() {"
+          "    disableFwButtons();"
+          "    var formData = new FormData();"
+          "    formData.append('firmware', file);"
+          "    document.getElementById('update-status').style.display = 'block';"
+          "    document.getElementById('update-status').innerHTML = '<div class=\"status status-info\"><strong>Uploading firmware...</strong><br><br><div class=\"progress-bar\"><div id=\"upload-progress-bar\" class=\"progress-fill\"></div><div id=\"upload-progress-text\" class=\"progress-text\">0%</div></div></div>';"
+          "    var xhr = new XMLHttpRequest();"
+          "    xhr.upload.onprogress = function(e) {"
+          "      if (e.lengthComputable) {"
+          "        var percent = Math.round((e.loaded / e.total) * 100);"
+          "        document.getElementById('upload-progress-bar').style.width = percent + '%';"
+          "        document.getElementById('upload-progress-text').textContent = percent + '%';"
+          "      }"
+          "    };"
+          "    xhr.onload = function() {"
+          "      if (xhr.responseText.includes('SUCCESS')) {"
+          "        document.getElementById('update-status').innerHTML = '<div class=\"status status-success\">' + xhr.responseText + '</div>';"
+          "        setTimeout(() => {"
+          "          showConfirm('Firmware uploaded successfully!\\n\\nSize: ' + (file.size / 1024).toFixed(1) + ' KB\\n\\nFlash the new firmware now?', function() { rebootESP32(); }, function() { fetch('/cancel-flash',{method:'POST'}); enableFwButtons(); document.getElementById('update-status').innerHTML = '<div class=\"status status-success\">Upload complete! <button onclick=\"rebootESP32()\" class=\"btn btn-danger\">Flash Now</button></div>'; });"
+          "        }, 500);"
+          "      } else {"
+          "        enableFwButtons();"
+          "        document.getElementById('update-status').innerHTML = '<div class=\"status status-danger\">' + xhr.responseText + '</div>';"
+          "      }"
+          "    };"
+          "    xhr.onerror = function() {"
+          "      enableFwButtons();"
+          "      document.getElementById('update-status').innerHTML = '<div class=\"status status-danger\">Upload error</div>';"
+          "    };"
+          "    xhr.open('POST', '/upload-firmware?size=' + file.size);"
+          "    xhr.send(formData);"
+          "  });"
+          "}";
 
-  html += "document.getElementById('firmware-file').onchange = function(e) {";
-  html += "  var file = e.target.files[0];";
-  html += "  if (!file) { return; }";
-  html += "  if (!file.name.endsWith('.bin')) { showAlert('Please select a valid .bin firmware file'); e.target.value = ''; return; }";
-  html += "  uploadFirmware();";
-  html += "};";
+  html += "document.getElementById('firmware-file').onchange = function(e) {"
+          "  var file = e.target.files[0];"
+          "  if (!file) { return; }"
+          "  if (!file.name.endsWith('.bin')) { showAlert('Please select a valid .bin firmware file'); e.target.value = ''; return; }"
+          "  uploadFirmware();"
+          "};";
 
-  html += "document.getElementById('modem-file-input').onchange = function(e) {";
-  html += "  var file = e.target.files[0];";
-  html += "  if (!file) { return; }";
-  html += "  if (!file.name.endsWith('.bin')) { showAlert('Please select a valid .bin file'); return; }";
-  html += "  showConfirm('Upload and flash modem firmware: ' + file.name + '?\\n\\nThis will update your MMDVM modem.', function() {";
-  html += "    disableFwButtons();";
-  html += "    var formData = new FormData();";
-  html += "    formData.append('firmware', file);";
-  html += "    document.getElementById('modem-flash-progress').style.display = 'block';";
-  html += "    document.getElementById('modem-flash-status').style.display = 'block';";
-  html += "    document.getElementById('modem-flash-status').innerHTML = '<div class=\"status status-info\">Uploading firmware to ESP32...</div>';";
-  html += "    var xhr = new XMLHttpRequest();";
-  html += "    xhr.upload.onprogress = function(e) {";
-  html += "      if (e.lengthComputable) {";
-  html += "        var percent = Math.round((e.loaded / e.total) * 100);";
-  html += "        document.getElementById('modem-progress-bar').style.width = (percent * 0.1) + '%';";
-  html += "        document.getElementById('modem-progress-text').textContent = 'Uploading...';";
-  html += "      }";
-  html += "    };";
-  html += "    xhr.onload = function() {";
-  html += "      if (xhr.status >= 400) {";
-  html += "        enableFwButtons();";
-  html += "        document.getElementById('modem-flash-status').innerHTML = '<div class=\"status status-danger\">' + xhr.responseText + '</div>';";
-  html += "        return;";
-  html += "      }";
-  html += "      document.getElementById('modem-flash-status').innerHTML = '<div class=\"status status-info\">File uploaded, flashing modem...</div>';";
-  html += "      var flashDone = false;";
-  html += "      var pollInterval = setInterval(function() {";
-  html += "        if (flashDone) return;";
-  html += "        fetch('/flash-modem-status').then(r => r.json()).then(data => {";
-  html += "          if (flashDone) return;";
-  html += "          if (data.progress >= 100) {";
-  html += "            flashDone = true;";
-  html += "            clearInterval(pollInterval);";
-  html += "            document.getElementById('modem-progress-bar').style.width = '100%';";
-  html += "            document.getElementById('modem-progress-text').textContent = '100%';";
-  html += "            document.getElementById('modem-flash-status').innerHTML = '<div class=\"status status-success\">' + data.status + '</div>';";
-  html += "            setTimeout(() => {";
-  html += "              showConfirm('Modem firmware flashed successfully!\\n\\nReboot ESP32 now to reinitialize?', function() { rebootESP32(); }, function() { fetch('/cancel-flash',{method:'POST'}); enableFwButtons(); document.getElementById('modem-flash-status').innerHTML = '<div class=\"status status-success\">Modem flash complete! <button onclick=\"rebootESP32()\" class=\"btn btn-danger\">Reboot Now</button></div>'; });";
-  html += "            }, 500);";
-  html += "            return;";
-  html += "          }";
-  html += "          document.getElementById('modem-progress-bar').style.width = data.progress + '%';";
-  html += "          document.getElementById('modem-progress-text').textContent = data.progress + '%';";
-  html += "          if (data.status) {";
-  html += "            document.getElementById('modem-flash-status').innerHTML = '<div class=\"status status-info\">' + data.status + '</div>';";
-  html += "          }";
-  html += "          if (!data.inProgress && data.status && data.status.includes('ERROR')) {";
-  html += "            flashDone = true;";
-  html += "            clearInterval(pollInterval);";
-  html += "            enableFwButtons();";
-  html += "            document.getElementById('modem-flash-status').innerHTML = '<div class=\"status status-danger\">' + data.status + '</div>';";
-  html += "          }";
-  html += "        }).catch(err => console.error('Status poll error:', err));";
-  html += "      }, 500);";
-  html += "    };";
-  html += "    xhr.onerror = function() {";
-  html += "      enableFwButtons();";
-  html += "      document.getElementById('modem-flash-status').innerHTML = '<div class=\"status status-danger\">Upload error</div>';";
-  html += "    };";
-  html += "    xhr.open('POST', '/flash-modem-upload?size=' + file.size);";
-  html += "    xhr.send(formData);";
-  html += "  });";
-  html += "};";
+  html += "document.getElementById('modem-file-input').onchange = function(e) {"
+          "  var file = e.target.files[0];"
+          "  if (!file) { return; }"
+          "  if (!file.name.endsWith('.bin')) { showAlert('Please select a valid .bin file'); return; }"
+          "  showConfirm('Upload and flash modem firmware: ' + file.name + '?\\n\\nThis will update your MMDVM modem.', function() {"
+          "    disableFwButtons();"
+          "    var formData = new FormData();"
+          "    formData.append('firmware', file);"
+          "    document.getElementById('modem-flash-progress').style.display = 'block';"
+          "    document.getElementById('modem-flash-status').style.display = 'block';"
+          "    document.getElementById('modem-flash-status').innerHTML = '<div class=\"status status-info\">Uploading firmware to ESP32...</div>';"
+          "    var xhr = new XMLHttpRequest();"
+          "    xhr.upload.onprogress = function(e) {"
+          "      if (e.lengthComputable) {"
+          "        var percent = Math.round((e.loaded / e.total) * 100);"
+          "        document.getElementById('modem-progress-bar').style.width = (percent * 0.1) + '%';"
+          "        document.getElementById('modem-progress-text').textContent = 'Uploading...';"
+          "      }"
+          "    };"
+          "    xhr.onload = function() {"
+          "      if (xhr.status >= 400) {"
+          "        enableFwButtons();"
+          "        document.getElementById('modem-flash-status').innerHTML = '<div class=\"status status-danger\">' + xhr.responseText + '</div>';"
+          "        return;"
+          "      }"
+          "      document.getElementById('modem-flash-status').innerHTML = '<div class=\"status status-info\">File uploaded, flashing modem...</div>';"
+          "      var flashDone = false;"
+          "      var pollInterval = setInterval(function() {"
+          "        if (flashDone) return;"
+          "        fetch('/flash-modem-status').then(r => r.json()).then(data => {"
+          "          if (flashDone) return;"
+          "          if (data.progress >= 100) {"
+          "            flashDone = true;"
+          "            clearInterval(pollInterval);"
+          "            document.getElementById('modem-progress-bar').style.width = '100%';"
+          "            document.getElementById('modem-progress-text').textContent = '100%';"
+          "            document.getElementById('modem-flash-status').innerHTML = '<div class=\"status status-success\">' + data.status + '</div>';"
+          "            setTimeout(() => {"
+          "              showConfirm('Modem firmware flashed successfully!\\n\\nReboot ESP32 now to reinitialize?', function() { rebootESP32(); }, function() { fetch('/cancel-flash',{method:'POST'}); enableFwButtons(); document.getElementById('modem-flash-status').innerHTML = '<div class=\"status status-success\">Modem flash complete! <button onclick=\"rebootESP32()\" class=\"btn btn-danger\">Reboot Now</button></div>'; });"
+          "            }, 500);"
+          "            return;"
+          "          }"
+          "          document.getElementById('modem-progress-bar').style.width = data.progress + '%';"
+          "          document.getElementById('modem-progress-text').textContent = data.progress + '%';"
+          "          if (data.status) {"
+          "            document.getElementById('modem-flash-status').innerHTML = '<div class=\"status status-info\">' + data.status + '</div>';"
+          "          }"
+          "          if (!data.inProgress && data.status && data.status.includes('ERROR')) {"
+          "            flashDone = true;"
+          "            clearInterval(pollInterval);"
+          "            enableFwButtons();"
+          "            document.getElementById('modem-flash-status').innerHTML = '<div class=\"status status-danger\">' + data.status + '</div>';"
+          "          }"
+          "        }).catch(err => console.error('Status poll error:', err));"
+          "      }, 500);"
+          "    };"
+          "    xhr.onerror = function() {"
+          "      enableFwButtons();"
+          "      document.getElementById('modem-flash-status').innerHTML = '<div class=\"status status-danger\">Upload error</div>';"
+          "    };"
+          "    xhr.open('POST', '/flash-modem-upload?size=' + file.size);"
+          "    xhr.send(formData);"
+          "  });"
+          "};";
 
-  html += "function flashModemFromURL() {";
-  html += "  var select = document.getElementById('modem-firmware-select');";
-  html += "  var customInput = document.getElementById('modem-custom-url');";
-  html += "  var url = select.value === 'custom' ? customInput.value : select.value;";
-  html += "  if (!url) { showAlert('Please select or enter a firmware URL'); return; }";
-  html += "  var selectedText = select.value === 'custom' ? 'Custom URL' : select.options[select.selectedIndex].text;";
-  html += "  showConfirm('Download and flash modem firmware from:\\n' + selectedText + '?\\n\\nThis will update your MMDVM modem.', function() {";
-  html += "    disableFwButtons();";
-  html += "    document.getElementById('modem-flash-progress').style.display = 'block';";
-  html += "    document.getElementById('modem-flash-status').style.display = 'block';";
-  html += "    document.getElementById('modem-flash-status').innerHTML = '<div style=\"color: #007bff;\">Downloading firmware...</div>';";
-  html += "    fetch('/flash-modem-url', {";
-  html += "      method: 'POST',";
-  html += "      headers: {'Content-Type': 'application/x-www-form-urlencoded'},";
-  html += "      body: 'url=' + encodeURIComponent(url)";
-  html += "    });";
-  html += "    var pollInterval = setInterval(function() {";
-  html += "      fetch('/flash-modem-status').then(r => r.json()).then(data => {";
-  html += "        console.log('Flash status:', data);";
-  html += "        if (data.progress >= 100 || (data.status && data.status.toLowerCase().includes('reboot'))) {";
-  html += "          clearInterval(pollInterval);";
-  html += "          document.getElementById('modem-flash-progress').style.display = 'none';";
-  html += "          document.body.innerHTML = '<div style=\"display:flex;justify-content:center;align-items:center;height:100vh;font-family:sans-serif;font-size:24px;flex-direction:column;\"><div style=\"margin-bottom:20px;font-size:32px;font-weight:bold;\">Rebooting...</div><div>Page will reload in 10 seconds.</div></div>';";
-  html += "          setTimeout(() => { location.reload(); }, 10000);";
-  html += "          return;";
-  html += "        }";
-  html += "        document.getElementById('modem-progress-bar').style.width = data.progress + '%';";
-  html += "        document.getElementById('modem-progress-text').textContent = data.progress + '%';";
-  html += "        if (data.status) {";
-  html += "          document.getElementById('modem-flash-status').innerHTML = '<div style=\"color: #007bff;\">' + data.status + '</div>';";
-  html += "        }";
-  html += "        if (!data.inProgress && data.status && data.status.includes('ERROR')) {";
-  html += "          clearInterval(pollInterval);";
-  html += "          enableFwButtons();";
-  html += "          document.getElementById('modem-flash-status').innerHTML = '<div style=\"color: #dc3545;\">' + data.status + '</div>';";
-  html += "        }";
-  html += "      }).catch(err => console.error('Status poll error:', err));";
-  html += "    }, 500);";
-  html += "  });";
-  html += "}";
+  html += "function flashModemFromURL() {"
+          "  var select = document.getElementById('modem-firmware-select');"
+          "  var customInput = document.getElementById('modem-custom-url');"
+          "  var url = select.value === 'custom' ? customInput.value : select.value;"
+          "  if (!url) { showAlert('Please select or enter a firmware URL'); return; }"
+          "  var selectedText = select.value === 'custom' ? 'Custom URL' : select.options[select.selectedIndex].text;"
+          "  showConfirm('Download and flash modem firmware from:\\n' + selectedText + '?\\n\\nThis will update your MMDVM modem.', function() {"
+          "    disableFwButtons();"
+          "    document.getElementById('modem-flash-progress').style.display = 'block';"
+          "    document.getElementById('modem-flash-status').style.display = 'block';"
+          "    document.getElementById('modem-flash-status').innerHTML = '<div style=\"color: #007bff;\">Downloading firmware...</div>';"
+          "    fetch('/flash-modem-url', {"
+          "      method: 'POST',"
+          "      headers: {'Content-Type': 'application/x-www-form-urlencoded'},"
+          "      body: 'url=' + encodeURIComponent(url)"
+          "    });"
+          "    var pollInterval = setInterval(function() {"
+          "      fetch('/flash-modem-status').then(r => r.json()).then(data => {"
+          "        console.log('Flash status:', data);"
+          "        if (data.progress >= 100 || (data.status && data.status.toLowerCase().includes('reboot'))) {"
+          "          clearInterval(pollInterval);"
+          "          document.getElementById('modem-flash-progress').style.display = 'none';"
+          "          document.body.innerHTML = '<div style=\"display:flex;justify-content:center;align-items:center;height:100vh;font-family:sans-serif;font-size:24px;flex-direction:column;\"><div style=\"margin-bottom:20px;font-size:32px;font-weight:bold;\">Rebooting...</div><div>Page will reload in 10 seconds.</div></div>';"
+          "          setTimeout(() => { location.reload(); }, 10000);"
+          "          return;"
+          "        }"
+          "        document.getElementById('modem-progress-bar').style.width = data.progress + '%';"
+          "        document.getElementById('modem-progress-text').textContent = data.progress + '%';"
+          "        if (data.status) {"
+          "          document.getElementById('modem-flash-status').innerHTML = '<div style=\"color: #007bff;\">' + data.status + '</div>';"
+          "        }"
+          "        if (!data.inProgress && data.status && data.status.includes('ERROR')) {"
+          "          clearInterval(pollInterval);"
+          "          enableFwButtons();"
+          "          document.getElementById('modem-flash-status').innerHTML = '<div style=\"color: #dc3545;\">' + data.status + '</div>';"
+          "        }"
+          "      }).catch(err => console.error('Status poll error:', err));"
+          "    }, 500);"
+          "  });"
+          "}";
 
-  html += "function testMmdvm() {";
-  html += "  showAlert('MMDVM test started. Check the Serial Monitor for results.');";
-  html += "  fetch('/test-mmdvm', {method: 'POST'});";
-  html += "}";
+  html += "function testMmdvm() {"
+          "  showAlert('MMDVM test started. Check the Serial Monitor for results.');"
+          "  fetch('/test-mmdvm', {method: 'POST'});"
+          "}";
 
-  html += "function saveOtaSettings() {";
-  html += "  var enabled = document.getElementById('ota-enabled').checked ? '1' : '0';";
-  html += "  var password = document.getElementById('ota-password').value;";
-  html += "  var port = document.getElementById('ota-port').value;";
-  html += "  if (port < 1 || port > 65535) { showAlert('Port must be 1-65535'); return; }";
-  html += "  showConfirm('Save ArduinoOTA settings and reboot?', function() {";
-  html += "    var statusDiv = document.getElementById('ota-settings-status');";
-  html += "    statusDiv.style.display = 'block';";
-  html += "    statusDiv.innerHTML = '<div style=\"color: #007bff;\">Saving...</div>';";
-  html += "    fetch('/api/save-ota-settings', {";
-  html += "      method: 'POST',";
-  html += "      headers: {'Content-Type': 'application/x-www-form-urlencoded'},";
-  html += "      body: 'enabled=' + enabled + '&password=' + encodeURIComponent(password) + '&port=' + port";
-  html += "    }).then(r => r.text()).then(msg => {";
-  html += "      if (msg.includes('saved') || msg.includes('SUCCESS')) {";
-  html += "        statusDiv.innerHTML = '<div style=\"color: #28a745;\">' + msg + '<br>Device will reboot in 10 seconds.</div>';";
-  html += "        document.getElementById('ota-save-btn').disabled = true;";
-  html += "        document.getElementById('ota-reset-btn').disabled = true;";
-  html += "        setTimeout(function() {";
-  html += "          fetch('/api/reboot', {method: 'POST'});";
-  html += "          document.body.innerHTML = '<div style=\"display:flex;justify-content:center;align-items:center;height:100vh;font-family:sans-serif;font-size:24px;flex-direction:column;\"><div style=\"margin-bottom:20px;font-size:32px;font-weight:bold;\">Rebooting...</div><div>Page will reload in 10 seconds.</div></div>';";
-  html += "          setTimeout(function() { location.reload(); document.getElementById('ota-save-btn').disabled = false; document.getElementById('ota-reset-btn').disabled = false; }, 10000);";
-  html += "        }, 1000);";
-  html += "      } else {";
-  html += "        statusDiv.innerHTML = '<div style=\"color: #dc3545;\">' + msg + '</div>';";
-  html += "        document.getElementById('ota-save-btn').disabled = false;";
-  html += "        document.getElementById('ota-reset-btn').disabled = false;";
-  html += "      }";
-  html += "    }).catch(err => {";
-  html += "      statusDiv.innerHTML = '<div style=\"color: #dc3545;\">Error: ' + err + '</div>';";
-  html += "      document.getElementById('ota-save-btn').disabled = false;";
-  html += "      document.getElementById('ota-reset-btn').disabled = false;";
-  html += "    });";
-  html += "  });";
-  html += "}";
+  html += "function saveOtaSettings() {"
+          "  var enabled = document.getElementById('ota-enabled').checked ? '1' : '0';"
+          "  var password = document.getElementById('ota-password').value;"
+          "  var port = document.getElementById('ota-port').value;"
+          "  if (port < 1 || port > 65535) { showAlert('Port must be 1-65535'); return; }"
+          "  showConfirm('Save ArduinoOTA settings and reboot?', function() {"
+          "    var statusDiv = document.getElementById('ota-settings-status');"
+          "    statusDiv.style.display = 'block';"
+          "    statusDiv.innerHTML = '<div style=\"color: #007bff;\">Saving...</div>';"
+          "    fetch('/api/save-ota-settings', {"
+          "      method: 'POST',"
+          "      headers: {'Content-Type': 'application/x-www-form-urlencoded'},"
+          "      body: 'enabled=' + enabled + '&password=' + encodeURIComponent(password) + '&port=' + port"
+          "    }).then(r => r.text()).then(msg => {"
+          "      if (msg.includes('saved') || msg.includes('SUCCESS')) {"
+          "        statusDiv.innerHTML = '<div style=\"color: #28a745;\">' + msg + '<br>Device will reboot in 10 seconds.</div>';"
+          "        document.getElementById('ota-save-btn').disabled = true;"
+          "        document.getElementById('ota-reset-btn').disabled = true;"
+          "        setTimeout(function() {"
+          "          fetch('/api/reboot', {method: 'POST'});"
+          "          document.body.innerHTML = '<div style=\"display:flex;justify-content:center;align-items:center;height:100vh;font-family:sans-serif;font-size:24px;flex-direction:column;\"><div style=\"margin-bottom:20px;font-size:32px;font-weight:bold;\">Rebooting...</div><div>Page will reload in 10 seconds.</div></div>';"
+          "          setTimeout(function() { location.reload(); document.getElementById('ota-save-btn').disabled = false; document.getElementById('ota-reset-btn').disabled = false; }, 10000);"
+          "        }, 1000);"
+          "      } else {"
+          "        statusDiv.innerHTML = '<div style=\"color: #dc3545;\">' + msg + '</div>';"
+          "        document.getElementById('ota-save-btn').disabled = false;"
+          "        document.getElementById('ota-reset-btn').disabled = false;"
+          "      }"
+          "    }).catch(err => {"
+          "      statusDiv.innerHTML = '<div style=\"color: #dc3545;\">Error: ' + err + '</div>';"
+          "      document.getElementById('ota-save-btn').disabled = false;"
+          "      document.getElementById('ota-reset-btn').disabled = false;"
+          "    });"
+          "  });"
+          "}";
 
-  html += "function resetOtaSettings() {";
-  html += "  showConfirm('Reset ArduinoOTA settings to default and reboot?', function() {";
-  html += "    fetch('/api/reset-ota-settings', {method: 'POST'}).then(r => r.text()).then(msg => {";
-  html += "      showAlert(msg + '\\n\\nThe device will now reboot.');";
-  html += "      fetch('/api/reboot', {method: 'POST'});";
-  html += "      document.body.innerHTML = '<div style=\"display:flex;justify-content:center;align-items:center;height:100vh;font-family:sans-serif;font-size:24px;flex-direction:column;\"><div style=\"margin-bottom:20px;font-size:32px;font-weight:bold;\">Rebooting...</div><div>Page will reload in 10 seconds.</div></div>';";
-  html += "      setTimeout(function() { location.reload(); }, 10000);";
-  html += "    });";
-  html += "  });";
-  html += "}";
+  html += "function resetOtaSettings() {"
+          "  showConfirm('Reset ArduinoOTA settings to default and reboot?', function() {"
+          "    fetch('/api/reset-ota-settings', {method: 'POST'}).then(r => r.text()).then(msg => {"
+          "      showAlert(msg + '\\n\\nThe device will now reboot.');"
+          "      fetch('/api/reboot', {method: 'POST'});"
+          "      document.body.innerHTML = '<div style=\"display:flex;justify-content:center;align-items:center;height:100vh;font-family:sans-serif;font-size:24px;flex-direction:column;\"><div style=\"margin-bottom:20px;font-size:32px;font-weight:bold;\">Rebooting...</div><div>Page will reload in 10 seconds.</div></div>';"
+          "      setTimeout(function() { location.reload(); }, 10000);"
+          "    });"
+          "  });"
+          "}";
 
   html += "</script>";
 

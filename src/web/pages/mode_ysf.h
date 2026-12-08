@@ -1,3 +1,4 @@
+#include "../include/html_out.h"
 /*
  * ESP32 MMDVM Hotspot
  * Copyright (c) 2025-2026 PD2EMC and PD8JO
@@ -26,39 +27,39 @@
 
 String getModeYsfPageHTML()
 {
-  String html;
+  HtmlOut html;
   html.reserve(16000);
   html = "<!DOCTYPE html><html lang='en'><head>";
-  html += "<meta charset='UTF-8'>";
-  html += "<meta name='viewport' content='width=device-width, initial-scale=1.0'>";
-  html += "<title>YSF Configuration</title>";
+  html += "<meta charset='UTF-8'>"
+          "<meta name='viewport' content='width=device-width, initial-scale=1.0'>"
+          "<title>YSF Configuration</title>";
   html += getSharedStyles();
   html += "</head><body>";
   html += getNavigation("mode-ysf");
 
-  html += "<div class='container'>";
-  html += "<h1>YSF/Fusion Configuration</h1>";
-  html += "<div id='y-msg' class='info' style='display:none;margin-bottom:15px;'></div>";
-  html += "<p>Yaesu System Fusion (C4FM) through a YSF reflector. One mode is active at a time: switching between DMR and YSF needs no reboot.</p>";
-  html += "<div class='admin-grid'>";
+  html += "<div class='container'>"
+          "<h1>YSF/Fusion Configuration</h1>"
+          "<div id='y-msg' class='info' style='display:none;margin-bottom:15px;'></div>"
+          "<p>Yaesu System Fusion (C4FM) through a YSF reflector. One mode is active at a time: switching between DMR and YSF needs no reboot.</p>"
+          "<div class='admin-grid'>";
 
   // Card 1: status and the active mode
   bool ysfOn = mmdvmActiveMode == MMDVM_MODE_YSF;
-  html += "<div class='card'>";
-  html += "<h3>YSF Status</h3>";
+  html += "<div class='card'>"
+          "<h3>YSF Status</h3>";
   html += "<div class='metric'><span class='metric-label'>Active mode:</span><span class='metric-value' id='y-mode'>" + String(mmdvmModeName(mmdvmActiveMode)) + "</span></div>";
-  html += "<div class='metric'><span class='metric-label'>Reflector:</span><span class='metric-value' id='y-refl'>-</span></div>";
-  html += "<div class='metric'><span class='metric-label'>Link:</span><span class='metric-value' id='y-state'>-</span></div>";
-  html += "<div class='metric'><span class='metric-label'>Gateway callsign:</span><span class='metric-value' id='y-gw'>-</span></div>";
-  html += "<div class='metric'><span class='metric-label'>Packets in / out:</span><span class='metric-value' id='y-pkts'>-</span></div>";
-  html += "<div class='action-buttons-vertical' style='margin-top:15px;'>";
+  html += "<div class='metric'><span class='metric-label'>Reflector:</span><span class='metric-value' id='y-refl'>-</span></div>"
+          "<div class='metric'><span class='metric-label'>Link:</span><span class='metric-value' id='y-state'>-</span></div>"
+          "<div class='metric'><span class='metric-label'>Gateway callsign:</span><span class='metric-value' id='y-gw'>-</span></div>"
+          "<div class='metric'><span class='metric-label'>Packets in / out:</span><span class='metric-value' id='y-pkts'>-</span></div>"
+          "<div class='action-buttons-vertical' style='margin-top:15px;'>";
   html += "<button class='btn btn-success' id='y-on' onclick='ysfMode(\"ysf\")'" + String(ysfOn ? " style='display:none'" : "") + ">Make YSF the active mode</button>";
   html += "<button class='btn btn-secondary' id='y-off' onclick='ysfMode(\"dmr\")'" + String(ysfOn ? "" : " style='display:none'") + ">Back to DMR</button>";
-  html += "<button class='btn btn-danger' onclick='ysfUnlink()'>Unlink reflector</button>";
-  html += "</div>";
-  html += "<h4 style='margin-top:15px;'>Last callers</h4>";
-  html += "<div id='y-callers' style='font-size:0.9em;'>-</div>";
-  html += "</div>";
+  html += "<button class='btn btn-danger' onclick='ysfUnlink()'>Unlink reflector</button>"
+          "</div>"
+          "<h4 style='margin-top:15px;'>Last callers</h4>"
+          "<div id='y-callers' style='font-size:0.9em;'>-</div>"
+          "</div>";
 
   // Card 2: reflector list
   html += R"YSFLIST(
@@ -89,17 +90,17 @@ String getModeYsfPageHTML()
 )YSFLIST";
 
   // Card 3: settings
-  html += "<div class='card'>";
-  html += "<h3>YSF Settings</h3>";
+  html += "<div class='card'>"
+          "<h3>YSF Settings</h3>";
   html += "<div class='metric'><span class='metric-label'>Callsign suffix:</span><input id='y-suffix' type='text' maxlength='4' placeholder='optional, e.g. ND' value='" + htmlEscape(ysfSettings.suffix) + "'></div>";
   html += "<p style='font-size:0.85em;opacity:0.8;'>Sent to the reflector as CALLSIGN-SUFFIX. Leave empty unless your reflector asks for one.</p>";
   html += "<div class='metric'><span class='metric-label'>Hang time (s):</span><input id='y-hang' type='text' maxlength='2' value='" + String(ysfSettings.hang) + "'></div>";
   html += "<div class='metric'><span class='metric-label'>TX level (0 = global):</span><input id='y-txl' type='text' maxlength='3' value='" + String(ysfSettings.txLevel) + "'></div>";
   html += "<div class='metric'><span class='metric-label'>Low deviation:</span><label class='switch'><input type='checkbox' id='y-lodev'" + String(ysfSettings.lowDev ? " checked" : "") + "><span class='slider'></span></label></div>";
   html += "<div class='metric'><span class='metric-label'>Link the saved reflector at start:</span><label class='switch'><input type='checkbox' id='y-auto'" + String(ysfSettings.autoLink ? " checked" : "") + "><span class='slider'></span></label></div>";
-  html += "<button class='btn btn-success' type='button' onclick='ysfSave()'>Save</button>";
-  html += "<p style='font-size:0.85em;opacity:0.8;margin-top:10px;'>Wires-X commands from the radio are not supported: choose the reflector here, on the screen or with the console.</p>";
-  html += "</div>";
+  html += "<button class='btn btn-success' type='button' onclick='ysfSave()'>Save</button>"
+          "<p style='font-size:0.85em;opacity:0.8;margin-top:10px;'>Wires-X commands from the radio are not supported: choose the reflector here, on the screen or with the console.</p>"
+          "</div>";
 
   html += "</div>";  // admin-grid
 

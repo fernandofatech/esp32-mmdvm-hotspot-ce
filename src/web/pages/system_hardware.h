@@ -1,3 +1,4 @@
+#include "../include/html_out.h"
 /*
  * ESP32 MMDVM Hotspot
  * Copyright (c) 2025-2026 PD2EMC and PD8JO
@@ -51,19 +52,19 @@ extern int spiSclkPin;
 
 String getSystemHardwarePageHTML()
 {
-  String html;
+  HtmlOut html;
   html.reserve(48000);
   html = "<!DOCTYPE html><html lang='en'><head>";
-  html += "<meta charset='UTF-8'>";
-  html += "<meta name='viewport' content='width=device-width, initial-scale=1.0'>";
-  html += "<title>Hardware Settings</title>";
+  html += "<meta charset='UTF-8'>"
+          "<meta name='viewport' content='width=device-width, initial-scale=1.0'>"
+          "<title>Hardware Settings</title>";
   html += getSharedStyles();
   html += "</head><body>";
   html += getNavigation("system-hardware");
 
-  html += "<div class='container'>";
-  html += "<h1>Hardware Settings</h1>";
-  html += "<p>Configure GPIO pins and hardware peripherals.</p>";
+  html += "<div class='container'>"
+          "<h1>Hardware Settings</h1>"
+          "<p>Configure GPIO pins and hardware peripherals.</p>";
 
   html += "<div class='admin-grid'>";
 
@@ -77,8 +78,8 @@ String getSystemHardwarePageHTML()
   String dataPins;
   for (int i = 0; i < 8; i++) dataPins += (i ? ", " : "") + String(BOARD.tftDataPins[i]);
 
-  html += "<div class='card'>";
-  html += "<h3>Display</h3>";
+  html += "<div class='card'>"
+          "<h3>Display</h3>";
   pinRow("Type:", "ST7789 TFT " + String(BOARD.tftHeight) + "x" + String(BOARD.tftWidth) + ", 8-bit parallel");
   pinRow("Data D0-D7:", "GPIO " + dataPins);
   pinRow("WR / RD:", pin(BOARD.tftWrPin) + " / " + pin(BOARD.tftRdPin));
@@ -87,8 +88,8 @@ String getSystemHardwarePageHTML()
   pinRow("Display power:", pin(BOARD.tftPowerPin));
   html += "</div>";
 
-  html += "<div class='card'>";
-  html += "<h3>Buttons &amp; Battery</h3>";
+  html += "<div class='card'>"
+          "<h3>Buttons &amp; Battery</h3>";
   pinRow("Button 1:", pin(BOARD.buttonPin) + " (brightness, hold = CW ID)");
   pinRow("Button 2:", pin(BOARD.button2Pin) + " (next screen)");
   {
@@ -103,8 +104,8 @@ String getSystemHardwarePageHTML()
 
   // Boot screen (requested by users): made in the browser (canvas), sent as a TL01 colour logo to
   // /api/tft-bootlogo. The bottom 38 px stay the firmware's: version and the authors' credits.
-  html += "<div class='card' style='grid-column:1/-1;'>";
-  html += "<h3>Boot screen</h3>";
+  html += "<div class='card' style='grid-column:1/-1;'>"
+          "<h3>Boot screen</h3>";
   html += R"BL(<p style='font-size:0.85em;color:#666;margin-top:0;'>Your own picture or callsign on the boot screen. The strip at the bottom (version and credits) always stays.</p>
 <div style='display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start;'>
 <div style='flex:1;min-width:260px;'>
@@ -180,8 +181,8 @@ fetch('/api/tft-bootlogo/reset',{method:'POST'}).then(function(r){if(!r.ok)throw
 blDraw();
 </script>)BL";
 
-  html += "<div class='card'>";
-  html += "<h3>MMDVM Modem</h3>";
+  html += "<div class='card'>"
+          "<h3>MMDVM Modem</h3>";
   // the pins in use (Modem Settings); defaults come from the board profile
   pinRow("ESP32 RX / TX:", pin(mmdvmRxPin) + " / " + pin(mmdvmTxPin));
   pinRow("BOOT0 / RESET:", pin(mmdvmBootPin) + " / " + pin(mmdvmResetPin));
@@ -198,301 +199,301 @@ blDraw();
   html += "</div>";
 #else
   // Card 1: LED & Button Settings
-  html += "<div class='card'>";
-  html += "<h3>LED & Button Settings</h3>";
-  html += "<div class='metric' style='position:relative;'>";
-  html += "<span class='metric-label'>LED Pin:</span>";
+  html += "<div class='card'>"
+          "<h3>LED & Button Settings</h3>"
+          "<div class='metric' style='position:relative;'>"
+          "<span class='metric-label'>LED Pin:</span>";
   html += "<input type='text' id='led-pin' value='" + String(ledPin) + "' style='width: 120px; padding-right: 8px;'>";
-  html += "</div>";
-  html += "<div class='metric' style='position:relative;'>";
-  html += "<span class='metric-label'>Button Pin:</span>";
+  html += "</div>"
+          "<div class='metric' style='position:relative;'>"
+          "<span class='metric-label'>Button Pin:</span>";
   html += "<input type='text' id='button-pin' value='" + String(buttonPin) + "' style='width: 120px; padding-right: 8px;'>";
-  html += "</div>";
-  html += "<p style='font-size:0.85em;color:#666;margin-top:10px;'>";
-  html += "GPIO pin for built-in LED and OLED toggle button.";
-  html += "</p>";
-  html += "<div class='action-buttons-vertical' style='margin-top:15px;'>";
-  html += "<button class='btn btn-success' onclick='saveLedButtonSettings()'>Save</button>";
-  html += "<button class='btn btn-danger' onclick='resetLedButtonSettings()'>Reset to Default</button>";
-  html += "</div>";
-  html += "</div>";
+  html += "</div>"
+          "<p style='font-size:0.85em;color:#666;margin-top:10px;'>"
+          "GPIO pin for built-in LED and OLED toggle button."
+          "</p>"
+          "<div class='action-buttons-vertical' style='margin-top:15px;'>"
+          "<button class='btn btn-success' onclick='saveLedButtonSettings()'>Save</button>"
+          "<button class='btn btn-danger' onclick='resetLedButtonSettings()'>Reset to Default</button>"
+          "</div>"
+          "</div>";
 
   // Card 2: OLED Settings
-  html += "<div class='card'>";
-  html += "<h3>OLED Settings</h3>";
-  html += "<div class='metric'>";
-  html += "<span class='metric-label'>OLED Enabled:</span>";
-  html += "<label class='switch'>";
+  html += "<div class='card'>"
+          "<h3>OLED Settings</h3>"
+          "<div class='metric'>"
+          "<span class='metric-label'>OLED Enabled:</span>"
+          "<label class='switch'>";
   html += "<input type='checkbox' id='oled-enable'" + String(oledEnabled ? " checked" : "") + ">";
-  html += "<span class='slider'></span>";
-  html += "</label>";
-  html += "</div>";
-  html += "<details style='margin-top:10px;'>";
-  html += "<summary style='cursor:pointer;color:#007bff;font-size:0.9em;'>Advanced Pin Configuration</summary>";
-  html += "<div style='margin-top:8px;'>";
-  html += "<div class='metric' style='position:relative;'>";
-  html += "<span class='metric-label'>I2C SDA Pin:</span>";
+  html += "<span class='slider'></span>"
+          "</label>"
+          "</div>"
+          "<details style='margin-top:10px;'>"
+          "<summary style='cursor:pointer;color:#007bff;font-size:0.9em;'>Advanced Pin Configuration</summary>"
+          "<div style='margin-top:8px;'>"
+          "<div class='metric' style='position:relative;'>"
+          "<span class='metric-label'>I2C SDA Pin:</span>";
   html += "<input type='text' id='i2c-sda' value='" + String(i2cSdaPin) + "' style='width: 120px; padding-right: 8px;'>";
-  html += "</div>";
-  html += "<div class='metric' style='position:relative;'>";
-  html += "<span class='metric-label'>I2C SCL Pin:</span>";
+  html += "</div>"
+          "<div class='metric' style='position:relative;'>"
+          "<span class='metric-label'>I2C SCL Pin:</span>";
   html += "<input type='text' id='i2c-scl' value='" + String(i2cSclPin) + "' style='width: 120px; padding-right: 8px;'>";
-  html += "</div>";
-  html += "<div class='metric' style='position:relative;'>";
-  html += "<span class='metric-label'>I2C Address:</span>";
+  html += "</div>"
+          "<div class='metric' style='position:relative;'>"
+          "<span class='metric-label'>I2C Address:</span>";
   {
     String hexAddr = "0x" + String(oledI2cAddress, HEX);
     hexAddr.toUpperCase();
     html += "<input type='text' id='oled-addr' value='" + (oledI2cAddress == 0x3C ? "0x3C" : (oledI2cAddress == 0x3D ? "0x3D" : hexAddr)) + "' style='width: 120px; padding-right: 8px;'>";
   }
-  html += "</div>";
-  html += "<div class='metric' style='position:relative;'>";
-  html += "<span class='metric-label'>OLED Width:</span>";
+  html += "</div>"
+          "<div class='metric' style='position:relative;'>"
+          "<span class='metric-label'>OLED Width:</span>";
   html += "<input type='text' id='oled-width' value='" + String(oledWidth) + "' style='width: 120px; padding-right: 8px;'>";
-  html += "</div>";
-  html += "<div class='metric' style='position:relative;'>";
-  html += "<span class='metric-label'>OLED Height:</span>";
+  html += "</div>"
+          "<div class='metric' style='position:relative;'>"
+          "<span class='metric-label'>OLED Height:</span>";
   html += "<input type='text' id='oled-height' value='" + String(oledHeight) + "' style='width: 120px; padding-right: 8px;'>";
-  html += "</div>";
-  html += "</div>";
-  html += "</details>";
-  html += "<p style='font-size:0.85em;color:#666;margin-top:10px;'>";
-  html += "Configure OLED display I2C pins, address, and resolution.";
-  html += "</p>";
-  html += "<div class='action-buttons-vertical' style='margin-top:15px;'>";
-  html += "<button class='btn btn-success' onclick='saveOledSettings()'>Save</button>";
-  html += "<button class='btn btn-danger' onclick='resetOledSettings()'>Reset to Default</button>";
-  html += "</div>";
-  html += "</div>";
+  html += "</div>"
+          "</div>"
+          "</details>"
+          "<p style='font-size:0.85em;color:#666;margin-top:10px;'>"
+          "Configure OLED display I2C pins, address, and resolution."
+          "</p>"
+          "<div class='action-buttons-vertical' style='margin-top:15px;'>"
+          "<button class='btn btn-success' onclick='saveOledSettings()'>Save</button>"
+          "<button class='btn btn-danger' onclick='resetOledSettings()'>Reset to Default</button>"
+          "</div>"
+          "</div>";
 
   // Card 3: SD Card Settings
-  html += "<div class='card'>";
-  html += "<h3>SD Card Settings</h3>";
-  html += "<div class='metric'>";
-  html += "<span class='metric-label'>SD Card Enabled:</span>";
-  html += "<label class='switch'>";
+  html += "<div class='card'>"
+          "<h3>SD Card Settings</h3>"
+          "<div class='metric'>"
+          "<span class='metric-label'>SD Card Enabled:</span>"
+          "<label class='switch'>";
   html += "<input type='checkbox' id='sdcard-enabled'" + String(sdcardEnabled ? " checked" : "") + ">";
-  html += "<span class='slider'></span>";
-  html += "</label>";
-  html += "</div>";
-  html += "<details style='margin-top:10px;'>";
-  html += "<summary style='cursor:pointer;color:#007bff;font-size:0.9em;'>Advanced Pin Configuration</summary>";
-  html += "<div style='margin-top:8px;'>";
-  html += "<div class='metric' style='position:relative;'>";
-  html += "<span class='metric-label'>SPI MISO Pin:</span>";
+  html += "<span class='slider'></span>"
+          "</label>"
+          "</div>"
+          "<details style='margin-top:10px;'>"
+          "<summary style='cursor:pointer;color:#007bff;font-size:0.9em;'>Advanced Pin Configuration</summary>"
+          "<div style='margin-top:8px;'>"
+          "<div class='metric' style='position:relative;'>"
+          "<span class='metric-label'>SPI MISO Pin:</span>";
   html += "<input type='text' id='spi-miso' value='" + String(spiMisoPin) + "' style='width: 120px; padding-right: 8px;'>";
-  html += "</div>";
-  html += "<div class='metric' style='position:relative;'>";
-  html += "<span class='metric-label'>SPI MOSI Pin:</span>";
+  html += "</div>"
+          "<div class='metric' style='position:relative;'>"
+          "<span class='metric-label'>SPI MOSI Pin:</span>";
   html += "<input type='text' id='spi-mosi' value='" + String(spiMosiPin) + "' style='width: 120px; padding-right: 8px;'>";
-  html += "</div>";
-  html += "<div class='metric' style='position:relative;'>";
-  html += "<span class='metric-label'>SPI SCLK Pin:</span>";
+  html += "</div>"
+          "<div class='metric' style='position:relative;'>"
+          "<span class='metric-label'>SPI SCLK Pin:</span>";
   html += "<input type='text' id='spi-sclk' value='" + String(spiSclkPin) + "' style='width: 120px; padding-right: 8px;'>";
-  html += "</div>";
-  html += "<div class='metric' style='position:relative;'>";
-  html += "<span class='metric-label'>SD CS Pin:</span>";
+  html += "</div>"
+          "<div class='metric' style='position:relative;'>"
+          "<span class='metric-label'>SD CS Pin:</span>";
   html += "<input type='text' id='sd-cs' value='" + String(sdCsPin) + "' style='width: 120px; padding-right: 8px;'>";
-  html += "</div>";
-  html += "</div>";
-  html += "</details>";
-  html += "<p style='font-size:0.85em;color:#666;margin-top:10px;'>";
-  html += "Configure SD card SPI interface pins.";
-  html += "</p>";
-  html += "<div class='action-buttons-vertical' style='margin-top:15px;'>";
-  html += "<button class='btn btn-success' onclick='saveSdCardSettings()'>Save</button>";
-  html += "<button class='btn btn-danger' onclick='resetSdCardSettings()'>Reset to Default</button>";
-  html += "</div>";
-  html += "</div>";
+  html += "</div>"
+          "</div>"
+          "</details>"
+          "<p style='font-size:0.85em;color:#666;margin-top:10px;'>"
+          "Configure SD card SPI interface pins."
+          "</p>"
+          "<div class='action-buttons-vertical' style='margin-top:15px;'>"
+          "<button class='btn btn-success' onclick='saveSdCardSettings()'>Save</button>"
+          "<button class='btn btn-danger' onclick='resetSdCardSettings()'>Reset to Default</button>"
+          "</div>"
+          "</div>";
 
   html += "</div>"; // Close admin-grid
 
   // Save All & Reboot button
-  html += "<div class='action-buttons-vertical' style='margin-top:20px;'>";
-  html += "<button class='btn btn-success' onclick='saveAllHardwareSettings()'>Save All &amp; Reboot</button>";
-  html += "</div>";
-  html += "<div class='info' style='margin-top:20px'>";
-  html += "<strong>Note:</strong> After changing settings, click Save All &amp; Reboot for all changes to take effect.";
-  html += "</div>";
+  html += "<div class='action-buttons-vertical' style='margin-top:20px;'>"
+          "<button class='btn btn-success' onclick='saveAllHardwareSettings()'>Save All &amp; Reboot</button>"
+          "</div>"
+          "<div class='info' style='margin-top:20px'>"
+          "<strong>Note:</strong> After changing settings, click Save All &amp; Reboot for all changes to take effect."
+          "</div>";
 #endif
 
   // JavaScript functions
   html += "<script>";
 
   // Modal helpers
-  html += "window.showModal = function(contentFn) {";
-  html += "  var overlay = document.createElement('div');";
-  html += "  overlay.className = 'modal-overlay';";
-  html += "  var box = document.createElement('div');";
-  html += "  box.className = 'modal-box';";
-  html += "  contentFn(box, function() { document.body.removeChild(overlay); });";
-  html += "  overlay.appendChild(box);";
-  html += "  overlay.addEventListener('click', function(e) { if (e.target === overlay) document.body.removeChild(overlay); });";
-  html += "  document.body.appendChild(overlay);";
-  html += "  return overlay;";
-  html += "};";
-  html += "window.showAlert = function(msg) {";
-  html += "  showModal(function(box, close) {";
-  html += "    box.innerHTML = '<h4>' + msg + '</h4>';";
-  html += "    var btns = document.createElement('div');";
-  html += "    btns.className = 'modal-buttons';";
-  html += "    var ok = document.createElement('button');";
-  html += "    ok.textContent = 'OK';";
-  html += "    ok.className = 'btn btn-primary';";
-  html += "    ok.onclick = close;";
-  html += "    btns.appendChild(ok);";
-  html += "    box.appendChild(btns);";
-  html += "  });";
-  html += "};";
-  html += "window.showConfirm = function(msg, onYes) {";
-  html += "  showModal(function(box, close) {";
-  html += "    box.innerHTML = '<h4>' + msg + '</h4>';";
-  html += "    var btns = document.createElement('div');";
-  html += "    btns.className = 'modal-buttons';";
-  html += "    var yes = document.createElement('button');";
-  html += "    yes.textContent = 'Yes';";
-  html += "    yes.className = 'btn btn-success';";
-  html += "    yes.onclick = function() { close(); onYes(); };";
-  html += "    var no = document.createElement('button');";
-  html += "    no.textContent = 'Cancel';";
-  html += "    no.className = 'btn btn-danger';";
-  html += "    no.onclick = close;";
-  html += "    btns.appendChild(yes);";
-  html += "    btns.appendChild(no);";
-  html += "    box.appendChild(btns);";
-  html += "  });";
-  html += "};";
+  html += "window.showModal = function(contentFn) {"
+          "  var overlay = document.createElement('div');"
+          "  overlay.className = 'modal-overlay';"
+          "  var box = document.createElement('div');"
+          "  box.className = 'modal-box';"
+          "  contentFn(box, function() { document.body.removeChild(overlay); });"
+          "  overlay.appendChild(box);"
+          "  overlay.addEventListener('click', function(e) { if (e.target === overlay) document.body.removeChild(overlay); });"
+          "  document.body.appendChild(overlay);"
+          "  return overlay;"
+          "};"
+          "window.showAlert = function(msg) {"
+          "  showModal(function(box, close) {"
+          "    box.innerHTML = '<h4>' + msg + '</h4>';"
+          "    var btns = document.createElement('div');"
+          "    btns.className = 'modal-buttons';"
+          "    var ok = document.createElement('button');"
+          "    ok.textContent = 'OK';"
+          "    ok.className = 'btn btn-primary';"
+          "    ok.onclick = close;"
+          "    btns.appendChild(ok);"
+          "    box.appendChild(btns);"
+          "  });"
+          "};"
+          "window.showConfirm = function(msg, onYes) {"
+          "  showModal(function(box, close) {"
+          "    box.innerHTML = '<h4>' + msg + '</h4>';"
+          "    var btns = document.createElement('div');"
+          "    btns.className = 'modal-buttons';"
+          "    var yes = document.createElement('button');"
+          "    yes.textContent = 'Yes';"
+          "    yes.className = 'btn btn-success';"
+          "    yes.onclick = function() { close(); onYes(); };"
+          "    var no = document.createElement('button');"
+          "    no.textContent = 'Cancel';"
+          "    no.className = 'btn btn-danger';"
+          "    no.onclick = close;"
+          "    btns.appendChild(yes);"
+          "    btns.appendChild(no);"
+          "    box.appendChild(btns);"
+          "  });"
+          "};";
 
   // LED/Button Settings
-  html += "function saveLedButtonSettings() {";
-  html += "  var ledPin = document.getElementById('led-pin').value;";
-  html += "  var buttonPin = document.getElementById('button-pin').value;";
-  html += "  if (ledPin < 0 || ledPin > 48) { showAlert('LED pin must be 0-48'); return; }";
-  html += "  if (buttonPin < 0 || buttonPin > 48) { showAlert('Button pin must be 0-48'); return; }";
-  html += "  showConfirm('Save LED/Button settings and reboot?', function() {";
-  html += "    fetch('/api/save-led-button-settings', {";
-  html += "      method: 'POST',";
-  html += "      headers: {'Content-Type': 'application/x-www-form-urlencoded'},";
-  html += "      body: 'ledpin=' + ledPin + '&buttonpin=' + buttonPin";
-  html += "    }).then(r => r.text()).then(msg => {";
-  html += "      showAlert(msg + '<br><br>The device will now reboot.');";
-  html += "      fetch('/api/reboot', {method: 'POST'});";
-  html += "      document.body.innerHTML = '<div style=\"display:flex;justify-content:center;align-items:center;height:100vh;font-family:sans-serif;font-size:24px;\">Rebooting... Page will reload in 10 seconds.</div>';";
-  html += "      setTimeout(function() { location.reload(); }, 10000);";
-  html += "    });";
-  html += "  });";
-  html += "}";
-  html += "function resetLedButtonSettings() {";
-  html += "  showConfirm('Reset LED/Button settings to default and reboot?', function() {";
-  html += "    fetch('/api/reset-led-button-settings', {method: 'POST'}).then(r => r.text()).then(msg => {";
-  html += "      showAlert(msg + '<br><br>The device will now reboot.');";
-  html += "      fetch('/api/reboot', {method: 'POST'});";
-  html += "      document.body.innerHTML = '<div style=\"display:flex;justify-content:center;align-items:center;height:100vh;font-family:sans-serif;font-size:24px;\">Rebooting... Page will reload in 10 seconds.</div>';";
-  html += "      setTimeout(function() { location.reload(); }, 10000);";
-  html += "    });";
-  html += "  });";
-  html += "}";
+  html += "function saveLedButtonSettings() {"
+          "  var ledPin = document.getElementById('led-pin').value;"
+          "  var buttonPin = document.getElementById('button-pin').value;"
+          "  if (ledPin < 0 || ledPin > 48) { showAlert('LED pin must be 0-48'); return; }"
+          "  if (buttonPin < 0 || buttonPin > 48) { showAlert('Button pin must be 0-48'); return; }"
+          "  showConfirm('Save LED/Button settings and reboot?', function() {"
+          "    fetch('/api/save-led-button-settings', {"
+          "      method: 'POST',"
+          "      headers: {'Content-Type': 'application/x-www-form-urlencoded'},"
+          "      body: 'ledpin=' + ledPin + '&buttonpin=' + buttonPin"
+          "    }).then(r => r.text()).then(msg => {"
+          "      showAlert(msg + '<br><br>The device will now reboot.');"
+          "      fetch('/api/reboot', {method: 'POST'});"
+          "      document.body.innerHTML = '<div style=\"display:flex;justify-content:center;align-items:center;height:100vh;font-family:sans-serif;font-size:24px;\">Rebooting... Page will reload in 10 seconds.</div>';"
+          "      setTimeout(function() { location.reload(); }, 10000);"
+          "    });"
+          "  });"
+          "}"
+          "function resetLedButtonSettings() {"
+          "  showConfirm('Reset LED/Button settings to default and reboot?', function() {"
+          "    fetch('/api/reset-led-button-settings', {method: 'POST'}).then(r => r.text()).then(msg => {"
+          "      showAlert(msg + '<br><br>The device will now reboot.');"
+          "      fetch('/api/reboot', {method: 'POST'});"
+          "      document.body.innerHTML = '<div style=\"display:flex;justify-content:center;align-items:center;height:100vh;font-family:sans-serif;font-size:24px;\">Rebooting... Page will reload in 10 seconds.</div>';"
+          "      setTimeout(function() { location.reload(); }, 10000);"
+          "    });"
+          "  });"
+          "}";
 
   // OLED Settings
-  html += "function saveOledSettings() {";
-  html += "  var oledEnabled = document.getElementById('oled-enable').checked ? '1' : '0';";
-  html += "  var i2cSda = document.getElementById('i2c-sda').value;";
-  html += "  var i2cScl = document.getElementById('i2c-scl').value;";
-  html += "  var oledAddr = document.getElementById('oled-addr').value;";
-  html += "  var oledWidth = document.getElementById('oled-width').value;";
-  html += "  var oledHeight = document.getElementById('oled-height').value;";
-  html += "  if (i2cSda < 0 || i2cSda > 48) { showAlert('I2C SDA pin must be 0-48'); return; }";
-  html += "  if (i2cScl < 0 || i2cScl > 48) { showAlert('I2C SCL pin must be 0-48'); return; }";
-  html += "  var addrUpper = oledAddr.toUpperCase(); if (addrUpper != '0X3C' && addrUpper != '0X3D') { showAlert('OLED I2C address must be 0x3C or 0x3D'); return; }";
-  html += "  if (oledWidth < 64 || oledWidth > 256) { showAlert('OLED width must be 64-256'); return; }";
-  html += "  if (oledHeight < 32 || oledHeight > 128) { showAlert('OLED height must be 32-128'); return; }";
-  html += "  showConfirm('Save OLED settings and reboot?', function() {";
-  html += "    fetch('/api/save-oled-settings', {";
-  html += "      method: 'POST',";
-  html += "      headers: {'Content-Type': 'application/x-www-form-urlencoded'},";
-  html += "      body: 'oledenabled=' + oledEnabled + '&i2csda=' + i2cSda + '&i2cscl=' + i2cScl + '&oledaddr=' + oledAddr + '&oledwidth=' + oledWidth + '&oledheight=' + oledHeight";
-  html += "    }).then(r => r.text()).then(msg => {";
-  html += "      showAlert(msg + '<br><br>The device will now reboot.');";
-  html += "      fetch('/api/reboot', {method: 'POST'});";
-  html += "      document.body.innerHTML = '<div style=\"display:flex;justify-content:center;align-items:center;height:100vh;font-family:sans-serif;font-size:24px;\">Rebooting... Page will reload in 10 seconds.</div>';";
-  html += "      setTimeout(function() { location.reload(); }, 10000);";
-  html += "    });";
-  html += "  });";
-  html += "}";
-  html += "function resetOledSettings() {";
-  html += "  showConfirm('Reset OLED settings to default and reboot?', function() {";
-  html += "    fetch('/api/reset-oled-settings', {method: 'POST'}).then(r => r.text()).then(msg => {";
-  html += "      showAlert(msg + '<br><br>The device will now reboot.');";
-  html += "      fetch('/api/reboot', {method: 'POST'});";
-  html += "      document.body.innerHTML = '<div style=\"display:flex;justify-content:center;align-items:center;height:100vh;font-family:sans-serif;font-size:24px;\">Rebooting... Page will reload in 10 seconds.</div>';";
-  html += "      setTimeout(function() { location.reload(); }, 10000);";
-  html += "    });";
-  html += "  });";
-  html += "}";
+  html += "function saveOledSettings() {"
+          "  var oledEnabled = document.getElementById('oled-enable').checked ? '1' : '0';"
+          "  var i2cSda = document.getElementById('i2c-sda').value;"
+          "  var i2cScl = document.getElementById('i2c-scl').value;"
+          "  var oledAddr = document.getElementById('oled-addr').value;"
+          "  var oledWidth = document.getElementById('oled-width').value;"
+          "  var oledHeight = document.getElementById('oled-height').value;"
+          "  if (i2cSda < 0 || i2cSda > 48) { showAlert('I2C SDA pin must be 0-48'); return; }"
+          "  if (i2cScl < 0 || i2cScl > 48) { showAlert('I2C SCL pin must be 0-48'); return; }"
+          "  var addrUpper = oledAddr.toUpperCase(); if (addrUpper != '0X3C' && addrUpper != '0X3D') { showAlert('OLED I2C address must be 0x3C or 0x3D'); return; }"
+          "  if (oledWidth < 64 || oledWidth > 256) { showAlert('OLED width must be 64-256'); return; }"
+          "  if (oledHeight < 32 || oledHeight > 128) { showAlert('OLED height must be 32-128'); return; }"
+          "  showConfirm('Save OLED settings and reboot?', function() {"
+          "    fetch('/api/save-oled-settings', {"
+          "      method: 'POST',"
+          "      headers: {'Content-Type': 'application/x-www-form-urlencoded'},"
+          "      body: 'oledenabled=' + oledEnabled + '&i2csda=' + i2cSda + '&i2cscl=' + i2cScl + '&oledaddr=' + oledAddr + '&oledwidth=' + oledWidth + '&oledheight=' + oledHeight"
+          "    }).then(r => r.text()).then(msg => {"
+          "      showAlert(msg + '<br><br>The device will now reboot.');"
+          "      fetch('/api/reboot', {method: 'POST'});"
+          "      document.body.innerHTML = '<div style=\"display:flex;justify-content:center;align-items:center;height:100vh;font-family:sans-serif;font-size:24px;\">Rebooting... Page will reload in 10 seconds.</div>';"
+          "      setTimeout(function() { location.reload(); }, 10000);"
+          "    });"
+          "  });"
+          "}"
+          "function resetOledSettings() {"
+          "  showConfirm('Reset OLED settings to default and reboot?', function() {"
+          "    fetch('/api/reset-oled-settings', {method: 'POST'}).then(r => r.text()).then(msg => {"
+          "      showAlert(msg + '<br><br>The device will now reboot.');"
+          "      fetch('/api/reboot', {method: 'POST'});"
+          "      document.body.innerHTML = '<div style=\"display:flex;justify-content:center;align-items:center;height:100vh;font-family:sans-serif;font-size:24px;\">Rebooting... Page will reload in 10 seconds.</div>';"
+          "      setTimeout(function() { location.reload(); }, 10000);"
+          "    });"
+          "  });"
+          "}";
 
   // SD Card Settings
-  html += "function saveSdCardSettings() {";
-  html += "  var sdEnabled = document.getElementById('sdcard-enabled').checked ? '1' : '0';";
-  html += "  var spiMiso = document.getElementById('spi-miso').value;";
-  html += "  var spiMosi = document.getElementById('spi-mosi').value;";
-  html += "  var spiSclk = document.getElementById('spi-sclk').value;";
-  html += "  var sdCs = document.getElementById('sd-cs').value;";
-  html += "  showConfirm('Save SD Card settings and reboot?', function() {";
-  html += "    fetch('/api/save-sdcard-settings', {";
-  html += "      method: 'POST',";
-  html += "      headers: {'Content-Type': 'application/x-www-form-urlencoded'},";
-  html += "      body: 'sdcard_en=' + sdEnabled + '&spi_miso=' + spiMiso + '&spi_mosi=' + spiMosi + '&spi_sclk=' + spiSclk + '&sd_cs=' + sdCs";
-  html += "    }).then(r => r.text()).then(msg => {";
-  html += "      showAlert(msg + '<br><br>The device will now reboot.');";
-  html += "      fetch('/api/reboot', {method: 'POST'});";
-  html += "      document.body.innerHTML = '<div style=\"display:flex;justify-content:center;align-items:center;height:100vh;font-family:sans-serif;font-size:24px;\">Rebooting... Page will reload in 10 seconds.</div>';";
-  html += "      setTimeout(function() { location.reload(); }, 10000);";
-  html += "    });";
-  html += "  });";
-  html += "}";
-  html += "function resetSdCardSettings() {";
-  html += "  showConfirm('Reset SD Card settings to default and reboot?', function() {";
-  html += "    fetch('/api/reset-sdcard-settings', {method: 'POST'}).then(r => r.text()).then(msg => {";
-  html += "      showAlert(msg + '<br><br>The device will now reboot.');";
-  html += "      fetch('/api/reboot', {method: 'POST'});";
-  html += "      document.body.innerHTML = '<div style=\"display:flex;justify-content:center;align-items:center;height:100vh;font-family:sans-serif;font-size:24px;\">Rebooting... Page will reload in 10 seconds.</div>';";
-  html += "      setTimeout(function() { location.reload(); }, 10000);";
-  html += "    });";
-  html += "  });";
-  html += "}";
+  html += "function saveSdCardSettings() {"
+          "  var sdEnabled = document.getElementById('sdcard-enabled').checked ? '1' : '0';"
+          "  var spiMiso = document.getElementById('spi-miso').value;"
+          "  var spiMosi = document.getElementById('spi-mosi').value;"
+          "  var spiSclk = document.getElementById('spi-sclk').value;"
+          "  var sdCs = document.getElementById('sd-cs').value;"
+          "  showConfirm('Save SD Card settings and reboot?', function() {"
+          "    fetch('/api/save-sdcard-settings', {"
+          "      method: 'POST',"
+          "      headers: {'Content-Type': 'application/x-www-form-urlencoded'},"
+          "      body: 'sdcard_en=' + sdEnabled + '&spi_miso=' + spiMiso + '&spi_mosi=' + spiMosi + '&spi_sclk=' + spiSclk + '&sd_cs=' + sdCs"
+          "    }).then(r => r.text()).then(msg => {"
+          "      showAlert(msg + '<br><br>The device will now reboot.');"
+          "      fetch('/api/reboot', {method: 'POST'});"
+          "      document.body.innerHTML = '<div style=\"display:flex;justify-content:center;align-items:center;height:100vh;font-family:sans-serif;font-size:24px;\">Rebooting... Page will reload in 10 seconds.</div>';"
+          "      setTimeout(function() { location.reload(); }, 10000);"
+          "    });"
+          "  });"
+          "}"
+          "function resetSdCardSettings() {"
+          "  showConfirm('Reset SD Card settings to default and reboot?', function() {"
+          "    fetch('/api/reset-sdcard-settings', {method: 'POST'}).then(r => r.text()).then(msg => {"
+          "      showAlert(msg + '<br><br>The device will now reboot.');"
+          "      fetch('/api/reboot', {method: 'POST'});"
+          "      document.body.innerHTML = '<div style=\"display:flex;justify-content:center;align-items:center;height:100vh;font-family:sans-serif;font-size:24px;\">Rebooting... Page will reload in 10 seconds.</div>';"
+          "      setTimeout(function() { location.reload(); }, 10000);"
+          "    });"
+          "  });"
+          "}";
 
   // Save All & Reboot
-  html += "function saveAllHardwareSettings() {";
-  html += "  showConfirm('Save all hardware settings and reboot?', function() {";
-  html += "    var post = function(url, body) {";
-  html += "      return fetch(url, { method: 'POST', headers: {'Content-Type': 'application/x-www-form-urlencoded'}, body: body });";
-  html += "    };";
-  html += "    var lPin = document.getElementById('led-pin').value;";
-  html += "    var bPin = document.getElementById('button-pin').value;";
-  html += "    var oledEn = document.getElementById('oled-enable').checked ? '1' : '0';";
-  html += "    var sda = document.getElementById('i2c-sda').value;";
-  html += "    var scl = document.getElementById('i2c-scl').value;";
-  html += "    var oAddr = document.getElementById('oled-addr').value;";
-  html += "    var oW = document.getElementById('oled-width').value;";
-  html += "    var oH = document.getElementById('oled-height').value;";
-  html += "    var sdEn = document.getElementById('sdcard-enabled').checked ? '1' : '0';";
-  html += "    var sMiso = document.getElementById('spi-miso').value;";
-  html += "    var sMosi = document.getElementById('spi-mosi').value;";
-  html += "    var sSclk = document.getElementById('spi-sclk').value;";
-  html += "    var sCsPin = document.getElementById('sd-cs').value;";
-  html += "    post('/api/save-led-button-settings', 'ledpin=' + lPin + '&buttonpin=' + bPin)";
-  html += "    .then(function() { return post('/api/save-oled-settings', 'oledenabled=' + oledEn + '&i2csda=' + sda + '&i2cscl=' + scl + '&oledaddr=' + oAddr + '&oledwidth=' + oW + '&oledheight=' + oH); })";
-  html += "    .then(function() { return post('/api/save-sdcard-settings', 'sdcard_en=' + sdEn + '&spi_miso=' + sMiso + '&spi_mosi=' + sMosi + '&spi_sclk=' + sSclk + '&sd_cs=' + sCsPin); })";
-  html += "    .then(function() {";
-  html += "      showAlert('All hardware settings saved.<br><br>The device will now reboot.');";
-  html += "      fetch('/api/reboot', {method: 'POST'});";
-  html += "      document.body.innerHTML = '<div style=\"display:flex;justify-content:center;align-items:center;height:100vh;font-family:sans-serif;font-size:24px;\">Rebooting... Page will reload in 10 seconds.</div>';";
-  html += "      setTimeout(function() { location.reload(); }, 10000);";
-  html += "    }).catch(function(err) {";
-  html += "      showAlert('Error saving settings: ' + err);";
-  html += "    });";
-  html += "  });";
-  html += "}";
+  html += "function saveAllHardwareSettings() {"
+          "  showConfirm('Save all hardware settings and reboot?', function() {"
+          "    var post = function(url, body) {"
+          "      return fetch(url, { method: 'POST', headers: {'Content-Type': 'application/x-www-form-urlencoded'}, body: body });"
+          "    };"
+          "    var lPin = document.getElementById('led-pin').value;"
+          "    var bPin = document.getElementById('button-pin').value;"
+          "    var oledEn = document.getElementById('oled-enable').checked ? '1' : '0';"
+          "    var sda = document.getElementById('i2c-sda').value;"
+          "    var scl = document.getElementById('i2c-scl').value;"
+          "    var oAddr = document.getElementById('oled-addr').value;"
+          "    var oW = document.getElementById('oled-width').value;"
+          "    var oH = document.getElementById('oled-height').value;"
+          "    var sdEn = document.getElementById('sdcard-enabled').checked ? '1' : '0';"
+          "    var sMiso = document.getElementById('spi-miso').value;"
+          "    var sMosi = document.getElementById('spi-mosi').value;"
+          "    var sSclk = document.getElementById('spi-sclk').value;"
+          "    var sCsPin = document.getElementById('sd-cs').value;"
+          "    post('/api/save-led-button-settings', 'ledpin=' + lPin + '&buttonpin=' + bPin)"
+          "    .then(function() { return post('/api/save-oled-settings', 'oledenabled=' + oledEn + '&i2csda=' + sda + '&i2cscl=' + scl + '&oledaddr=' + oAddr + '&oledwidth=' + oW + '&oledheight=' + oH); })"
+          "    .then(function() { return post('/api/save-sdcard-settings', 'sdcard_en=' + sdEn + '&spi_miso=' + sMiso + '&spi_mosi=' + sMosi + '&spi_sclk=' + sSclk + '&sd_cs=' + sCsPin); })"
+          "    .then(function() {"
+          "      showAlert('All hardware settings saved.<br><br>The device will now reboot.');"
+          "      fetch('/api/reboot', {method: 'POST'});"
+          "      document.body.innerHTML = '<div style=\"display:flex;justify-content:center;align-items:center;height:100vh;font-family:sans-serif;font-size:24px;\">Rebooting... Page will reload in 10 seconds.</div>';"
+          "      setTimeout(function() { location.reload(); }, 10000);"
+          "    }).catch(function(err) {"
+          "      showAlert('Error saving settings: ' + err);"
+          "    });"
+          "  });"
+          "}";
 
   html += "</script>";
 

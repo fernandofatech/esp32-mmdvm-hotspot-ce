@@ -46,6 +46,7 @@
 extern String firmwareVersion;
 extern String modemFirmwareVersion;
 extern String userCallsign;
+extern bool webEnabled;
 extern uint32_t userDmrId;
 extern uint8_t userDmrSsid;
 extern uint32_t dmrRxFreq, dmrTxFreq;
@@ -242,7 +243,7 @@ static void cmdHelp()
       "  wifi del <slot>         clear a slot (0-5)\n"
       "  get <key>               callsign id essid rx tx cc power server server2 port options single flip\n"
       "                          lat lon location description url privacy lang\n"
-      "                          rxoffset txoffset (Hz, applied live) caltx rfcmd\n"
+      "                          rxoffset txoffset (Hz, applied live) caltx rfcmd webauth\n"
       "  set <key> <value>       same keys, plus password; saved at once\n"
       "  calib                   frequency offsets and the BER of the last RF call\n"
       "  reconnect               log in to the DMR network again\n"
@@ -747,6 +748,7 @@ static bool keyValue(const String &key, String &out)
   else if (key == "description") out = hotspotDescription;
   else if (key == "url") out = hotspotUrl;
   else if (key == "flip") out = tftFlip ? "1" : "0";
+  else if (key == "webauth") out = webEnabled ? "1" : "0";
 #if BOARD_HAS_TFT
   else if (key == "lang") out = tftLangCode(tftLang);
 #endif
@@ -782,6 +784,7 @@ static void cmdSet(const String &key, const String &val)
   else if (key == "description") hotspotDescription = val;
   else if (key == "url") hotspotUrl = val;
   else if (key == "flip") tftFlip = n != 0;           // the TFT task re-applies the rotation at once
+  else if (key == "webauth") webEnabled = n != 0;     // web login on/off (lost password: serial = physical access)
 #if BOARD_HAS_TFT
   else if (key == "lang") {                           // screen language: en es pt it fr ja
     int i = tftLangIndex(val.c_str());

@@ -2,6 +2,7 @@
 #pragma once
 #include <Arduino.h>
 // 1487 texts, languages: es, pt, it, fr, ja; 257251 bytes, 88857 gzip
+#define I18N_JS_HASH "1d9cc866f5"   // cache key of /i18n.js
 static const size_t I18N_JS_GZ_LEN = 88857;
 static const uint8_t I18N_JS_GZ[] PROGMEM = {
   31,139,8,0,0,0,0,0,2,255,196,189,89,143,35,215,154,24,248,62,

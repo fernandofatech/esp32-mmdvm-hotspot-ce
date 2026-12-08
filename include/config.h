@@ -167,7 +167,7 @@
 #define WG_ALLOWED_IPS "0.0.0.0/0"
 
 // Web server port
-#define WEB_ENABLED true
+#define WEB_ENABLED false
 const int WEB_SERVER_PORT = 80;
 #ifndef WEB_USERNAME
 #define WEB_USERNAME "admin"                             // Web interface username

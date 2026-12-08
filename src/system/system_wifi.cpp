@@ -12,6 +12,7 @@
  * WiFi System Module Implementation
  */
 
+#include <esp_wifi.h>
 #include "src/system/system_wifi.h"
 #include "src/system/system_logger.h"
 #include "include/config.h"
@@ -210,6 +211,37 @@ int wifiScanSync()
 }
 
 /*
+ * A network with several access points under one name (mesh pods, repeaters): by default the
+ * ESP32 stops at the first one it hears, often a far, weak one, and the attempt times out. Scan
+ * every channel and join the strongest.
+ */
+static void strongestAp()
+{
+  WiFi.setScanMethod(WIFI_ALL_CHANNEL_SCAN);
+  WiFi.setSortMethod(WIFI_CONNECT_AP_BY_SIGNAL);
+}
+
+/*
+ * WiFi.begin() right after a disconnect or a scan: the driver may still be busy and refuse the
+ * connect at once (WL_CONNECT_FAILED). Nothing is then attempted and the caller would wait the
+ * whole timeout for nothing (the "does not join a saved network after boot" bug). Ask again.
+ */
+static wl_status_t beginStation(const char *ssid, const char *pass)
+{
+  strongestAp();
+  wl_status_t r = WiFi.begin(ssid, pass);
+  if (r != WL_CONNECT_FAILED) return r;
+  // begin() stored the network but its connect call was refused; a plain connect now goes through
+  for (int i = 0; i < 4; i++) {
+    esp_err_t e = esp_wifi_connect();
+    if (e == ESP_OK) return WL_IDLE_STATUS;
+    vTaskDelay(pdMS_TO_TICKS(250));
+  }
+  addLogMessage("[WiFi Task] The Wi-Fi driver refused the connection request");
+  return r;
+}
+
+/*
  * Try connecting to a single WiFi slot. Returns true if connected.
  * Checks for Ethernet connection and respects timeout.
  */
@@ -226,7 +258,7 @@ bool tryConnectSlot(int slot)
               ",\"label\":\"" + label + "\",\"ssid\":\"" + wifiSlotSsid[slot] + "\"}");
 
   WiFi.disconnect();
-  WiFi.begin(wifiSlotSsid[slot].c_str(), wifiSlotPass[slot].c_str());
+  beginStation(wifiSlotSsid[slot].c_str(), wifiSlotPass[slot].c_str());
 
   unsigned long startTime = millis();
   while (WiFi.status() != WL_CONNECTED)
@@ -255,18 +287,75 @@ bool tryConnectSlot(int slot)
 }
 
 /*
- * Try all WiFi slots in order (0=Default, 1-5). Returns true if any connected.
+ * Saved slots that are on the air now, strongest first. Returns how many went into order[].
+ * 0 when the scan sees none of them (or fails): then the caller falls back to the slot order,
+ * which still reaches a hidden network.
+ */
+static int visibleSlotsByRssi(int order[WIFI_SLOT_COUNT])
+{
+  int n = WiFi.scanNetworks(false, false);
+  if (n <= 0) { WiFi.scanDelete(); return 0; }
+  int best[WIFI_SLOT_COUNT];
+  for (int i = 0; i < WIFI_SLOT_COUNT; i++) best[i] = -1000;
+  for (int k = 0; k < n; k++)
+  {
+    String ssid = WiFi.SSID(k);
+    int rssi = WiFi.RSSI(k);
+    for (int i = 0; i < WIFI_SLOT_COUNT; i++)
+      if (wifiSlotUsed(wifiSlotSsid[i]) && wifiSlotSsid[i] == ssid && rssi > best[i]) best[i] = rssi;
+  }
+  WiFi.scanDelete();
+  int count = 0;
+  for (int i = 0; i < WIFI_SLOT_COUNT; i++)
+    if (best[i] > -1000) order[count++] = i;
+  for (int a = 1; a < count; a++)          // few items: insertion sort by signal
+    for (int b = a; b > 0 && best[order[b]] > best[order[b - 1]]; b--)
+    { int t = order[b]; order[b] = order[b - 1]; order[b - 1] = t; }
+  for (int i = 0; i < count; i++)
+    addLogMessage("[WiFi Task] On the air: " + wifiSlotSsid[order[i]] + " (" + String(best[order[i]]) + " dBm)");
+  return count;
+}
+
+/*
+ * Try the saved networks: the ones on the air first, strongest first, then (if none of those
+ * connects) every slot in order (0=Default, 1-5), which also covers hidden networks.
+ * Returns true if any connected.
  */
 bool tryAllSlots()
 {
+  int order[WIFI_SLOT_COUNT];
+  bool tried[WIFI_SLOT_COUNT] = {false};
+  int count = (ethConnected || tryRequested() || wifiScanHeld()) ? 0 : visibleSlotsByRssi(order);
+  for (int k = 0; k < count; k++)
+  {
+    if (ethConnected || tryRequested() || wifiScanHeld())
+      return false;
+    tried[order[k]] = true;
+    if (tryConnectSlot(order[k]))
+      return true;
+  }
   for (int i = 0; i < WIFI_SLOT_COUNT; i++)
   {
     if (ethConnected || tryRequested() || wifiScanHeld())
       return false;
+    if (tried[i])
+      continue;
     if (tryConnectSlot(i))
       return true;
   }
   return false;
+}
+
+/*
+ * In Soft AP mode: is one of the saved networks on the air again? Only scans while nobody is
+ * on the setup network (a scan would disturb a phone that is configuring the hotspot).
+ */
+static bool savedNetworkBack()
+{
+  if (WiFi.softAPgetStationNum() > 0 || wifiScanHeld())
+    return false;
+  int order[WIFI_SLOT_COUNT];
+  return visibleSlotsByRssi(order) > 0;
 }
 
 /*
@@ -314,7 +403,7 @@ static void handleTryRequest()
   if (!softAPActive)
     WiFi.mode(WIFI_STA);
   WiFi.disconnect();
-  WiFi.begin(ssid.c_str(), pass.c_str());
+  beginStation(ssid.c_str(), pass.c_str());
 
   unsigned long startTime = millis();
   while (WiFi.status() != WL_CONNECTED && millis() - startTime < (unsigned long)WIFI_CONNECT_TIMEOUT)
@@ -365,6 +454,13 @@ void wifiTask(void *parameter)
   int retryCount = 0;
 
   WiFi.mode(WIFI_STA);
+  // Why an attempt failed (wrong password, AP not found, handshake timeout...) goes to the log
+  WiFi.onEvent([](WiFiEvent_t, WiFiEventInfo_t info) {
+    addLogMessage("[WiFi Task] Disconnected, reason " + String(info.wifi_sta_disconnected.reason) + " (" +
+                  WiFi.disconnectReasonName((wifi_err_reason_t)info.wifi_sta_disconnected.reason) + ")");
+  }, ARDUINO_EVENT_WIFI_STA_DISCONNECTED);
+  WiFi.onEvent([](WiFiEvent_t, WiFiEventInfo_t) { addLogMessage("[WiFi Task] Associated, waiting for an IP"); },
+               ARDUINO_EVENT_WIFI_STA_CONNECTED);
 
   // Initial connection - try all slots
   if (tryAllSlots())
@@ -412,6 +508,23 @@ void wifiTask(void *parameter)
       handleTryRequest();
       if (WiFi.status() == WL_CONNECTED)
         retryCount = 0;
+    }
+
+    // In Soft AP mode the reconnect below never runs: every minute, look for the saved networks
+    // and leave the AP as soon as one is back (the network changed while the hotspot was off,
+    // the router came back after a power cut...)
+    static unsigned long lastApScan = 0;
+    if (softAPActive && !ethConnected && millis() - lastApScan > 60000UL)
+    {
+      lastApScan = millis();
+      if (savedNetworkBack())
+      {
+        addLogMessage("[WiFi Task] A saved network is back, leaving setup mode");
+        stopSoftAP();
+        MDNS.end();
+        if (tryAllSlots()) { onWiFiConnected(); retryCount = 0; }
+        else retryCount = wifiMaxRetries;   // still nothing: back to the AP below
+      }
     }
 
     // Check if we should start Soft AP (no WiFi, no Ethernet, max retries reached)

@@ -78,6 +78,10 @@ jobs:
           python3 tools/i18n_extract.py
           git diff --exit-code i18n/ || { echo "::error::Run tools/i18n_extract.py, translate the new texts in i18n/web/*.json and run tools/i18n_build.py"; exit 1; }
           python3 tools/i18n_build.py --check
+      - name: Web scripts and styles packed
+        run: |
+          for f in web/js/*.js; do node --check "$f"; done
+          python3 tools/web_assets_build.py --check
 
   original:
     name: Original firmware (${{ matrix.env }})

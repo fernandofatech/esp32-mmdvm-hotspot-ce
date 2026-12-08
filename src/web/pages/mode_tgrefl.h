@@ -1,3 +1,4 @@
+#include "../include/html_out.h"
 /*
  * ESP32 MMDVM Hotspot
  * Copyright (c) 2025-2026 PD2EMC and PD8JO
@@ -42,11 +43,11 @@ struct TgReflPage {
 String getTgReflPageHTML(const TgReflPage &p, TgReflLink &l)
 {
   String k = p.key;
-  String html;
+  HtmlOut html;
   html.reserve(16000);
   html = "<!DOCTYPE html><html lang='en'><head>";
-  html += "<meta charset='UTF-8'>";
-  html += "<meta name='viewport' content='width=device-width, initial-scale=1.0'>";
+  html += "<meta charset='UTF-8'>"
+          "<meta name='viewport' content='width=device-width, initial-scale=1.0'>";
   html += p.title;
   html += getSharedStyles();
   html += "</head><body>";
@@ -54,27 +55,27 @@ String getTgReflPageHTML(const TgReflPage &p, TgReflLink &l)
 
   html += "<div class='container'>";
   html += p.heading;
-  html += "<div id='t-msg' class='info' style='display:none;margin-bottom:15px;'></div>";
-  html += "<div class='admin-grid'>";
+  html += "<div id='t-msg' class='info' style='display:none;margin-bottom:15px;'></div>"
+          "<div class='admin-grid'>";
 
   // Card 1: status and the active mode
   bool on = mmdvmActiveMode == p.mode;
   html += "<div class='card'>";
   html += p.statusTitle;
   html += "<div class='metric'><span class='metric-label'>Active mode:</span><span class='metric-value' id='t-mode'>" + String(mmdvmModeName(mmdvmActiveMode)) + "</span></div>";
-  html += "<div class='metric'><span class='metric-label'>Talkgroup:</span><span class='metric-value' id='t-tg'>-</span></div>";
-  html += "<div class='metric'><span class='metric-label'>Link:</span><span class='metric-value' id='t-state'>-</span></div>";
-  html += "<div class='metric'><span class='metric-label'>Gateway callsign:</span><span class='metric-value' id='t-gw'>-</span></div>";
-  html += "<div class='metric'><span class='metric-label'>Packets in / out:</span><span class='metric-value' id='t-pkts'>-</span></div>";
-  html += "<div class='metric'><span class='metric-label'>Calls (radio / network):</span><span class='metric-value' id='t-calls'>-</span></div>";
-  html += "<div class='action-buttons-vertical' style='margin-top:15px;'>";
+  html += "<div class='metric'><span class='metric-label'>Talkgroup:</span><span class='metric-value' id='t-tg'>-</span></div>"
+          "<div class='metric'><span class='metric-label'>Link:</span><span class='metric-value' id='t-state'>-</span></div>"
+          "<div class='metric'><span class='metric-label'>Gateway callsign:</span><span class='metric-value' id='t-gw'>-</span></div>"
+          "<div class='metric'><span class='metric-label'>Packets in / out:</span><span class='metric-value' id='t-pkts'>-</span></div>"
+          "<div class='metric'><span class='metric-label'>Calls (radio / network):</span><span class='metric-value' id='t-calls'>-</span></div>"
+          "<div class='action-buttons-vertical' style='margin-top:15px;'>";
   html += "<button class='btn btn-success' id='t-on' onclick='tMode(\"" + k + "\")'" + String(on ? " style='display:none'" : "") + ">" + p.makeActive + "</button>";
   html += "<button class='btn btn-secondary' id='t-off' onclick='tMode(\"dmr\")'" + String(on ? "" : " style='display:none'") + ">Back to DMR</button>";
-  html += "<button class='btn btn-danger' onclick='tUnlink()'>Unlink talkgroup</button>";
-  html += "</div>";
-  html += "<h4 style='margin-top:15px;'>Last callers</h4>";
-  html += "<div id='t-callers' style='font-size:0.9em;'>-</div>";
-  html += "</div>";
+  html += "<button class='btn btn-danger' onclick='tUnlink()'>Unlink talkgroup</button>"
+          "</div>"
+          "<h4 style='margin-top:15px;'>Last callers</h4>"
+          "<div id='t-callers' style='font-size:0.9em;'>-</div>"
+          "</div>";
 
   // Card 2: talkgroup list
   html += R"TGLIST(
@@ -89,8 +90,8 @@ String getTgReflPageHTML(const TgReflPage &p, TgReflLink &l)
 <div class='metric'><span class='metric-label'>Host:</span><input id='t-host' type='text' maxlength='47' placeholder='reflector.example.org'></div>
 )TGLIST";
   html += "<div class='metric'><span class='metric-label'>Port:</span><input id='t-port' type='text' maxlength='5' value='" + String(p.defaultPort) + "'></div>";
-  html += "<button class='btn btn-success' type='button' onclick='tLinkHost()'>Link</button>";
-  html += "</div>";
+  html += "<button class='btn btn-success' type='button' onclick='tLinkHost()'>Link</button>"
+          "</div>";
 
   // Card 3: settings
   html += "<div class='card'>";
@@ -101,9 +102,9 @@ String getTgReflPageHTML(const TgReflPage &p, TgReflLink &l)
   html += "<div class='metric'><span class='metric-label'>TX level (0 = global):</span><input id='t-txl' type='text' maxlength='3' value='" + String(l.s.txLevel) + "'></div>";
   html += "<div class='metric'><span class='metric-label'>Link the saved talkgroup at start:</span><label class='switch'><input type='checkbox' id='t-auto'" + String(l.s.autoLink ? " checked" : "") + "><span class='slider'></span></label></div>";
   html += "<div class='metric'><span class='metric-label'>Follow the talkgroup of the radio:</span><label class='switch'><input type='checkbox' id='t-follow'" + String(l.s.followRf ? " checked" : "") + "><span class='slider'></span></label></div>";
-  html += "<p style='font-size:0.85em;opacity:0.8;'>On: a call from the radio to another talkgroup of the list links that talkgroup, and TG 9999 unlinks.</p>";
-  html += "<button class='btn btn-success' type='button' onclick='tSave()'>Save</button>";
-  html += "</div>";
+  html += "<p style='font-size:0.85em;opacity:0.8;'>On: a call from the radio to another talkgroup of the list links that talkgroup, and TG 9999 unlinks.</p>"
+          "<button class='btn btn-success' type='button' onclick='tSave()'>Save</button>"
+          "</div>";
 
   html += "</div>";  // admin-grid
   html += "<script>var TK='" + k + "';</script>";

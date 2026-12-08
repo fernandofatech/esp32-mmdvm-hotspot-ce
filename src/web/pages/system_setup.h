@@ -1,3 +1,4 @@
+#include "../include/html_out.h"
 /*
  * ESP32 MMDVM Hotspot
  * Copyright (c) 2025-2026 PD2EMC and PD8JO
@@ -66,12 +67,12 @@ static String setupAttr(const String &s) {
 String getSetupPageHTML()
 {
   const bool fresh = (userCallsign == DMR_CALLSIGN);
-  String html;
+  HtmlOut html;
   html.reserve(16000);
   html = "<!DOCTYPE html><html lang='en'><head>";
-  html += "<meta charset='UTF-8'>";
-  html += "<meta name='viewport' content='width=device-width, initial-scale=1.0'>";
-  html += "<title>Hotspot Setup</title>";
+  html += "<meta charset='UTF-8'>"
+          "<meta name='viewport' content='width=device-width, initial-scale=1.0'>"
+          "<title>Hotspot Setup</title>";
   html += getSharedStyles();
   html += "<style>"
           ".setup-step{counter-increment:step}"
@@ -83,8 +84,8 @@ String getSetupPageHTML()
           "</style>";
   html += "</head><body>";
   html += getNavigation("setup");
-  html += "<div class='container' style='counter-reset:step'>";
-  html += "<h1>Hotspot Setup</h1>";
+  html += "<div class='container' style='counter-reset:step'>"
+          "<h1>Hotspot Setup</h1>";
   html += fresh
       ? "<p>Welcome! Fill in these steps once and press <b>Save &amp; Reboot</b>. "
         "Everything can be changed later under Settings.</p>"
@@ -125,8 +126,8 @@ String getSetupPageHTML()
   // 2. BrandMeister
   bool known = false;
   for (int i = 0; i < bmServerCount; i++) if (dmrServer == bmServers[i].address) known = true;
-  html += "<div class='card setup-step'><h3>BrandMeister</h3>";
-  html += "<div class='metric'><span class='metric-label'>Server:</span><select id='server' onchange='serverChanged()' style='max-width:60%'>";
+  html += "<div class='card setup-step'><h3>BrandMeister</h3>"
+          "<div class='metric'><span class='metric-label'>Server:</span><select id='server' onchange='serverChanged()' style='max-width:60%'>";
   for (int i = 0; i < bmServerCount; i++) {
     html += "<option value='" + String(bmServers[i].address) + "'" + (dmrServer == bmServers[i].address ? " selected" : "") +
             ">" + String(bmServers[i].name) + "</option>";

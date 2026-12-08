@@ -1,3 +1,5 @@
+#include "../include/web_assets.h"
+#include "../include/html_out.h"
 /*
  * ESP32 MMDVM Hotspot
  * Copyright (c) 2025-2026 PD2EMC and PD8JO
@@ -79,226 +81,42 @@ extern String firmwareVersion;
 
 String getSystemStatusPageHTML()
 {
-  String html;
+  HtmlOut html;
   html.reserve(56000);
   html = "<!DOCTYPE html><html><head>";
-  html += "<meta charset='UTF-8'>";
-  html += "<meta name='viewport' content='width=device-width, initial-scale=1'>";
-  html += "<title>System Status - ESP32 RTOS MMDVM</title>";
+  html += "<meta charset='UTF-8'>"
+          "<meta name='viewport' content='width=device-width, initial-scale=1'>"
+          "<title>System Status - ESP32 RTOS MMDVM</title>";
   html += getSharedStyles();
-  html += "<style>";
-  html += ".status-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px; margin: 20px 0; }";
-  html += ".metric { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #eee; }";
-  html += ".metric:last-child { border-bottom: none; }";
-  html += ".metric-label { font-weight: bold; color: #555; }";
-  html += ".metric-value { color: #333; }";
-  html += ".uptime { color: #007bff; font-weight: bold; }";
-  html += ".refresh-info { color: var(--text-color); font-size: 0.9em; margin: 10px 0; padding: 8px; background: var(--info-bg); border-radius: 4px; text-align: center; }";
-  html += ".controls { margin: 15px 0; padding: 10px; background: var(--card-bg); border-radius: 4px; text-align: center; }";
-  html += ".btn { padding: 8px 16px; margin: 5px; background: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; }";
-  html += ".btn:hover { background: #0056b3; }";
-  html += ".mode-badges { display: flex; flex-wrap: wrap; gap: 5px; }";
-  html += ".mode-badge { display: inline-block; padding: 3px 10px; background: #007bff; color: white; border-radius: 12px; font-size: 12px; font-weight: bold; }";
-  html += "</style>";
+  html += "<style>"
+          ".status-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px; margin: 20px 0; }"
+          ".metric { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #eee; }"
+          ".metric:last-child { border-bottom: none; }"
+          ".metric-label { font-weight: bold; color: #555; }"
+          ".metric-value { color: #333; }"
+          ".uptime { color: #007bff; font-weight: bold; }"
+          ".refresh-info { color: var(--text-color); font-size: 0.9em; margin: 10px 0; padding: 8px; background: var(--info-bg); border-radius: 4px; text-align: center; }"
+          ".controls { margin: 15px 0; padding: 10px; background: var(--card-bg); border-radius: 4px; text-align: center; }"
+          ".btn { padding: 8px 16px; margin: 5px; background: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; }"
+          ".btn:hover { background: #0056b3; }"
+          ".mode-badges { display: flex; flex-wrap: wrap; gap: 5px; }"
+          ".mode-badge { display: inline-block; padding: 3px 10px; background: #007bff; color: white; border-radius: 12px; font-size: 12px; font-weight: bold; }"
+          "</style>";
 
-  html += "<script>";
-  html += "let autoRefresh = true;";
-  html += "function updateStatus() {";
-  html += "  if (!autoRefresh) return;";
-  html += "  fetch('/api/status').then(r => r.json()).then(data => {";
-  html += "    renderStatus(data);";
-  html += "  }).catch(e => console.log('Failed to fetch status:', e));";
-  html += "}";
-  html += "function renderStatus(data) {";
-  html += "  let html = '<div class=\"status-grid\">';";
-
-  // Station Information Card
-  html += "  html += '<div class=\"card\"><h3>Station Information</h3>';";
-  html += "  var callsignClass = data.station.isDefaultCallsign ? 'disconnected' : 'connected';";
-  html += "  var callsignText = data.station.isDefaultCallsign ? 'Callsign: N0CALL (Not Configured)' : 'Callsign: ' + data.station.callsign;";
-  html += "  html += '<div class=\"status ' + callsignClass + '\">' + callsignText + '</div>';";
-  html += "  html += '<div class=\"metric\"><span class=\"metric-label\">DMR ID:</span><span class=\"metric-value\">' + data.station.dmrId + '</span></div>';";
-  html += "  html += '<div class=\"metric\"><span class=\"metric-label\">SSID:</span><span class=\"metric-value\">' + (data.station.ssid === 0 ? 'None' : data.station.ssid) + '</span></div>';";
-  html += "  var modesHtml = '<div class=\"mode-badges\">';";
-  html += "  if (data.station.modes && data.station.modes.length > 0) { data.station.modes.forEach(function(m) { modesHtml += '<span class=\"mode-badge\">' + m + '</span>'; }); }";
-  html += "  else { modesHtml += 'None'; }";
-  html += "  modesHtml += '</div>';";
-  html += "  html += '<div class=\"metric\"><span class=\"metric-label\">Enabled Modes:</span><span class=\"metric-value\">' + modesHtml + '</span></div>';";
-  html += "  html += '</div>';";
-
-  // WiFi Status Card
-  html += "  html += '<div class=\"card\"><h3>WiFi Status</h3>';";
-  html += "  if (data.wifi.connected) {";
-  html += "    html += '<div class=\"status connected\">Status: Connected</div>';";
-  html += "    html += '<div class=\"metric\"><span class=\"metric-label\">SSID:</span><span class=\"metric-value\">' + data.wifi.ssid + '</span></div>';";
-  html += "    html += '<div class=\"metric\"><span class=\"metric-label\">IP Address:</span><span class=\"metric-value\">' + data.wifi.ip + '</span></div>';";
-  html += "    html += '<div class=\"metric\"><span class=\"metric-label\">Gateway:</span><span class=\"metric-value\">' + (data.wifi.gateway || '-') + '</span></div>';";
-  html += "    html += '<div class=\"metric\"><span class=\"metric-label\">Subnet Mask:</span><span class=\"metric-value\">' + (data.wifi.subnet || '-') + '</span></div>';";
-  html += "    html += '<div class=\"metric\"><span class=\"metric-label\">DNS Server:</span><span class=\"metric-value\">' + (data.wifi.dns1 || '-') + '</span></div>';";
-  html += "    if (data.wifi.dns2) html += '<div class=\"metric\"><span class=\"metric-label\">DNS 2:</span><span class=\"metric-value\">' + data.wifi.dns2 + '</span></div>';";
-  html += "    if (data.wifi.dnsBackup) html += '<div class=\"metric\"><span class=\"metric-label\">Backup DNS:</span><span class=\"metric-value\">' + data.wifi.dnsBackup + '</span></div>';";
-  html += "    var rssi = data.wifi.rssi; var signalQuality = (rssi >= -50) ? 'Excellent' : (rssi >= -60) ? 'Good' : (rssi >= -70) ? 'Fair' : 'Weak';";
-  html += "    html += '<div class=\"metric\"><span class=\"metric-label\">Signal Strength:</span><span class=\"metric-value\">' + rssi + ' dBm (' + signalQuality + ')</span></div>';";
-  html += "    if (data.wifi.channel) html += '<div class=\"metric\"><span class=\"metric-label\">Channel:</span><span class=\"metric-value\">' + data.wifi.channel + '</span></div>';";
-  html += "    html += '<div class=\"metric\"><span class=\"metric-label\">MAC Address:</span><span class=\"metric-value\">' + data.wifi.mac + '</span></div>';";
-  html += "  } else if (data.wifi.apMode) {";
-  html += "    html += '<div class=\"status warning\">Status: Access Point Mode</div>';";
-  html += "    if (data.wifi.apSSID) html += '<div class=\"metric\"><span class=\"metric-label\">SSID:</span><span class=\"metric-value\">' + data.wifi.apSSID + '</span></div>';";
-  html += "    html += '<div class=\"metric\"><span class=\"metric-label\">AP IP:</span><span class=\"metric-value\">' + data.wifi.apIP + '</span></div>';";
-  html += "    html += '<div class=\"metric\"><span class=\"metric-label\">Clients:</span><span class=\"metric-value\">' + data.wifi.clients + '</span></div>';";
-  html += "    if (data.wifi.channel) html += '<div class=\"metric\"><span class=\"metric-label\">Channel:</span><span class=\"metric-value\">' + data.wifi.channel + '</span></div>';";
-  html += "    html += '<div class=\"metric\"><span class=\"metric-label\">MAC Address:</span><span class=\"metric-value\">' + data.wifi.mac + '</span></div>';";
-  html += "  } else {";
-  html += "    html += '<div class=\"status disconnected\">Status: Disconnected</div>';";
-  html += "  }";
-  html += "  html += '</div>';";
-
-  // Ethernet Status Card (conditional)
-  html += "  if (data.ethernet) {";
-  html += "    html += '<div class=\"card\"><h3>Ethernet Status</h3>';";;
-  html += "    if (data.ethernet.connected) {";
-  html += "      html += '<div class=\"status connected\">Status: Connected</div>';";
-  html += "      html += '<div class=\"metric\"><span class=\"metric-label\">IP Address:</span><span class=\"metric-value\">' + (data.ethernet.ip || '-') + '</span></div>';";
-  html += "      html += '<div class=\"metric\"><span class=\"metric-label\">Gateway:</span><span class=\"metric-value\">' + (data.ethernet.gateway || '-') + '</span></div>';";
-  html += "      html += '<div class=\"metric\"><span class=\"metric-label\">Subnet Mask:</span><span class=\"metric-value\">' + (data.ethernet.subnet || '-') + '</span></div>';";
-  html += "      html += '<div class=\"metric\"><span class=\"metric-label\">DNS Server:</span><span class=\"metric-value\">' + (data.ethernet.dns1 || '-') + '</span></div>';";
-  html += "      if (data.ethernet.dns2) html += '<div class=\"metric\"><span class=\"metric-label\">DNS 2:</span><span class=\"metric-value\">' + data.ethernet.dns2 + '</span></div>';";
-  html += "      if (data.ethernet.dnsBackup) html += '<div class=\"metric\"><span class=\"metric-label\">Backup DNS:</span><span class=\"metric-value\">' + data.ethernet.dnsBackup + '</span></div>';";
-  html += "      html += '<div class=\"metric\"><span class=\"metric-label\">MAC Address:</span><span class=\"metric-value\">' + (data.ethernet.mac || '-') + '</span></div>';";
-  html += "      html += '<div class=\"metric\"><span class=\"metric-label\">Link Speed:</span><span class=\"metric-value\">' + (data.ethernet.linkSpeed !== undefined ? data.ethernet.linkSpeed + ' Mbps' : '-') + '</span></div>';";
-  html += "      html += '<div class=\"metric\"><span class=\"metric-label\">Duplex:</span><span class=\"metric-value\">' + (data.ethernet.duplex || '-') + '</span></div>';";
-  html += "    } else {";
-  html += "      html += '<div class=\"status disconnected\">Status: Not Connected</div>';";
-  html += "      html += '<div class=\"metric\"><span class=\"metric-label\">IP Address:</span><span class=\"metric-value\">' + (data.ethernet.ip || '-') + '</span></div>';";
-  html += "      html += '<div class=\"metric\"><span class=\"metric-label\">Gateway:</span><span class=\"metric-value\">' + (data.ethernet.gateway || '-') + '</span></div>';";
-  html += "      html += '<div class=\"metric\"><span class=\"metric-label\">Subnet Mask:</span><span class=\"metric-value\">' + (data.ethernet.subnet || '-') + '</span></div>';";
-  html += "      html += '<div class=\"metric\"><span class=\"metric-label\">DNS Server:</span><span class=\"metric-value\">' + (data.ethernet.dns1 || '-') + '</span></div>';";
-  html += "      if (data.ethernet.dns2) html += '<div class=\"metric\"><span class=\"metric-label\">DNS 2:</span><span class=\"metric-value\">' + data.ethernet.dns2 + '</span></div>';";
-  html += "      if (data.ethernet.dnsBackup) html += '<div class=\"metric\"><span class=\"metric-label\">Backup DNS:</span><span class=\"metric-value\">' + data.ethernet.dnsBackup + '</span></div>';";
-  html += "      html += '<div class=\"metric\"><span class=\"metric-label\">MAC Address:</span><span class=\"metric-value\">' + (data.ethernet.mac || '-') + '</span></div>';";
-  html += "      html += '<div class=\"metric\"><span class=\"metric-label\">Link Speed:</span><span class=\"metric-value\">' + (data.ethernet.linkSpeed !== undefined ? data.ethernet.linkSpeed + ' Mbps' : '-') + '</span></div>';";
-  html += "      html += '<div class=\"metric\"><span class=\"metric-label\">Duplex:</span><span class=\"metric-value\">' + (data.ethernet.duplex || '-') + '</span></div>';";
-  html += "    }";
-  html += "    html += '</div>';";
-  html += "  }";
-
-  // MMDVM Hardware Status Card
-  html += "  html += '<div class=\"card\"><h3>MMDVM Hardware Status</h3>';";
-  html += "  var noModem = data.mmdvm.ready && data.mmdvm.present === false;";
-  html += "  var mmdvmClass = (data.mmdvm.ready && !noModem) ? 'connected' : 'disconnected';";
-  html += "  html += '<div class=\"status ' + mmdvmClass + '\">Status: ' + (noModem ? 'No modem' : (data.mmdvm.ready ? 'Ready' : 'Not Ready')) + '</div>';";
-  html += "  html += '<div class=\"metric\"><span class=\"metric-label\">RX Frequency:</span><span class=\"metric-value\">' + parseFloat(data.mmdvm.rxFreq).toFixed(4) + ' MHz</span></div>';";
-  html += "  html += '<div class=\"metric\"><span class=\"metric-label\">TX Frequency:</span><span class=\"metric-value\">' + parseFloat(data.mmdvm.txFreq).toFixed(4) + ' MHz</span></div>';";
-  html += "  html += '<div class=\"metric\"><span class=\"metric-label\">Color Code:</span><span class=\"metric-value\">' + data.mmdvm.colorCode + '</span></div>';";
-  html += "  html += '<div class=\"metric\"><span class=\"metric-label\">Power Level:</span><span class=\"metric-value\">' + data.mmdvm.power + '</span></div>';";
-  html += "  if (data.mmdvm.modemHw) {";
-  html += "    html += '<div class=\"metric\"><span class=\"metric-label\">Modem:</span><span class=\"metric-value\">' + data.mmdvm.modemHw + '</span></div>';";
-  html += "    if (data.mmdvm.modemVer) html += '<div class=\"metric\"><span class=\"metric-label\">Version:</span><span class=\"metric-value\">' + data.mmdvm.modemVer + '</span></div>';";
-  html += "    if (data.mmdvm.modemDate) html += '<div class=\"metric\"><span class=\"metric-label\">Build Date:</span><span class=\"metric-value\">' + data.mmdvm.modemDate + '</span></div>';";
-  html += "    if (data.mmdvm.modemCrystal) html += '<div class=\"metric\"><span class=\"metric-label\">Crystal:</span><span class=\"metric-value\">' + data.mmdvm.modemCrystal + '</span></div>';";
-  html += "    if (data.mmdvm.modemChip) html += '<div class=\"metric\"><span class=\"metric-label\">Chip:</span><span class=\"metric-value\">' + data.mmdvm.modemChip + '</span></div>';";
-  html += "    if (data.mmdvm.modemFwBy) html += '<div class=\"metric\"><span class=\"metric-label\">FW by:</span><span class=\"metric-value\">' + data.mmdvm.modemFwBy + '</span></div>';";
-  html += "    if (data.mmdvm.modemGitId) html += '<div class=\"metric\"><span class=\"metric-label\">Git ID:</span><span class=\"metric-value\">' + data.mmdvm.modemGitId + '</span></div>';";
-  html += "  } else if (noModem) {";
-  html += "    html += '<div class=\"metric\"><span class=\"metric-label\">Modem Firmware:</span><span class=\"metric-value\">no response (check wiring / Modem Settings)</span></div>';";
-  html += "  } else if (data.mmdvm.modemFirmware) {";
-  html += "    html += '<div class=\"metric\"><span class=\"metric-label\">Modem Firmware:</span><span class=\"metric-value\">' + data.mmdvm.modemFirmware + '</span></div>';";
-  html += "  }";
-  html += "  html += '</div>';";
-
-  // WireGuard Status Card
-  html += "  html += '<div class=\"card\"><h3>WireGuard Status</h3>';";
-  html += "  if (data.wireguard && data.wireguard.enabled) {";
-  html += "    if (data.wireguard.connected) {";
-  html += "      html += '<div class=\"status connected\">Status: Connected</div>';";
-  html += "      html += '<div class=\"metric\"><span class=\"metric-label\">Local IP:</span><span class=\"metric-value\">' + data.wireguard.localIp + '</span></div>';";
-  html += "      html += '<div class=\"metric\"><span class=\"metric-label\">Endpoint:</span><span class=\"metric-value\">' + data.wireguard.endpoint + ':' + data.wireguard.port + '</span></div>';";
-  html += "      html += '<div class=\"metric\"><span class=\"metric-label\">DNS:</span><span class=\"metric-value\">' + data.wireguard.dns + '</span></div>';";
-  html += "      html += '<div class=\"metric\"><span class=\"metric-label\">Allowed IPs:</span><span class=\"metric-value\">' + data.wireguard.allowedIps + '</span></div>';";
-  html += "    } else {";
-  html += "      html += '<div class=\"status disconnected\">Status: Disconnected</div>';";
-  html += "      html += '<div class=\"metric\"><span class=\"metric-label\">Local IP:</span><span class=\"metric-value\">' + data.wireguard.localIp + '</span></div>';";
-  html += "      html += '<div class=\"metric\"><span class=\"metric-label\">Endpoint:</span><span class=\"metric-value\">' + data.wireguard.endpoint + ':' + data.wireguard.port + '</span></div>';";
-  html += "      html += '<div class=\"metric\"><span class=\"metric-label\">DNS:</span><span class=\"metric-value\">' + data.wireguard.dns + '</span></div>';";
-  html += "      html += '<div class=\"metric\"><span class=\"metric-label\">Allowed IPs:</span><span class=\"metric-value\">' + data.wireguard.allowedIps + '</span></div>';";
-  html += "    }";
-  html += "  } else {";
-  html += "    html += '<div class=\"status disconnected\">Status: Disabled</div>';";
-  html += "      html += '<div class=\"metric\"><span class=\"metric-label\">Local IP:</span><span class=\"metric-value\">' + data.wireguard.localIp + '</span></div>';";
-  html += "      html += '<div class=\"metric\"><span class=\"metric-label\">Endpoint:</span><span class=\"metric-value\">' + data.wireguard.endpoint + ':' + data.wireguard.port + '</span></div>';";
-  html += "      html += '<div class=\"metric\"><span class=\"metric-label\">DNS:</span><span class=\"metric-value\">' + data.wireguard.dns + '</span></div>';";
-  html += "      html += '<div class=\"metric\"><span class=\"metric-label\">Allowed IPs:</span><span class=\"metric-value\">' + data.wireguard.allowedIps + '</span></div>';";
-  html += "  }";
-  html += "  html += '</div>';";
-
-  // MQTT Status Card
-  html += "  html += '<div class=\"card\"><h3>MQTT Status</h3>';";
-  html += "  if (data.mqtt.enabled) {";
-  html += "    var mqttClass = data.mqtt.connected ? 'connected' : 'disconnected';";
-  html += "    html += '<div class=\"status ' + mqttClass + '\">Status: ' + (data.mqtt.connected ? 'Connected' : 'Disconnected') + '</div>';";
-  html += "    html += '<div class=\"metric\"><span class=\"metric-label\">Broker:</span><span class=\"metric-value\">' + (data.mqtt.broker || 'Not configured') + '</span></div>';";
-  html += "    html += '<div class=\"metric\"><span class=\"metric-label\">Port:</span><span class=\"metric-value\">' + data.mqtt.port + '</span></div>';";
-  html += "    html += '<div class=\"metric\"><span class=\"metric-label\">Username:</span><span class=\"metric-value\">' + (data.mqtt.username || 'None') + '</span></div>';";
-  html += "    html += '<div class=\"metric\"><span class=\"metric-label\">Status Topic:</span><span class=\"metric-value\">' + (data.mqtt.statusTopic || 'Default') + '</span></div>';";
-  html += "  } else {";
-  html += "    html += '<div class=\"status disconnected\">Status: Disabled</div>';";
-  html += "    html += '<div class=\"metric\"><span class=\"metric-label\">Info:</span><span class=\"metric-value\">Enable in Settings/MQTT</span></div>';";
-  html += "  }";
-  html += "  html += '</div>';";
-
-  // SD Card Status Card (conditional)
-  html += "  if (data.sdCard) {";
-  html += "    html += '<div class=\"card\"><h3>SD Card Status</h3>';";
-  html += "    if (data.sdCard.mounted) {";
-  html += "      html += '<div class=\"status connected\">Status: Available</div>';";
-  html += "      html += '<div class=\"metric\"><span class=\"metric-label\">Card Type:</span><span class=\"metric-value\">' + data.sdCard.type + '</span></div>';";
-  html += "      html += '<div class=\"metric\"><span class=\"metric-label\">Card Size:</span><span class=\"metric-value\">' + data.sdCard.cardSizeMB + ' MB</span></div>';";
-  html += "      html += '<div class=\"metric\"><span class=\"metric-label\">Total Space:</span><span class=\"metric-value\">' + data.sdCard.totalMB + ' MB</span></div>';";
-  html += "      html += '<div class=\"metric\"><span class=\"metric-label\">Used Space:</span><span class=\"metric-value\">' + data.sdCard.usedMB + ' MB</span></div>';";
-  html += "      html += '<div class=\"metric\"><span class=\"metric-label\">Free Space:</span><span class=\"metric-value\">' + data.sdCard.freeMB + ' MB</span></div>';";
-  html += "    } else {";
-  html += "      html += '<div class=\"status disconnected\">Status: Not Available</div>';";
-  html += "      html += '<div class=\"metric\"><span class=\"metric-label\">Info:</span><span class=\"metric-value\">No card inserted or mount failed</span></div>';";
-  html += "    }";
-  html += "    html += '</div>';";
-  html += "  }";
-
-  // // System Information Card
-  // html += "  html += '<div class=\"card\"><h3>System Information</h3>';";
-  // html += "  html += '<div class=\"metric\"><span class=\"metric-label\">Uptime:</span><span class=\"metric-value uptime\">' + data.system.uptime + '</span></div>';";
-  // html += "  html += '<div class=\"metric\"><span class=\"metric-label\">Free Heap:</span><span class=\"metric-value\">' + data.system.freeHeap + ' KB</span></div>';";
-  // html += "  html += '<div class=\"metric\"><span class=\"metric-label\">CPU Frequency:</span><span class=\"metric-value\">' + data.system.cpuFreq + ' MHz</span></div>';";
-  // html += "  html += '<div class=\"metric\"><span class=\"metric-label\">Chip Model:</span><span class=\"metric-value\">' + data.system.chipModel + '</span></div>';";
-  // html += "  if (data.system.firmware) {";
-  // html += "    html += '<div class=\"metric\"><span class=\"metric-label\">Firmware:</span><span class=\"metric-value\">' + data.system.firmware + '</span></div>';";
-  // html += "  }";
-  // html += "  html += '</div>';";
-
-  html += "  html += '</div>';";
-  html += "  document.getElementById('status-content').innerHTML = html;";
-  html += "}";
-
-  html += "function toggleAutoRefresh() {";
-  html += "  autoRefresh = !autoRefresh;";
-  html += "  document.getElementById('toggleBtn').textContent = autoRefresh ? 'Pause' : 'Resume';";
-  html += "  document.getElementById('refresh-status').textContent = autoRefresh ? 'Auto-refreshing every 5 seconds...' : 'Auto-refresh paused';";
-  html += "}";
-  html += "setInterval(updateStatus, 5000);";
-  html += "window.onload = updateStatus;";
-  html += "</script>";
+  html += "<script src='/js/system-status-1.js?v=" WEB_ASSETS_HASH "'></script>";   // web/js/system-status-1.js
 
   html += "</head><body>";
   html += getNavigation("system-status");
-  html += "<div class='container'>";
-  html += "<h1>System Status</h1>";
-  html += "<p>Live overview of system resources, active connections, and modem state.</p>";
-  html += "<div id='status-content'>";
+  html += "<div class='container'>"
+          "<h1>System Status</h1>"
+          "<p>Live overview of system resources, active connections, and modem state.</p>"
+          "<div id='status-content'>";
   // Initial content
   html += "<div class='status-grid'>";
 
   // Station Information Card
-  html += "<div class='card'>";
-  html += "<h3>Station Information</h3>";
+  html += "<div class='card'>"
+          "<h3>Station Information</h3>";
   bool isDefaultCallsign = (userCallsign == "N0CALL");
   String callsignStatusClass = isDefaultCallsign ? "disconnected" : "connected";
   String callsignStatusText = isDefaultCallsign ? "Callsign: N0CALL (Not Configured)" : "Callsign: " + userCallsign;
@@ -319,8 +137,8 @@ String getSystemStatusPageHTML()
   html += "</div>";
 
   // WiFi Status Card
-  html += "<div class='card'>";
-  html += "<h3>WiFi Status</h3>";
+  html += "<div class='card'>"
+          "<h3>WiFi Status</h3>";
   if (WiFi.status() == WL_CONNECTED)
   {
     html += "<div class='status connected'>Status: Connected</div>";
@@ -355,8 +173,8 @@ String getSystemStatusPageHTML()
   // Ethernet Status Card
   if (ethEnabled)
   {
-    html += "<div class='card'>";
-    html += "<h3>Ethernet Status</h3>";
+    html += "<div class='card'>"
+            "<h3>Ethernet Status</h3>";
     if (ethConnected)
     {
       html += "<div class='status connected'>Status: Connected</div>";
@@ -387,8 +205,8 @@ String getSystemStatusPageHTML()
   }
 
   // MMDVM Hardware Status Card
-  html += "<div class='card'>";
-  html += "<h3>MMDVM Hardware Status</h3>";
+  html += "<div class='card'>"
+          "<h3>MMDVM Hardware Status</h3>";
   bool noModem = mmdvmReady && !modemPresent;
   String mmdvmClass = (mmdvmReady && !noModem) ? "connected" : "disconnected";
   html += "<div class='status " + mmdvmClass + "'>Status: " + (noModem ? "No modem" : (mmdvmReady ? "Ready" : "Not Ready")) + "</div>";
@@ -447,8 +265,8 @@ String getSystemStatusPageHTML()
   html += "</div>";
 
   // WireGuard Status Card
-  html += "<div class='card'>";
-  html += "<h3>WireGuard Status</h3>";
+  html += "<div class='card'>"
+          "<h3>WireGuard Status</h3>";
   if (wgEnabled)
   {
     if (wireguardConnected)
@@ -479,8 +297,8 @@ String getSystemStatusPageHTML()
   html += "</div>";
 
   // MQTT Status Card
-  html += "<div class='card'>";
-  html += "<h3>MQTT Status</h3>";
+  html += "<div class='card'>"
+          "<h3>MQTT Status</h3>";
   if (mqttEnabled)
   {
     String mqttClass = mqttConnected ? "connected" : "disconnected";
@@ -492,16 +310,16 @@ String getSystemStatusPageHTML()
   }
   else
   {
-    html += "<div class='status disconnected'>Status: Disabled</div>";
-    html += "<div class='metric'><span class='metric-label'>Info:</span><span class='metric-value'>Enable in Settings/MQTT</span></div>";
+    html += "<div class='status disconnected'>Status: Disabled</div>"
+            "<div class='metric'><span class='metric-label'>Info:</span><span class='metric-value'>Enable in Settings/MQTT</span></div>";
   }
   html += "</div>";
 
   // SD Card Status Card
   if (sdcardEnabled)
   {
-    html += "<div class='card'>";
-    html += "<h3>SD Card Status</h3>";
+    html += "<div class='card'>"
+            "<h3>SD Card Status</h3>";
     if (sdCardMounted)
     {
       html += "<div class='status connected'>Status: Available</div>";
@@ -521,8 +339,8 @@ String getSystemStatusPageHTML()
     }
     else
     {
-      html += "<div class='status disconnected'>Status: Not Available</div>";
-      html += "<div class='metric'><span class='metric-label'>Info:</span><span class='metric-value'>No card inserted or mount failed</span></div>";
+      html += "<div class='status disconnected'>Status: Not Available</div>"
+              "<div class='metric'><span class='metric-label'>Info:</span><span class='metric-value'>No card inserted or mount failed</span></div>";
     }
     html += "</div>";
   }
@@ -554,11 +372,11 @@ String getSystemStatusPageHTML()
   html += "</div>"; // Close status-grid
   html += "</div>"; // Close status-content
 
-  html += "<div class='refresh-info' id='refresh-status'>Auto-refreshing every 5 seconds...</div>";
-  html += "<div class='controls'>";
-  html += "<button class='btn' onclick='updateStatus()'>Refresh Now</button>";
-  html += "<button class='btn' id='toggleBtn' onclick='toggleAutoRefresh()'>Pause</button>";
-  html += "</div>";
+  html += "<div class='refresh-info' id='refresh-status'>Auto-refreshing every 5 seconds...</div>"
+          "<div class='controls'>"
+          "<button class='btn' onclick='updateStatus()'>Refresh Now</button>"
+          "<button class='btn' id='toggleBtn' onclick='toggleAutoRefresh()'>Pause</button>"
+          "</div>";
 
   html += getDiagToolsHTML();   // jitter test + support file
   html += "</div>"; // Close container
@@ -729,12 +547,12 @@ String getSystemStatusAPIJSON()
   json += "\"port\":" + String(mqttPort) + ",";
   json += "\"username\":\"" + mqttUser + "\",";
   json += "\"statusTopic\":\"" + mqttStatusTopic + "\"";
-  json += "},";
+  json += "}";
 
   // SD Card Status (conditional)
   if (sdcardEnabled)
   {
-    json += "\"sdCard\":{";
+    json += ",\"sdCard\":{";
     json += "\"mounted\":" + String(sdCardMounted ? "true" : "false");
     if (sdCardMounted)
     {

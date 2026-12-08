@@ -1,3 +1,4 @@
+#include "../include/html_out.h"
 /*
  * ESP32 MMDVM Hotspot
  * Copyright (c) 2025-2026 PD2EMC and PD8JO
@@ -105,52 +106,52 @@ THIRD_PARTY_NOTICES.md, which remain under their own licenses.
 
 String getSystemLicensePageHTML()
 {
-  String html;
+  HtmlOut html;
   html.reserve(12000);
   html = "<!DOCTYPE html><html lang='en'><head>";
-  html += "<meta charset='UTF-8'>";
-  html += "<meta name='viewport' content='width=device-width, initial-scale=1.0'>";
-  html += "<title>License</title>";
+  html += "<meta charset='UTF-8'>"
+          "<meta name='viewport' content='width=device-width, initial-scale=1.0'>"
+          "<title>License</title>";
   html += getSharedStyles();
   html += "</head><body>";
   html += getNavigation("system-license");
 
-  html += "<div class='container'>";
-  html += "<h1>License</h1>";
+  html += "<div class='container'>"
+          "<h1>License</h1>";
   html += "<p>" ORIGIN_PROJECT " &mdash; " ORIGIN_COPYRIGHT "</p>";
 
   html += "<div class='card'>";
   html += "<h3>" ORIGIN_LICENSE "</h3>";
-  html += "<ul>";
-  html += "<li><strong>Free for every licensed radio amateur</strong> to use, study, modify and share, non-commercially.</li>";
+  html += "<ul>"
+          "<li><strong>Free for every licensed radio amateur</strong> to use, study, modify and share, non-commercially.</li>";
   html += "<li><strong>Keep the credits:</strong> " ORIGIN_AUTHORS " must stay credited; modified versions are shared under the same license, with source.</li>";
-  html += "<li><strong>No commercial use without the written consent of the authors</strong> &mdash; including selling the software, or hotspots and other hardware with it installed, by any manufacturer, seller or distributor, in any country or marketplace.</li>";
-  html += "</ul>";
+  html += "<li><strong>No commercial use without the written consent of the authors</strong> &mdash; including selling the software, or hotspots and other hardware with it installed, by any manufacturer, seller or distributor, in any country or marketplace.</li>"
+          "</ul>";
   html += "<p>Project and full source: <a href='" ORIGIN_URL "' target='_blank'>" ORIGIN_URL "</a></p>";
   html += "</div>";
 
-  html += "<div class='card'>";
-  html += "<h3>Full license text</h3>";
-  html += "<pre style='white-space:pre-wrap;font-size:0.85em;'>";
+  html += "<div class='card'>"
+          "<h3>Full license text</h3>"
+          "<pre style='white-space:pre-wrap;font-size:0.85em;'>";
   html += FPSTR(LICENSE_TEXT);
-  html += "</pre>";
-  html += "</div>";
+  html += "</pre>"
+          "</div>";
 
-  html += "<div class='card'>";
-  html += "<h3>Third-party components</h3>";
-  html += "<p>These parts are not covered by the license above and keep their own licenses:</p>";
-  html += "<ul>";
-  html += "<li><strong>MMDVM / MMDVM_HS modem firmware</strong> (G4KLX, CA6JAU and contributors) &mdash; GPL-2.0-or-later. Source: ";
-  html += "<a href='https://github.com/juribeparada/MMDVM_HS' target='_blank'>github.com/juribeparada/MMDVM_HS</a>, ";
-  html += "<a href='https://github.com/g4klx/MMDVM' target='_blank'>github.com/g4klx/MMDVM</a></li>";
-  html += "<li><strong>WireGuard for ESP32</strong> (Daniel Hope, Kenta Ida) &mdash; BSD-3-Clause</li>";
-  html += "<li><strong>X25519</strong> (Cryptography Research, Inc.) &mdash; MIT; <strong>Poly1305-donna</strong> (Andrew Moon) &mdash; MIT / public domain</li>";
-  html += "<li><strong>UniversalMesh</strong> (johestephan) &mdash; Apache-2.0. Source: ";
-  html += "<a href='https://github.com/johestephan/UniversalMesh' target='_blank'>github.com/johestephan/UniversalMesh</a></li>";
-  html += "<li><strong>Arduino core for ESP32 / ESP-IDF</strong> &mdash; LGPL-2.1 / Apache-2.0; <strong>FreeRTOS</strong> &mdash; MIT; ";
-  html += "<strong>Adafruit GFX / SSD1306</strong> &mdash; BSD; <strong>ArduinoJson</strong>, <strong>PubSubClient</strong>, <strong>miniz</strong> &mdash; MIT; ";
-  html += "<strong>Sqlite3Esp32</strong> &mdash; Apache-2.0; <strong>SQLite</strong> &mdash; public domain; <strong>mbedTLS</strong> &mdash; Apache-2.0</li>";
-  html += "</ul>";
+  html += "<div class='card'>"
+          "<h3>Third-party components</h3>"
+          "<p>These parts are not covered by the license above and keep their own licenses:</p>"
+          "<ul>"
+          "<li><strong>MMDVM / MMDVM_HS modem firmware</strong> (G4KLX, CA6JAU and contributors) &mdash; GPL-2.0-or-later. Source: "
+          "<a href='https://github.com/juribeparada/MMDVM_HS' target='_blank'>github.com/juribeparada/MMDVM_HS</a>, "
+          "<a href='https://github.com/g4klx/MMDVM' target='_blank'>github.com/g4klx/MMDVM</a></li>"
+          "<li><strong>WireGuard for ESP32</strong> (Daniel Hope, Kenta Ida) &mdash; BSD-3-Clause</li>"
+          "<li><strong>X25519</strong> (Cryptography Research, Inc.) &mdash; MIT; <strong>Poly1305-donna</strong> (Andrew Moon) &mdash; MIT / public domain</li>"
+          "<li><strong>UniversalMesh</strong> (johestephan) &mdash; Apache-2.0. Source: "
+          "<a href='https://github.com/johestephan/UniversalMesh' target='_blank'>github.com/johestephan/UniversalMesh</a></li>"
+          "<li><strong>Arduino core for ESP32 / ESP-IDF</strong> &mdash; LGPL-2.1 / Apache-2.0; <strong>FreeRTOS</strong> &mdash; MIT; "
+          "<strong>Adafruit GFX / SSD1306</strong> &mdash; BSD; <strong>ArduinoJson</strong>, <strong>PubSubClient</strong>, <strong>miniz</strong> &mdash; MIT; "
+          "<strong>Sqlite3Esp32</strong> &mdash; Apache-2.0; <strong>SQLite</strong> &mdash; public domain; <strong>mbedTLS</strong> &mdash; Apache-2.0</li>"
+          "</ul>";
   html += "<p>Details: THIRD_PARTY_NOTICES.md in the <a href='" ORIGIN_URL "' target='_blank'>project repository</a>.</p>";
   html += "</div>";
 
