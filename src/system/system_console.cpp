@@ -23,6 +23,7 @@
 #include "src/mmdvm/mmdvm_mode.h"
 #include "src/mmdvm/mmdvm_ysf.h"
 #include "src/system/system_ysfdir.h"
+#include "src/system/system_fcsdir.h"
 #include "src/mmdvm/mmdvm_dstar.h"
 #include "src/system/system_dstardir.h"
 #include "src/boards/board.h"
@@ -269,7 +270,11 @@ static void cmdHelp()
       "  ysf link <number|name>  link a reflector from the list (ysf link host:port for others)\n"
       "  ysf unlink              unlink and forget the reflector\n"
       "  ysf find <text>         search the reflector list\n"
-      "  ysf fav [<number>]      list favourites or toggle one"
+      "  ysf fav [<number>]      list favourites or toggle one\n"
+      "  ysf fcs <room>          link an FCS room (00450, FCS00450 or FCS004-50)\n"
+      "  ysf fcs list [server]   FCS servers, or the named rooms of one (ysf fcs list 4)\n"
+      "  ysf fcs find <text>     search the FCS room names\n"
+      "  ysf fcs fav [<room>]    list favourite rooms or toggle one"
       "\n  dstar                   D-Star: reflector, link state, packets, last callers\n"
       "  dstar link <refl> <mod> link a reflector + module (XLX123 B, DCS001 C, XRF012 A)\n"
       "  dstar unlink            unlink and forget the reflector\n"
@@ -317,10 +322,83 @@ static void printReflector(const YsfReflector &r)
   Serial.printf("  %05lu  %-16s %-14s%s\n", (unsigned long)r.id, r.name, r.desc, ysfIsFavorite(r.id) ? "  *" : "");
 }
 
+static void printFcsRoom(uint32_t room)
+{
+  char name[10];
+  fcsRoomName(room, name);
+  const FcsRoom *r = fcsDirFind(room);
+  Serial.printf("  %s  %-28s%s\n", name, r ? r->name : "", fcsIsFavorite(room) ? "  *" : "");
+}
+
+static void cmdYsfFcs(int argc, char *argv[])
+{
+  String a = argc > 2 ? String(argv[2]) : String("");
+  String al = a;
+  al.toLowerCase();
+  fcsDirRequest();
+  if (al == "list") {
+    const FcsDirData *d = fcsDirData();
+    if (argc > 3) {
+      long srv = String(argv[3]).toInt();
+      String sa = argv[3];
+      sa.toUpperCase();
+      if (sa.startsWith("FCS")) srv = sa.substring(3).toInt();
+      if (srv <= 0 || srv > 999) { Serial.println(F("ysf fcs list <server number, e.g. 4 or FCS004>")); return; }
+      int first, n = fcsDirServerRooms((uint16_t)srv, first);
+      for (int i = 0; i < n; i++) printFcsRoom(d->rooms[first + i].id);
+      if (!n) {
+        char sn[7];
+        fcsServerName((uint16_t)srv, sn);
+        Serial.printf("no room names for %s%s; rooms %s-00 to %s-99 can be linked by number\n", sn,
+                      fcsDirState() == FSD_READY ? "" : " (room list not loaded)", sn, sn);
+      }
+      return;
+    }
+    int sc = d ? d->serverCount : FCS_KNOWN_SERVER_COUNT;
+    for (int i = 0; i < sc; i++) {
+      char sn[7];
+      fcsServerName(d ? d->servers[i] : FCS_KNOWN_SERVERS[i], sn);
+      Serial.printf("  %s  %3u named rooms\n", sn, d ? d->serverRooms[i] : 0);
+    }
+    Serial.printf("%d servers%s\n", sc, fcsDirState() == FSD_READY ? "" : fcsDirState() == FSD_LOADING ?
+                  " (room list loading)" : " (room list not available: built-in servers)");
+    return;
+  }
+  if (al == "find") {
+    if (fcsDirState() != FSD_READY) { Serial.println(F("room list not loaded yet, try again in a moment")); return; }
+    String t = argc > 3 ? String(argv[3]) : String("");
+    for (int i = 4; i < argc; i++) { t += ' '; t += argv[i]; }
+    const FcsRoom *res[30];
+    int n = fcsDirSearch(t.c_str(), res, 30);
+    for (int i = 0; i < n; i++) printFcsRoom(res[i]->id);
+    Serial.printf("%d found%s\n", n, n == 30 ? " (first 30)" : "");
+    return;
+  }
+  if (al == "fav") {
+    if (argc > 3) {
+      uint32_t room;
+      if (!fcsParseRoom(argv[3], room)) { Serial.println(F("ysf fcs fav <room>")); return; }
+      Serial.println(fcsToggleFavorite(room) ? F("added") : F("removed"));
+    }
+    for (int i = 0; i < fcsFavoriteCount; i++) printFcsRoom(fcsFavorites[i]);
+    return;
+  }
+  uint32_t room;
+  if (a.length() && fcsParseRoom(a.c_str(), room)) {
+    char name[10];
+    fcsRoomName(room, name);
+    ysfRequestFcs(room);
+    Serial.printf("linking to FCS room %s\n", name);
+    return;
+  }
+  Serial.println(F("ysf fcs <room>|list [server]|find <text>|fav [<room>]   (room: 00450, FCS00450 or FCS004-50)"));
+}
+
 static void cmdYsf(int argc, char *argv[])
 {
   String sub = argc > 1 ? String(argv[1]) : String("");
   sub.toLowerCase();
+  if (sub == "fcs") { cmdYsfFcs(argc, argv); return; }
   if (sub == "link" && argc > 2) {
     String a = argv[2];
     for (int i = 3; i < argc; i++) { a += ' '; a += argv[i]; }
@@ -364,10 +442,17 @@ static void cmdYsf(int argc, char *argv[])
     }
     return;
   }
-  if (sub.length() && sub != "status") { Serial.println(F("ysf [status|link <n>|unlink|find <text>|fav [<n>]]")); return; }
-  Serial.printf("active mode %s; reflector %s (%s:%u), %s, gateway %s%s%s\n", mmdvmModeName(mmdvmActiveMode),
-                ysfSettings.reflName[0] ? ysfSettings.reflName : "none", ysfSettings.reflHost, ysfSettings.reflPort,
-                ysfLinkStateName(ysfLinkState()), userCallsign.c_str(), ysfSettings.suffix[0] ? "-" : "", ysfSettings.suffix);
+  if (sub.length() && sub != "status") { Serial.println(F("ysf [status|link <n>|unlink|find <text>|fav [<n>]|fcs <room>|fcs list]")); return; }
+  if (ysfOnFcs()) {
+    const FcsRoom *r = fcsDirFind(ysfSettings.reflId);
+    Serial.printf("active mode %s; FCS room %s%s%s (%s:%u), %s, callsign %.6s\n", mmdvmModeName(mmdvmActiveMode),
+                  ysfSettings.reflName, r ? " " : "", r ? r->name : "", ysfSettings.reflHost, ysfSettings.reflPort,
+                  ysfLinkStateName(ysfLinkState()), userCallsign.c_str());
+  } else {
+    Serial.printf("active mode %s; reflector %s (%s:%u), %s, gateway %s%s%s\n", mmdvmModeName(mmdvmActiveMode),
+                  ysfSettings.reflName[0] ? ysfSettings.reflName : "none", ysfSettings.reflHost, ysfSettings.reflPort,
+                  ysfLinkStateName(ysfLinkState()), userCallsign.c_str(), ysfSettings.suffix[0] ? "-" : "", ysfSettings.suffix);
+  }
   const YsfStats &s = ysfStats;
   Serial.printf("packets in %lu out %lu, frames in %lu out %lu, polls %lu/%lu answered, duplicates %lu, reconnects %lu, FICH repairs %lu\n",
                 (unsigned long)s.pktIn, (unsigned long)s.pktOut, (unsigned long)s.dataIn, (unsigned long)s.dataOut,

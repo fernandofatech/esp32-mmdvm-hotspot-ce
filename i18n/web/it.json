@@ -1439,5 +1439,15 @@
 "Scollega talkgroup",
 "Collega il talkgroup salvato all'avvio:",
 "Segui il talkgroup della radio:",
-"Attivo: una chiamata dalla radio verso un altro talkgroup dell'elenco collega quel talkgroup, e il TG 9999 scollega."
+"Attivo: una chiamata dalla radio verso un altro talkgroup dell'elenco collega quel talkgroup, e il TG 9999 scollega.",
+"Stanze FCS",
+"FCS è l'altra rete di reflector System Fusion. Collega una stanza alla volta, al posto di un reflector YSF.",
+"Numero stanza:",
+"Collega stanza",
+"Caricamento elenco stanze...",
+"00450 o FCS004-50",
+"Cerca nome o numero della stanza",
+"FCS",
+"Impossibile scaricare l'elenco delle stanze: scrivi il numero della stanza qui sopra.",
+"Inserisci un numero di stanza, es. 00450"
 ]

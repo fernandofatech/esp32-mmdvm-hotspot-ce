@@ -13,6 +13,8 @@ Files:
 | `mmdvm_ysf.h/.cpp` | YSF: RF side, YSF reflector protocol, activity, statistics |
 | `ysf_codec.h/.cpp` | Pure YSF codec (host tested): FICH, Golay, CRC, CSD/VD2 callsigns, network packets, host list |
 | `../system/system_ysfdir.*` | YSF reflector list (HTTPS into PSRAM) and the radioid.net name lookup by callsign |
+| `fcs_codec.h/.cpp` | Pure FCS packets (host tested): room numbers, PING / info / CLOSE / 130 byte data, room list lines |
+| `../system/system_fcsdir.*` | FCS room names (HTTPS into PSRAM, LittleFS cache) with a built-in server list as fallback |
 
 ## Mode ids
 
@@ -124,6 +126,12 @@ CW ID, POCSAG, power saving and the screen arrows; the core and YSF keep them up
   VD1, VD2 and FR payloads pass through unchanged.
 * Not supported: Wires-X commands from the radio and "YSF via DMR" cross mode. Choose the reflector on
   the screen, the web page or the console (`ysf link`).
+* FCS rooms (`ysfSettings.net == YSF_NET_FCS`) share the RF side and the link state machine; only the
+  packets change (G4KLX YSFGateway/FCSNetwork.cpp): `PING` + callsign(6) + room(8) every 800 ms, a
+  100 byte info packet each time the room answers (7 or 10 bytes), 130 byte data (frame + counter +
+  room) without callsigns, `CLOSE` x3 on leave (only when linked). The source of a network call comes
+  from the frame (header CSD1, or VD2 / VD1 on late entry); duplicates are dropped by comparing the
+  frame with the previous one. Room `FCSsssrr` is kept as `sss * 100 + rr` in `reflId`.
 
 ## D-Star notes
 

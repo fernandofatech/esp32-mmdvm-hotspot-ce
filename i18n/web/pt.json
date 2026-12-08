@@ -1439,5 +1439,15 @@
 "Desconectar talkgroup",
 "Conectar o talkgroup salvo ao iniciar:",
 "Seguir o talkgroup do rádio:",
-"Ligado: uma chamada do rádio para outro talkgroup da lista conecta esse talkgroup, e o TG 9999 desconecta."
+"Ligado: uma chamada do rádio para outro talkgroup da lista conecta esse talkgroup, e o TG 9999 desconecta.",
+"Salas FCS",
+"FCS é a outra rede de refletores do System Fusion. Conecte uma sala por vez, no lugar de um refletor YSF.",
+"Número da sala:",
+"Conectar sala",
+"Carregando a lista de salas...",
+"00450 ou FCS004-50",
+"Buscar nome ou número da sala",
+"FCS",
+"Não foi possível baixar a lista de salas: digite o número da sala acima.",
+"Digite um número de sala, ex. 00450"
 ]

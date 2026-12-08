@@ -26,8 +26,8 @@ test_bmapi: test_bmapi.cpp ../src/system/bm_api_logic.h
 test_hose: test_hose.cpp ../src/system/hose_logic.h
 	$(CXX) $(CXXFLAGS) -o $@ test_hose.cpp
 
-test_ysf: test_ysf.cpp ../src/mmdvm/ysf_codec.cpp ../src/mmdvm/ysf_codec.h ../src/mmdvm/mmdvm_mode_logic.h
-	$(CXX) $(CXXFLAGS) -o $@ test_ysf.cpp ../src/mmdvm/ysf_codec.cpp
+test_ysf: test_ysf.cpp ../src/mmdvm/ysf_codec.cpp ../src/mmdvm/ysf_codec.h ../src/mmdvm/fcs_codec.cpp ../src/mmdvm/fcs_codec.h ../src/mmdvm/mmdvm_mode_logic.h
+	$(CXX) $(CXXFLAGS) -o $@ test_ysf.cpp ../src/mmdvm/ysf_codec.cpp ../src/mmdvm/fcs_codec.cpp
 
 test_dstar: test_dstar.cpp ../src/mmdvm/dstar_codec.cpp ../src/mmdvm/dstar_codec.h ../src/mmdvm/mmdvm_mode_logic.h
 	$(CXX) $(CXXFLAGS) -o $@ test_dstar.cpp ../src/mmdvm/dstar_codec.cpp

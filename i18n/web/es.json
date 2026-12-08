@@ -1439,5 +1439,15 @@
 "Desenlazar talkgroup",
 "Enlazar el talkgroup guardado al iniciar:",
 "Seguir el talkgroup de la radio:",
-"Activado: una llamada de la radio a otro talkgroup de la lista enlaza ese talkgroup, y el TG 9999 desenlaza."
+"Activado: una llamada de la radio a otro talkgroup de la lista enlaza ese talkgroup, y el TG 9999 desenlaza.",
+"Salas FCS",
+"FCS es la otra red de reflectores de System Fusion. Enlace una sala a la vez, en lugar de un reflector YSF.",
+"Número de sala:",
+"Enlazar sala",
+"Cargando la lista de salas...",
+"00450 o FCS004-50",
+"Buscar nombre o número de sala",
+"FCS",
+"No se pudo descargar la lista de salas: escriba el número de sala arriba.",
+"Escriba un número de sala, p. ej. 00450"
 ]

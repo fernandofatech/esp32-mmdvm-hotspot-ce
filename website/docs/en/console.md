@@ -48,6 +48,7 @@ python3 tools/console.py status diag
 | `today` | Today's calls, airtime and busiest talkgroups, as JSON |
 | `mode [dmr\|ysf\|dstar\|p25\|nxdn\|off]` | Show or switch the active voice mode (no restart), with the modem counters |
 | `ysf [link <n\|name\|host:port>\|unlink\|find <text>\|fav [<n>]]` | YSF: reflector, link state, last callers and packets in/out; link, unlink, search the reflector list, favourites ([Networks](networks.md#ysf-system-fusion)) |
+| `ysf fcs <room>\|list [server]\|find <text>\|fav [<room>]` | FCS rooms: link a room (`00450`, `FCS00450` or `FCS004-50`), list the servers or the named rooms of one, search, favourite rooms. `ysf status` shows the linked room ([Networks](networks.md#fcs-rooms)) |
 | `dstar [link <refl> <module>\|unlink\|find <text>\|fav [<refl> <module>]\|module <A-Z>]` | D-Star: reflector, link state, counters and last callers; link (`dstar link XLX123 B`), unlink, search the reflector list, favourites, this hotspot's module ([Networks](networks.md#d-star)) |
 | `p25` / `nxdn [link <tg> [host:port]\|unlink\|find <text>\|fav [<tg>]\|follow on\|off]` | P25 / NXDN: talkgroup, link state, last callers and packets in/out; link, unlink, search the reflector list, favourites, follow the radio. `p25 nac <hex>` and `nxdn ran <n>` set the access code of your radio ([Networks](networks.md#p25)) |
 | `update [check\|install]` | Online update: state, ask GitHub, install the latest release ([Updating](update.md)) |

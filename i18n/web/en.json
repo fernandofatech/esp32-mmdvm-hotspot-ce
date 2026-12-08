@@ -1439,5 +1439,15 @@
 "Unlink talkgroup",
 "Link the saved talkgroup at start:",
 "Follow the talkgroup of the radio:",
-"On: a call from the radio to another talkgroup of the list links that talkgroup, and TG 9999 unlinks."
+"On: a call from the radio to another talkgroup of the list links that talkgroup, and TG 9999 unlinks.",
+"FCS rooms",
+"FCS is the other System Fusion reflector network. Link one room at a time, instead of a YSF reflector.",
+"Room number:",
+"Link room",
+"Loading the room list...",
+"00450 or FCS004-50",
+"Search room name or number",
+"FCS",
+"The room list could not be downloaded: type the room number above.",
+"Enter a room number, e.g. 00450"
 ]
