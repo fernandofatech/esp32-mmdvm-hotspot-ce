@@ -588,6 +588,10 @@ void loadSettings()
     spiMosiPin = preferences.getInt("spi_mosi", SPI_MOSI_PIN);
     spiSclkPin = preferences.getInt("spi_sclk", SPI_SCLK_PIN);
     sdCsPin = preferences.getInt("sd_cs", SD_CS_PIN);
+    // settings saved by an older build kept -1 for boards that had no SD pins then: use the profile's
+    if (sdCsPin < 0 && SD_CS_PIN >= 0) {
+      spiMisoPin = SPI_MISO_PIN; spiMosiPin = SPI_MOSI_PIN; spiSclkPin = SPI_SCLK_PIN; sdCsPin = SD_CS_PIN;
+    }
 
     // Ethernet SPI Settings
     ethMisoPin = preferences.getInt("eth_miso", ETH_MISO_PIN);
@@ -1217,7 +1221,7 @@ void setup()
   initWebServerTask();
 
   // Initialize SD Card (if enabled)
-  if (sdcardEnabled && BOARD.hasSdCard)
+  if (sdcardEnabled && sdCsPin >= 0 && spiSclkPin >= 0)   // any board with SD pins (CE Pocket: GPIO 10-13)
   {
     addLogMessage("[Setup] SD Card enabled - initializing SD Card");
     initSdCardTask();

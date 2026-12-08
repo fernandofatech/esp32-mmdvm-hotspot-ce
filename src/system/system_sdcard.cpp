@@ -72,7 +72,9 @@ void sdCardTask(void *parameter)
   publishMqtt(mqttSdCardTaskTopic.c_str(), "{\"event\":\"started\"}");
 
   // Initialize SPI for SD Card with custom SPI instance
-  sdSPI.begin(SD_SCLK_PIN, SD_MISO_PIN, SD_MOSI_PIN, SD_CS_PIN);
+  // pins as configured (System > Hardware > SD Card), the board profile is only the default
+  extern int spiMisoPin, spiMosiPin, spiSclkPin, sdCsPin;
+  sdSPI.begin(spiSclkPin, spiMisoPin, spiMosiPin, sdCsPin);
 
   // Small delay to ensure SPI is ready
   vTaskDelay(100 / portTICK_PERIOD_MS);
@@ -186,7 +188,8 @@ void sdCardTask(void *parameter)
 bool mountSDCard()
 {
   // Use the custom SPI instance
-  if (!SD.begin(SD_CS_PIN, sdSPI))
+  extern int sdCsPin;
+  if (!SD.begin(sdCsPin, sdSPI))
   {
     addLogMessage("[SD Card Task] Card Mount Failed");
     publishMqtt(mqttSdCardTaskTopic.c_str(), "{\"event\":\"mount_failed\"}");

@@ -42,10 +42,10 @@ inline constexpr BoardProfile BOARD_PROFILE_TDISPLAY_S3 = {
   /* oledWidth      */ 128,
   /* oledHeight     */ 64,
 
-  /* spiMisoPin     */ -1,
-  /* spiMosiPin     */ -1,
-  /* spiSclkPin     */ -1,
-  /* sdCsPin        */ -1,
+  /* spiMisoPin     */ 13,     // micro-SD of the CE Pocket board on the S3's own SPI pins (FSPI);
+  /* spiMosiPin     */ 11,     // free header pins on a bare LilyGO. Off by default (hasSdCard false):
+  /* spiSclkPin     */ 12,     // switch it on in System > Hardware > SD Card
+  /* sdCsPin        */ 10,
 
   /* ethMisoPin     */ -1,
   /* ethMosiPin     */ -1,
