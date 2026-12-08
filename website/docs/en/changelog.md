@@ -3,6 +3,15 @@
 Version numbers follow the original firmware date (`YYYYMMDD`); this edition's releases are tagged
 `vYYYY.MM.DD` on GitHub.
 
+## Community Edition, v2026.12.08.6 (December 2026): forget a saved network from the knob, phone hotspots
+
+**Wi-Fi**
+
+- **New, requested by users:** forget a saved network on the hotspot itself. Pushing a network on the list opens *Connect*, *Forget this network* and *Back*; forgetting takes a second push and erases the name and password. See [Screens](screens.md#wi-fi-networks).
+- **Fixed:** joining a phone hotspot, an iPhone above all, failed because the hotspot gave up after 15 s. It now waits 30 s on a new network and up to 45 s once it has joined and only the IP address is missing.
+- When it does not connect, the screen says why: password refused, network not found (5 GHz?), no IP or no answer. Before it always said *check the password*. The log keeps the failure code.
+- An open network (no password) on the list takes two pushes, so one push too many does not put the hotspot on somebody's open network. A push right as the list appears is ignored.
+
 ## Community Edition, v2026.12.08.2 (December 2026): stable and beta channels, rollback
 
 **Updates**

@@ -85,6 +85,41 @@ int wifiSlotFor(const String &ssid, bool *replaces)
 
 WifiTryState wifiTryState() { return (WifiTryState)tryState.load(); }
 
+// Last disconnect reason and whether the station got as far as associating: a phone hotspot
+// (iPhone above all) often associates fast and then takes well over 15 s to hand out an IP
+static volatile uint8_t staLastReason = 0;
+static volatile bool staAssociated = false;
+static volatile bool staEverAssoc = false;    // sticky for one try: associated at some point
+static volatile uint8_t tryCause = 0;
+WifiTryCause wifiTryCause() { return (WifiTryCause)tryCause; }
+
+extern String wifiSlotPass[WIFI_SLOT_COUNT];
+bool wifiForgetSlot(int slot)
+{
+  if (slot < 0 || slot >= WIFI_SLOT_COUNT || !wifiSlotUsed(wifiSlotSsid[slot])) return false;
+  bool inUse = WiFi.status() == WL_CONNECTED && WiFi.SSID() == wifiSlotSsid[slot];
+  wifiSlotSsid[slot] = "-";          // "-" = empty slot (an empty string would load the build default)
+  wifiSlotPass[slot] = "";
+  wifiSlotLabel[slot] = "";
+  saveSettings();
+  addLogMessage("[WiFi] Slot " + String(slot) + " forgotten from the screen");
+  if (inUse) WiFi.disconnect();      // the monitor loop joins another saved network (or setup mode)
+  return true;
+}
+
+// Waits for an IP: 30 s for a network typed on the screen, stretched to 45 s once associated (the
+// DHCP of a waking phone hotspot)
+static bool waitStation(unsigned long startTime, bool (*abortIf)())
+{
+  while (WiFi.status() != WL_CONNECTED) {
+    if (abortIf && abortIf()) return false;
+    unsigned long limit = staAssociated ? 45000UL : 30000UL;
+    if (millis() - startTime > limit) return false;
+    vTaskDelay(250 / portTICK_PERIOD_MS);
+  }
+  return true;
+}
+
 void wifiTryClear()
 {
   uint8_t st = tryState.load();
@@ -276,6 +311,7 @@ bool tryConnectSlot(int slot)
   WiFi.disconnect();
   // Own copies: the web page may save this slot (a new String) while the driver reads it
   String ssid = wifiSlotSsid[slot], pass = wifiSlotPass[slot];
+  staAssociated = false;
   beginStation(ssid.c_str(), pass.c_str());
 
   unsigned long startTime = millis();
@@ -291,7 +327,7 @@ bool tryConnectSlot(int slot)
       publishMqtt(mqttWifiTaskTopic.c_str(), "{\"event\":\"eth_connected_wifi_optional\"}");
       return false;
     }
-    if (millis() - startTime > WIFI_CONNECT_TIMEOUT)
+    if (millis() - startTime > (staAssociated ? 45000UL : (unsigned long)WIFI_CONNECT_TIMEOUT))
     {
       addLogMessage("[WiFi Task] Slot " + String(slot) + " (" + label + ") timeout");
       publishMqtt(mqttWifiTaskTopic.c_str(),
@@ -425,14 +461,23 @@ static void handleTryRequest()
   if (!softAPActive)
     WiFi.mode(WIFI_STA);
   WiFi.disconnect();
+  vTaskDelay(100 / portTICK_PERIOD_MS);
+  staLastReason = 0; staAssociated = false; staEverAssoc = false; tryCause = WIFI_CAUSE_NONE;
   beginStation(ssid.c_str(), pass.c_str());
 
+  bool everAssociated = false;
   unsigned long startTime = millis();
-  while (WiFi.status() != WL_CONNECTED && millis() - startTime < (unsigned long)WIFI_CONNECT_TIMEOUT)
-    vTaskDelay(250 / portTICK_PERIOD_MS);
+  waitStation(startTime, nullptr);
+  everAssociated = staEverAssoc;
 
   if (WiFi.status() != WL_CONNECTED)
   {
+    uint8_t r = staLastReason;
+    // 15/204 handshake timeout, 202 auth fail, 2 auth expired: the AP did not accept the key
+    tryCause = (r == 15 || r == 202 || r == 204 || r == 2) && !everAssociated ? WIFI_CAUSE_PASSWORD
+             : r == 201 ? WIFI_CAUSE_NOT_FOUND
+             : everAssociated ? WIFI_CAUSE_NO_IP : WIFI_CAUSE_NO_ANSWER;
+    addLogMessage("[WiFi Task] Try failed: last reason " + String(r) + (everAssociated ? ", associated without IP" : ""));
     addLogMessage("[WiFi Task] New WiFi settings failed, keeping the old ones");
     publishMqtt(mqttWifiTaskTopic.c_str(), "{\"event\":\"improv_failed\"}");
     WiFi.disconnect(); // the monitor loop reconnects with the stored slots (or stays in AP mode)
@@ -478,10 +523,12 @@ void wifiTask(void *parameter)
   WiFi.mode(WIFI_STA);
   // Why an attempt failed (wrong password, AP not found, handshake timeout...) goes to the log
   WiFi.onEvent([](WiFiEvent_t, WiFiEventInfo_t info) {
+    staLastReason = info.wifi_sta_disconnected.reason;
+    staAssociated = false;
     addLogMessage("[WiFi Task] Disconnected, reason " + String(info.wifi_sta_disconnected.reason) + " (" +
                   WiFi.disconnectReasonName((wifi_err_reason_t)info.wifi_sta_disconnected.reason) + ")");
   }, ARDUINO_EVENT_WIFI_STA_DISCONNECTED);
-  WiFi.onEvent([](WiFiEvent_t, WiFiEventInfo_t) { addLogMessage("[WiFi Task] Associated, waiting for an IP"); },
+  WiFi.onEvent([](WiFiEvent_t, WiFiEventInfo_t) { staAssociated = true; staEverAssoc = true; addLogMessage("[WiFi Task] Associated, waiting for an IP"); },
                ARDUINO_EVENT_WIFI_STA_CONNECTED);
 
   // Initial connection - try all slots

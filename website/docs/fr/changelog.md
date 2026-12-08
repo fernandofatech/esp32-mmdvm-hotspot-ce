@@ -3,6 +3,15 @@
 Les numéros de version suivent la date du firmware d'origine (`YYYYMMDD`) ; les versions de cette édition sont
 étiquetées `vYYYY.MM.DD` sur GitHub.
 
+## Community Edition, v2026.12.08.6 (décembre 2026) : oublier un réseau enregistré au bouton, partage de connexion du téléphone
+
+**Wi-Fi**
+
+- **Nouveau, à la demande des utilisateurs :** oublier un réseau enregistré depuis l'appareil. Dans la liste des réseaux, un appui ouvre *Connecter*, *Oublier ce réseau* et *Retour* ; oublier demande un second appui et efface le nom et le mot de passe.
+- **Corrigé :** le partage de connexion du téléphone, surtout iPhone, échouait car l'appareil abandonnait après 15 s. Il attend maintenant 30 s sur un nouveau réseau et jusqu'à 45 s une fois associé, quand seule l'adresse IP manque.
+- Quand il ne se connecte pas, l'écran dit pourquoi : mot de passe refusé, réseau introuvable (5 GHz ?), pas d'IP ou pas de réponse.
+- Un réseau ouvert dans la liste demande deux appuis, pour qu'un appui de trop n'envoie pas le hotspot sur le réseau ouvert de quelqu'un.
+
 ## Community Edition, v2026.12.08.2 (décembre 2026) : canaux stable et bêta, retour arrière
 
 **Mises à jour**

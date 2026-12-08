@@ -3,6 +3,15 @@
 I numeri di versione seguono la data del firmware originale (`YYYYMMDD`); le release di questa edizione sono
 taggate `vYYYY.MM.DD` su GitHub.
 
+## Community Edition, v2026.12.08.6 (dicembre 2026): dimenticare una rete salvata dal knob, hotspot del telefono
+
+**Wi-Fi**
+
+- **Nuovo, su richiesta degli utenti:** dimenticare una rete salvata dall'apparecchio stesso. Nella lista delle reti, premere apre *Collega*, *Dimentica questa rete* e *Indietro*; dimenticare chiede una seconda pressione e cancella nome e password.
+- **Corretto:** l'hotspot del telefono, soprattutto iPhone, falliva perché l'apparecchio rinunciava dopo 15 s. Ora aspetta 30 s su una rete nuova e fino a 45 s quando è già collegato e manca solo l'IP.
+- Quando non si collega, lo schermo dice perché: password rifiutata, rete non trovata (5 GHz?), nessun IP o nessuna risposta.
+- Una rete aperta nella lista chiede due pressioni, così un clic di troppo non porta l'hotspot sulla rete aperta di un altro.
+
 ## Community Edition, v2026.12.08.2 (dicembre 2026): canali stabile e beta, tornare indietro
 
 **Aggiornamenti**

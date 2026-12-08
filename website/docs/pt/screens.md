@@ -161,9 +161,14 @@ tela. Se o hotspot estiver no próprio ponto de acesso (primeira configuração)
 ![Wi-Fi networks](../assets/screens/tft-wifi.png){ width="480" }
 
 As redes salvas no hotspot (até 6), a que está em uso marcada em verde, e o sinal de cada uma ao
-alcance (*not seen* quando não está). Gire para escolher, **aperte** para trocar: o hotspot conecta
-a essa rede e mostra o resultado. Se ela não responder, o hotspot volta a tentar todas as redes
-salvas, como ao ligar.
+alcance (*not seen* quando não está). Gire para escolher e **aperte** para abrir as opções da rede:
+
+- **Connect** (Conectar): o hotspot conecta a essa rede e mostra o resultado. Se ela não responder,
+  volta a tentar todas as redes salvas, como ao ligar.
+- **Forget this network** (Esquecer esta rede): apaga o nome e a senha do hotspot. Aperte uma vez, a
+  linha fica vermelha com *Push again to forget*, e aperte de novo para confirmar. Se for a rede em
+  uso, o hotspot sai dela e procura outra rede salva.
+- **Back** (Voltar), ou segurar o knob, volta para a lista.
 
 ### Conectar numa rede nova pelo knob
 
@@ -182,8 +187,9 @@ A última linha da lista, *Search for networks...*, procura as redes ao alcance.
 1. Aperte *Search for networks...*. Em alguns segundos a lista mostra as redes ao alcance, da mais
    forte para a mais fraca: a que está em uso (*in use*), as já salvas (*saved*), as abertas (*open*),
    um cadeado nas que têm senha e o sinal em dBm. *Search again*, no fim, procura de novo.
-2. Aperte uma rede. Uma salva conecta na hora, uma aberta conecta sem senha, e nas outras abre um
-   teclado.
+2. Aperte uma rede. Uma salva conecta na hora e nas que têm senha abre um teclado. Uma rede aberta
+   (sem senha) pede **dois apertos**: o primeiro só marca a rede com *again?*, para um clique a mais
+   não te levar para a rede aberta de alguém.
 3. No teclado, **gire** para andar de tecla em tecla (depois da última volta para a primeira) e
    **aperte** para digitar. Linha de baixo: `ABC`/`abc` maiúsculas ou minúsculas, `#+=` símbolos,
    `space` espaço, `del` apaga o último caractere, `hide`/`show` esconde a senha, `OK` conecta. Senha
@@ -191,8 +197,12 @@ A última linha da lista, *Search for networks...*, procura as redes ao alcance.
 4. Enquanto conecta, a tela mostra *Connecting to ...*. Quando dá certo, a rede é **salva** num slot
    livre (no mesmo slot se esse nome já estiver salvo; com os 6 slots ocupados, troca o último que
    não seja o padrão nem o que está em uso) e o hotspot segue nela, com a rede DMR junto. Quando não
-   dá, o teclado volta com *Did not connect: check the password* e o que você digitou, pronto para
-   corrigir.
+   dá, o teclado volta com o que você digitou, pronto para corrigir, e o motivo: *check the password*
+   (senha recusada), *network not found* (rede fora do alcance ou só em 5 GHz), *got no IP* (entrou
+   mas a rede não entregou endereço) ou *no answer* (a rede não respondeu). O hotspot espera até 30 s,
+   e até 45 s quando já entrou e só falta o endereço: hotspot de celular, principalmente iPhone,
+   demora para acordar. No iPhone, ligue *Maximizar compatibilidade* e deixe a tela do Acesso Pessoal
+   aberta enquanto conecta.
 
 **Segurar** volta um passo: teclado, lista de redes, redes salvas, menu. As redes também continuam
 podendo ser adicionadas na página web, no console ou no [instalador](web-installer.md).

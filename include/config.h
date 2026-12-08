@@ -549,7 +549,7 @@ const int MMDVM_DAPNET_PRIORITY = 1; // Low - network IO, not time-critical
 const int MMDVM_DAPNET_STACK = 6144; // Extra headroom for mbedTLS HMAC-MD5
 
 // Task timing intervals (milliseconds)
-const int WIFI_CONNECT_TIMEOUT = 15000; // WiFi connection timeout (30 seconds)
+const int WIFI_CONNECT_TIMEOUT = 20000; // WiFi connection timeout (20 s; 45 s once associated, waiting for an IP)
 const int WIFI_CHECK_INTERVAL = 5000;
 const int ETH_CHECK_INTERVAL = 5000;
 const int SDCARD_CHECK_INTERVAL = 60000; // Check SD card status every 60 seconds

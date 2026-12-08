@@ -3,6 +3,15 @@
 Os números de versão seguem a data do firmware original (`YYYYMMDD`); as versões desta edição são
 marcadas como `vYYYY.MM.DD` no GitHub.
 
+## Community Edition, v2026.12.08.6 (dezembro de 2026): esquecer rede salva pelo knob, Wi-Fi do celular
+
+**Wi-Fi**
+
+- **Novo, a pedido dos usuários:** esquecer uma rede salva pelo próprio aparelho. Na lista de redes, apertar abre *Conectar*, *Esquecer esta rede* e *Voltar*; esquecer pede um segundo aperto e apaga nome e senha. Veja [Telas](screens.md#wi-fi-networks).
+- **Corrigido:** o hotspot de celular, principalmente iPhone, falhava ao conectar porque o hotspot desistia em 15 s. Agora espera 30 s numa rede nova e até 45 s quando já entrou e só falta o endereço IP.
+- Quando não conecta, a tela diz o motivo: senha recusada, rede não encontrada (5 GHz?), sem IP ou sem resposta. Antes sempre dizia *confira a senha*. O log grava o código da falha.
+- Rede aberta (sem senha) na lista pede dois apertos, para um clique a mais não levar o hotspot para a rede aberta de alguém. Um aperto logo que a lista aparece é ignorado.
+
 ## Community Edition, v2026.12.08.2 (dezembro de 2026): canais estável e beta, voltar versão
 
 **Atualizações**

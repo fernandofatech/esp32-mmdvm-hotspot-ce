@@ -84,7 +84,6 @@
  "connecting": "connexion",
  "not seen": "absent",
  "push: search   hold: back": "appui: chercher   maintien: retour",
- "turn: move   push: connect   hold: back": "tourner: bouger  appui: connecter  maintien: retour",
  "did not connect: back to the usual order": "échec : retour à l'ordre habituel",
  "NETWORKS": "RÉSEAUX",
  "Searching...": "Recherche...",
@@ -357,5 +356,15 @@
  "push: change channel   hold: back": "appui : changer de canal   maintien : retour",
  "installed   hold: back": "installée   maintien : retour",
  "PUSH AGAIN TO INSTALL %s": "APPUYEZ ENCORE POUR INSTALLER %s",
- "push: go back to this version": "appui : revenir à cette version"
+ "push: go back to this version": "appui : revenir à cette version",
+ "Did not connect: network not found (2.4 GHz?)": "Pas de connexion : réseau introuvable (2,4 GHz ?)",
+ "Joined but got no IP: try again": "Associé mais sans IP : réessayez",
+ "No answer from the network: try again": "Le réseau ne répond pas : réessayez",
+ "again?": "encore",
+ "turn: move   push: options   hold: back": "tourner : choisir   appui : options   maintien : retour",
+ "Connect": "Connecter",
+ "Push again to forget": "Appuyez encore pour oublier",
+ "Forget this network": "Oublier ce réseau",
+ "the password is erased from the hotspot": "le mot de passe est effacé",
+ "Network forgotten": "Réseau oublié"
 }

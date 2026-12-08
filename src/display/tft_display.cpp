@@ -1645,19 +1645,24 @@ static void drawQrPage() {
 // so it is on the saved list from then on. Requested by users of the pocket hotspot.
 extern String wifiSlotSsid[WIFI_SLOT_COUNT];
 extern String wifiSlotLabel[WIFI_SLOT_COUNT];
-enum WifiView : uint8_t { WV_SAVED, WV_SCAN, WV_KEYS, WV_TRYING };
+enum WifiView : uint8_t { WV_SAVED, WV_SCAN, WV_SLOT, WV_KEYS, WV_TRYING };   // WV_SLOT: options of a saved one
 static uint8_t wifiView = WV_SAVED;
 static int wifiSel = 0;                      // saved list: index among the saved slots, n = "Search"
 static int8_t wifiRssi[WIFI_SLOT_COUNT];     // 0 = not seen in the scan
 static bool wifiScanning = false;
 static int wifiConnecting = -1;              // slot being tried, -1 = none
 static unsigned long wifiConnectMs = 0;
+static int slotMenuSlot = -1;                // saved network whose options are open
+static int slotMenuSel = 0;                  // 0 connect, 1 forget, 2 back
+static bool slotForgetArmed = false;         // forget pushed once: the second push forgets
 
 struct ScanNet { char ssid[33]; int8_t rssi; bool open; int8_t slot; };
 static const int SCAN_MAX = 16;
 static ScanNet scanNets[SCAN_MAX];
 static int scanCount = 0;                    // -1 = never scanned
 static int scanSel = 0;                      // index in scanNets, scanCount = "Search again"
+static int scanOpenArmed = -1;               // open network pushed once: a second push joins it
+static unsigned long scanShownMs = 0;        // when the list appeared: a push right then is a leftover
 static const int LIST_ROWS = 6;              // rows that fit between header and hint
 
 static char kbSsid[33];                      // network the password is for
@@ -1743,6 +1748,8 @@ static bool wifiPollScan() {                 // true when results arrived
       ScanNet t = scanNets[b]; scanNets[b] = scanNets[b - 1]; scanNets[b - 1] = t;
     }
   WiFi.scanDelete();
+  scanOpenArmed = -1;
+  scanShownMs = millis();
   return true;
 }
 
@@ -1788,7 +1795,7 @@ static void drawWifiSaved() {
                : wifiRssi[s] ? String(wifiRssi[s]) + " dBm" : String(TR("not seen"));
     printFit(sig, 236, y, 1, wifiConnecting == s ? C_ORANGE : wifiRssi[s] ? C_GREEN : C_DIM, 14);
   }
-  String hint = wifiSel == n ? TR("push: search   hold: back") : TR("turn: move   push: connect   hold: back");
+  String hint = wifiSel == n ? TR("push: search   hold: back") : TR("turn: move   push: options   hold: back");
   if (wifiSwitchResult == 2 && wifiConnecting < 0) hint = TR("did not connect: back to the usual order");
   centerText(hint, g->height() - 24, 1, C_DIM);
   drawFooter();
@@ -1816,7 +1823,8 @@ static void drawWifiScan() {
       bool cur = sta && WiFi.SSID() == w.ssid;
       iconSignal(4, y - 1, w.rssi);
       printFit(scanShownName(i), 22, y, 1, sel ? RGB565_WHITE : cur ? C_GREEN : C_MUTED, 30);
-      String tag = cur ? TR("in use") : w.slot >= 0 ? TR("saved") : w.open ? TR("open") : "";
+      String tag = cur ? TR("in use") : w.slot >= 0 ? TR("saved") : w.open && i == scanOpenArmed ? TR("again?")
+                 : w.open ? TR("open") : "";
       if (tag.length()) printFit(tag, 222, y, 1, cur || w.slot >= 0 ? C_GREEN : C_ORANGE, 7);
       if (!w.open) iconLock(268, y - 1, C_MUTED);
       printFit(String(w.rssi), 284, y, 1, C_DIM, 4);
@@ -1908,7 +1916,13 @@ static void drawWifiKeys() {
   bool replaces = false;
   int slot = wifiSlotFor(kbSsid, &replaces);
   String forLine = TRF("for %s", tftPrivacy ? String("Cafe guest") : String(kbSsid));
-  if (tryFailed) printFit(TR("Did not connect: check the password"), 6, 24, 1, C_ORANGE, 52);
+  if (tryFailed) {
+    WifiTryCause c = wifiTryCause();
+    printFit(c == WIFI_CAUSE_NOT_FOUND ? TR("Did not connect: network not found (2.4 GHz?)")
+           : c == WIFI_CAUSE_NO_IP     ? TR("Joined but got no IP: try again")
+           : c == WIFI_CAUSE_NO_ANSWER ? TR("No answer from the network: try again")
+                                       : TR("Did not connect: check the password"), 6, 24, 1, C_ORANGE, 52);
+  }
   else if (kbTooShort) printFit(TR("A Wi-Fi password has at least 8 characters"), 6, 24, 1, C_ORANGE, 52);
   else if (replaces) printFit(forLine + "  " + TRF("(replaces %s)", wifiSlotSsid[slot]), 6, 24, 1, C_MUTED, 52);
   else printFit(forLine, 6, 24, 1, C_MUTED, 52);
@@ -1959,8 +1973,27 @@ static void drawWifiTrying() {
   flush();
 }
 
+static void drawWifiSlot() {
+  g->fillScreen(C_BG);
+  drawHeader(TR("WI-FI"), true);
+  String name = slotMenuSlot >= 0 ? (tftPrivacy ? String("Cafe guest") : wifiSlotSsid[slotMenuSlot]) : String("");
+  centerText(name.length() > 25 ? name.substring(0, 25) : name, 34, 2, RGB565_WHITE);
+  const char *rows[3] = {TR("Connect"), slotForgetArmed ? TR("Push again to forget") : TR("Forget this network"),
+                         TR("Back")};
+  for (int i = 0; i < 3; i++) {
+    int16_t y = 62 + i * 20;
+    bool sel = i == slotMenuSel;
+    if (sel) g->fillRoundRect(2, y - 5, g->width() - 4, 18, 3, i == 1 && slotForgetArmed ? C_HEADER : C_BAR);
+    printFit(rows[i], 20, y, 1, sel ? RGB565_WHITE : i == 1 ? C_ORANGE : C_MUTED, 40);
+  }
+  centerText(TR("the password is erased from the hotspot"), g->height() - 24, 1, C_DIM);
+  drawFooter();
+  flush();
+}
+
 static void drawWifiPage() {
   switch (wifiView) {
+    case WV_SLOT:   drawWifiSlot(); break;
     case WV_SCAN:   drawWifiScan(); break;
     case WV_KEYS:   drawWifiKeys(); break;
     case WV_TRYING: drawWifiTrying(); break;
@@ -4033,14 +4066,37 @@ static bool wifiInput(uint8_t ev, bool back) {
       else if (ev == EV_PUSH && wifiSel == n) {
         wifiView = WV_SCAN; scanSel = 0; scanCount = -1;
         wifiStartScan();
-      } else if (ev == EV_PUSH && wifiConnecting < 0) {
-        wifiConnectSlot(slots[wifiSel]);
+      } else if (ev == EV_PUSH) {                     // options: connect, forget, back
+        slotMenuSlot = slots[wifiSel]; slotMenuSel = 0; slotForgetArmed = false;
+        wifiView = WV_SLOT;
+      }
+      return false;
+    }
+    case WV_SLOT: {
+      if (back || slotMenuSlot < 0) { wifiView = WV_SAVED; return false; }
+      if (ev == EV_RIGHT) { slotMenuSel = min(slotMenuSel + 1, 2); slotForgetArmed = false; }
+      else if (ev == EV_LEFT) { slotMenuSel = max(slotMenuSel - 1, 0); slotForgetArmed = false; }
+      else if (ev == EV_PUSH && slotMenuSel == 0) {
+        wifiView = WV_SAVED;
+        if (wifiConnecting < 0) wifiConnectSlot(slotMenuSlot);
+      } else if (ev == EV_PUSH && slotMenuSel == 1 && !slotForgetArmed) {
+        slotForgetArmed = true;                         // a password is gone for good: ask once more
+      } else if (ev == EV_PUSH && slotMenuSel == 1) {
+        String name = wifiSlotSsid[slotMenuSlot];
+        if (wifiConnecting == slotMenuSlot) wifiConnecting = -1;
+        wifiForgetSlot(slotMenuSlot);
+        slotMenuSlot = -1; wifiSel = 0; wifiView = WV_SAVED;
+        tftNotify(TFT_N("WI-FI"), TFT_N("Network forgotten"), tftPrivacy ? "Cafe guest" : name.c_str(), 2500);
+      } else if (ev == EV_PUSH) {
+        wifiView = WV_SAVED;
       }
       return false;
     }
     case WV_SCAN: {
       if (back) { wifiView = WV_SAVED; return false; }
       if (wifiScanning || scanCount < 0) return false;
+      if (ev == EV_PUSH && millis() - scanShownMs < 600) return false;   // press that ended the scan wait
+      if (ev != EV_PUSH) scanOpenArmed = -1;
       if (ev == EV_RIGHT) scanSel = min(scanSel + 1, scanCount);
       else if (ev == EV_LEFT) scanSel = max(scanSel - 1, 0);
       else if (ev == EV_PUSH && scanSel == scanCount) {
@@ -4054,7 +4110,10 @@ static bool wifiInput(uint8_t ev, bool back) {
           for (int i = 0; i < n; i++) if (slots[i] == w.slot) wifiSel = i;
           wifiView = WV_SAVED;
           if (wifiConnecting < 0) wifiConnectSlot(w.slot);
+        } else if (w.open && scanOpenArmed != scanSel) {
+          scanOpenArmed = scanSel;                       // no password: one push could join it by mistake
         } else if (w.open) {
+          scanOpenArmed = -1;
           tryWasOpen = true;
           wifiJoin(w.ssid, "");
         } else {
@@ -4501,7 +4560,7 @@ static void tftTask(void *) {
           lastDraw = 0;
         }
       }
-      if (wifiConnecting >= 0 && (wifiSwitchResult != 0 || millis() - wifiConnectMs > 30000)) {
+      if (wifiConnecting >= 0 && (wifiSwitchResult != 0 || millis() - wifiConnectMs > 60000)) {
         wifiConnecting = -1; lastDraw = 0;
         if (wifiSwitchResult == 1) { tftNotify(TFT_N("WI-FI"), TFT_N("Connected"), WiFi.SSID().c_str(), 2500); }
       }

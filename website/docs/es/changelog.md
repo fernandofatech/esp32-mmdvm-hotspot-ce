@@ -3,6 +3,15 @@
 Los números de versión siguen la fecha del firmware original (`YYYYMMDD`); las versiones de esta edición se etiquetan
 como `vYYYY.MM.DD` en GitHub.
 
+## Community Edition, v2026.12.08.6 (diciembre de 2026): olvidar una red guardada desde el knob, hotspot del móvil
+
+**Wi-Fi**
+
+- **Nuevo, a pedido de los usuarios:** olvidar una red guardada desde el propio equipo. En la lista de redes, pulsar abre *Conectar*, *Olvidar esta red* y *Volver*; olvidar pide una segunda pulsación y borra nombre y contraseña.
+- **Corregido:** el hotspot del móvil, sobre todo iPhone, fallaba porque el equipo se rendía a los 15 s. Ahora espera 30 s en una red nueva y hasta 45 s cuando ya entró y solo falta la IP.
+- Cuando no conecta, la pantalla dice por qué: contraseña rechazada, red no encontrada (¿5 GHz?), sin IP o sin respuesta.
+- Una red abierta en la lista pide dos pulsaciones, para que un clic de más no lleve el hotspot a la red abierta de otro.
+
 ## Community Edition, v2026.12.08.2 (diciembre de 2026): canales estable y beta, volver atrás
 
 **Actualizaciones**

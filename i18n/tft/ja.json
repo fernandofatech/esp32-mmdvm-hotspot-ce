@@ -84,7 +84,6 @@
  "connecting": "接続中",
  "not seen": "圏外",
  "push: search   hold: back": "押す:検索  長押し:戻る",
- "turn: move   push: connect   hold: back": "回す:移動  押す:接続  長押し:戻る",
  "did not connect: back to the usual order": "接続失敗: 通常の順序に戻ります",
  "NETWORKS": "Wi-Fi一覧",
  "Searching...": "検索中...",
@@ -357,5 +356,15 @@
  "push: change channel   hold: back": "押す:チャンネル切替  長押し:戻る",
  "installed   hold: back": "インストール済  長押し:戻る",
  "PUSH AGAIN TO INSTALL %s": "もう一度押すとインストール %s",
- "push: go back to this version": "押す:このバージョンに戻す"
+ "push: go back to this version": "押す:このバージョンに戻す",
+ "Did not connect: network not found (2.4 GHz?)": "接続失敗: ネットワークなし (2.4GHz?)",
+ "Joined but got no IP: try again": "接続したがIPなし: 再試行",
+ "No answer from the network: try again": "応答なし: 再試行",
+ "again?": "もう一度",
+ "turn: move   push: options   hold: back": "回す:移動  押す:操作  長押し:戻る",
+ "Connect": "接続",
+ "Push again to forget": "もう一度押すと削除",
+ "Forget this network": "このネットワークを削除",
+ "the password is erased from the hotspot": "パスワードは本体から消去",
+ "Network forgotten": "削除しました"
 }

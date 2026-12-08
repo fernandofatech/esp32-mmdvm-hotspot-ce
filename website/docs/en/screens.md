@@ -161,9 +161,14 @@ screen. When the hotspot is in its own access point (first setup), join its Wi-F
 ![Wi-Fi networks](../assets/screens/tft-wifi.png){ width="480" }
 
 The networks saved on the hotspot (up to 6), the one in use marked green, and the signal of each
-one in reach (*not seen* when it is not). Turn to choose, **push** to switch: the hotspot connects
-to that network and shows the result. If it does not answer, the hotspot goes back to trying all
-saved networks, as at power-up.
+one in reach (*not seen* when it is not). Turn to choose and **push** to open the network's options:
+
+- **Connect**: the hotspot connects to that network and shows the result. If it does not answer, it
+  goes back to trying all saved networks, as at power-up.
+- **Forget this network**: erases the name and password from the hotspot. Push once, the row turns
+  red with *Push again to forget*, and push again to confirm. If it is the network in use, the
+  hotspot leaves it and looks for another saved network.
+- **Back**, or holding the knob, returns to the list.
 
 ### Join a new network from the knob
 
@@ -182,8 +187,9 @@ The last line of the list, *Search for networks...*, looks for the networks in r
 1. Push *Search for networks...*. After a few seconds the list shows the networks in reach,
    strongest first: the one in use (*in use*), the ones already saved (*saved*), open ones (*open*),
    a lock on those with a password and the signal in dBm. *Search again*, at the end, looks again.
-2. Push a network. A saved one connects at once, an open one connects without a password, and for
-   the others a keyboard opens.
+2. Push a network. A saved one connects at once, and for one with a password a keyboard opens. An
+   open network (no password) takes **two pushes**: the first only marks it with *again?*, so one
+   push too many does not take you onto somebody's open network.
 3. On the keyboard, **turn** to move from key to key (after the last key it starts again at the
    first) and **push** to type it. Bottom row: `ABC`/`abc` upper or lower case, `#+=` symbols,
    `space`, `del` erases the last character, `hide`/`show` hides the password, `OK` connects. A
@@ -191,8 +197,12 @@ The last line of the list, *Search for networks...*, looks for the networks in r
 4. While it connects the screen shows *Connecting to ...*. When it works, the network is **saved**
    in a free slot (the same slot if that name is already saved; with all 6 slots in use, the last
    one that is neither the default nor in use is replaced) and the hotspot carries on with it,
-   DMR network included. When it does not, the keyboard comes back with *Did not connect: check the
-   password* and what you typed, ready to fix.
+   DMR network included. When it does not, the keyboard comes back with what you typed, ready to fix,
+   and the reason: *check the password* (password refused), *network not found* (out of reach or
+   5 GHz only), *got no IP* (joined, but the network handed out no address) or *no answer* (the
+   network did not answer). The hotspot waits up to 30 s, and up to 45 s once it has joined and only
+   the address is missing: a phone hotspot, an iPhone above all, is slow to wake up. On an iPhone,
+   turn on *Maximize Compatibility* and keep the Personal Hotspot screen open while it connects.
 
 **Hold** goes back one step: keyboard, list of networks, saved networks, menu. Networks can still be
 added on the web page, the console or the [installer](web-installer.md) as well.

@@ -63,6 +63,12 @@ bool         wifiRequestTry(const String &ssid, const String &pass, int saveSlot
 int          wifiSlotFor(const String &ssid, bool *replaces = nullptr);   // where a new network is saved
 int          wifiTrySavedSlot();   // slot the last successful try was saved in, -1 = none
 WifiTryState wifiTryState();
+// Why the last screen/Improv try failed: what the screen tells the user
+enum WifiTryCause : uint8_t { WIFI_CAUSE_NONE, WIFI_CAUSE_PASSWORD, WIFI_CAUSE_NOT_FOUND, WIFI_CAUSE_NO_IP,
+                              WIFI_CAUSE_NO_ANSWER };
+WifiTryCause wifiTryCause();
+// Forget a saved network (from the screen): the slot is emptied and saved. False if it was empty.
+bool wifiForgetSlot(int slot);
 void         wifiTryClear();   // back to idle after the result was reported
 
 #endif // SYSTEM_WIFI_H
