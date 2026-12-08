@@ -1485,5 +1485,12 @@
 "beta",
 "newest",
 "Install this version now? The hotspot restarts, downloads it and restarts again (about a minute). Your settings stay.",
-"Any version listed here can be installed, older ones too. Stable versions are tested by more people. Beta versions bring the newest changes first."
+"Any version listed here can be installed, older ones too. Stable versions are tested by more people. Beta versions bring the newest changes first.",
+"Statistics and map",
+"Send anonymous statistics:",
+"Show on the map (callsign + location ~10 km):",
+"hotspot.moretes.com",
+"Show on the map",
+"telemetry",
+"Privacy"
 ]
