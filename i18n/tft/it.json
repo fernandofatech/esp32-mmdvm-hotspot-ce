@@ -319,5 +319,12 @@
  "%s NUMBER": "NUMERO %s",
  "No talkgroup linked": "Nessun talkgroup collegato",
  "All talkgroups": "Tutti i talkgroup",
- "Type a talkgroup number": "Digita un numero"
+ "Type a talkgroup number": "Digita un numero",
+ "module linked": "modulo collegato",
+ "no module linked": "nessun modulo collegato",
+ "XLX reflectors": "Reflector XLX",
+ "Module %s": "Modulo %s",
+ "XLX REFLECTORS": "REFLECTOR XLX",
+ "Type the number, OK picks the module": "Scrivi il numero, OK sceglie il modulo",
+ "Not in the XLX list": "Non è nella lista XLX"
 }

@@ -87,6 +87,7 @@ String getModeDmrPageHTML()
   html += "<input type='radio' name='dmr_source' value='espnow'" + String(dmrServerEspNow ? " checked" : "") + " onchange='updateSourceMode()'> ESP-NOW Relay";
   html += "</label>";
   html += "</div>";
+  bool xlxOn = dmrXlx.num[0] != 0;            // XLX reflector instead of the master (mmdvm_dmr.h)
   bool isKnownServer = false;
   for (int i = 0; i < bmServerCount; i++) {
     if (dmrServer == String(bmServers[i].address)) { isKnownServer = true; break; }
@@ -95,7 +96,7 @@ String getModeDmrPageHTML()
   html += "<div id='bm-fields'" + String(dmrServerEspNow ? " style='display:none;'" : "") + ">";
   html += "<div class='metric'><span class='metric-label'>Server:</span>";
   html += "<select id='serverSelect' style='width:60%;margin-right:8px;' onchange='updateServerField()'>";
-  html += "<option value='custom'" + String(!isKnownServer ? " selected" : "") + ">Custom Server (enter below)</option>";
+  html += "<option value='custom'" + String(!isKnownServer && !xlxOn ? " selected" : "") + ">Custom Server (enter below)</option>";
   // Grouped by network; data-port / data-pw let the page fill the port and the public password
   const char *group = "";
   for (int i = 0; i < bmServerCount; i++) {
@@ -106,13 +107,29 @@ String getModeDmrPageHTML()
     }
     html += "<option value='" + String(bmServers[i].address) + "' data-port='" + String(bmServers[i].port) + "'";
     if (bmServers[i].password) html += " data-pw='" + String(bmServers[i].password) + "'";
-    if (dmrServer == String(bmServers[i].address)) html += " selected";
+    if (!xlxOn && dmrServer == String(bmServers[i].address)) html += " selected";
     html += ">" + String(bmServers[i].name) + "</option>";
   }
   if (*group) html += "</optgroup>";
+  html += "<optgroup label='XLX'><option value='xlx'" + String(xlxOn ? " selected" : "") + ">XLX reflector (choose below)</option></optgroup>";
   html += "</select>";
-  html += "<input type='text' id='serverInput' name='dmr_server' placeholder='IP or FQDN' value='" + dmrServer + "' style='width:38%;display:inline-block;'>";
+  html += "<input type='text' id='serverInput' name='dmr_server' placeholder='IP or FQDN' value='" + dmrServer + "' style='width:38%;display:" +
+          String(xlxOn ? "none" : "inline-block") + ";'>";
   html += "</div>";
+  // XLX: reflector (number, from the list) and module; the master fields below stay as they are
+  html += "<div id='xlx-fields'" + String(xlxOn ? "" : " style='display:none;'") + ">";
+  html += "<div class='metric'><span class='metric-label'>XLX reflector:</span>";
+  html += "<input type='text' id='xlx-num' list='xlx-list' maxlength='6' placeholder='e.g. 950' value='" + String(dmrXlx.num) +
+          "' oninput='xlxPicked()' style='width:30%'><datalist id='xlx-list'></datalist>";
+  html += "<select id='xlx-mod' style='width:22%;margin-left:8px;'>";
+  for (char m = 'A'; m <= 'Z'; m++)
+    html += "<option" + String(m == dmrXlx.module ? " selected" : "") + ">" + String(m) + "</option>";
+  html += "</select></div>";
+  html += "<p id='xlx-info' style='font-size:0.85em;opacity:0.8;'></p>";
+  html += "<button class='btn btn-primary' type='button' onclick='xlxLinkNow()'>Link now (no restart)</button>";
+  html += "<p style='font-size:0.85em;opacity:0.8;'>After every login the hotspot links the module with a private call (4001 to 4026 for modules A to Z). On the radio: TG 6, TS2, group call. Your BrandMeister server and password are kept for later.</p>";
+  html += "</div>";
+  html += "<div id='master-fields'" + String(xlxOn ? " style='display:none;'" : "") + ">";
   // The stored password never goes back to the browser: empty = keep the current one
   html += "<div class='metric'><span class='metric-label'>Port:</span><input type='text' name='dmr_port' value='" + String(dmrPort) + "' maxlength='5' pattern='\\d{1,5}'></div>";
   html += "<div class='metric'><span class='metric-label'>Password:</span><input type='password' name='dmr_password' autocomplete='new-password' placeholder='" +
@@ -120,6 +137,7 @@ String getModeDmrPageHTML()
   html += "<div class='metric'><span class='metric-label'>Fallback server:</span><input type='text' name='dmr_server2' placeholder='optional, same network' value='" + htmlEscape(dmrServer2) + "'></div>";
   html += "<div class='metric'><span class='metric-label'>Options (RPTO):</span><input type='text' name='dmr_options' maxlength='255' placeholder='e.g. TS2=91;SINGLE=1 (FreeDMR)' value='" + htmlEscape(dmrOptions) + "'></div>";
   html += "<p id='net-hint' style='font-size:0.85em;opacity:0.8;'></p>";
+  html += "</div>"; // end master-fields
   html += "</div>"; // end bm-fields
   html += "<div class='metric'><span class='metric-label'>RX Frequency (Hz):</span><input type='text' name='dmr_rx_freq' value='" + String(dmrRxFreq) + "' required maxlength='10' pattern='\\d{1,10}' title='Enter up to 10 digits'></div>";
   html += "<div class='metric'><span class='metric-label'>TX Frequency (Hz):</span><input type='text' name='dmr_tx_freq' value='" + String(dmrTxFreq) + "' required maxlength='10' pattern='\\d{1,10}' title='Enter up to 10 digits'></div>";
@@ -172,7 +190,7 @@ function tgRow(tg, name, linked, buttons) {
 function tgLoad() {
   fetch('/api/tg-favs').then(function(r) { return r.json(); }).then(function(d) {
     tgFavs = d.favs;
-    document.getElementById('tg-linked').textContent = d.linked ? 'TG ' + d.linked : 'none';
+    document.getElementById('tg-linked').textContent = d.xlx ? d.xlx : d.linked ? 'TG ' + d.linked : 'none';
     document.getElementById('dmr-single').checked = d.single;
     document.getElementById('dmr-rfcmd').checked = d.rfcmd;
     var box = document.getElementById('tg-favs'); box.innerHTML = '';
@@ -309,6 +327,11 @@ if (location.hash == '#browse') { document.getElementById('tg-browse').open = tr
   html += "function updateServerField() {\n";
   html += "  var sel = document.getElementById('serverSelect');\n";
   html += "  var inp = document.getElementById('serverInput');\n";
+  html += "  var xlx = sel.value === 'xlx';\n";
+  html += "  document.getElementById('xlx-fields').style.display = xlx ? '' : 'none';\n";
+  html += "  document.getElementById('master-fields').style.display = xlx ? 'none' : '';\n";
+  html += "  inp.style.display = xlx ? 'none' : 'inline-block';\n";
+  html += "  if (xlx) { xlxLoad(); return; }\n";
   html += "  if (sel.value === 'custom') { inp.value = ''; inp.focus(); return; }\n";
   html += "  inp.value = sel.value;\n";
   html += "  var o = sel.options[sel.selectedIndex];\n";
@@ -322,9 +345,38 @@ if (location.hash == '#browse') { document.getElementById('tg-browse').open = tr
   html += "function dmrUnlink() { fetch('/api/dmr-unlink', {method:'POST'}).then(function(r){return r.text();}).then(showAlert); }\n";
   html += "function dmrSingle(on) { fetch('/api/dmr-single?on=' + (on ? 1 : 0), {method:'POST'}); }\n";
   html += "function dmrRfcmd(on) { fetch('/api/dmr-rfcmd?on=' + (on ? 1 : 0), {method:'POST'}); }\n";
+  // XLX reflector list (datalist) and the name / startup module of the one typed
+  html += "var xlxList = null;\n";
+  html += "function xlxOn() { return document.getElementById('serverSelect').value === 'xlx'; }\n";
+  html += "function xlxNum() { var v = document.getElementById('xlx-num').value.trim().toUpperCase().replace(/^XLX/, '').trim(); return /^[0-9]{1,2}$/.test(v) ? ('00' + v).slice(-3) : v; }\n";
+  html += "function xlxLoad() {\n";
+  html += "  if (xlxList) return;\n";
+  html += "  var info = document.getElementById('xlx-info'); info.textContent = 'Loading the XLX list...';\n";
+  html += "  fetch('/api/xlx-reflectors').then(function(r) { return r.json(); }).then(function(d) {\n";
+  html += "    if (d.state !== 'ready') { info.textContent = d.state === 'failed' ? 'The XLX list could not be downloaded (internet?). You can still type the number.' : 'Loading the XLX list...'; if (d.state !== 'failed') setTimeout(xlxLoad, 3000); return; }\n";
+  html += "    xlxList = {}; var dl = document.getElementById('xlx-list');\n";
+  html += "    d.items.forEach(function(r) { xlxList[r[0]] = r; var o = document.createElement('option'); o.value = r[0]; o.label = 'XLX' + r[0] + (r[3] ? ' ' + r[3] : ''); dl.appendChild(o); });\n";
+  html += "    xlxPicked(true);\n";
+  html += "  }).catch(function() { info.textContent = 'The XLX list could not be loaded.'; });\n";
+  html += "}\n";
+  html += "function xlxPicked(keepModule) {\n";
+  html += "  var info = document.getElementById('xlx-info'), r = xlxList && xlxList[xlxNum()];\n";
+  html += "  if (!xlxList) return;\n";
+  html += "  if (!r) { info.textContent = xlxNum() ? 'Not in the XLX list (' + Object.keys(xlxList).length + ' reflectors).' : Object.keys(xlxList).length + ' reflectors: type a number or pick one.'; return; }\n";
+  html += "  info.textContent = 'XLX' + r[0] + '  ' + r[1] + (r[3] ? '  -  ' + r[3] : '') + (r[2] ? '  (startup module ' + r[2] + ')' : '');\n";
+  html += "  if (r[2] && keepModule !== true) document.getElementById('xlx-mod').value = r[2];\n";
+  html += "}\n";
+  html += "function xlxExtra() { return xlxOn() ? '&xlx=' + encodeURIComponent(xlxNum()) + '&xlxmod=' + document.getElementById('xlx-mod').value : ''; }\n";
+  html += "function xlxLinkNow() {\n";
+  html += "  if (!xlxNum()) { showAlert('Type the XLX reflector number'); return; }\n";
+  html += "  fetch('/api/xlx-link', {method: 'POST', headers: {'Content-Type': 'application/x-www-form-urlencoded'},\n";
+  html += "    body: 'num=' + encodeURIComponent(xlxNum()) + '&module=' + document.getElementById('xlx-mod').value})\n";
+  html += "    .then(function(r) { return r.text(); }).then(function(t) { showAlert(t); setTimeout(tgLoad, 4000); });\n";
+  html += "}\n";
+  html += "if (xlxOn()) xlxLoad();\n";
   html += "function netExtra() {\n";
   html += "  var v = function(n) { return encodeURIComponent(document.querySelector('[name=' + n + ']').value); };\n";
-  html += "  return '&port=' + v('dmr_port') + '&server2=' + v('dmr_server2') + '&options=' + v('dmr_options');\n";
+  html += "  return '&port=' + v('dmr_port') + '&server2=' + v('dmr_server2') + '&options=' + v('dmr_options') + xlxExtra();\n";
   html += "}\n";
 
   // Card 1: DMR mode toggle
@@ -368,9 +420,10 @@ if (location.hash == '#browse') { document.getElementById('tg-browse').open = tr
   html += "  } else {\n";
   html += "    var server = document.getElementById('serverInput').value;\n";
   html += "    var password = document.querySelector('[name=dmr_password]').value;\n";
-  html += "    if (!server) { showAlert('Server address is required'); return false; }\n";
+  html += "    if (xlxOn() && !xlxNum()) { showAlert('Type the XLX reflector number'); return false; }\n";
+  html += "    if (!server && !xlxOn()) { showAlert('Server address is required'); return false; }\n";
   html += "    body += '&server=' + encodeURIComponent(server) + '&password=' + encodeURIComponent(password) + netExtra();\n";
-  html += "    confirmMsg = 'Save DMR network settings?<br><br>Server: ' + server;\n";
+  html += "    confirmMsg = 'Save DMR network settings?<br><br>' + (xlxOn() ? 'XLX' + xlxNum() + ' module ' + document.getElementById('xlx-mod').value : 'Server: ' + server);\n";
   html += "  }\n";
   html += "  showConfirm(confirmMsg, function() {\n";
   html += "    fetch('/api/save-dmr-network', {\n";

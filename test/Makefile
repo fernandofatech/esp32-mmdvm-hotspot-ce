@@ -35,7 +35,10 @@ test_dstar: test_dstar.cpp ../src/mmdvm/dstar_codec.cpp ../src/mmdvm/dstar_codec
 test_p25nxdn: test_p25nxdn.cpp ../src/mmdvm/p25_codec.cpp ../src/mmdvm/p25_codec.h ../src/mmdvm/nxdn_codec.cpp ../src/mmdvm/nxdn_codec.h ../src/mmdvm/tgrefl_logic.h ../src/mmdvm/ysf_codec.cpp
 	$(CXX) $(CXXFLAGS) -o $@ test_p25nxdn.cpp ../src/mmdvm/p25_codec.cpp ../src/mmdvm/nxdn_codec.cpp ../src/mmdvm/ysf_codec.cpp
 
-run: test_dmr test_ce test_profiles test_extras test_rfcmd test_bmapi test_hose test_ysf test_dstar test_p25nxdn
+test_xlx: test_xlx.cpp ../src/mmdvm/xlx_logic.h
+	$(CXX) $(CXXFLAGS) -o $@ test_xlx.cpp
+
+run: test_dmr test_ce test_profiles test_extras test_rfcmd test_bmapi test_hose test_ysf test_dstar test_p25nxdn test_xlx
 	./test_dmr
 	./test_ce
 	./test_profiles
@@ -46,8 +49,9 @@ run: test_dmr test_ce test_profiles test_extras test_rfcmd test_bmapi test_hose 
 	./test_ysf
 	./test_dstar
 	./test_p25nxdn
+	./test_xlx
 
 clean:
-	rm -f test_dmr test_ce test_profiles test_extras test_rfcmd test_bmapi test_hose test_ysf test_dstar test_p25nxdn
+	rm -f test_dmr test_ce test_profiles test_extras test_rfcmd test_bmapi test_hose test_ysf test_dstar test_p25nxdn test_xlx
 
 .PHONY: all run clean

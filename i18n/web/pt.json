@@ -1439,5 +1439,13 @@
 "Desconectar talkgroup",
 "Conectar o talkgroup salvo ao iniciar:",
 "Seguir o talkgroup do rádio:",
-"Ligado: uma chamada do rádio para outro talkgroup da lista conecta esse talkgroup, e o TG 9999 desconecta."
+"Ligado: uma chamada do rádio para outro talkgroup da lista conecta esse talkgroup, e o TG 9999 desconecta.",
+"Refletor XLX (escolha abaixo)",
+"Refletor XLX:",
+"Conectar agora (sem reiniciar)",
+"Depois de cada login o hotspot conecta o módulo com uma chamada privada (4001 a 4026 para os módulos A a Z). No rádio: TG 6, TS2, chamada de grupo. Seu servidor e senha do BrandMeister ficam guardados para depois.",
+"Carregando a lista XLX...",
+"Não foi possível carregar a lista XLX.",
+"XLX",
+"Digite o número do refletor XLX"
 ]

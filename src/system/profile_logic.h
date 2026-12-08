@@ -34,6 +34,9 @@ struct ProfileData {
   bool single = false;           // dmr_single: one talkgroup at a time
   std::string favs;              // tg_favs: "91=World-wide;724=Brazil"
   uint32_t tg = 0;               // talkgroup linked after loading (0 = none)
+  std::string xlx;               // xlx_num: XLX reflector "950" instead of the master ("" = none)
+  std::string xlxmod = "A";      // xlx_mod: its module
+  std::string xlxhost;           // xlx_host: its address when the profile was saved
 };
 
 // ---- small helpers ------------------------------------------------------------------------------
@@ -91,6 +94,11 @@ inline std::string profileToJson(const ProfileData &p) {
   j += ",\"single\":"; j += p.single ? "true" : "false";
   j += ",\"favs\":"; profileJsonEscape(j, p.favs);
   j += ",\"tg\":" + std::to_string(p.tg);
+  if (!p.xlx.empty()) {
+    j += ",\"xlx\":"; profileJsonEscape(j, p.xlx);
+    j += ",\"xlxmod\":"; profileJsonEscape(j, p.xlxmod);
+    j += ",\"xlxhost\":"; profileJsonEscape(j, p.xlxhost);
+  }
   j += "}";
   return j;
 }
@@ -164,6 +172,9 @@ inline bool profileFromJson(const char *s, ProfileData &p) {
       else if (key == "server2") p.server2 = sv;
       else if (key == "options") p.options = sv;
       else if (key == "favs") p.favs = sv;
+      else if (key == "xlx") p.xlx = sv;
+      else if (key == "xlxmod") p.xlxmod = sv;
+      else if (key == "xlxhost") p.xlxhost = sv;
     } else if (kind == 1) {
       if (key == "port") p.port = nv;
       else if (key == "lport") p.lport = nv;
@@ -190,6 +201,8 @@ inline bool profileValid(const ProfileData &p) {
   if (p.port < 1 || p.port > 65535 || p.lport > 65535) return false;
   if (p.essid > 99 || p.cc > 15 || p.power > 255 || p.tg > 16776415) return false;
   if (p.rx < 100000000UL || p.tx < 100000000UL) return false;
+  if (!p.xlx.empty() && (p.xlx.size() != 3 || p.xlxmod.size() != 1 || p.xlxmod[0] < 'A' || p.xlxmod[0] > 'Z' ||
+                         p.xlxhost.size() > 15)) return false;
   return true;
 }
 

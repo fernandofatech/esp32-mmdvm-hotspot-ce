@@ -1439,5 +1439,13 @@
 "Scollega talkgroup",
 "Collega il talkgroup salvato all'avvio:",
 "Segui il talkgroup della radio:",
-"Attivo: una chiamata dalla radio verso un altro talkgroup dell'elenco collega quel talkgroup, e il TG 9999 scollega."
+"Attivo: una chiamata dalla radio verso un altro talkgroup dell'elenco collega quel talkgroup, e il TG 9999 scollega.",
+"Reflector XLX (scegli sotto)",
+"Reflector XLX:",
+"Collega ora (senza riavvio)",
+"Dopo ogni accesso l'hotspot collega il modulo con una chiamata privata (da 4001 a 4026 per i moduli dalla A alla Z). Sulla radio: TG 6, TS2, chiamata di gruppo. Server e password di BrandMeister restano salvati per dopo.",
+"Caricamento della lista XLX...",
+"Impossibile caricare la lista XLX.",
+"XLX",
+"Scrivi il numero del reflector XLX"
 ]

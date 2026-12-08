@@ -20,6 +20,7 @@
   *   /api/save-station + reset
   *   /api/save-dmr-network + reset
   *   /api/save-hotspot + reset
+ *   /api/xlx-reflectors (GET), /api/xlx-link (POST num=&module=), /api/xlx-off (POST)
  */
 
 #include "src/web/handlers/web_handlers_dmr_settings.h"
@@ -27,6 +28,7 @@
 #include "src/system/system_logger.h"
 #include "include/config.h"
 #include "src/system/system_rfcmd.h"
+#include "src/system/system_xlxdir.h"
 
 extern String userCallsign;
 extern uint32_t userDmrId;
@@ -64,8 +66,62 @@ extern bool dmrSingleTg;
 extern String qrzLookupUrl;
 extern void saveSettings();
 
+static void xlxJsonText(String &j, const char *s) {
+  j += '"';
+  for (; *s; s++) {
+    if (*s == '"' || *s == '\\') { j += '\\'; j += *s; }
+    else if ((uint8_t)*s >= 0x20) j += *s;
+  }
+  j += '"';
+}
+
+// XLX reflector list for the DMR page: [number, address, startup module, country], sent in pieces
+static void sendXlxReflectors() {
+  xlxDirRequest();
+  XlxDirState st = xlxDirState();
+  const XlxDirData *d = xlxDirData();
+  server.setContentLength(CONTENT_LENGTH_UNKNOWN);
+  String j = "{\"state\":\"";
+  j += st == XLD_READY ? "ready" : st == XLD_LOADING ? "loading" : st == XLD_FAILED ? "failed" : "empty";
+  j += "\",\"http\":" + String(xlxDirHttpCode()) + ",\"cur\":";
+  xlxJsonText(j, dmrXlx.num);
+  j += ",\"mod\":\"" + String(dmrXlx.module) + "\",\"linked\":\"" +
+       (dmrXlxLinkedModule ? String((char)dmrXlxLinkedModule) : String("")) + "\",\"items\":[";
+  server.send(200, "application/json", j);
+  j = "";
+  for (int i = 0; d && i < d->count; i++) {
+    const XlxReflector &r = d->entries[i];
+    if (i) j += ',';
+    j += "[\"" + String(r.num) + "\",\"" + String(r.host) + "\",\"" + (r.module ? String(r.module) : String("")) + "\",";
+    xlxJsonText(j, r.country);
+    j += ']';
+    if (j.length() > 1800) { server.sendContent(j); j = ""; }
+  }
+  j += "]}";
+  server.sendContent(j);
+  server.sendContent("");
+}
+
 void registerDmrSettingsRoutes()
 {
+  server.on("/api/xlx-reflectors", HTTP_GET, sendXlxReflectors);
+  // Link an XLX reflector + module now (no restart); the master settings are kept
+  server.on("/api/xlx-link", HTTP_POST, []() {
+    String m = server.arg("module");
+    char mod = m.length() ? xlxParseModule(m.c_str()) : 0;
+    if (m.length() && !mod) { server.send(400, "text/plain", "ERROR: module A-Z"); return; }
+    if (dmrServerEspNow) { server.send(400, "text/plain", "ERROR: this hotspot is an ESP-NOW relay"); return; }
+    if (!dmrXlxLink(server.arg("num").c_str(), mod, "web")) {
+      server.send(400, "text/plain", "ERROR: unknown XLX reflector (three digits or letters, e.g. 950)");
+      return;
+    }
+    server.send(200, "text/plain", "Linking " + dmrXlxLabel());
+  });
+  server.on("/api/xlx-off", HTTP_POST, []() {
+    dmrXlxOff("web");
+    server.send(200, "text/plain", "XLX off: back to " + dmrServer);
+  });
+
   server.on("/api/save-callsign", HTTP_POST, []()
             {
     if (!server.hasArg("callsign")) {
@@ -139,6 +195,37 @@ void registerDmrSettingsRoutes()
     bool espnow = (server.arg("source") == "espnow");
     dmrServerEspNow = espnow;
 
+    String xlxNum = server.arg("xlx");
+    xlxNum.trim();
+    if (!espnow && xlxNum.length()) {
+      // XLX reflector: only the XLX choice and the radio settings change, the master settings stay
+      char n[4];
+      String m = server.arg("xlxmod");
+      char mod = xlxParseModule(m.c_str());
+      if (!xlxNormaliseNumber(xlxNum.c_str(), n) || !mod) {
+        server.send(400, "text/plain", "ERROR: XLX reflector (e.g. 950) and module (A-Z)");
+        return;
+      }
+      uint8_t colorCode = server.arg("colorcode").toInt();
+      if (colorCode < 1 || colorCode > 15) {
+        server.send(400, "text/plain", "ERROR: Color Code must be 1-15");
+        return;
+      }
+      const XlxReflector *r = xlxDirFind(n);
+      if (strcmp(n, dmrXlx.num)) dmrXlx.host[0] = 0;
+      if (r) strlcpy(dmrXlx.host, r->host, sizeof(dmrXlx.host));
+      memcpy(dmrXlx.num, n, sizeof(dmrXlx.num));
+      dmrXlx.module = mod;
+      dmrRxFreq   = server.arg("rxfreq").toInt();
+      dmrTxFreq   = server.arg("txfreq").toInt();
+      dmrColorCode = colorCode;
+      dmrRfPower  = server.arg("rfpower").toInt();
+      saveSettings();
+      addLogMessage("[Settings] DMR network updated: " + dmrXlxLabel() + " CC=" + String(dmrColorCode));
+      server.send(200, "text/plain", "DMR network saved (" + dmrXlxLabel() + ")");
+      return;
+    }
+    if (!espnow) dmrXlx.num[0] = 0;              // a master was chosen: XLX off
     if (!espnow) {
       if (!server.hasArg("server")) {
         server.send(400, "text/plain", "ERROR: Missing parameters");
@@ -187,6 +274,7 @@ void registerDmrSettingsRoutes()
             {
     dmrServer = DMR_SERVER;
     dmrPassword = DMR_PASSWORD;
+    dmrXlx.num[0] = 0;
     dmrRxFreq = DMR_RX_FREQ;
     dmrTxFreq = DMR_TX_FREQ;
     dmrColorCode = DMR_COLOR_CODE;
@@ -211,7 +299,8 @@ void registerDmrSettingsRoutes()
   // Favourite talkgroups: GET = list + linked TG, POST favs=91=World-wide;724=Brazil
   server.on("/api/tg-favs", HTTP_GET, []() {
     String j = "{\"linked\":" + String(dmrLinkedTg[2]) + ",\"single\":" + (dmrSingleTg ? "true" : "false") +
-               ",\"rfcmd\":" + (rfCmdEnabled ? "true" : "false") + ",\"favs\":[";
+               ",\"rfcmd\":" + (rfCmdEnabled ? "true" : "false") +
+               ",\"xlx\":\"" + (dmrXlxActive() ? dmrXlxLabel() : String("")) + "\",\"favs\":[";
     for (int i = 0; i < dmrFavoriteCount; i++) {
       if (i) j += ',';
       String n = dmrFavorites[i].name;

@@ -33,6 +33,11 @@ python3 tools/console.py status diag
 | `get <key>` / `set <key> <value>` | Read or change a setting (saved at once) |
 | `reconnect` | Log in to the DMR network again |
 | `tg <number>` | Link a talkgroup |
+| `xlx` | XLX reflector as the DMR network: reflector, module and link state ([Networks](networks.md#xlx)) |
+| `xlx list [text]` | XLX reflectors (number, address, startup module, country), searched by `text` |
+| `xlx link <nnn> [module]` | Use XLX reflector `nnn` as the DMR network, module A-Z (`xlx link 950 D`); no restart |
+| `xlx module <A-Z>` | Another module on the same reflector |
+| `xlx off` | Back to the DMR master (BrandMeister, TGIF, ...) |
 | `private <call>` · `private <id>` · `private off` | Private call mode: calls from your radio go to that station ([Talkgroups](talkgroups.md)) |
 | `bm static` | Static (and dynamic) talkgroups of the hotspot on BrandMeister or TGIF ([BrandMeister Manager](talkgroups.md#bm-manager)) |
 | `bm add <tg> [slot]` · `bm del <tg> [slot]` | Add or remove a static talkgroup (slot 2 when not given) |

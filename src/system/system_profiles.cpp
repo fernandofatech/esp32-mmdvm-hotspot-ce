@@ -133,6 +133,11 @@ static ProfileData currentSettings() {
   p.single = dmrSingleTg;
   p.favs = dmrFavoritesToString().c_str();
   p.tg = dmrLinkedTg[2];     // the talkgroup linked from the hotspot now comes back after loading
+  if (dmrXlx.num[0]) {       // XLX reflector instead of the master (the master settings stay in the profile)
+    p.xlx = dmrXlx.num;
+    p.xlxmod = std::string(1, dmrXlx.module);
+    p.xlxhost = dmrXlx.host;
+  }
   return p;
 }
 
@@ -165,7 +170,7 @@ bool profileSummary(int n, ProfileSummary &out) {
   out.name = p.name.c_str();
   out.espnow = p.espnow;
   out.server = p.server.c_str();
-  out.network = p.espnow ? String("ESP-NOW") : dmrNetworkName(out.server);
+  out.network = p.espnow ? String("ESP-NOW") : p.xlx.empty() ? dmrNetworkName(out.server) : "XLX" + String(p.xlx.c_str());
   out.rx = p.rx;
   out.tx = p.tx;
   out.cc = p.cc;
@@ -223,10 +228,17 @@ static ProfileResult loadLocked(int n) {
   dmrRfPower = p.power;
   dmrSingleTg = p.single;
   dmrFavoritesFromString(String(p.favs.c_str()));
+  bool sameXlx = !strcmp(dmrXlx.num, p.xlx.c_str());
+  strlcpy(dmrXlx.num, p.xlx.c_str(), sizeof(dmrXlx.num));      // "" = the master above
+  if (!p.xlx.empty()) {
+    dmrXlx.module = p.xlxmod[0];
+    if (!sameXlx || !p.xlxhost.empty()) strlcpy(dmrXlx.host, p.xlxhost.c_str(), sizeof(dmrXlx.host));
+  }
   saveSettings();
   activeSet(n);
   addLogMessage("[Profiles] Loaded profile " + String(n) + " '" + String(p.name.c_str()) + "': " +
-                (p.espnow ? String("ESP-NOW relay") : dmrNetworkName(dmrServer) + " (" + dmrServer + ")") +
+                (p.espnow ? String("ESP-NOW relay") : !p.xlx.empty() ? "XLX" + String(p.xlx.c_str()) + " " + p.xlxmod.c_str()
+                                                     : dmrNetworkName(dmrServer) + " (" + dmrServer + ")") +
                 ", RX " + String(p.rx) + " TX " + String(p.tx) + " CC " + String(p.cc));
   if (sourceChanged) return PROF_RESTART;
   if (radioChanged) modemRadioReapplyRequested = true;

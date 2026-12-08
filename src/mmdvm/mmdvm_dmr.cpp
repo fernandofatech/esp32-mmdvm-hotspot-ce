@@ -48,6 +48,9 @@
 #include "src/mmdvm/dmr_encode.h"
 #include "src/system/system_rfcmd.h"
 #include "src/web/include/bm_servers.h"
+#include "src/mmdvm/xlx_logic.h"
+#include "src/system/system_xlxdir.h"
+#include <Preferences.h>
 #if BOARD_HAS_TFT
 #include "src/display/tft_display.h"
 #include "src/system/system_tgdir.h"
@@ -135,9 +138,75 @@ static String dmrActiveServer;            // dmrServer or dmrServer2, whichever 
 static unsigned long dmrPingSentMs = 0;
 DmrNetStats dmrNetStats;
 
+// ===== XLX reflector as the network (see mmdvm_dmr.h and xlx_logic.h) =====
+DmrXlxSettings dmrXlx = {"", 'A', ""};
+volatile char dmrXlxLinkedModule = 0;
+static uint16_t dmrConnPort = 0;               // port of the session being opened (master or XLX)
+static unsigned long xlxLinkDueMs = 0;         // link the module at this time (after a login), 0 = no
+static volatile bool xlxModuleChangeRequested = false;
+
+bool dmrXlxActive() { return dmrXlx.num[0] && !dmrServerEspNow; }
+
+String dmrXlxLabel() {
+  char m = dmrXlxLinkedModule ? (char)dmrXlxLinkedModule : dmrXlx.module;
+  char b[12];
+  xlxLabel(dmrXlx.num, m, b, sizeof(b));
+  return b;
+}
+
+static void dmrXlxSave() {
+  Preferences pr;
+  if (!pr.begin("mmdvm", false)) return;
+  pr.putString("xlx_num", dmrXlx.num);
+  pr.putUChar("xlx_mod", (uint8_t)dmrXlx.module);
+  pr.putString("xlx_host", dmrXlx.host);
+  pr.end();
+}
+
+bool dmrXlxSetModule(char module, const char *from) {
+  module = (char)toupper((unsigned char)module);
+  if (module < 'A' || module > 'Z' || !dmrXlx.num[0]) return false;
+  dmrXlx.module = module;
+  dmrXlxSave();
+  xlxModuleChangeRequested = true;             // the DMR task sends 4000 / 400x when logged in
+  addLogMessage("[DMR] XLX" + String(dmrXlx.num) + ": module " + String(module) + " (" + String(from ? from : "?") + ")");
+  return true;
+}
+
+bool dmrXlxLink(const char *num, char module, const char *from) {
+  char n[4];
+  if (!xlxNormaliseNumber(num, n)) return false;
+  const XlxReflector *r = xlxDirFind(n);
+  if (!r && xlxDirState() == XLD_READY && strcmp(n, dmrXlx.num)) return false;   // not an XLX reflector
+  if (!module) module = (r && r->module) ? r->module : (!strcmp(n, dmrXlx.num) ? dmrXlx.module : 'A');
+  module = (char)toupper((unsigned char)module);
+  if (module < 'A' || module > 'Z') return false;
+  bool same = dmrXlxActive() && !strcmp(n, dmrXlx.num) && (!r || !strcmp(r->host, dmrXlx.host));
+  if (same) return dmrXlxSetModule(module, from);
+  if (strcmp(n, dmrXlx.num)) dmrXlx.host[0] = 0;
+  memcpy(dmrXlx.num, n, sizeof(dmrXlx.num));
+  dmrXlx.module = module;
+  if (r) strlcpy(dmrXlx.host, r->host, sizeof(dmrXlx.host));
+  dmrXlxSave();
+  xlxDirRequest();                             // names, and the address when it is not known yet
+  addLogMessage("[DMR] XLX" + String(n) + " module " + String(module) + " chosen (" + String(from ? from : "?") +
+                "): logging in on port " + String(XLX_PORT) + (dmrServerEspNow ? " when the hotspot is not an ESP-NOW relay" : ""));
+  dmrRequestReconnect(0);
+  return true;
+}
+
+void dmrXlxOff(const char *from) {
+  if (!dmrXlx.num[0]) return;
+  dmrXlx.num[0] = 0;
+  dmrXlxSave();
+  addLogMessage("[DMR] XLX off (" + String(from ? from : "?") + "): back to the master " + dmrServer);
+  dmrRequestReconnect(0);
+}
+
 // Friendly network name from the master host name (logs, TFT, diagnostics)
 String dmrNetworkName(const String &host)
 {
+  if (dmrXlxActive() && dmrXlx.host[0] && host == dmrXlx.host) return "XLX" + String(dmrXlx.num);
   const BMServer *known = findKnownServer(host);   // also names masters given as an IP (DMR+)
   if (known) return known->network;
   String h = host; h.toLowerCase();
@@ -172,7 +241,7 @@ static bool dmrResolveMaster(const String &host)
 static void dmrSendToMaster(const uint8_t *data, size_t len)
 {
   if (!dmrMasterIpOk) return;
-  dmrUdp.beginPacket(dmrMasterIp, dmrPort);
+  dmrUdp.beginPacket(dmrMasterIp, dmrConnPort ? dmrConnPort : dmrPort);
   dmrUdp.write(data, len);
   if (dmrUdp.endPacket()) dmrNetStats.txPackets++;
   else dmrNetStats.txErrors++;
@@ -522,7 +591,25 @@ static bool sendNetUnlink(uint8_t slot) {
                 " to " + dmrNetworkName(dmrActiveServer) +
                 (dmrLinkedTg[slot] ? " (was TG " + String(dmrLinkedTg[slot]) + ")" : String("")));
   dmrLinkedTg[slot] = 0;
+  if (dmrXlxActive()) dmrXlxLinkedModule = 0;      // XLX: 4000 unlinks the module
   return true;
+}
+
+// XLX: take the reflector to the chosen module (private calls on TS2, 4000 first when another is linked)
+static void xlxLinkModule(const char *why) {
+  uint32_t calls[2];
+  char linked = dmrXlxLinkedModule;
+  int n = xlxModuleCalls(linked, dmrXlx.module, calls);
+  if (!n) return;
+  for (int i = 0; i < n; i++)
+    if (!sendNetShortCall(XLX_SLOT, calls[i], false)) return;
+  dmrXlxLinkedModule = dmrXlx.module;
+  addLogMessage("[DMR] XLX" + String(dmrXlx.num) + ": linking module " + String(dmrXlx.module) + " (" +
+                (linked ? "private calls 4000, " : "private call ") + String(xlxModuleTg(dmrXlx.module)) +
+                " on TS2, " + why + ")");
+#if BOARD_HAS_TFT
+  tftNotify("XLX", dmrXlxLabel().c_str(), TFT_N("linking..."), 2500);
+#endif
 }
 
 // ===== Link a talkgroup from the hotspot (web, console, TFT favourites) =====
@@ -567,6 +654,12 @@ const char *dmrFavoriteName(uint32_t tg) {
 
 static void linkTalkgroup(uint32_t tg) {
   const uint8_t slot = 2;                          // simplex hotspots use TS2
+  if (dmrXlxActive()) {                            // XLX: modules, not talkgroups
+    char m = xlxTgModule(tg);
+    if (m) dmrXlxSetModule(m, "talkgroup 400x");
+    else addLogMessage("[DMR] XLX" + String(dmrXlx.num) + ": talkgroups are not linked on a reflector, choose a module (4001-4026 = A-Z)");
+    return;
+  }
   bool xlxModule = tg >= 4001 && tg <= 4026;       // XLX: private call to 4001-4026 picks module A-Z
   if (dmrSingleTg && !xlxModule && dmrLinkedTg[slot] && dmrLinkedTg[slot] != tg) sendNetUnlink(slot);
   bool ok = sendNetShortCall(slot, tg, !xlxModule);
@@ -597,7 +690,16 @@ static void startRfToNet(uint8_t slot) {
   }
   // One talkgroup at a time: the radio opens a new group, the hotspot first drops the old ones
   // (One TG at a time is done when this call ends: see endRfToNet)
-  if (rfNetPrivate) {
+  if (dmrXlxActive() && !rfNetPrivate) {
+    // XLX: a private call to 4001-4026 links a module (only when none is linked), 4000 unlinks; group
+    // calls go to the linked module whatever their talkgroup
+    uint32_t d = rfCallDst[slot];
+    if (!rfCallGroup[slot] && d == XLX_UNLINK_TG) dmrXlxLinkedModule = 0;
+    else if (!rfCallGroup[slot] && xlxTgModule(d) && !dmrXlxLinkedModule) {
+      dmrXlxLinkedModule = xlxTgModule(d);
+      dmrXlx.module = xlxTgModule(d);             // also after a new login, until the next restart
+    }
+  } else if (rfNetPrivate) {
     // a private call: no talkgroup is linked or dropped on the network
   } else if (rfCallGroup[slot]) {
     uint32_t tg = rfCallDst[slot];
@@ -839,7 +941,10 @@ static void startDmrTestTx() {
 static uint32_t getDmrIdToSend()
 {
   uint32_t id = userDmrId;
-  if (userDmrSsid > 0)
+  // XLX looks the login ID up in the DMR ID database and ignores IDs it does not know (xlxd
+  // CCallsign::IsValid): a hotspot ID with the ESSID suffix would never get an answer. Also for a
+  // reflector entered as a custom server (port 62030).
+  if (userDmrSsid > 0 && !dmrXlxActive() && !(dmrPort == XLX_PORT && !dmrServerEspNow))
   {
     id = userDmrId * 100 + userDmrSsid;
   }
@@ -872,18 +977,39 @@ void connectToDMRNetwork()
 
   uint32_t idToSend = getDmrIdToSend();
 
-  // Fallback master: after a full round of failed logins on one server, try the other one
-  if (dmrActiveServer.length() == 0) dmrActiveServer = dmrServer;
+  dmrXlxLinkedModule = 0;                           // a new session: nothing linked on an XLX reflector
+  xlxLinkDueMs = 0;
+  if (dmrXlxActive()) {
+    // XLX: the address from the list (reflectors move), else the one kept from the last time
+    xlxDirRequest();
+    const XlxReflector *r = xlxDirFind(dmrXlx.num);
+    if (r && strcmp(r->host, dmrXlx.host)) {
+      strlcpy(dmrXlx.host, r->host, sizeof(dmrXlx.host));
+      dmrXlxSave();
+    }
+    if (!dmrXlx.host[0]) {
+      addLogMessage("[DMR] XLX" + String(dmrXlx.num) + ": address not known yet, waiting for the XLX list");
+      dmrLoginStatus = "Waiting for the XLX list";
+      dmrMasterIpOk = false;                        // nothing from the previous master meanwhile
+      return;                                       // stays WAITING_LOGIN: the login timeout retries
+    }
+    dmrActiveServer = dmrXlx.host;
+    dmrConnPort = XLX_PORT;
+  } else {
+    // Fallback master: after a full round of failed logins on one server, try the other one
+    if (dmrActiveServer.length() == 0) dmrActiveServer = dmrServer;
+    dmrConnPort = dmrPort;
+  }
   dmrNetStats.loginAttempts++;
-  addLogMessage("[DMR] Connecting to " + dmrNetworkName(dmrActiveServer) + " (" + dmrActiveServer + ":" + String(dmrPort) + ")");
+  addLogMessage("[DMR] Connecting to " + dmrNetworkName(dmrActiveServer) + " (" + dmrActiveServer + ":" + String(dmrConnPort) + ")");
   dmrNetStats.server = dmrActiveServer;
   if (!dmrResolveMaster(dmrActiveServer)) return;   // stays WAITING_LOGIN: the login timeout retries
   dmrSessionId = idToSend;                          // for a clean RPTCL later (profiles)
-  dmrSessionPort = dmrPort;
+  dmrSessionPort = dmrConnPort;
   addLogMessage("[DMR] Callsign: " + userCallsign + " ID: " + String(idToSend));
   publishMqtt(mqttDmrTaskTopic.c_str(),
               "{\"event\":\"connecting\",\"server\":\"" + jsonStr(dmrServer) +
-              "\",\"port\":" + String(dmrPort) +
+              "\",\"port\":" + String(dmrConnPort) +
               ",\"callsign\":\"" + jsonStr(userCallsign) +
               "\",\"id\":" + String(idToSend) + "}");
 
@@ -905,13 +1031,14 @@ void sendDMRAuth(const uint8_t *salt)
 {
   uint32_t idToSend = getDmrIdToSend();
 
-  // Calculate SHA256(salt + password)
-  size_t passLen = dmrPassword.length();
+  // Calculate SHA256(salt + password). XLX does not check it: the usual "passw0rd".
+  const String pass = dmrXlxActive() ? String(XLX_PASSWORD) : dmrPassword;
+  size_t passLen = pass.length();
   size_t inputLen = 4 + passLen;
   uint8_t *input = new uint8_t[inputLen];
 
   memcpy(input, salt, 4);
-  memcpy(input + 4, dmrPassword.c_str(), passLen);
+  memcpy(input + 4, pass.c_str(), passLen);
 
   uint8_t hash[32];
   mbedtls_md_context_t ctx;
@@ -1026,6 +1153,33 @@ void sendDMRKeepalive()
   dmrSendToMaster(keepalive, 11);
 }
 
+// ===== XLX: reflector audio (TG 9) goes to the radio as TG 6 =====
+// The full LC of the header and terminator and the embedded LC of voice B-E are built again for TG 6 with the
+// hotspot's colour code (the reflector uses colour code 1); the sync and the voice stay as they came.
+static void xlxRewriteBurst(uint8_t flags, uint32_t src, const uint8_t *in, uint8_t out[33]) {
+  static uint32_t embSrc = 0;
+  static uint8_t embCc = 0xFF;
+  static bool emb[128];
+  memcpy(out, in, 33);
+  uint8_t frameType = (flags >> 4) & 0x03, low = flags & 0x0F;
+  uint8_t built[33];
+  if (frameType == 2 && (low == DMR_DT_VOICE_LC_HEADER || low == DMR_DT_TERMINATOR_WITH_LC)) {
+    uint8_t lc[12];
+    dmrBuildFullLc(low, src, XLX_RF_TG, true, lc);
+    dmrBuildDataBurst(low, dmrColorCode, lc, built);
+    for (int b = 0; b < 264; b++)
+      if (b < 108 || b >= 156) putBurstBit(out, b, (built[b >> 3] >> (7 - (b & 7))) & 1);   // info + slot type
+  } else if (frameType == 0 && low >= 1 && low <= 5) {
+    if (src != embSrc || embCc != dmrColorCode) {
+      dmrBuildEmbeddedLc(src, XLX_RF_TG, true, emb);
+      embSrc = src;
+      embCc = dmrColorCode;
+    }
+    dmrBuildVoiceBurst(low, dmrColorCode, emb, built);
+    for (int b = 108; b < 156; b++) putBurstBit(out, b, (built[b >> 3] >> (7 - (b & 7))) & 1);   // EMB + LC fragment
+  }
+}
+
 // ===== DMR Network: Process a validated DMRD packet =====
 // Called from both the UDP receive path and the ESP-NOW receiver inject path.
 // Does NOT forward over ESP-NOW (only the UDP path does that, to avoid loops).
@@ -1038,6 +1192,13 @@ static void processDMRDPacket(const uint8_t* packet, int len)
   uint8_t slotBits = packet[15];
   uint8_t slotNo = (slotBits & 0x80) ? 2 : 1;
   bool isGroup = (slotBits & 0x40) == 0;   // Homebrew protocol: bit 6 = call type, 0 = group, 1 = private
+  uint8_t xlxBurst[33];
+  const uint8_t *burstOut = &packet[20];
+  if (dmrXlxActive() && isGroup && slotNo == XLX_SLOT && dstId == XLX_NET_TG) {
+    dstId = XLX_RF_TG;                         // XLX: the radio hears the reflector on TG 6
+    xlxRewriteBurst(slotBits, srcId, &packet[20], xlxBurst);
+    burstOut = xlxBurst;
+  }
 
   // RF has priority: while the user's radio is transmitting, a simplex hotspot must not key up.
   // The network call is dropped meanwhile; after the user releases it is picked up as a new call.
@@ -1176,7 +1337,7 @@ static void processDMRDPacket(const uint8_t* packet, int len)
     // The modem firmware's DMRTX state machine handles the protocol timing
     // and LC embedding on-air. Extra host-side injections add non-voice
     // frames that the radio hears as data bursts / audio glitches.
-    enqueue(&packet[20]);
+    enqueue(burstOut);
   }
 }
 
@@ -1283,8 +1444,11 @@ void handleDMRNetwork()
   }
 
   // --- RPTACK: Positive acknowledgment (drives state machine) ---
-  if (len >= 10 && memcmp(packet, "RPTACK", 6) == 0)
+  // The login ACK carries the salt (10 bytes). The later ones are 10 bytes on BrandMeister, but a bare
+  // "RPTACK" on XLX reflectors (xlxd EncodeAckPacket): both are accepted, as MMDVMHost does.
+  if (len >= 6 && memcmp(packet, "RPTACK", 6) == 0)
   {
+    if (dmrState == DMR_STATE::WAITING_LOGIN && len < 10) return;   // no salt: not a login answer
     switch (dmrState)
     {
     case DMR_STATE::WAITING_LOGIN:
@@ -1311,7 +1475,7 @@ void handleDMRNetwork()
       break;
 
     case DMR_STATE::WAITING_CONFIG:
-      if (dmrOptions.length() > 0) {
+      if (dmrOptions.length() > 0 && !dmrXlxActive()) {   // XLX ignores the options
         addLogMessage("[DMR] Config ACK, sending options...");
         dmrState = DMR_STATE::WAITING_OPTIONS;
         lastLoginAttempt = millis();
@@ -1330,6 +1494,7 @@ void handleDMRNetwork()
       dmrNetStats.connects++;
       dmrNetStats.connectedSinceMs = millis();
       addLogMessage("[DMR] Connected to " + dmrNetworkName(dmrActiveServer) + " (" + dmrActiveServer + ")");
+      if (dmrXlxActive()) xlxLinkDueMs = millis() + 1500;   // XLX: link the module (again) shortly
       publishMqtt(mqttDmrTaskTopic.c_str(), "{\"event\":\"connected\"}");
       break;
 
@@ -1559,7 +1724,7 @@ void dmrTask(void *parameter)
             addLogMessage("[DMR] Login failed after " + String(DMR_LOGIN_MAX_RETRIES) + " attempts on " + dmrActiveServer);
             dmrNetStats.loginFailures++;
             // next round on the other master, when one is configured
-            if (dmrServer2.length() > 0) {
+            if (dmrServer2.length() > 0 && !dmrXlxActive()) {
               dmrActiveServer = (dmrActiveServer == dmrServer) ? dmrServer2 : dmrServer;
               addLogMessage("[DMR] Next attempt on the fallback master " + dmrActiveServer);
             }
@@ -1672,6 +1837,19 @@ void dmrTask(void *parameter)
     // Private call mode ends after 10 minutes without a call from the radio
     if (dmrPrivateTarget && !rfNetActive && !rfCallBusy() && millis() - dmrPrivateTargetMs > DMR_PRIVATE_IDLE_MS)
       dmrSetPrivateTarget(0, nullptr, "10 minutes without a call");
+
+    // XLX: link the module after each login, and when another module was chosen
+    if (dmrXlxActive() && dmrLoggedIn && dmrState == DMR_STATE::CONNECTED && !rfCallBusy() && !rfNetActive &&
+        !netShortCallBusy()) {
+      if (xlxLinkDueMs && (int32_t)(millis() - xlxLinkDueMs) >= 0) {
+        xlxLinkDueMs = 0;
+        xlxModuleChangeRequested = false;
+        xlxLinkModule("after the login");
+      } else if (xlxModuleChangeRequested && !xlxLinkDueMs) {
+        xlxModuleChangeRequested = false;
+        xlxLinkModule("module changed");
+      }
+    }
 
     if (dmrLinkTgRequested) {
       uint32_t tg = dmrLinkTgRequested;

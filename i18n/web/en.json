@@ -1439,5 +1439,13 @@
 "Unlink talkgroup",
 "Link the saved talkgroup at start:",
 "Follow the talkgroup of the radio:",
-"On: a call from the radio to another talkgroup of the list links that talkgroup, and TG 9999 unlinks."
+"On: a call from the radio to another talkgroup of the list links that talkgroup, and TG 9999 unlinks.",
+"XLX reflector (choose below)",
+"XLX reflector:",
+"Link now (no restart)",
+"After every login the hotspot links the module with a private call (4001 to 4026 for modules A to Z). On the radio: TG 6, TS2, group call. Your BrandMeister server and password are kept for later.",
+"Loading the XLX list...",
+"The XLX list could not be loaded.",
+"XLX",
+"Type the XLX reflector number"
 ]

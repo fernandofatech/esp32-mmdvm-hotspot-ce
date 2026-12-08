@@ -1439,5 +1439,13 @@
 "Desenlazar talkgroup",
 "Enlazar el talkgroup guardado al iniciar:",
 "Seguir el talkgroup de la radio:",
-"Activado: una llamada de la radio a otro talkgroup de la lista enlaza ese talkgroup, y el TG 9999 desenlaza."
+"Activado: una llamada de la radio a otro talkgroup de la lista enlaza ese talkgroup, y el TG 9999 desenlaza.",
+"Reflector XLX (elegir abajo)",
+"Reflector XLX:",
+"Enlazar ahora (sin reiniciar)",
+"Tras cada inicio de sesión el hotspot enlaza el módulo con una llamada privada (4001 a 4026 para los módulos A a Z). En la radio: TG 6, TS2, llamada de grupo. Su servidor y contraseña de BrandMeister se guardan para después.",
+"Cargando la lista XLX...",
+"No se pudo cargar la lista XLX.",
+"XLX",
+"Escriba el número del reflector XLX"
 ]

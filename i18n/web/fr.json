@@ -1439,5 +1439,13 @@
 "Délier le talkgroup",
 "Lier le talkgroup enregistré au démarrage :",
 "Suivre le talkgroup de la radio :",
-"Activé : un appel de la radio vers un autre talkgroup de la liste lie ce talkgroup, et le TG 9999 délie."
+"Activé : un appel de la radio vers un autre talkgroup de la liste lie ce talkgroup, et le TG 9999 délie.",
+"Réflecteur XLX (choisir ci-dessous)",
+"Réflecteur XLX :",
+"Lier maintenant (sans redémarrage)",
+"Après chaque connexion, le hotspot lie le module par un appel privé (4001 à 4026 pour les modules A à Z). Sur la radio : TG 6, TS2, appel de groupe. Votre serveur et votre mot de passe BrandMeister sont gardés pour plus tard.",
+"Chargement de la liste XLX...",
+"Impossible de charger la liste XLX.",
+"XLX",
+"Tapez le numéro du réflecteur XLX"
 ]

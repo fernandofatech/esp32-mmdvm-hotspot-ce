@@ -319,5 +319,12 @@
  "%s NUMBER": "%s 番号",
  "No talkgroup linked": "トークグループ未接続",
  "All talkgroups": "すべてのトークグループ",
- "Type a talkgroup number": "番号を入力"
+ "Type a talkgroup number": "番号を入力",
+ "module linked": "モジュール接続中",
+ "no module linked": "モジュール未接続",
+ "XLX reflectors": "XLXリフレクター",
+ "Module %s": "モジュール %s",
+ "XLX REFLECTORS": "XLXリフレクター",
+ "Type the number, OK picks the module": "番号を入力 OKでモジュール選択",
+ "Not in the XLX list": "XLXリストにありません"
 }

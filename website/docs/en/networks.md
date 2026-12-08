@@ -13,7 +13,7 @@ in for you.
 | **ADN Systems** | 62031 | `passw0rd` | Same syntax as FreeDMR | Hosts `NNNN.adn.systems`. |
 | **DMR+ (IPSC2)** | **55555** | `PASSWORD` | `StartRef=4013;RelinkTime=15;TS1_1=262;…` | Masters are given as IP addresses. |
 | **SystemX (FreeSTAR)** | 62031 | `passw0rd` | `TS2=23426,2350;PASS=…` | Hosts `dmr.freestar.network`, `europe.…`, `usa.…`. |
-| **XLX reflectors** | **62030** | `passw0rd` | Not used | Enter the reflector's IP as a custom server. |
+| **XLX reflectors** | **62030** | Any (`passw0rd`) | Not used | Pick *XLX reflector* in the list, then the reflector and module: see [XLX reflectors](#xlx). |
 
 Static talkgroups on BrandMeister and TGIF can also be managed from the hotspot, with an API key:
 see the [BrandMeister Manager](talkgroups.md#bm-manager).
@@ -21,6 +21,66 @@ see the [BrandMeister Manager](talkgroups.md#bm-manager).
 Sources: the [Pi-Star DMR host list](https://www.pistar.uk/downloads/DMR_Hosts.txt), the network
 web sites and the [DMRGateway](https://github.com/g4klx/DMRGateway) source. Hosts change: if a
 master stops answering, check the network's own page.
+
+## XLX reflectors { #xlx }
+
+!!! tip "Requested by users"
+    An XLX reflector can be the DMR network of the hotspot: pick the reflector from the XLX list and a
+    module (A to Z), no address to look up. Your BrandMeister (or other) master, password and options
+    stay saved and come back when you choose a master again.
+
+!!! warning "Not tested on air yet"
+    Built from the XLX reflector source (xlxd) and the way DMRGateway (Pi-Star, WPSD) talks to it.
+    Reports are welcome.
+
+How it works:
+
+* The hotspot logs in to the reflector on UDP **62030** with your **DMR ID** (XLX reflectors only
+  accept IDs they know, so the ESSID suffix is left out). The password is not checked, `passw0rd`
+  is sent.
+* After every login (also after a reconnect) it links the module with a short **private call** on
+  TS2: 4001 for module A, 4002 for B, up to 4026 for Z. Changing module sends 4000 first, then the
+  new one.
+* The reflector audio reaches your radio as a **group call to TG 6 on TS2** (the reflector sends
+  TG 9; the hotspot gives it to the radio as TG 6, like Pi-Star). Anything you transmit as a group
+  call on TS2 goes to the linked module.
+* The screen shows the reflector and module (`XLX950 D`) instead of the talkgroup.
+
+Step by step:
+
+1. Program a channel on your radio: hotspot frequency, the hotspot's colour code, **TS2**, contact
+   **TG 6** (group call), and TG 6 in the receive group list. Optional: private call contacts
+   4001 to 4026 to change module from the radio, and 4000 to unlink.
+2. Web: **DMR Mode → DMR Network → Server**, choose **XLX reflector (choose below)** at the end of
+   the list.
+3. Type the reflector number in *XLX reflector* (for example `950`) or pick it from the suggestions:
+   the name or country and the reflector's startup module are shown below. Choose the **module**.
+4. **Link now (no restart)** connects at once. **Save** keeps it for the next start (and restarts).
+5. Key up on TG 6. The log shows `Connected to XLX950` and `linking module D`.
+
+On the hotspot screen: push the knob → **Talkgroups**. With XLX as the network this menu offers
+*XLX reflectors* (the list), *Type an XLX number*, *Module* (turn to pick A to Z, push to link) and
+*Unlink*.
+
+Console: `xlx` (state), `xlx list [text]`, `xlx link 950 D`, `xlx module E`, `xlx off` (back to the
+master).
+
+From the radio: a private call to 4001 to 4026 links that module when none is linked (send 4000
+first to change), a private call to 4000 unlinks.
+
+The reflector list (about 900 reflectors) is downloaded when needed from
+[pistar.uk XLXHosts.txt](https://www.pistar.uk/downloads/XLXHosts.txt) (number, address, startup
+module), with the [XLX registry](http://xlxapi.rlx.lu/api.php?do=GetXLXDMRMaster) as fallback, and the
+names and countries from the registry's reflector list. It is kept for 7 days. The address of the
+chosen reflector is also saved, so the hotspot connects at start-up without the list.
+
+Profiles keep the XLX choice too: a profile saved while on XLX loads the same reflector and module.
+
+| Problem | Usual cause |
+|---|---|
+| *Waiting for the XLX list* | No internet yet, or the list servers did not answer: the hotspot keeps trying |
+| No answer to the login | The reflector is down or has no DMR, or your DMR ID is not in its database yet (new IDs take a day) |
+| Connected, but nothing heard | The module is quiet, or the radio is not on TG 6 / TS2 (check the receive group list) |
 
 ## Fallback master
 
