@@ -319,5 +319,15 @@
  "%s NUMBER": "NUMÉRO %s",
  "No talkgroup linked": "Aucun talkgroup lié",
  "All talkgroups": "Tous les talkgroups",
- "Type a talkgroup number": "Saisir un numéro"
+ "Type a talkgroup number": "Saisir un numéro",
+ "FCS ROOMS": "SALONS FCS",
+ "Favourite rooms": "Salons favoris",
+ "Type a room number": "Saisir un salon",
+ "Loading the room list...": "Chargement des salons...",
+ "FCS FAVOURITES": "FAVORIS FCS",
+ "hold: back": "maintien: retour",
+ "FCS ROOM": "SALON FCS",
+ "Type the room (00450 = FCS004-50), OK links it": "Tapez le salon (00450 = FCS004-50), OK le lie",
+ "FCS rooms": "Salons FCS",
+ "Not a room number": "Salon invalide"
 }

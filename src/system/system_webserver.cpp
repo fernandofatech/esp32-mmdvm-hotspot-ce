@@ -78,6 +78,7 @@
 #include "src/web/handlers/web_handlers_bmapi.h"
 #include "src/web/handlers/web_handlers_modes.h"
 #include "src/system/system_ysfdir.h"
+#include "src/system/system_fcsdir.h"
 #include "src/web/handlers/web_handlers_dstar.h"
 #include "src/system/system_dstardir.h"
 #include "src/system/system_p25nxdndir.h"
@@ -534,6 +535,7 @@ void webServerTask(void *parameter) {
     processTgDirectory();          // BrandMeister talkgroup list / RadioID lookup (TFT, console)
     processBmApi();                // BrandMeister / TGIF Manager requests from the screen and console
     processYsfDirectory();         // YSF reflector list / caller names (YSF mode)
+    processFcsDirectory();         // FCS room names (YSF mode)
     processDstarDirectory();       // D-Star reflector list (D-Star mode)
     processP25NxdnDirectories();   // P25 / NXDN reflector lists, NXDN caller names
 

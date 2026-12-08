@@ -41,6 +41,7 @@
 #include "src/mmdvm/mmdvm_mode.h"      // multi-mode core: active mode, mode switch
 #include "src/mmdvm/mmdvm_ysf.h"       // YSF reflector, link state
 #include "src/system/system_ysfdir.h"   // YSF reflector list
+#include "src/system/system_fcsdir.h"   // FCS room names
 #include "src/mmdvm/mmdvm_dstar.h"     // D-Star reflector, link state
 #include "src/system/system_dstardir.h"  // D-Star reflector list
 #include "src/system/system_tgdir.h"    // BrandMeister talkgroup list, RadioID lookup
@@ -2612,8 +2613,9 @@ static void drawModePage() {
   flush();
 }
 
-// YSF page: chooser (favourites, by country, all, type a number, favourite on/off, unlink), lists
-enum YsfView : uint8_t { YV_CHOOSER, YV_GROUPS, YV_LIST, YV_TYPE };
+// YSF page: chooser (favourites, by country, all, type a number, FCS rooms, favourite on/off, unlink),
+// lists. FCS: servers (with favourites and "type a room" on top), the rooms of a server, the keyboard.
+enum YsfView : uint8_t { YV_CHOOSER, YV_GROUPS, YV_LIST, YV_TYPE, YV_FCS, YV_FCS_ROOMS, YV_FCS_TYPE };
 static uint8_t ysfView = YV_CHOOSER;
 static int ysfChooseSel = 0, ysfGroupSel = 0, ysfListSel = 0;
 static char ysfListCc[3] = "";
@@ -2624,8 +2626,10 @@ static int ysfListCount = 0;
 static const YsfDirData *ysfListFor = nullptr;
 static char ysfKbText[8];
 static uint8_t ysfKbLen = 0;
-static const int YSF_CHOICES = 6;
+static const int YSF_CHOICES = 7;
 static bool kbInput(uint8_t ev, char *buf, uint8_t &len, int maxLen);
+static int fcsSel = 0, fcsRoomSel = 0;
+static int8_t fcsRoomsServer = -1;             // -1 = favourite rooms, else index of the server row
 
 static void ysfBuildList() {
   const YsfDirData *d = ysfDirData();
@@ -2655,6 +2659,45 @@ static void ysfOpenList(int kind, const char *cc) {
   ysfListSel = 0;
   for (int i = 0; i < ysfListCount; i++) if (ysfItem(i)->id == ysfSettings.reflId) ysfListSel = i;
   ysfView = YV_LIST;
+}
+
+// ---- FCS rooms ----
+// Server rows: from the room list when loaded (built-in servers included), else the built-in list
+static int fcsServerCount() {
+  const FcsDirData *d = fcsDirData();
+  return d ? d->serverCount : FCS_KNOWN_SERVER_COUNT;
+}
+
+static uint16_t fcsServerAt(int i, int *named) {
+  const FcsDirData *d = fcsDirData();
+  if (named) *named = d ? d->serverRooms[i] : 0;
+  return d ? d->servers[i] : FCS_KNOWN_SERVERS[i];
+}
+
+// Rooms of the open list: favourites, the named rooms of a server, or 00-99 when it has no names
+static int fcsRoomCount() {
+  if (fcsRoomsServer < 0) return fcsFavoriteCount;
+  if (fcsRoomsServer >= fcsServerCount()) return 0;
+  int first, n = fcsDirServerRooms(fcsServerAt(fcsRoomsServer, nullptr), first);
+  return n ? n : 100;
+}
+
+static uint32_t fcsRoomAt(int i) {
+  if (fcsRoomsServer < 0) return i < fcsFavoriteCount ? fcsFavorites[i] : 0;
+  uint16_t server = fcsServerAt(fcsRoomsServer, nullptr);
+  int first, n = fcsDirServerRooms(server, first);
+  if (n) return i < n ? fcsDirData()->rooms[first + i].id : 0;
+  return (uint32_t)server * 100 + i;
+}
+
+static void fcsLinkFromScreen(uint32_t room) {
+  if (room < FCS_ROOM_MIN) return;
+  char name[10];
+  fcsRoomName(room, name);
+  ysfRequestFcs(room);
+  addLogMessage("[TFT Task] FCS link " + String(name) + " from the knob menu");
+  tftNotify("FCS", name, TR("linking..."), 2500);
+  subPage = SUB_NONE; menuMode = false;
 }
 
 static void ysfLinkFromScreen(const YsfReflector *r) {
@@ -2710,7 +2753,7 @@ static void drawYsfPage() {
         char num[8];
         snprintf(num, sizeof(num), "%05lu", (unsigned long)r->id);
         rows[i] = String(ysfIsFavorite(r->id) ? "* " : "  ") + num + "  " + r->name + "  " + r->desc;
-        green[i] = r->id == ysfSettings.reflId && ysfLinked();
+        green[i] = !ysfOnFcs() && r->id == ysfSettings.reflId && ysfLinked();
       }
       drawYsfRows(rows, min(6, ysfListCount - first), ysfListSel - first, green);
       printFit(String(ysfListSel + 1) + "/" + String(ysfListCount), g->width() - 60, 24, 1, C_DIM, 10);
@@ -2727,21 +2770,82 @@ static void drawYsfPage() {
       flush();
       return;
     }
+    case YV_FCS: {
+      drawHeader(TR("FCS ROOMS"), true);
+      int n = 2 + fcsServerCount();
+      String rows[6];
+      int first = max(0, min(fcsSel - 3, n - 6));
+      for (int i = 0; i < 6 && first + i < n; i++) {
+        int k = first + i;
+        if (k == 0) rows[i] = TR("Favourite rooms") + String(" (") + String(fcsFavoriteCount) + ")";
+        else if (k == 1) rows[i] = TR("Type a room number");
+        else {
+          int named;
+          char sn[7];
+          fcsServerName(fcsServerAt(k - 2, &named), sn);
+          rows[i] = String(sn) + (named ? "  (" + String(named) + ")" : String(""));
+        }
+      }
+      drawYsfRows(rows, min(6, n - first), fcsSel - first, nullptr);
+      if (fcsDirState() == FSD_LOADING) printFit(TR("Loading the room list..."), 6, 24, 1, C_DIM, 52);
+      centerText(TR("turn: move   push: select   hold: back"), g->height() - 24, 1, C_DIM);
+      break;
+    }
+    case YV_FCS_ROOMS: {
+      String title = TR("FCS FAVOURITES");
+      if (fcsRoomsServer >= 0) { char sn[7]; fcsServerName(fcsServerAt(fcsRoomsServer, nullptr), sn); title = sn; }
+      drawHeader(title, true);
+      int n = fcsRoomCount();
+      if (!n) { centerText(TR("No favourites yet"), 70, 1, C_MUTED); centerText(TR("hold: back"), g->height() - 24, 1, C_DIM); break; }
+      String rows[6];
+      bool green[6];
+      int first = max(0, min(fcsRoomSel - 3, n - 6));
+      for (int i = 0; i < 6 && first + i < n; i++) {
+        uint32_t room = fcsRoomAt(first + i);
+        char name[10];
+        fcsRoomName(room, name);
+        const FcsRoom *r = fcsDirFind(room);
+        rows[i] = String(fcsIsFavorite(room) ? "* " : "  ") + name + "  " + (r ? r->name : "");
+        green[i] = ysfOnFcs() && room == ysfSettings.reflId && ysfLinked();
+      }
+      drawYsfRows(rows, min(6, n - first), fcsRoomSel - first, green);
+      printFit(String(fcsRoomSel + 1) + "/" + String(n), g->width() - 60, 24, 1, C_DIM, 10);
+      centerText(TR("turn: move   push: link   hold: back"), g->height() - 24, 1, C_DIM);
+      break;
+    }
+    case YV_FCS_TYPE: {
+      drawHeader(TR("FCS ROOM"), false);
+      uint32_t room = 0;
+      const FcsRoom *r = ysfKbLen && fcsParseRoom(ysfKbText, room) ? fcsDirFind(room) : nullptr;
+      char name[10];
+      if (room) fcsRoomName(room, name);
+      if (room) printFit(String(name) + "  " + (r ? r->name : ""), 6, 24, 1, C_GREEN, 52);
+      else printFit(TR("Type the room (00450 = FCS004-50), OK links it"), 6, 24, 1, C_MUTED, 52);
+      drawKeyboard(ysfKbText, ysfKbLen, false);
+      flush();
+      return;
+    }
     default: {
       drawHeader("YSF", true);
       String state = ysfSettings.reflName[0] ? String(ysfSettings.reflName) + "  -  " + TR(ysfLinkStateName(ysfLinkState()))
                                              : String(TR("No reflector linked"));
+      if (ysfOnFcs()) {
+        const FcsRoom *r = fcsDirFind(ysfSettings.reflId);
+        if (r) state = String(ysfSettings.reflName) + " " + r->name + "  -  " + TR(ysfLinkStateName(ysfLinkState()));
+      }
       printFit(state, 12, 26, 1, ysfLinked() ? C_GREEN : C_ORANGE, 50);
-      bool fav = ysfSettings.reflId && ysfIsFavorite(ysfSettings.reflId);
+      bool fcs = ysfOnFcs();
+      bool fav = ysfSettings.reflId && (fcs ? fcsIsFavorite(ysfSettings.reflId) : ysfIsFavorite(ysfSettings.reflId));
       String items[YSF_CHOICES] = {TR("Favourites") + String(" (") + String(ysfFavoriteCount) + ")", TR("By country"),
-                                   TR("All reflectors (by name)"), TR("Type a reflector number"),
+                                   TR("All reflectors (by name)"), TR("Type a reflector number"), TR("FCS rooms"),
                                    fav ? TR("Remove from favourites") : TR("Add to favourites"), TR("Unlink")};
+      // 7 rows, 15 px apart: the last bar ends at y 142, above the help line (height - 24 = 146)
       for (int i = 0; i < YSF_CHOICES; i++) {
-        int16_t y = 44 + i * 19;
+        int16_t y = 42 + i * 15;
         bool sel = i == ysfChooseSel;
-        if (sel) g->fillRoundRect(2, y - 5, g->width() - 4, 18, 3, C_BAR);
-        bool off = (i == 4 && !ysfSettings.reflId) || (i == 5 && !ysfSettings.reflName[0]);
-        printFit(items[i], 12, y, 1, sel ? RGB565_WHITE : off ? C_DIM : (i == 5 ? C_ORANGE : C_MUTED), 50);
+        if (sel) g->fillRoundRect(2, y - 4, g->width() - 4, 15, 3, C_BAR);
+        bool off = (i == 5 && !ysfSettings.reflId) || (i == 6 && !ysfSettings.reflName[0]);
+        printFit(items[i], 12, y, 1, sel ? RGB565_WHITE : off ? C_DIM : (i == 6 ? C_ORANGE : C_MUTED), 50);
       }
       centerText(TR("turn: move   push: select   hold: back"), g->height() - 24, 1, C_DIM);
       break;
@@ -3251,7 +3355,13 @@ static bool ysfInput(uint8_t ev, bool back) {
           case 1: ysfView = YV_GROUPS; ysfGroupSel = 0; break;
           case 2: ysfOpenList(0, ""); break;
           case 3: ysfView = YV_TYPE; kbCharset = KBC_DIGITS; kbSel = 0; kbMode = 0; kbHide = false; ysfKbLen = 0; ysfKbText[0] = 0; break;
-          case 4: if (ysfSettings.reflId) ysfToggleFavorite(ysfSettings.reflId); break;
+          case 4: ysfView = YV_FCS; fcsSel = 0; fcsDirRequest(); break;
+          case 5:
+            if (ysfSettings.reflId) {
+              if (ysfOnFcs()) fcsToggleFavorite(ysfSettings.reflId);
+              else ysfToggleFavorite(ysfSettings.reflId);
+            }
+            break;
           default:
             if (ysfSettings.reflName[0]) {
               ysfRequestUnlink();
@@ -3283,6 +3393,40 @@ static bool ysfInput(uint8_t ev, bool back) {
         const YsfReflector *r = ysfDirFind(atol(ysfKbText));
         if (r) ysfLinkFromScreen(r);
         else tftNotify("YSF", TR("Not in the reflector list"), ysfKbText, 2000);
+      }
+      return false;
+    case YV_FCS: {
+      if (back) { ysfView = YV_CHOOSER; return false; }
+      int n = 2 + fcsServerCount();
+      if (ev == EV_RIGHT) fcsSel = (fcsSel + 1) % n;
+      else if (ev == EV_LEFT) fcsSel = (fcsSel + n - 1) % n;
+      else if (ev == EV_PUSH) {
+        if (fcsSel == 1) {
+          ysfView = YV_FCS_TYPE; kbCharset = KBC_DIGITS; kbSel = 0; kbMode = 0; kbHide = false; ysfKbLen = 0; ysfKbText[0] = 0;
+        } else {
+          fcsRoomsServer = fcsSel == 0 ? -1 : (int8_t)(fcsSel - 2);
+          fcsRoomSel = 0;
+          int rn = fcsRoomCount();
+          for (int i = 0; i < rn; i++) if (ysfOnFcs() && fcsRoomAt(i) == ysfSettings.reflId) fcsRoomSel = i;
+          ysfView = YV_FCS_ROOMS;
+        }
+      }
+      return false;
+    }
+    case YV_FCS_ROOMS: {
+      if (back) { ysfView = YV_FCS; return false; }
+      int n = fcsRoomCount();
+      if (ev == EV_RIGHT) fcsRoomSel = ysfMove(fcsRoomSel, n, 1);
+      else if (ev == EV_LEFT) fcsRoomSel = ysfMove(fcsRoomSel, n, -1);
+      else if (ev == EV_PUSH && fcsRoomSel < n) fcsLinkFromScreen(fcsRoomAt(fcsRoomSel));
+      return false;
+    }
+    case YV_FCS_TYPE:
+      if (back) { ysfView = YV_FCS; return false; }
+      if (kbInput(ev, ysfKbText, ysfKbLen, 5) && ysfKbLen) {
+        uint32_t room;
+        if (fcsParseRoom(ysfKbText, room)) fcsLinkFromScreen(room);
+        else tftNotify("FCS", TR("Not a room number"), ysfKbText, 2000);
       }
       return false;
   }
@@ -4006,7 +4150,7 @@ static void tftTask(void *) {
     if (hoseSelectMode && (page != PAGE_HOSE || millis() - hoseSelectMs > 20000)) { hoseSelectMode = false; lastDraw = 0; }
     bool busyUpdate = ceUpdateState() == CEU_DOWNLOADING || ceUpdateState() == CEU_RESTARTING;
     bool typing = (subPage == SUB_WIFI && wifiView >= WV_KEYS) || (subPage == SUB_TG && tgView >= TV_TYPE) ||
-                  (subPage == SUB_YSF && ysfView == YV_TYPE) || (subPage == SUB_DSTAR && dsView == DV_TYPE) ||
+                  (subPage == SUB_YSF && (ysfView == YV_TYPE || ysfView == YV_FCS_TYPE)) || (subPage == SUB_DSTAR && dsView == DV_TYPE) ||
                   (subPage == SUB_TGREFL && tgrView == TRV_TYPE);
     unsigned long idleLimit = !subPage ? 15000UL : typing || subPage == SUB_CALIB ? 180000UL : 60000UL;
     if ((menuMode || subPage) && !busyUpdate && millis() - menuMs > idleLimit) {

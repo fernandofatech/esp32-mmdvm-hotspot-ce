@@ -151,6 +151,36 @@ the reflector asks for it), hang time, TX level (0 = the global one) and low dev
 Not supported: Wires-X commands from the radio (the reflector is chosen on the hotspot) and the
 "YSF via DMR" cross mode.
 
+### FCS rooms { #fcs-rooms }
+
+!!! tip "Requested by users"
+    FCS is the other System Fusion reflector network, next to YSF. In YSF mode the hotspot links
+    **either** a YSF reflector **or** an FCS room, one at a time. Linking one unlinks the other.
+
+A room is written *FCSsss-rr*: server *sss* and room *rr*, for example *FCS004-50* (number `00450`).
+Each server answers at `fcssss.xreflector.net`, UDP port 62500. The protocol follows G4KLX
+YSFGateway: the hotspot sends a *PING* with the first six characters of your callsign every 0.8 s,
+sends your frequencies, locator (from the latitude and longitude of the hotspot) and DMR ID when the
+room answers, and *CLOSE* when you unlink. The callsign suffix of the YSF settings is not used on FCS.
+
+The room names come from the
+[Pi-Star FCS host list](https://www.pistar.uk/downloads/FCS_Hosts.txt) (the xreflector.net list),
+downloaded the first time you open the FCS rooms and kept for a week. Rooms without a name (*nn*) are
+not listed but can still be linked by number. When the list cannot be downloaded the built-in list of
+servers is used: every room can still be typed.
+
+* Screen: push the knob → *YSF reflectors* → *FCS rooms*: favourite rooms, *Type a room number*
+  (`00450`), or a server and then one of its rooms. *Add to favourites* on the YSF page keeps the
+  linked room in your favourite rooms.
+* Web page: *YSF Mode → FCS rooms*: type a room number, or search by name or number, filter by server,
+  star your favourites.
+* Console: `ysf fcs 00450` (also `FCS00450` or `FCS004-50`), `ysf fcs list`, `ysf fcs list 4`,
+  `ysf fcs find <text>`, `ysf fcs fav [<room>]`; `ysf unlink` leaves the room.
+
+!!! warning "Not tested on air yet"
+    FCS linking follows the YSFGateway source but has not been tested on a live room yet. If you try it,
+    please tell us how it went in [Help](help.md).
+
 ## D-Star { #d-star }
 
 !!! tip "Requested by users"

@@ -319,5 +319,15 @@
  "%s NUMBER": "%s 番号",
  "No talkgroup linked": "トークグループ未接続",
  "All talkgroups": "すべてのトークグループ",
- "Type a talkgroup number": "番号を入力"
+ "Type a talkgroup number": "番号を入力",
+ "FCS ROOMS": "FCS ルーム",
+ "Favourite rooms": "お気に入りルーム",
+ "Type a room number": "ルーム番号を入力",
+ "Loading the room list...": "ルーム読込中...",
+ "FCS FAVOURITES": "FCS お気に入り",
+ "hold: back": "長押し:戻る",
+ "FCS ROOM": "FCS ルーム番号",
+ "Type the room (00450 = FCS004-50), OK links it": "ルームを入力 (00450 = FCS004-50) OKで接続",
+ "FCS rooms": "FCS ルーム",
+ "Not a room number": "ルーム番号が違います"
 }

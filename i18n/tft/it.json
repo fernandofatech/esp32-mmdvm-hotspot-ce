@@ -319,5 +319,15 @@
  "%s NUMBER": "NUMERO %s",
  "No talkgroup linked": "Nessun talkgroup collegato",
  "All talkgroups": "Tutti i talkgroup",
- "Type a talkgroup number": "Digita un numero"
+ "Type a talkgroup number": "Digita un numero",
+ "FCS ROOMS": "STANZE FCS",
+ "Favourite rooms": "Stanze preferite",
+ "Type a room number": "Digita una stanza",
+ "Loading the room list...": "Caricamento stanze...",
+ "FCS FAVOURITES": "PREFERITI FCS",
+ "hold: back": "tieni: indietro",
+ "FCS ROOM": "STANZA FCS",
+ "Type the room (00450 = FCS004-50), OK links it": "Scrivi la stanza (00450 = FCS004-50), OK la collega",
+ "FCS rooms": "Stanze FCS",
+ "Not a room number": "Stanza non valida"
 }

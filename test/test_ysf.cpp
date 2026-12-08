@@ -6,6 +6,7 @@
 #include <cstdint>
 #include <initializer_list>
 #include "src/mmdvm/ysf_codec.h"
+#include "src/mmdvm/fcs_codec.h"
 #include "src/mmdvm/mmdvm_mode_logic.h"
 
 static int failures = 0, checks = 0;
@@ -249,6 +250,111 @@ static void testModeLogic() {
   CHECK(mmdvmPaceAllowed(1, 0, 2) == false);
 }
 
+// FCS network (G4KLX YSFClients YSFGateway/FCSNetwork.cpp): room numbers, packets, room list
+static void testFcs() {
+  uint32_t room = 0;
+  CHECK(fcsParseRoom("FCS00290", room) && room == 290);
+  CHECK(fcsParseRoom("fcs002-90", room) && room == 290);
+  CHECK(fcsParseRoom(" 002-90 ", room) && room == 290);
+  CHECK(fcsParseRoom("00450", room) && room == 450);
+  CHECK(fcsParseRoom("290", room) && room == 290);                        // YSFGateway LinkFCS: 3 digits
+  CHECK(fcsParseRoom("FCS72499", room) && room == 72499);
+  CHECK(!fcsParseRoom("FCS290", room));
+  CHECK(!fcsParseRoom("00050", room));                                    // server 000
+  CHECK(!fcsParseRoom("1290", room));
+  CHECK(!fcsParseRoom("FCS0029A", room));
+  CHECK(!fcsParseRoom("FCS00290X", room));
+  CHECK(!fcsParseRoom("", room) && !fcsParseRoom(nullptr, room));
+  char id[9], name[10], srv[7], host[32];
+  fcsRoomId(290, id);
+  CHECK(strcmp(id, "FCS00290") == 0);
+  fcsRoomName(290, name);
+  CHECK(strcmp(name, "FCS002-90") == 0);
+  fcsRoomName(72405, name);
+  CHECK(strcmp(name, "FCS724-05") == 0);
+  fcsServerName(fcsServerOf(45001), srv);
+  CHECK(strcmp(srv, "FCS450") == 0);
+  fcsServerHost(2, host, sizeof(host));
+  CHECK(strcmp(host, "fcs002.xreflector.net") == 0);
+
+  // PING: "PING" + callsign(6) + room(8) + 7 zero bytes
+  uint8_t ping[FCS_PING_LEN];
+  fcsBuildPing(ping, "n0call", 290);
+  CHECK(memcmp(ping, "PINGN0CALLFCS00290", 18) == 0);
+  bool zeros = true;
+  for (int i = 18; i < 25; i++) if (ping[i]) zeros = false;
+  CHECK(zeros);
+  fcsBuildPing(ping, "AB1C", 100);
+  CHECK(memcmp(ping, "PINGAB1C  FCS00100", 18) == 0);
+  fcsBuildPing(ping, "N0CALLX", 100);                                     // longer: cut at 6, as FCSNetwork
+  CHECK(memcmp(ping, "PINGN0CALLFCS00100", 18) == 0);
+
+  // Info: "%9u%9u%-6.6s%-12.12s%7u", bytes 43-99 spaces
+  uint8_t info[FCS_INFO_LEN];
+  fcsBuildInfo(info, 434000000, 434000000, "JJ00aa", 1234567);
+  CHECK(memcmp(info, "434000000434000000JJ00aaMMDVM       1234567", 43) == 0);
+  bool spaces = true;
+  for (int i = 43; i < 100; i++) if (info[i] != ' ') spaces = false;
+  CHECK(spaces);
+  fcsBuildInfo(info, 0, 0, "", 0);
+  CHECK(memcmp(info, "        0        0      MMDVM             0", 43) == 0);
+
+  uint8_t bye[FCS_UNLINK_LEN];
+  fcsBuildUnlink(bye);
+  CHECK(memcmp(bye, "CLOSE      ", 11) == 0);
+
+  // Data: frame(120) + counter/end + room(8) + ' '
+  uint8_t pkt[FCS_DATA_LEN];
+  fcsBuildData(pkt, HEADER_FRAME, 77, true, 290);
+  CHECK(memcmp(pkt, HEADER_FRAME, 120) == 0);
+  CHECK(pkt[120] == ((77 << 1) | 1));
+  CHECK(memcmp(pkt + 121, "FCS00290 ", 9) == 0);
+  FcsDataPacket d;
+  CHECK(fcsParseData(pkt, FCS_DATA_LEN, d));
+  CHECK(d.frame == pkt && d.counter == 77 && d.end && strcmp(d.room, "FCS00290") == 0);
+  CHECK(!fcsParseData(pkt, 129, d));
+  CHECK(!fcsParseData(pkt, YSF_DATA_PACKET_LEN, d));
+  CHECK(fcsPacketType(7) == FCS_PKT_KEEPALIVE);
+  CHECK(fcsPacketType(10) == FCS_PKT_LINKED);
+  CHECK(fcsPacketType(130) == FCS_PKT_DATA);
+  CHECK(fcsPacketType(155) == FCS_PKT_UNKNOWN && fcsPacketType(0) == FCS_PKT_UNKNOWN);
+
+  // Source of a call from the frame (FCS data carries no callsigns)
+  char src[11];
+  char hs[11], hd[11], vs[11];
+  uint8_t vcs[10];
+  CHECK(ysfHeaderCallsigns(HEADER_FRAME, hs, hd) && ysfVd2Decode(VD2_FN1_FRAME, vcs));
+  ysfFieldToString(vcs, vs);
+  CHECK(fcsFrameSource(HEADER_FRAME, src) && src[0] && strcmp(src, hs) == 0);   // header CSD1 source
+  CHECK(fcsFrameSource(VD2_FN1_FRAME, src) && src[0] && strcmp(src, vs) == 0);  // V/D mode 2, frame 1
+  uint8_t broken[120];
+  memcpy(broken, VD2_FN1_FRAME, 120);
+  memset(broken + 5, 0, 25);                                              // FICH gone
+  CHECK(!fcsFrameSource(broken, src) && src[0] == 0);
+
+  // Locator for the info packet
+  char loc[7];
+  CHECK(fcsLocator(0.0, 0.0, loc) && strcmp(loc, "JJ00aa") == 0);
+  CHECK(fcsLocator(-90.0, -180.0, loc) && strcmp(loc, "AA00aa") == 0);
+  CHECK(fcsLocator(90.0, 180.0, loc) && strcmp(loc, "RR99xx") == 0);
+  CHECK(!fcsLocator(91.0, 0.0, loc) && loc[0] == 0);
+
+  // Room list lines (pistar.uk FCS_Hosts.txt)
+  FcsRoom r;
+  CHECK(fcsParseHostLine("FCS00100;Repeater;FCS001 - Repeater;;;", r) && r.id == 100 && strcmp(r.name, "Repeater") == 0);
+  CHECK(fcsParseHostLine("FCS72401;WW-portuguese;FCS724 - WW-portuguese;;;\r", r) && r.id == 72401 &&
+        strcmp(r.name, "WW-portuguese") == 0);
+  CHECK(fcsParseHostLine("FCS22299;nn;FCS222 - nn;;;", r) && !fcsRoomHasName(r.name));
+  CHECK(fcsRoomHasName("Repeater") && !fcsRoomHasName("") && !fcsRoomHasName("NN"));
+  CHECK(fcsParseHostLine("FCS00101;A-very-long-room-name-that-goes-on;x;;;", r) && strlen(r.name) == 27);
+  CHECK(!fcsParseHostLine("# FCS_Hosts.txt", r));
+  CHECK(!fcsParseHostLine("", r));
+  CHECK(!fcsParseHostLine("FCS0010;Short;;;", r));
+  CHECK(!fcsParseHostLine("YSF00100;Name;;;", r));
+  CHECK(!fcsParseHostLine("FCS00050;Server zero;;;", r));
+  CHECK(FCS_KNOWN_SERVER_COUNT >= 4 && FCS_KNOWN_SERVERS[0] == 1);
+}
+
 int main() {
   testFichGolden();
   testFichErrors();
@@ -258,6 +364,7 @@ int main() {
   testCallsigns();
   testPackets();
   testHostList();
+  testFcs();
   testModeLogic();
   printf("test_ysf: %d checks, %d failures\n", checks, failures);
   return failures ? 1 : 0;

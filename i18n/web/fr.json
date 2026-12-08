@@ -1439,5 +1439,15 @@
 "Délier le talkgroup",
 "Lier le talkgroup enregistré au démarrage :",
 "Suivre le talkgroup de la radio :",
-"Activé : un appel de la radio vers un autre talkgroup de la liste lie ce talkgroup, et le TG 9999 délie."
+"Activé : un appel de la radio vers un autre talkgroup de la liste lie ce talkgroup, et le TG 9999 délie.",
+"Salons FCS",
+"FCS est l'autre réseau de réflecteurs System Fusion. Liez un salon à la fois, à la place d'un réflecteur YSF.",
+"Numéro du salon :",
+"Lier le salon",
+"Chargement de la liste des salons...",
+"00450 ou FCS004-50",
+"Chercher un nom ou un numéro de salon",
+"FCS",
+"La liste des salons n'a pas pu être téléchargée : tapez le numéro du salon ci-dessus.",
+"Saisissez un numéro de salon, ex. 00450"
 ]
