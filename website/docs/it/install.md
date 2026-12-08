@@ -14,8 +14,10 @@ telefoni). Collega l'hotspot con un cavo USB **dati** e premi il pulsante per la
 
 | Scheda | |
 |---|---|
-| Hotspot tascabile commerciale con TFT (T-Display-S3) | <esp-web-install-button manifest="/esp32-mmdvm-hotspot-ce/firmware/manifest-tdisplay-s3.json"></esp-web-install-button> |
-| ETH-Elite (OLED) | <esp-web-install-button manifest="/esp32-mmdvm-hotspot-ce/firmware/manifest-eth-elite.json"></esp-web-install-button> |
+| Hotspot tascabile commerciale con TFT (T-Display-S3) | <esp-web-install-button manifest="/esp32-mmdvm-hotspot-ce/firmware/manifest-stable-tdisplay-s3.json"></esp-web-install-button> |
+| ETH-Elite (OLED) | <esp-web-install-button manifest="/esp32-mmdvm-hotspot-ce/firmware/manifest-stable-eth-elite.json"></esp-web-install-button> |
+
+Questi pulsanti installano la versione **stabile** più recente. Per la **beta** o una versione **precedente**, usa l'[installer online](web-installer.md) e sceglila in *Versione*. Vedi [Aggiornare](update.md#canali-stabile-e-beta).
 
 1. Scegli la porta seriale (su macOS `usbmodem…`, su Windows `COM…`).
 2. Scegli **Erase device** alla prima installazione. Questo cancella tutto sull'hotspot, compreso

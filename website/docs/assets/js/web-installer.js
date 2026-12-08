@@ -14,18 +14,46 @@
   let available = null;
   fetch(base + '/firmware/index.json').then((r) => r.json()).then((j) => { available = j; update(); }).catch(() => update());
 
+  // Community Edition version: newest stable (default), newest beta, an older one (rollback) or the
+  // build of the main branch. Words come from #wi-t in the page, so every language has its own.
+  function word(k) { const t = $('wi-t'); return (t && t.dataset[k]) || k; }
+  function fillVersions(board) {
+    const sel = $('wi-ver');
+    if (!sel) return;
+    const keep = sel.value;
+    sel.textContent = '';
+    const add = (value, text) => { const o = document.createElement('option'); o.value = value; o.textContent = text; sel.appendChild(o); };
+    const rel = (available && available.releases || []).filter((r) => r.boards.includes(board));
+    if (available && available.stable && rel.some((r) => r.tag === available.stable))
+      add('stable', available.stable + ' \u00b7 ' + word('stable') + ' (' + word('rec') + ')');
+    if (available && available.beta && rel.some((r) => r.tag === available.beta))
+      add('beta', available.beta + ' \u00b7 ' + word('beta'));
+    rel.filter((r) => r.tag !== available.stable && r.tag !== available.beta)
+      .forEach((r) => add('tag:' + r.tag, r.tag + ' \u00b7 ' + (r.beta ? word('beta') : word('stable')) + ' \u00b7 ' + r.date + ' (' + word('older') + ')'));
+    add('dev', word('dev') + (available ? ' \u00b7 ' + available.version : ''));
+    if ([...sel.options].some((o) => o.value === keep)) sel.value = keep;
+  }
+
   function update() {
     const fw = document.querySelector('input[name=wi-fw]:checked').value;
     const board = document.querySelector('input[name=wi-board]:checked').value;
     const stockOnlyTft = fw === 'stock' && board !== 'tdisplay-s3';
+    const wrap = $('wi-ver-wrap');
+    if (wrap) wrap.style.display = fw === 'ce' ? '' : 'none';
+    if (fw === 'ce') fillVersions(board);
+    const ver = fw === 'ce' && $('wi-ver') ? $('wi-ver').value : 'dev';
     const mf = (fw === 'ce' ? '' : fw + '-') + board;
-    const exists = !available || available.firmware.some((f) => f.manifest === 'manifest-' + mf + '.json');
+    let path = 'manifest-' + mf + '.json', shown = available ? available.version : '';
+    if (ver === 'stable' || ver === 'beta') { path = 'manifest-' + ver + '-' + board + '.json'; shown = available[ver]; }
+    else if (ver.startsWith('tag:')) { shown = ver.slice(4); path = 'releases/' + shown + '/manifest-' + board + '.json'; }
+    const exists = !available || ver !== 'dev' || available.firmware.some((f) => f.manifest === 'manifest-' + mf + '.json');
     const btn = $('wi-button');
-    btn.setAttribute('manifest', base + '/firmware/manifest-' + mf + '.json');
+    btn.setAttribute('manifest', base + '/firmware/' + path);
     btn.style.display = (stockOnlyTft || !exists) ? 'none' : '';
     $('wi-note').textContent = stockOnlyTft ? 'The factory image exists only for the TFT pocket hotspot.'
-      : !exists ? 'This combination is not available yet.' : NOTES[fw] + (available ? '  Version: ' + available.version : '');
+      : !exists ? 'This combination is not available yet.' : NOTES[fw] + (shown && fw !== 'stock' ? '  Version: ' + shown : '');
   }
+  if ($('wi-ver')) $('wi-ver').addEventListener('change', update);
   document.querySelectorAll('input[name=wi-fw], input[name=wi-board]').forEach((r) => r.addEventListener('change', update));
 
   // Networks and their usual port; the server stays editable

@@ -23,6 +23,7 @@
 #include "src/system/modem_flasher.h"     // modem flash functions and state globals
 #include "src/system/fw_board_check.h"
 #include "src/system/system_ceupdate.h"
+#include "src/system/ce_logic.h"
 #include "include/config.h"            // OTA URLs, MMDVM_RX_PIN, OTA_TIMEOUT …
 #include <HTTPClient.h>
 #include <Update.h>
@@ -96,16 +97,31 @@ void registerOtaRoutes()
   server.on("/api/ce-update", HTTP_GET, []() {
     static const char *const NAMES[] = {"idle", "checking", "up_to_date", "available", "check_failed",
                                         "downloading", "install_failed", "restarting"};
-    server.send(200, "application/json",
-                String("{\"current\":\"") + ceVersion() + "\",\"latest\":\"" + ceUpdateLatest() +
-                "\",\"state\":\"" + NAMES[ceUpdateState()] + "\",\"progress\":" + String(espFirmwareUpdateProgress) +
-                ",\"error\":\"" + ceUpdateError() + "\"}");
+    String j = String("{\"current\":\"") + ceVersion() + "\",\"current_beta\":" +
+               (ceTagIsBeta(ceVersion()) ? "true" : "false") + ",\"channel\":\"" +
+               (ceUpdateChannel() == CE_CH_BETA ? "beta" : "stable") + "\",\"latest\":\"" + ceUpdateLatest() +
+               "\",\"target\":\"" + ceUpdateTarget() + "\",\"state\":\"" + NAMES[ceUpdateState()] +
+               "\",\"progress\":" + String(espFirmwareUpdateProgress) + ",\"error\":\"" + ceUpdateError() +
+               "\",\"repo\":\"" CE_REPO "\",\"releases\":[";
+    CeRelease r;
+    for (int i = 0; ceReleaseGet(i, r); i++) {
+      if (i) j += ",";
+      j += String("{\"tag\":\"") + r.tag + "\",\"date\":\"" + r.date + "\",\"beta\":" + (r.beta ? "true" : "false") + "}";
+    }
+    j += "]}";
+    server.send(200, "application/json", j);
   });
   server.on("/api/ce-update", HTTP_POST, []() {
     String a = server.arg("action");
     if (a == "check") ceUpdateRequestCheck();
+    else if (a == "install" && server.hasArg("tag") && server.arg("tag").length()) ceUpdateRequestInstallTag(server.arg("tag"));
     else if (a == "install") ceUpdateRequestInstall();
-    else { server.send(400, "text/plain", "action must be check|install"); return; }
+    else if (a == "channel") {
+      String c = server.arg("channel");
+      if (c != "stable" && c != "beta") { server.send(400, "text/plain", "channel must be stable|beta"); return; }
+      ceUpdateSetChannel(c == "beta" ? CE_CH_BETA : CE_CH_STABLE);
+    }
+    else { server.send(400, "text/plain", "action must be check|install|channel"); return; }
     server.send(200, "text/plain", "OK");
   });
 

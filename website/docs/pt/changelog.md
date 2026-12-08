@@ -3,6 +3,15 @@
 Os números de versão seguem a data do firmware original (`YYYYMMDD`); as versões desta edição são
 marcadas como `vYYYY.MM.DD` no GitHub.
 
+## Community Edition, v2026.12.08.2 (dezembro de 2026): canais estável e beta, voltar versão
+
+**Atualizações**
+
+- **Corrigido:** *Download failed (HTTP -5)* na atualização online. Um hotspot ligado havia algum tempo ficava sem memória interna para o HTTPS. Agora a atualização reinicia antes e baixa logo depois de ligar, e então reinicia na versão nova.
+- **Novo:** canais de atualização. **Estável** (padrão) recebe versões testadas; **beta** recebe as versões de teste primeiro. As betas levam `-beta` na tag e saem como pré-lançamento, então firmwares antigos continuam recebendo só as estáveis.
+- **Novo:** escolher e instalar qualquer versão publicada, inclusive as antigas (voltar versão), no knob, na página web, no console (`update list`, `update install <versão>`) e no instalador online (*Versão*). Veja [Atualização](update.md).
+- O `diag` mostra quanto da memória de ajustes (NVS) está ocupada.
+
 ## Community Edition, v2026.12.08.1 (dezembro de 2026): FCS, XLX no DMR, C4FM > DMR
 
 **Novas redes**

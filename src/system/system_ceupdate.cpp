@@ -14,6 +14,7 @@
 #include <Update.h>
 #include <Preferences.h>
 #include <esp_heap_caps.h>
+#include <LittleFS.h>
 
 extern volatile bool espFirmwareUpdateActive;
 extern volatile int espFirmwareUpdateProgress;
@@ -23,43 +24,170 @@ extern volatile bool rebootPending;
 
 static volatile CeUpdateState state = CEU_IDLE;
 static volatile bool wantCheck = false, wantInstall = false;
-static String latestTag, lastError;
+static String latestTag, lastError, installTag;
+
+// Releases seen on GitHub, newest first (stable and beta). Filled by the web server task, read by the
+// screen and the web page: count is set after the rows are written.
+static CeRelease releases[CE_MAX_RELEASES];
+static volatile int releaseCount = 0;
+static uint8_t channel = 0xFF;            // 0xFF = not read from NVS yet
+
+// The pending install and the channel live in LittleFS, not NVS: on hotspots with many settings the
+// NVS has no room left for strings, and a version written there silently kept the old one (the boot
+// then installed the wrong release). Files: /ceupdate_pending (the tag, "" = newest), /ceupdate_chan.
+static const char *F_PENDING = "/ceupdate_pending";
+static const char *F_CHAN = "/ceupdate_chan";
+
+static bool fsWrite(const char *path, const String &v) {
+  File f = LittleFS.open(path, "w");
+  if (!f) return false;
+  size_t n = f.print(v);
+  f.close();
+  return n == v.length();
+}
+
+static bool fsRead(const char *path, String &out) {
+  if (!LittleFS.exists(path)) return false;
+  File f = LittleFS.open(path, "r");
+  if (!f) return false;
+  out = f.readString();
+  f.close();
+  out.trim();
+  return true;
+}
 
 const char *ceVersion() { return CE_VERSION; }
 CeUpdateState ceUpdateState() { return state; }
 String ceUpdateLatest() { return latestTag; }
 String ceUpdateError() { return lastError; }
+String ceUpdateTarget() { return installTag; }
+int ceReleaseCount() { return releaseCount; }
+bool ceReleaseGet(int i, CeRelease &out) {
+  if (i < 0 || i >= releaseCount) return false;
+  out = releases[i];
+  return true;
+}
 void ceUpdateRequestCheck() { if (state != CEU_DOWNLOADING && state != CEU_CHECKING) { state = CEU_CHECKING; wantCheck = true; } }
-void ceUpdateRequestInstall() { if (state == CEU_AVAILABLE || state == CEU_UP_TO_DATE || state == CEU_INSTALL_FAILED || state == CEU_CHECK_FAILED) { state = CEU_DOWNLOADING; wantInstall = true; } }
+static bool canInstall() {
+  return state == CEU_AVAILABLE || state == CEU_UP_TO_DATE || state == CEU_INSTALL_FAILED || state == CEU_CHECK_FAILED;
+}
+void ceUpdateRequestInstall() {
+  if (!canInstall()) return;
+  installTag = state == CEU_AVAILABLE ? latestTag : String("");   // "" = the newest of the channel, checked at boot
+  state = CEU_DOWNLOADING; wantInstall = true;
+}
+void ceUpdateRequestInstallTag(const String &tag) {
+  if (!canInstall() || !ceTagParse(tag.c_str()).ok) return;
+  installTag = tag;
+  state = CEU_DOWNLOADING; wantInstall = true;
+}
+
+uint8_t ceUpdateChannel() {
+  if (channel == 0xFF) {
+    String v;
+    // a beta build starts on the beta channel, a stable one on stable
+    if (fsRead(F_CHAN, v)) channel = v == "beta" ? CE_CH_BETA : CE_CH_STABLE;
+    else channel = ceTagIsBeta(CE_VERSION) ? CE_CH_BETA : CE_CH_STABLE;
+  }
+  return channel;
+}
+
+// Newest release of the channel: stable = newest non-beta, beta = newest of all.
+static String channelLatest() {
+  uint8_t ch = ceUpdateChannel();
+  for (int i = 0; i < releaseCount; i++)
+    if (ch == CE_CH_BETA || !releases[i].beta) return String(releases[i].tag);
+  return "";
+}
+
+static void refreshState() {
+  latestTag = channelLatest();
+  if (latestTag.length()) state = ceVersionNewer(latestTag, ceVersion()) ? CEU_AVAILABLE : CEU_UP_TO_DATE;
+}
+
+void ceUpdateSetChannel(uint8_t ch) {
+  if (ch > CE_CH_BETA) return;
+  channel = ch;
+  if (!fsWrite(F_CHAN, ch == CE_CH_BETA ? "beta" : "stable")) addLogMessage("[Update] Could not save the channel");
+  addLogMessage(String("[Update] Channel: ") + (ch == CE_CH_BETA ? "beta" : "stable"));
+  if (state != CEU_DOWNLOADING && state != CEU_RESTARTING && state != CEU_CHECKING && releaseCount) refreshState();
+}
 
 bool ceVersionNewer(const String &latest, const String &current) {
   return ceTagNewer(latest.c_str(), current.c_str());   // see ce_logic.h (tested on the host)
 }
 
-static String fetchLatestTag() {
+// Value of "key" in the JSON text between from and to: a string (without quotes) or a bare word.
+static String jsonValue(const String &b, const char *key, int from, int to) {
+  int k = b.indexOf(key, from);
+  if (k < 0 || k >= to) return "";
+  int c = b.indexOf(':', k + strlen(key));
+  if (c < 0 || c >= to) return "";
+  int a = c + 1;
+  while (a < to && (b[a] == ' ' || b[a] == '\n' || b[a] == '\r' || b[a] == '\t')) a++;
+  if (a >= to) return "";
+  if (b[a] == '"') {
+    int e = b.indexOf('"', a + 1);
+    return e > a && e < to ? b.substring(a + 1, e) : String("");
+  }
+  int e = a;
+  while (e < to && b[e] != ',' && b[e] != '}' && b[e] != ' ' && b[e] != '\n') e++;
+  return b.substring(a, e);
+}
+
+// The newest releases from the GitHub API, newest first, only those that carry this board's file.
+// The answer (tens of KB) lands in PSRAM; HTTPS itself needs internal RAM, so after hours on the air
+// this can fail like the old check did: the install path then checks again right after a restart.
+static bool fetchReleases() {
   HTTPClient http;
   http.setConnectTimeout(6000);
-  http.setTimeout(10000);
+  http.setTimeout(15000);
   http.setFollowRedirects(HTTPC_STRICT_FOLLOW_REDIRECTS);
-  http.begin(CE_RELEASE_API_URL);
+  http.begin(CE_RELEASES_API_URL);
   http.setUserAgent("esp32-mmdvm-hotspot-ce");
   http.addHeader("Accept", "application/vnd.github+json");
   int code = http.GET();
-  String tag;
-  if (code == 200) {
-    String body = http.getString();
-    int k = body.indexOf("\"tag_name\"");
-    if (k >= 0) {
-      int a = body.indexOf('"', body.indexOf(':', k) + 1);
-      int b = a >= 0 ? body.indexOf('"', a + 1) : -1;
-      if (a >= 0 && b > a) tag = body.substring(a + 1, b);
-    }
-  } else {
+  if (code != 200) {
     lastError = "GitHub answered " + String(code);
+    http.end();
+    return false;
   }
+  String b = http.getString();
   http.end();
-  return tag;
+  CeRelease found[CE_MAX_RELEASES];
+  int n = 0, k = 0;
+  while (n < CE_MAX_RELEASES) {
+    int t = b.indexOf("\"tag_name\"", k);
+    if (t < 0) break;
+    int next = b.indexOf("\"tag_name\"", t + 10);
+    int end = next < 0 ? (int)b.length() : next;
+    k = end;
+    String tag = jsonValue(b, "\"tag_name\"", t, end);
+    if (!ceTagParse(tag.c_str()).ok || tag.length() >= sizeof(found[0].tag)) continue;
+    if (jsonValue(b, "\"draft\"", t, end) == "true") continue;
+    int asset = b.indexOf(CE_BOARD_ASSET "\"", t);
+    if (asset < 0 || asset >= end) continue;        // a release without this board's file
+    CeRelease r;
+    memset(&r, 0, sizeof(r));
+    strncpy(r.tag, tag.c_str(), sizeof(r.tag) - 1);
+    String date = jsonValue(b, "\"published_at\"", t, end);
+    strncpy(r.date, date.c_str(), 10);
+    r.beta = jsonValue(b, "\"prerelease\"", t, end) == "true" || ceTagIsBeta(r.tag);
+    int i = n++;                                    // insertion sort, newest first
+    while (i > 0 && ceTagCompare(found[i - 1].tag, r.tag) < 0) { found[i] = found[i - 1]; i--; }
+    found[i] = r;
+  }
+  if (!n) {
+    lastError = "No release for this board";
+    return false;
+  }
+  releaseCount = 0;
+  for (int i = 0; i < n; i++) releases[i] = found[i];
+  releaseCount = n;
+  return true;
 }
+
+static String tagUrl(const String &tag) { return String(CE_RELEASE_TAG_DOWNLOAD) + tag + "/" CE_BOARD_ASSET; }
 
 String otaDownloadToSlot(const String &url, int maxRetries) {
   espFirmwareUpdateActive = true;
@@ -121,16 +249,16 @@ void processCeUpdate() {
   if (wantCheck) {
     wantCheck = false;
     lastError = "";
-    String tag = fetchLatestTag();
-    if (!tag.length()) {
+    if (!fetchReleases()) {
       if (!lastError.length()) lastError = "No answer from GitHub";
       state = CEU_CHECK_FAILED;
     } else {
-      latestTag = tag;
-      state = ceVersionNewer(tag, ceVersion()) ? CEU_AVAILABLE : CEU_UP_TO_DATE;
+      refreshState();
     }
-    addLogMessage("[Update] This build " + String(ceVersion()) + ", latest release " +
-                  (tag.length() ? tag : String("?")) + (state == CEU_AVAILABLE ? " (update available)" : ""));
+    addLogMessage("[Update] This build " + String(ceVersion()) + ", channel " +
+                  (ceUpdateChannel() == CE_CH_BETA ? "beta" : "stable") + ", newest " +
+                  (latestTag.length() ? latestTag : String("?")) + ", " + String(releaseCount) + " versions" +
+                  (state == CEU_AVAILABLE ? " (update available)" : ""));
   }
   if (wantInstall) {
     wantInstall = false;
@@ -139,12 +267,14 @@ void processCeUpdate() {
     // HTTP -5 ("esp-aes: Failed to allocate memory"). So the install never runs here: it is
     // marked in NVS and done right after the next boot, before DMR, modem and web start
     // (ceUpdateBootInstall in setup()), when that memory is still free.
-    Preferences p;
-    p.begin("ceupd", false);
-    p.putBool("pending", true);
-    p.putString("tag", latestTag);
-    p.end();
-    addLogMessage("[Update] Installing " + latestTag + ": restarting to download it with free memory");
+    if (!fsWrite(F_PENDING, installTag)) {
+      lastError = "Could not save the request (internal storage)";
+      state = CEU_INSTALL_FAILED;
+      addLogMessage("[Update] " + lastError);
+      return;
+    }
+    addLogMessage("[Update] Installing " + (installTag.length() ? installTag : String("the newest release")) +
+                  ": restarting to download it with free memory");
     state = CEU_RESTARTING;
     rebootPending = true;
     delay(1500);
@@ -153,14 +283,15 @@ void processCeUpdate() {
 }
 
 bool ceUpdateBootInstall() {
-  Preferences p;
-  p.begin("ceupd", false);
-  bool pending = p.getBool("pending", false);
-  String tag = p.getString("tag", "");
-  p.remove("pending");                   // cleared first: a failure never loops through restarts
-  p.end();
-  if (!pending) return false;
-  latestTag = tag;
+  String tag;
+  if (!fsRead(F_PENDING, tag)) return false;
+  LittleFS.remove(F_PENDING);            // cleared first: a failure never loops through restarts
+  {                                      // the NVS keys of the first version of this, if left over
+    Preferences p;
+    p.begin("ceupd", false);
+    p.clear();
+    p.end();
+  }
   state = CEU_DOWNLOADING;
   addLogMessage("[Update] Boot install of " + (tag.length() ? tag : String("the latest release")) +
                 ", internal RAM free " + String(heap_caps_get_free_size(MALLOC_CAP_INTERNAL)) +
@@ -174,18 +305,26 @@ bool ceUpdateBootInstall() {
     return false;
   }
   delay(500);                            // DHCP and DNS settle
-  // Asked from "could not check" (the check itself ran out of memory): check now, with free RAM,
-  // and only download when GitHub really has something newer
-  String now = fetchLatestTag();
-  if (now.length()) {
-    latestTag = now;
-    if (!ceVersionNewer(now, ceVersion()) && tag != now) {
-      state = CEU_UP_TO_DATE;
-      addLogMessage("[Update] " + String(ceVersion()) + " is already the latest release, nothing to install");
+  if (!tag.length()) {
+    // Asked from "could not check" (the check itself ran out of memory): check now, with free RAM,
+    // and only download when the channel really has something newer
+    if (!fetchReleases()) {
+      state = CEU_INSTALL_FAILED;
+      addLogMessage("[Update] Boot check failed: " + lastError + ", starting normally");
       return false;
     }
+    refreshState();
+    if (state != CEU_AVAILABLE) {
+      addLogMessage("[Update] " + String(ceVersion()) + " is already the newest of the channel, nothing to install");
+      return false;
+    }
+    tag = latestTag;
+    state = CEU_DOWNLOADING;
   }
-  String err = otaDownloadToSlot(CE_BOARD_UPDATE_URL);
+  // An explicit version (newer, older or the other channel) is installed as asked: that is rollback
+  installTag = tag;
+  addLogMessage("[Update] Downloading " + tag + (ceTagCompare(tag.c_str(), ceVersion()) < 0 ? " (older: rollback)" : ""));
+  String err = otaDownloadToSlot(tagUrl(tag));
   if (err.length()) {
     lastError = err;
     state = CEU_INSTALL_FAILED;

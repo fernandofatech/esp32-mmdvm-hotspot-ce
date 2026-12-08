@@ -2599,36 +2599,84 @@ static void drawCalibPage() {
 }
 
 // ---- Firmware update from the Community Edition releases ----------------------------------------
+// One list: the channel (stable / beta) on top, then every version GitHub has for this board, newest
+// first. Push on a version arms it, push again installs it: newer, older (rollback) or the other
+// channel. The hotspot restarts, downloads right after boot and restarts into the chosen version.
+static int updSel = 0;                 // 0 = channel row, 1.. = versions (or "try again" with no list)
+static const int UPD_ROWS = 4;
+
+static int updRowCount() { int n = ceReleaseCount(); return 1 + (n ? n : 1); }
+
+static bool updIsCurrent(const CeRelease &r) {      // this build is that tag (or main after it)
+  const char *cur = ceVersion();
+  size_t n = strlen(r.tag);
+  return strncmp(cur, r.tag, n) == 0 && (cur[n] == 0 || (cur[n] == '-' && strncmp(cur + n, "-beta", 5) != 0));
+}
+
 static void drawUpdatePage() {
   g->fillScreen(C_BG);
   drawHeader(TR("UPDATE"), false);
   CeUpdateState st = ceUpdateState();
-  printFit(TRF("This firmware: %s", ceVersion()), 8, 30, 1, C_MUTED, 50);
-  String latest = ceUpdateLatest();
-  String l1, l2, l3, hint = TR("push: back");
+  printFit(TRF("This firmware: %s", ceVersion()), 8, 27, 1, C_MUTED, 50);
+  String latest = ceUpdateLatest(), target = ceUpdateTarget();
+  String l1, hint;
   uint16_t c = RGB565_WHITE;
   switch (st) {
     case CEU_IDLE: case CEU_CHECKING: l1 = TR("Checking GitHub..."); c = C_MUTED; break;
-    case CEU_UP_TO_DATE: l1 = TR("Up to date"); l2 = TRF("Latest release: %s", latest); c = C_GREEN; hint = TR("push: back"); break;
-    case CEU_AVAILABLE:
-      l1 = TR("Update available"); c = C_GREEN;
-      l2 = TRF("New version: %s", latest);
-      l3 = TR("Written to the other slot; settings stay");
-      hint = updateArmed ? TR("PUSH AGAIN TO INSTALL   hold: back") : TR("push: install   hold: back");
-      break;
-    case CEU_CHECK_FAILED: l1 = TR("Could not check"); l2 = ceUpdateError(); c = C_ORANGE; hint = TR("push: try again   hold: back"); break;
-    case CEU_DOWNLOADING: l1 = TR("Downloading..."); c = C_ORANGE; hint = TR("do not power off"); break;
-    case CEU_INSTALL_FAILED: l1 = TR("Update failed"); l2 = ceUpdateError(); c = RGB565_RED; hint = TR("push: try again   hold: back"); break;
-    case CEU_RESTARTING: l1 = TR("Installed, restarting"); c = C_GREEN; hint = ""; break;
+    case CEU_UP_TO_DATE: l1 = TR("Up to date"); c = C_GREEN; break;
+    case CEU_AVAILABLE: l1 = TRF("Update available: %s", latest); c = C_GREEN; break;
+    case CEU_CHECK_FAILED: l1 = TRF("Could not check: %s", ceUpdateError()); c = C_ORANGE; break;
+    case CEU_DOWNLOADING: l1 = TRF("Installing %s...", target.length() ? target : latest); c = C_ORANGE; break;
+    case CEU_INSTALL_FAILED: l1 = TRF("Update failed: %s", ceUpdateError()); c = RGB565_RED; break;
+    case CEU_RESTARTING: l1 = TR("Restarting to install"); c = C_GREEN; break;
   }
-  printFit(l1, 8, 58, 2, c, 25);
-  printFit(l2, 8, 86, 1, C_MUTED, 50);
-  printFit(l3, 8, 100, 1, C_MUTED, 50);
-  if (WiFi.status() != WL_CONNECTED) printFit(TR("Needs internet: connect the hotspot to Wi-Fi"), 8, 116, 1, C_ORANGE, 50);
-  if (hint.length()) centerText(hint, g->height() - 24, 1, updateArmed ? C_ORANGE : C_DIM);
+  printFit(l1, 8, 40, 1, c, 50);
+  bool busy = st == CEU_DOWNLOADING || st == CEU_RESTARTING;
+  if (busy) {
+    centerText(TR("The hotspot restarts, downloads"), 80, 1, C_MUTED);
+    centerText(TR("and restarts again (about a minute)"), 94, 1, C_MUTED);
+    centerText(TR("do not power off"), g->height() - 24, 1, C_ORANGE);
+    drawFooter();
+    flush();
+    return;
+  }
+  int rows = updRowCount();
+  if (updSel >= rows) updSel = rows - 1;
+  int top = updSel - UPD_ROWS + 2;
+  if (top > rows - UPD_ROWS) top = rows - UPD_ROWS;
+  if (top < 0) top = 0;
+  for (int i = top; i < rows && i < top + UPD_ROWS; i++) {
+    int16_t y = 60 + (i - top) * 18;
+    bool sel = i == updSel;
+    if (sel) g->fillRoundRect(2, y - 5, g->width() - 4, 18, 3, C_BAR);
+    if (i == 0) {
+      bool beta = ceUpdateChannel() == CE_CH_BETA;
+      printFit(TRF("Channel: %s", beta ? TR("Beta") : TR("Stable")), 8, y, 1, sel ? RGB565_WHITE : beta ? C_ORANGE : C_GREEN, 48);
+      continue;
+    }
+    CeRelease r;
+    if (!ceReleaseGet(i - 1, r)) {
+      printFit(st == CEU_CHECK_FAILED ? TR("Try again (restarts first)") : TR("No versions yet"), 8, y, 1, sel ? RGB565_WHITE : C_MUTED, 48);
+      continue;
+    }
+    bool cur = updIsCurrent(r);
+    g->fillCircle(10, y + 3, 3, cur ? C_GREEN : C_ICON_OFF);
+    printFit(r.tag, 20, y, 1, sel ? RGB565_WHITE : cur ? C_GREEN : C_MUTED, 22);
+    printFit(r.beta ? TR("beta") : TR("stable"), 160, y, 1, r.beta ? C_ORANGE : C_DIM, 8);
+    printFit(cur ? String(TR("installed")) : latest == r.tag ? String(TR("newest")) : String(r.date), 214, y, 1, C_DIM, 16);
+  }
+  CeRelease r;
+  if (updSel == 0) hint = TR("push: change channel   hold: back");
+  else if (!ceReleaseGet(updSel - 1, r)) hint = st == CEU_CHECK_FAILED ? TR("push: try again   hold: back") : TR("hold: back");
+  else if (updIsCurrent(r)) hint = TR("installed   hold: back");
+  else if (updateArmed) hint = TRF("PUSH AGAIN TO INSTALL %s", r.tag);
+  else hint = ceTagCompare(r.tag, ceVersion()) < 0 ? TR("push: go back to this version") : TR("push: install   hold: back");
+  if (WiFi.status() != WL_CONNECTED) hint = TR("Needs internet: connect the hotspot to Wi-Fi");
+  centerText(hint, g->height() - 24, 1, updateArmed ? C_ORANGE : C_DIM);
   drawFooter();
   flush();
 }
+
 
 // Credits, last item of the menu: the authors, and the tribute to PU4BLA (Gustavo, Silent Key 2024),
 // whose YouTube channel on MMDVM hotspots and DMR taught so many hams and inspired this edition.
@@ -3917,6 +3965,30 @@ static bool tgInput(uint8_t ev, bool back) {
 }
 
 // Knob on the profiles page. Returns true when the page closes (hold).
+static bool updateInput(uint8_t ev, bool back) {
+  if (back) return true;
+  CeUpdateState st = ceUpdateState();
+  if (st == CEU_DOWNLOADING || st == CEU_RESTARTING) return false;
+  int rows = updRowCount();
+  if (ev == EV_RIGHT) { updSel = min(updSel + 1, rows - 1); updateArmed = false; }
+  else if (ev == EV_LEFT) { updSel = max(updSel - 1, 0); updateArmed = false; }
+  else if (ev == EV_PUSH && updSel == 0) {
+    ceUpdateSetChannel(ceUpdateChannel() == CE_CH_BETA ? CE_CH_STABLE : CE_CH_BETA);
+    updateArmed = false;
+    if (!ceReleaseCount()) ceUpdateRequestCheck();
+  } else if (ev == EV_PUSH) {
+    CeRelease r;
+    if (!ceReleaseGet(updSel - 1, r)) {
+      if (st == CEU_CHECK_FAILED) ceUpdateRequestInstall();   // restarts and checks with free RAM
+      return false;
+    }
+    if (updIsCurrent(r)) return false;
+    if (!updateArmed) updateArmed = true;
+    else { updateArmed = false; ceUpdateRequestInstallTag(r.tag); }
+  }
+  return false;
+}
+
 static bool profilesInput(uint8_t ev, bool back) {
   if (back) return true;
   if (ev == EV_RIGHT) profSel = min(profSel + 1, profCount);
@@ -4183,15 +4255,8 @@ static void tftTask(void *) {
           back = tgrInput(ev, back);
         } else if (subPage == SUB_X2D) {
           back = x2dInput(ev, back);
-        } else if (subPage == SUB_UPDATE && !back && ev == EV_PUSH) {
-          CeUpdateState st = ceUpdateState();
-          if (st == CEU_AVAILABLE || st == CEU_INSTALL_FAILED) {
-            if (!updateArmed) updateArmed = true;
-            else { updateArmed = false; ceUpdateRequestInstall(); }
-          } else if (st == CEU_CHECK_FAILED || st == CEU_UP_TO_DATE) {
-            if (st == CEU_CHECK_FAILED) ceUpdateRequestInstall();   // restarts and checks with free RAM
-            else back = true;
-          }
+        } else if (subPage == SUB_UPDATE) {
+          back = updateInput(ev, back);
         } else if (ev == EV_PUSH || back) {
           back = true;
         }
@@ -4270,7 +4335,7 @@ static void tftTask(void *) {
             case MI_CALIB: menuMode = false; subPage = SUB_CALIB; calibOpen(); break;
             case MI_CREDITS: menuMode = false; subPage = SUB_CREDITS; break;
             case MI_UPDATE:
-              menuMode = false; subPage = SUB_UPDATE; updateArmed = false;
+              menuMode = false; subPage = SUB_UPDATE; updateArmed = false; updSel = 1;
               if (ceUpdateState() != CEU_DOWNLOADING) ceUpdateRequestCheck();
               break;
             case MI_TIMEOUT: {

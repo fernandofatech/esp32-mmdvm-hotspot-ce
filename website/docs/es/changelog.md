@@ -3,6 +3,14 @@
 Los números de versión siguen la fecha del firmware original (`YYYYMMDD`); las versiones de esta edición se etiquetan
 como `vYYYY.MM.DD` en GitHub.
 
+## Community Edition, v2026.12.08.2 (diciembre de 2026): canales estable y beta, volver atrás
+
+**Actualizaciones**
+
+- **Corregido:** *Download failed (HTTP -5)* en la actualización en línea. Ahora se reinicia primero y descarga justo después de arrancar.
+- **Nuevo:** canales de actualización **estable** (por defecto) y **beta**. Las betas llevan `-beta` y se publican como pre-release.
+- **Nuevo:** elegir e instalar cualquier versión publicada, también las anteriores, desde la perilla, la página web, la consola y el instalador en línea. Vea [Actualización](update.md).
+
 ## Community Edition, v2026.12.08.1 (diciembre de 2026): FCS, XLX en DMR, C4FM > DMR
 
 **Nuevas redes**

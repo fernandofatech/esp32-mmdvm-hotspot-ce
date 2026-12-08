@@ -428,6 +428,9 @@ const int MMDVM_TX_LEVEL = 128;   // TX level (0-255)
 #define CE_REPO "fernandofatech/esp32-mmdvm-hotspot-ce"
 #define CE_RELEASE_API_URL "https://api.github.com/repos/" CE_REPO "/releases/latest"
 #define CE_RELEASE_DOWNLOAD "https://github.com/" CE_REPO "/releases/latest/download/"
+// Channels and rollback: the newest releases (stable and beta pre-releases), and the file of one tag
+#define CE_RELEASES_API_URL "https://api.github.com/repos/" CE_REPO "/releases?per_page=12"
+#define CE_RELEASE_TAG_DOWNLOAD "https://github.com/" CE_REPO "/releases/download/"
 
 // Original firmware (PD2EMC & PD8JO) update files, kept for reference and the ETH-Elite factory setup
 #define OTA_VERSION_URL "https://raw.githubusercontent.com/javastraat/esp32_mmdvm_hotspot/refs/heads/main/version.txt"
@@ -455,10 +458,11 @@ const int MMDVM_TX_LEVEL = 128;   // TX level (0-255)
 // made together by build-firmware.sh. Every build carries a board marker (src/system/fw_board_check.h),
 // so a file for another board is refused before it is activated.
 #if BOARD_HAS_TFT
-  #define CE_BOARD_UPDATE_URL       CE_RELEASE_DOWNLOAD "tdisplay-s3-app.bin"
+  #define CE_BOARD_ASSET            "tdisplay-s3-app.bin"
 #else
-  #define CE_BOARD_UPDATE_URL       CE_RELEASE_DOWNLOAD "eth-elite-app.bin"
+  #define CE_BOARD_ASSET            "eth-elite-app.bin"
 #endif
+#define CE_BOARD_UPDATE_URL         CE_RELEASE_DOWNLOAD CE_BOARD_ASSET
 #if BOARD_HAS_TFT
   #define OTA_BOARD_UPDATE_URL      "https://raw.githubusercontent.com/javastraat/esp32_mmdvm_hotspot/refs/heads/main/firmware/update_tft.bin"
   #define OTA_BOARD_UPDATE_BETA_URL "https://raw.githubusercontent.com/javastraat/esp32_mmdvm_hotspot/refs/heads/main/firmware/update_tft_beta.bin"

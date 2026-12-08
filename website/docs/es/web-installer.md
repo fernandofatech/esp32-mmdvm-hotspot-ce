@@ -26,6 +26,8 @@ en una computadora y un cable USB de **datos**.
 <label><input type="radio" name="wi-board" value="eth-elite"> ETH-Elite (OLED)</label>
 </div>
 
+<p id="wi-ver-wrap" class="wi-choice"><label>Versión <select id="wi-ver"></select></label></p>
+<span id="wi-t" hidden data-stable="estable" data-beta="beta" data-rec="recomendada" data-older="anterior" data-dev="Compilación de desarrollo (rama main)"></span>
 <p id="wi-note" class="wi-note"></p>
 
 ## 2. Instala

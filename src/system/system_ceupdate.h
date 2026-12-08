@@ -16,9 +16,25 @@ enum CeUpdateState : uint8_t {
   CEU_DOWNLOADING, CEU_INSTALL_FAILED, CEU_RESTARTING
 };
 
+// Channels: stable = GitHub releases, beta = pre-releases (tags like v2026.12.09.1-beta). Beta users
+// also get stable releases that are newer. Any listed version can be installed: that is rollback.
+enum CeChannel : uint8_t { CE_CH_STABLE = 0, CE_CH_BETA = 1 };
+#define CE_MAX_RELEASES 12
+struct CeRelease {
+  char tag[32];
+  char date[11];     // YYYY-MM-DD
+  bool beta;
+};
+
 const char   *ceVersion();                 // version of this build, e.g. "v2026.12.07" ("dev" = local build)
 CeUpdateState ceUpdateState();
-String        ceUpdateLatest();             // latest release tag, "" = not checked yet
+String        ceUpdateLatest();             // newest release of the channel, "" = not checked yet
+String        ceUpdateTarget();             // the version being installed ("" = newest of the channel)
+uint8_t       ceUpdateChannel();            // CE_CH_STABLE / CE_CH_BETA (NVS "ceupd"/"chan")
+void          ceUpdateSetChannel(uint8_t ch);
+int           ceReleaseCount();             // versions known after the last check, newest first
+bool          ceReleaseGet(int i, CeRelease &out);
+void          ceUpdateRequestInstallTag(const String &tag);   // one chosen version (rollback)
 String        ceUpdateError();
 void          ceUpdateRequestCheck();
 void          ceUpdateRequestInstall();     // restart, download right after boot, restart into it

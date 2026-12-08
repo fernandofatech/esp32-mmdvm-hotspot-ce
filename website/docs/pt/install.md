@@ -14,8 +14,10 @@ nem em celulares). Conecte o hotspot com um cabo USB **de dados** e aperte o bot
 
 | Placa | |
 |---|---|
-| Hotspot de bolso comercial com TFT (T-Display-S3) | <esp-web-install-button manifest="/esp32-mmdvm-hotspot-ce/firmware/manifest-tdisplay-s3.json"></esp-web-install-button> |
-| ETH-Elite (OLED) | <esp-web-install-button manifest="/esp32-mmdvm-hotspot-ce/firmware/manifest-eth-elite.json"></esp-web-install-button> |
+| Hotspot de bolso comercial com TFT (T-Display-S3) | <esp-web-install-button manifest="/esp32-mmdvm-hotspot-ce/firmware/manifest-stable-tdisplay-s3.json"></esp-web-install-button> |
+| ETH-Elite (OLED) | <esp-web-install-button manifest="/esp32-mmdvm-hotspot-ce/firmware/manifest-stable-eth-elite.json"></esp-web-install-button> |
+
+Estes botões instalam a versão **estável** mais nova. Para a **beta** ou uma versão **anterior**, use o [instalador online](web-installer.md) e escolha em *Versão*. Veja [Atualizar](update.md#canais-estavel-e-beta).
 
 1. Escolha a porta serial (no macOS `usbmodem…`, no Windows `COM…`).
 2. Escolha **Erase device** na primeira instalação. Isso apaga tudo no hotspot, inclusive o

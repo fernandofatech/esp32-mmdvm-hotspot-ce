@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: write
+  actions: write          # the release asks for a site rebuild (version list of the installer)
   pages: write
   id-token: write
 
@@ -135,10 +136,20 @@ jobs:
         run: |
           gh release download v20260801 -R fernandofatech/esp32-mmdvm-tft-firmware-fabrica -p '*16MB.bin' -D stock
           mv stock/*.bin fw/stock-tdisplay-s3-16MB.bin
+      - name: Published versions for the installer (stable, beta, older)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p rel
+          gh release list -R ${{ github.repository }} --limit 8 --json tagName,isPrerelease,isDraft,publishedAt > rel/list.json
+          for t in $(jq -r '.[] | select(.isDraft | not) | .tagName' rel/list.json); do
+            mkdir -p "rel/$t"
+            gh release download "$t" -R ${{ github.repository }} -p '*-factory.bin' -D "rel/$t" || true
+          done
       - name: Build the site
         run: |
           VERSION=$(git describe --tags --always)
-          python3 website/make_manifests.py fw website/docs/firmware "$VERSION"
+          python3 website/make_manifests.py fw website/docs/firmware "$VERSION" rel
           mkdocs build -f website/mkdocs.yml -d ../_site --strict
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name != 'pull_request'
@@ -168,7 +179,15 @@ jobs:
           pattern: firmware-[te]*
           merge-multiple: true
           path: fw
+      # Tags like v2026.12.09.1-beta are betas: published as pre-releases, never "latest", so
+      # /releases/latest (what older firmware and the stable channel use) only sees stable ones.
       - uses: softprops/action-gh-release@v2
         with:
           files: fw/*.bin
           generate_release_notes: true
+          prerelease: ${{ contains(github.ref_name, '-beta') }}
+          make_latest: ${{ contains(github.ref_name, '-beta') && 'false' || 'true' }}
+      - name: Rebuild the site (installer version list)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run build.yml -R ${{ github.repository }} --ref main

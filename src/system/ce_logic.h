@@ -7,19 +7,61 @@
 #pragma once
 #include <string.h>
 
+// Release tags. Stable: v2026.12.08.2. Beta: v2026.12.09.1-beta (or -beta.2), published on GitHub as a
+// pre-release, so /releases/latest (what older firmware asks for) only ever sees stable ones.
+// Builds from main carry "-<n>-g<hash>" after their tag (git describe): same version as the tag.
+// A local build ("dev") is older than any release.
+struct CeTag {
+  bool ok;
+  int num[6];
+  int count;
+  bool beta;
+  int betaN;
+};
+
+inline bool ceIsDigit(char c) { return c >= '0' && c <= '9'; }
+
+inline CeTag ceTagParse(const char *t) {
+  CeTag r = {false, {0, 0, 0, 0, 0, 0}, 0, false, 0};
+  if (!t || t[0] != 'v' || !ceIsDigit(t[1])) return r;
+  const char *p = t + 1;
+  while (ceIsDigit(*p) && r.count < 6) {
+    int v = 0;
+    while (ceIsDigit(*p)) v = v * 10 + (*p++ - '0');
+    r.num[r.count++] = v;
+    if (*p == '.' && ceIsDigit(p[1])) p++;
+    else break;
+  }
+  if (p[0] == '-' && p[1] == 'b' && p[2] == 'e' && p[3] == 't' && p[4] == 'a') {
+    r.beta = true;
+    p += 5;
+    if (*p == '.' || *p == '-') { if (ceIsDigit(p[1])) p++; }
+    while (ceIsDigit(*p)) r.betaN = r.betaN * 10 + (*p++ - '0');
+  }
+  r.ok = true;
+  return r;
+}
+
+// <0, 0, >0 like strcmp. Not a tag (e.g. "dev") is older than any tag.
+inline int ceTagCompare(const char *a, const char *b) {
+  CeTag x = ceTagParse(a), y = ceTagParse(b);
+  if (!x.ok || !y.ok) return (int)x.ok - (int)y.ok;
+  int n = x.count > y.count ? x.count : y.count;
+  for (int i = 0; i < n; i++) {
+    int u = i < x.count ? x.num[i] : -1, v = i < y.count ? y.num[i] : -1;   // a prefix is older
+    if (u != v) return u < v ? -1 : 1;
+  }
+  if (x.beta != y.beta) return x.beta ? -1 : 1;                             // same number: stable wins
+  if (x.betaN != y.betaN) return x.betaN < y.betaN ? -1 : 1;
+  return 0;
+}
+
+inline bool ceTagIsBeta(const char *t) { return ceTagParse(t).beta; }
+
 // Is the release tag `latest` newer than this build's version `current`?
-// Tags look like v2026.12.07 or v2026.12.07.2 (same shape: plain string order works, and a tag that
-// is a prefix of another is older). Builds from main carry "-<n>-g<hash>" after their tag: only a
-// newer tag is an update. A local build ("dev") takes any release.
 inline bool ceTagNewer(const char *latest, const char *current) {
-  if (!latest || latest[0] != 'v') return false;
-  if (!current || current[0] != 'v') return true;
-  char cur[48];
-  strncpy(cur, current, sizeof(cur) - 1);
-  cur[sizeof(cur) - 1] = 0;
-  char *dash = strchr(cur, '-');
-  if (dash) *dash = 0;
-  return strcmp(latest, cur) > 0;
+  if (!ceTagParse(latest).ok) return false;
+  return ceTagCompare(latest, current) > 0;
 }
 
 // Battery runtime estimate in minutes from the drain since USB was unplugged; -1 = not enough data

@@ -1473,5 +1473,17 @@
 "1. Set the radio to the hotspot frequency, digital mode DN (not VW), DG-ID 00.",
 "2. Make C4FM to DMR the active mode and pick the talkgroup here, on the screen or with the console command xmode tg.",
 "3. Talk: the call goes to the talkgroup with your DMR ID. Calls on the talkgroup come back to the radio with the callsign of the DMR station.",
-"TX level, hang time and low deviation are the ones of the YSF page."
+"TX level, hang time and low deviation are the ones of the YSF page.",
+"Update channel:",
+"Stable",
+"Beta (test versions)",
+"Newest in this channel:",
+"Choose a version (rollback)",
+"Check first",
+"installed",
+"stable",
+"beta",
+"newest",
+"Install this version now? The hotspot restarts, downloads it and restarts again (about a minute). Your settings stay.",
+"Any version listed here can be installed, older ones too. Stable versions are tested by more people. Beta versions bring the newest changes first."
 ]

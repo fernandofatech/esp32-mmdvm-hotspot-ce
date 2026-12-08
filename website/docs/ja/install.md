@@ -14,8 +14,10 @@
 
 | ボード | |
 |---|---|
-| 市販の TFT ポケットホットスポット（T-Display-S3） | <esp-web-install-button manifest="/esp32-mmdvm-hotspot-ce/firmware/manifest-tdisplay-s3.json"></esp-web-install-button> |
-| ETH-Elite（OLED） | <esp-web-install-button manifest="/esp32-mmdvm-hotspot-ce/firmware/manifest-eth-elite.json"></esp-web-install-button> |
+| 市販の TFT ポケットホットスポット（T-Display-S3） | <esp-web-install-button manifest="/esp32-mmdvm-hotspot-ce/firmware/manifest-stable-tdisplay-s3.json"></esp-web-install-button> |
+| ETH-Elite（OLED） | <esp-web-install-button manifest="/esp32-mmdvm-hotspot-ce/firmware/manifest-stable-eth-elite.json"></esp-web-install-button> |
+
+これらのボタンは最新の**安定版**をインストールします。**ベータ版**や**旧バージョン**は[オンラインインストーラー](web-installer.md)の「バージョン」で選んでください。[アップデート](update.md#channels)も参照。
 
 1. シリアルポートを選びます（macOS では `usbmodem…`、Windows では `COM…`）。
 2. 初めてのインストールでは **Erase device** を選びます。工場出荷時のファームウェアとその設定を含め、

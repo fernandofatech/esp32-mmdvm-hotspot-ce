@@ -5,6 +5,7 @@
  * Amateur Radio Non-Commercial License - see LICENSE
  */
 #include <esp_log.h>
+#include <nvs.h>
 #include "src/system/system_console.h"
 #include "src/system/system_logger.h"
 #include "src/system/system_origin.h"
@@ -298,7 +299,9 @@ static void cmdHelp()
       "  p25|nxdn fav [<tg>]     list favourites or toggle one\n"
       "  p25 nac <hex> | nxdn ran <n>  access code of your radio (NAC 293, RAN 1)\n"
       "  p25|nxdn follow on|off  link the talkgroup the radio calls (TG 9999 unlinks)\n"
-      "  update [check|install]  online update from the latest Community Edition release\n"
+      "  update [check|list]    online update: newest of the channel, versions on GitHub\n"
+      "  update channel stable|beta    choose the update channel\n"
+      "  update install [<version>]    install the newest, or any listed version (rollback)\n"
       "  reboot\n"
       "  about                   project, authors and license"));
 }
@@ -712,6 +715,12 @@ void consoleWriteDiag(Print &out)
                 heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL) > 20000 ? "OK" : "!!",
                 heap_caps_get_free_size(MALLOC_CAP_INTERNAL) / 1024, heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL) / 1024,
                 heap_caps_get_free_size(MALLOC_CAP_SPIRAM) / 1024);
+  {
+    nvs_stats_t nst;
+    if (nvs_get_stats(NULL, &nst) == ESP_OK && nst.total_entries)
+      out.printf("Settings  %s  NVS %u of %u entries used, %u free\n", nst.free_entries > 40 ? "OK" : "!!",
+                 (unsigned)nst.used_entries, (unsigned)nst.total_entries, (unsigned)nst.free_entries);
+  }
   if (dmrNetStats.foreignPackets)
     out.printf("Security  !!  %u packets from addresses other than the master were ignored\n", dmrNetStats.foreignPackets);
   out.println(F("-----------------"));
@@ -1185,10 +1194,21 @@ static void runLine(char *line)
     static const char *const NAMES[] = {"idle", "checking", "up to date", "update available", "check failed",
                                         "downloading", "install failed", "restarting"};
     String a = argc > 1 ? String(argv[1]) : String("");
+    String b = argc > 2 ? String(argv[2]) : String("");
     if (a == "check") ceUpdateRequestCheck();
+    else if (a == "install" && b.length()) ceUpdateRequestInstallTag(b);   // any listed version: rollback
     else if (a == "install") ceUpdateRequestInstall();
-    else if (a.length()) { Serial.println(F("usage: update [check|install]")); return; }
-    Serial.printf("this build %s, latest %s, state %s%s%s\n", ceVersion(),
+    else if (a == "channel" && (b == "stable" || b == "beta")) ceUpdateSetChannel(b == "beta" ? CE_CH_BETA : CE_CH_STABLE);
+    else if (a == "list") {
+      CeRelease r;
+      if (!ceReleaseCount()) Serial.println(F("no list yet: update check"));
+      for (int i = 0; ceReleaseGet(i, r); i++)
+        Serial.printf("  %-24s %-6s %s%s\n", r.tag, r.beta ? "beta" : "stable", r.date,
+                      ceUpdateLatest() == r.tag ? "  (newest in channel)" : "");
+    }
+    else if (a.length()) { Serial.println(F("usage: update [check | list | channel stable|beta | install [<version>]]")); return; }
+    Serial.printf("this build %s, channel %s, newest %s, state %s%s%s\n", ceVersion(),
+                  ceUpdateChannel() == CE_CH_BETA ? "beta" : "stable",
                   ceUpdateLatest().length() ? ceUpdateLatest().c_str() : "?", NAMES[ceUpdateState()],
                   ceUpdateError().length() ? ", " : "", ceUpdateError().c_str());
   }

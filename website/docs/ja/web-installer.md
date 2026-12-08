@@ -26,6 +26,8 @@ USB の**データ**ケーブルを使ってください。
 <label><input type="radio" name="wi-board" value="eth-elite"> ETH-Elite (OLED)</label>
 </div>
 
+<p id="wi-ver-wrap" class="wi-choice"><label>バージョン <select id="wi-ver"></select></label></p>
+<span id="wi-t" hidden data-stable="安定版" data-beta="ベータ" data-rec="おすすめ" data-older="旧版" data-dev="開発ビルド(main ブランチ)"></span>
 <p id="wi-note" class="wi-note"></p>
 
 ## 2. インストールします

@@ -16,6 +16,20 @@ static void testVersions() {
   CHECK(!ceTagNewer("", "dev"));                              // nothing known
   CHECK(!ceTagNewer(nullptr, "v2026.12.06"));
   CHECK(!ceTagNewer("v2026.12.06.2", "v2026.12.06.2-3-gabc123"));  // main after its tag
+  // channels: beta tags
+  CHECK(ceTagNewer("v2026.12.09.1-beta", "v2026.12.08.2"));           // newer beta than the stable
+  CHECK(ceTagNewer("v2026.12.09.1", "v2026.12.09.1-beta"));           // same number: stable is newer
+  CHECK(!ceTagNewer("v2026.12.09.1-beta", "v2026.12.09.1"));
+  CHECK(ceTagNewer("v2026.12.09.1-beta.2", "v2026.12.09.1-beta"));
+  CHECK(!ceTagNewer("v2026.12.09.1-beta", "v2026.12.09.1-beta-2-gabc"));   // main after a beta tag
+  CHECK(ceTagNewer("v2026.12.10", "v2026.12.09.1-beta.3"));
+  CHECK(ceTagIsBeta("v2026.12.09.1-beta"));
+  CHECK(!ceTagIsBeta("v2026.12.09.1"));
+  CHECK(!ceTagIsBeta("v2026.12.09.1-3-gabc"));
+  CHECK(ceTagCompare("v2026.12.08.1", "v2026.12.08.2") < 0);
+  CHECK(ceTagCompare("v2026.12.08", "v2026.12.08.1") < 0);
+  CHECK(ceTagCompare("dev", "v2026.12.08") < 0);
+  CHECK(!ceTagNewer("dev", "v2026.12.08"));
   CHECK(ceTagNewer("v2026.12.07", "v2026.12.06.2-3-gabc123"));
   CHECK(!ceTagNewer("2026.12.07", "v2026.12.06"));            // not a release tag
 }
