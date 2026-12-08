@@ -18,21 +18,21 @@ Item #,Designator,Qty,Manufacturer,Mfg Part #,Description / Value,Package/Footpr
 17,"C46,C48,C49,C50",4,any,10uF,10uF,C_0805_2012Metric,SMD,assemble (bottom side)
 18,C47,1,any,4.7uF,4.7uF,C_0805_2012Metric,SMD,assemble (bottom side)
 19,C5,1,Murata Electronics,GRM1555C1H4R7CA01D,4p7,C_0402,SMD,assemble (bottom side)
-20,D40,1,any,B5819W SOD-123,B5819W,D_SOD-123,SMD,LCSC C8598 or equivalent
-21,D41,1,any,red CHG,red CHG,LED_0805_2012Metric,SMD,"hand solder (front side), see hardware/ce-pocket/README.md"
-22,D42,1,any,red TX,red TX,LED_0805_2012Metric,SMD,"hand solder (front side), see hardware/ce-pocket/README.md"
-23,D43,1,any,green RX,green RX,LED_0805_2012Metric,SMD,"hand solder (front side), see hardware/ce-pocket/README.md"
-24,J10,1,any,"SMA female edge mount, 1.6 mm board",SMA edge,SMA_Samtec_SMA-J-P-H-ST-EM1_EdgeMount,SMD,LCSC C496549 or equivalent
+20,D40,1,any,B5819W SOD-123,B5819W,D_SOD-123,SMD,"LCSC C8598 or equivalent, bottom side"
+21,D41,1,any,red CHG,red CHG,LED_0805_2012Metric,SMD,"LCSC C84256 or equivalent, top side"
+22,D42,1,any,red TX,red TX,LED_0805_2012Metric,SMD,"LCSC C84256 or equivalent, top side"
+23,D43,1,any,green RX,green RX,LED_0805_2012Metric,SMD,"LCSC C2297 or equivalent, top side"
+24,J10,1,any,"SMA female edge mount, 1.6 mm board",SMA edge,SMA_Samtec_SMA-J-P-H-ST-EM1_EdgeMount,SMD,"LCSC C496549 or equivalent, bottom side"
 25,J11,1,Hirose,FH12-30S-0.5SH,FPC 30p 0.5mm (TFT 1.9in),Hirose_FH12-30S-0.5SH_1x30-1MP_P0.50mm_Horizontal,SMD,assemble (bottom side)
-26,J12,1,Korean Hroparts,TYPE-C-31-M-12,USB-C,USB_C_Receptacle_HRO_TYPE-C-31-M-12,SMD,LCSC C165948 or equivalent
+26,J12,1,Korean Hroparts,TYPE-C-31-M-12,USB-C,USB_C_Receptacle_HRO_TYPE-C-31-M-12,SMD,"LCSC C165948 or equivalent, bottom side"
 27,J13,1,JST,S2B-PH-SM4-TB,LiPo 3.7V,JST_PH_S2B-PH-SM4-TB_1x02-1MP_P2.00mm_Horizontal,SMD,assemble (bottom side)
 28,L1,1,Murata Electronics,LQW15CA22NJ00D,22n,L_0402,SMD,assemble (bottom side)
 29,L2,1,TE Connectivity / Sigma Inductors,36501E20NJTDG,20n,L_0402,SMD,assemble (bottom side)
 30,L3,1,Murata Electronics,LQW15AN13NG80D,13n,L_0402,SMD,assemble (bottom side)
 31,L4,1,Murata Electronics,LQW15AN27NG80D,27n,L_0402,SMD,assemble (bottom side)
 32,L5,1,Wurth Electronics,74279277,10u,L_0402,SMD,assemble (bottom side)
-33,"Q40,Q41",2,AOS,AO3401A,AO3401A,SOT-23,SMD,LCSC C15127 or equivalent
-34,Q43,1,any,S8050 SOT-23,S8050,SOT-23,SMD,LCSC C2146 or equivalent
+33,"Q40,Q41",2,AOS,AO3401A,AO3401A,SOT-23,SMD,"LCSC C15127 or equivalent, bottom side"
+34,Q43,1,any,S8050 SOT-23,S8050,SOT-23,SMD,"LCSC C2146 or equivalent, bottom side"
 35,"R1,R7",2,Vishay,CRCW040210K0FKED,10k,R_0402,SMD,assemble (bottom side)
 36,"R10,R8,R9",3,Panasonic,ERJ-PA2D1001X,1k,R_0402,SMD,assemble (bottom side)
 37,R2,1,Susumu,RR0510P-112-D,1k1,R_0402,SMD,assemble (bottom side)
@@ -47,18 +47,19 @@ Item #,Designator,Qty,Manufacturer,Mfg Part #,Description / Value,Package/Footpr
 46,R48,1,any,2k,2k,R_0402_1005Metric,SMD,assemble (bottom side)
 47,R5,1,Panasonic,ERA-2AEB561X,560,R_0402,SMD,assemble (bottom side)
 48,"R50,R51,R52,R53",4,any,100k,100k,R_0402_1005Metric,SMD,assemble (bottom side)
-49,"R55,R56,R57",3,any,1k,1k,R_0805_2012Metric,SMD,"hand solder (front side), see hardware/ce-pocket/README.md"
+49,"R55,R56,R57",3,any,1k,1k,R_0805_2012Metric,SMD,"LCSC C17513 or equivalent, top side"
 50,R6,1,Panasonic,ERA-2AEB271X,270,R_0402,SMD,assemble (bottom side)
-51,SW10,1,Alps,"EC11E with push switch, 20 mm shaft",EC11E knob,RotaryEncoder_Alps_EC11E-Switch_Vertical_H20mm,Thru-Hole,"hand solder (front side), see hardware/ce-pocket/README.md"
+51,SW10,1,Alps,"EC11E with push switch, 20 mm shaft",EC11E knob,RotaryEncoder_Alps_EC11E-Switch_Vertical_H20mm,Thru-Hole,"LCSC C470743 or equivalent, top side"
 52,SW11,1,SHOU HAN,MSK12C02,ON/OFF,SW_SPDT_Shouhan_MSK12C02,SMD,assemble (bottom side)
-53,SW12,1,XKB,TS-1187A-B-A-B,SCREEN,SW_Push_1P1T_XKB_TS-1187A,SMD,"hand solder (front side), see hardware/ce-pocket/README.md"
-54,SW13,1,XKB,TS-1187A-B-A-B,RESET,SW_Push_1P1T_XKB_TS-1187A,SMD,"hand solder (front side), see hardware/ce-pocket/README.md"
-55,U1,1,Analog Devices,ADF7021BCPZ,ADF7021,QFN-48-1EP_7x7mm_P0.5mm_EP5.15x5.15mm_ThermalVias,SMD,LCSC C578990 or equivalent
-56,U10,1,Espressif,ESP32-S3-WROOM-1-N16R8,ESP32-S3-WROOM-1-N16R8,ESP32-S3-WROOM-1,SMD,LCSC C2913202 or equivalent
-57,U11,1,ST,USBLC6-2SC6,USBLC6-2SC6,SOT-23-6,SMD,LCSC C7519 or equivalent
-58,U12,1,any,TP4054 (SOT-23-5 Li-ion charger),TP4054,SOT-23-5,SMD,LCSC C32574 or equivalent
-59,U13,1,MICRONE,ME6217C33M5G,ME6217C33M5G,SOT-23-5,SMD,LCSC C427602 or equivalent
-60,U2,1,STMicroelectronics,STM32F103C8T6,STM32F103C8T6,LQFP-48_7x7mm_P0.5mm,SMD,LCSC C8734 or equivalent
-61,U3,1,any,TLV70233_SOT23-5,TLV70233_SOT23-5,SOT-23-5,SMD,LCSC C26833 or equivalent
-62,X1,1,ECS,ECS-TXO-3225-147.4-TR,TCXO,Crystal_SMD_3225-4Pin_3.2x2.5mm,SMD,LCSC C253719 or equivalent
+53,SW12,1,XKB,TS-1187A-B-A-B,SCREEN,SW_Push_1P1T_XKB_TS-1187A,SMD,"LCSC C318884 or equivalent, top side"
+54,SW13,1,XKB,TS-1187A-B-A-B,RESET,SW_Push_1P1T_XKB_TS-1187A,SMD,"LCSC C318884 or equivalent, top side"
+55,U1,1,Analog Devices,ADF7021BCPZ,ADF7021,QFN-48-1EP_7x7mm_P0.5mm_EP5.15x5.15mm_ThermalVias,SMD,"LCSC C578990 or equivalent, bottom side"
+56,U10,1,Espressif,ESP32-S3-WROOM-1-N16R8,ESP32-S3-WROOM-1-N16R8,ESP32-S3-WROOM-1,SMD,"LCSC C2913202 or equivalent, bottom side"
+57,U11,1,ST,USBLC6-2SC6,USBLC6-2SC6,SOT-23-6,SMD,"LCSC C7519 or equivalent, bottom side"
+58,U12,1,any,TP4054 (SOT-23-5 Li-ion charger),TP4054,SOT-23-5,SMD,"LCSC C32574 or equivalent, bottom side"
+59,U13,1,MICRONE,ME6217C33M5G,ME6217C33M5G,SOT-23-5,SMD,"LCSC C427602 or equivalent, bottom side"
+60,U2,1,STMicroelectronics,STM32F103C8T6,STM32F103C8T6,LQFP-48_7x7mm_P0.5mm,SMD,"LCSC C8734 or equivalent, bottom side"
+61,U3,1,any,TLV70233_SOT23-5,TLV70233_SOT23-5,SOT-23-5,SMD,"LCSC C26833 or equivalent, bottom side"
+62,X1,1,ECS,ECS-TXO-3225-147.4-TR,TCXO,Crystal_SMD_3225-4Pin_3.2x2.5mm,SMD,"LCSC C253719 or equivalent, bottom side"
 63,Y1,1,ABRACON,ABM3-8.000MHz-D2Y-T,8MHz,Crystal_SMD_5032-2Pin_5.0x3.2mm,SMD,assemble (bottom side)
+64,LCD1,1,any,"1.9in IPS TFT 170x320, ST7789, 8-bit parallel, 30-pin 0.5 mm FPC",1.9in TFT,FPC to J11,Manual,"NOT soldered: insert the flex through the slot into J11 (back) and close the latch; fix the panel on the front with double-sided tape inside the silkscreen outline. If you cannot, ship the panel loose."

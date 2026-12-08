@@ -1,7 +1,8 @@
 """BOM e posição da CE Pocket nos formatos da JLCPCB e da PCBWay, lidos da própria placa.
 
 A fábrica monta o verso (lado B): modem, ESP32, carregador, regulador, conectores SMD.
-A frente (knob, botões, LEDs) e a tela vão à mão. Os códigos LCSC abaixo são de peças
+Por padrão a fábrica monta os dois lados (frente: knob, botões, LEDs). Só a tela não
+é soldada: o flat encaixa no J11 e trava. Com --so-verso a frente sai da montagem. Os códigos LCSC abaixo são de peças
 comuns: confira no casamento de BOM da JLCPCB antes de pagar, o estoque muda.
 Uso: python3 fab_pocket.py placa.kicad_pcb posicao-kicad.csv BOM_da_Hat.csv saida/
 """
@@ -12,7 +13,7 @@ import sys
 
 import pcbnew
 
-placa, pos_csv, hat_bom, F = sys.argv[1:5]
+placa, pos_csv, hat_bom, F = [a for a in sys.argv[1:] if not a.startswith("--")][:4]
 
 LCSC = {
     "ADF7021": "C578990", "STM32F103C8T6": "C8734", "TCXO": "C253719",
@@ -20,7 +21,10 @@ LCSC = {
     "TP4054": "C32574", "ME6217C33M5G": "C427602", "USB-C": "C165948",
     "AO3401A": "C15127", "B5819W": "C8598", "USBLC6-2SC6": "C7519", "S8050": "C2146",
     "SMA edge": "C496549", "EC11E knob": "C470743",
+    "red CHG": "C84256", "red TX": "C84256", "green RX": "C2297",
+    "SCREEN": "C318884", "RESET": "C318884",
 }
+LCSC_PAC = {("1k", "R_0805_2012Metric"): "C17513"}
 MPN = {
     "ESP32-S3-WROOM-1-N16R8": ("Espressif", "ESP32-S3-WROOM-1-N16R8"),
     "TP4054": ("any", "TP4054 (SOT-23-5 Li-ion charger)"),
@@ -34,7 +38,7 @@ MPN = {
     "FPC 30p 0.5mm (TFT 1.9in)": ("Hirose", "FH12-30S-0.5SH"),
     "SCREEN": ("XKB", "TS-1187A-B-A-B"), "RESET": ("XKB", "TS-1187A-B-A-B"),
 }
-MAO = {"F"}   # frente vai à mão
+MAO = {"F"} if "--so-verso" in sys.argv else set()
 
 # fabricante e código da BOM original do MMDVM_HS_Hat, para as peças do modem
 hat = {}
@@ -66,11 +70,18 @@ with open(os.path.join(F, "bom-jlcpcb.csv"), "w", newline="", encoding="utf-8") 
         if s in MAO:
             nota = "hand solder (front side), see hardware/ce-pocket/README.md"
         else:
-            nota = f"LCSC {LCSC[val]} or equivalent" if val in LCSC else "assemble (bottom side)"
+            lc = LCSC.get(val) or LCSC_PAC.get((val, pac), "")
+            face = "top side" if s == "F" else "bottom side"
+            nota = f"LCSC {lc} or equivalent, {face}" if lc else f"assemble ({face})"
             montadas.update(refs)
-            wj.writerow([val, ",".join(refs), pac, LCSC.get(val, "")])
+            wj.writerow([val, ",".join(refs), pac, lc])
         tipo = "Thru-Hole" if val in ("EC11E knob",) else "SMD"
         wp.writerow([i, ",".join(refs), len(refs), fab or "any", mpn or val, val, pac, tipo, nota])
+    wp.writerow([len(grupos) + 1, "LCD1", 1, "any", "1.9in IPS TFT 170x320, ST7789, 8-bit parallel, 30-pin 0.5 mm FPC",
+                 "1.9in TFT", "FPC to J11", "Manual",
+                 "NOT soldered: insert the flex through the slot into J11 (back) and close the latch; "
+                 "fix the panel on the front with double-sided tape inside the silkscreen outline. "
+                 "If you cannot, ship the panel loose."])
 
 pos = list(csv.DictReader(open(pos_csv, encoding="utf-8")))
 with open(os.path.join(F, "posicao-jlcpcb.csv"), "w", newline="", encoding="utf-8") as fj, \
@@ -85,4 +96,4 @@ with open(os.path.join(F, "posicao-jlcpcb.csv"), "w", newline="", encoding="utf-
         wj.writerow([p["Ref"], p["PosX"] + "mm", p["PosY"] + "mm", "Top" if cima else "Bottom", p["Rot"]])
         wp.writerow([p["Ref"], p["Package"], p["PosX"], p["PosY"], "T" if cima else "B", p["Rot"]])
 mao = sorted(r for r, s in lado.items() if s in MAO)
-print(f"BOM: {len(grupos)} linhas; fábrica monta {len(montadas)} peças no verso; à mão: {' '.join(mao)} + tela")
+print(f"BOM: {len(grupos)} linhas; fábrica monta {len(montadas)} peças; à mão: {' '.join(mao) or 'nada'}; tela só encaixa")
