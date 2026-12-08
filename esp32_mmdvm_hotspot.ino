@@ -109,6 +109,7 @@ POCSAG protocol task (initPocsagTask)
 #include "src/mmdvm/mmdvm_pocsag.h"
 #include "src/mmdvm/mmdvm_dapnet.h"
 #include "src/system/system_rfcmd.h"
+#include "src/system/system_telemetry.h"
 
 // Preferences for persistent storage
 Preferences preferences;
@@ -394,6 +395,10 @@ void loadSettings()
     tftLangChosen = preferences.isKey("tft_lang");   // only stored once chosen (see saveSettings)
     tftLang = min<uint8_t>(preferences.getUChar("tft_lang", 0), 5);
     tftBatterySaver = preferences.getBool("tft_batsave", true);
+    telemetryEnabled = preferences.getBool("tel_on", true);    // anonymous ping (system_telemetry.h)
+    telemetryMap = preferences.getBool("tel_map", false);      // callsign + location on the public map
+    telemetryId = preferences.getString("tel_id", "");
+    { extern bool telemetryNoticeSeen; telemetryNoticeSeen = preferences.getBool("tel_seen", false); }
     { extern bool hoseAllTalkgroups; hoseAllTalkgroups = preferences.getBool("hose_all", false); }   // BM live page filter
     encoderAPin = preferences.getInt("enc_a", BOARD.encoderAPin);
     encoderBPin = preferences.getInt("enc_b", BOARD.encoderBPin);
@@ -849,6 +854,10 @@ void saveSettings()
   if (tftLangChosen)                // absent = never chosen: the browser of the first setup may still set it
     nvsCheck(preferences.putUChar("tft_lang", tftLang), "tft_lang");
   nvsCheck(preferences.putBool("tft_batsave", tftBatterySaver), "tft_batsave");
+  nvsCheck(preferences.putBool("tel_on", telemetryEnabled), "tel_on");
+  nvsCheck(preferences.putBool("tel_map", telemetryMap), "tel_map");
+  if (telemetryId.length()) nvsCheck(preferences.putString("tel_id", telemetryId), "tel_id");
+  { extern bool telemetryNoticeSeen; nvsCheck(preferences.putBool("tel_seen", telemetryNoticeSeen), "tel_seen"); }
   { extern bool hoseAllTalkgroups; nvsCheck(preferences.putBool("hose_all", hoseAllTalkgroups), "hose_all"); }
   nvsCheck(preferences.putInt("enc_a", encoderAPin), "enc_a");
   nvsCheck(preferences.putInt("enc_b", encoderBPin), "enc_b");
@@ -1130,6 +1139,7 @@ void setup()
   loadSettings();
   // Multi-mode core: pick the active voice mode (NVS) and set the mode flags to match (src/mmdvm/MODES.md)
   mmdvmModeBoot();
+  telemetryInitId();          // random ID of this hotspot for the anonymous ping, made once
   // Write keys that are missing in NVS (new firmware version, first boot). Unchanged values are
   // skipped by ESP-IDF NVS itself (it compares before writing), so this causes no flash wear.
   saveSettings();

@@ -112,6 +112,7 @@ extern "C"
 #include <nvs_flash.h>
 #include <nvs.h>
 }
+#include "src/system/system_telemetry.h"
 
 // External references to runtime settings (defined in main .ino)
 extern bool modeDmrEnabled;
@@ -554,6 +555,7 @@ void webServerTask(void *parameter) {
     processBmApi();                // BrandMeister / TGIF Manager requests from the screen and console
     processYsfDirectory();         // YSF reflector list / caller names (YSF mode)
     processFcsDirectory();         // FCS room names (YSF mode)
+    processTelemetry();            // anonymous usage ping (system_telemetry.h)
     processDstarDirectory();       // D-Star reflector list (D-Star mode)
     processXlxDirectory();         // XLX reflector list (DMR network XLX)
     processP25NxdnDirectories();   // P25 / NXDN reflector lists, NXDN caller names

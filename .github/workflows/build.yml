@@ -172,6 +172,31 @@ jobs:
       - id: deployment
         uses: actions/deploy-pages@v4
 
+  deploy-aws:
+    name: Publish site (hotspot.moretes.com)
+    # Same build as GitHub Pages, served by S3 + CloudFront (infra in the maintainer's account).
+    # No environment here: the OIDC subject must stay refs/heads/main for the AWS role.
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: [site, tests]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: github-pages
+          path: pages
+      - run: mkdir _site && tar -xf pages/artifact.tar -C _site
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::216203894564:role/hotspot-ce-ci-site
+          aws-region: us-east-1
+      - name: Upload and refresh the CDN
+        run: |
+          B=s3://hotspot-ce-site-216203894564
+          # assets keep a long cache; pages, manifests and firmware files are checked every 5 min
+          aws s3 sync _site "$B" --delete --exclude '*' --include 'assets/*' --cache-control 'public,max-age=86400'
+          aws s3 sync _site "$B" --delete --exclude 'assets/*' --cache-control 'public,max-age=300'
+          aws cloudfront create-invalidation --distribution-id E2MBOB9KJKNZX9 --paths '/*' > /dev/null
+
   release:
     name: Release
     if: startsWith(github.ref, 'refs/tags/v')

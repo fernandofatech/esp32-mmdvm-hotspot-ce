@@ -3,6 +3,20 @@
 Os números de versão seguem a data do firmware original (`YYYYMMDD`); as versões desta edição são
 marcadas como `vYYYY.MM.DD` no GitHub.
 
+## Community Edition, v2026.12.08.7 (dezembro de 2026): site novo, mapa da comunidade, estatísticas anônimas
+
+**Site**
+
+- **Novo, a pedido dos usuários:** a documentação foi para [hotspot.moretes.com](https://hotspot.moretes.com/) com layout novo: abas por assunto (Começar, Usar, Hardware, Referência, Comunidade), página inicial nova e uma barra com a última versão. O endereço do GitHub Pages continua funcionando.
+- **Novo:** o [mapa da comunidade](map.md): quantos hotspots estão no ar, em quais países, com quais versões, placas, modos e redes.
+
+**Estatísticas**
+
+- **Novo:** mais ou menos a cada 6 horas o hotspot manda um relatório anônimo: um ID aleatório criado no próprio hotspot, versão, placa, modo de voz, nome da rede, sinal do Wi-Fi, memória livre, motivo do último reinício e contadores de erro. Indicativo, ID DMR, nomes de Wi-Fi, senhas e endereço IP não são guardados. Isso alimenta o mapa e mostra onde trabalhar (travamentos, redes que falham, versões ainda em uso).
+- Vem ligado e desliga com uma chave: menu do knob *Statistics*, página web *System > Network*, card *Statistics and map*, ou `set telemetry 0` no console. Desligar apaga o registro no servidor. A tela avisa uma vez, depois da atualização.
+- **Show on map** (desligado por padrão) põe seu indicativo no mapa, no local dos ajustes arredondado em uns 10 km.
+- `telemetry` no console mostra exatamente o que é enviado. Tudo está descrito em [Telemetria e privacidade](privacy.md).
+
 ## Community Edition, v2026.12.08.6 (dezembro de 2026): esquecer rede salva pelo knob, Wi-Fi do celular
 
 **Wi-Fi**

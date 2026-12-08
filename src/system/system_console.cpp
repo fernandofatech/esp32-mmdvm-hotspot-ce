@@ -29,6 +29,7 @@
 #include "src/mmdvm/mmdvm_dstar.h"
 #include "src/system/system_dstardir.h"
 #include "src/system/system_xlxdir.h"
+#include "src/system/system_telemetry.h"
 #include "src/boards/board.h"
 #include "include/config.h"
 #include <WiFi.h>
@@ -229,6 +230,7 @@ static void cmdHelp()
       "  version                 Community Edition version of this firmware\n"
       "  status                  one-line JSON status (@status)\n"
       "  stats                   network and audio counters (@stats)\n"
+      "  telemetry [send]        what the anonymous ping sends (hotspot.moretes.com); send = now\n"
       "  diag                    readable diagnosis: Wi-Fi, DNS, master, latency, audio\n"
       "  jitter [result]         30 s ping test to the DMR master: latency, jitter, lost pings\n"
       "  support                 support file for bug reports (secrets removed)\n"
@@ -244,6 +246,7 @@ static void cmdHelp()
       "  get <key>               callsign id essid rx tx cc power server server2 port options single flip\n"
       "                          lat lon location description url privacy lang\n"
       "                          rxoffset txoffset (Hz, applied live) caltx rfcmd webauth\n"
+      "                          telemetry (anonymous ping, 0 = off) map (callsign on the public map)\n"
       "  set <key> <value>       same keys, plus password; saved at once\n"
       "  calib                   frequency offsets and the BER of the last RF call\n"
       "  reconnect               log in to the DMR network again\n"
@@ -757,6 +760,8 @@ static bool keyValue(const String &key, String &out)
   else if (key == "txoffset") out = String(mmdvmTxOffset);
   else if (key == "caltx") out = calibTxFollowEnabled ? "1" : "0";
   else if (key == "rfcmd") out = rfCmdEnabled ? "1" : "0";
+  else if (key == "telemetry") out = telemetryEnabled ? "1" : "0";
+  else if (key == "map") out = telemetryMap ? "1" : "0";
   else return false;
   return true;
 }
@@ -803,6 +808,15 @@ static void cmdSet(const String &key, const String &val)
   }
   else if (key == "caltx") calibTxFollowEnabled = n != 0;
   else if (key == "rfcmd") rfCmdEnabled = n != 0;
+  else if (key == "telemetry" || key == "map") {        // anonymous ping / show on the public map
+    bool was = telemetryEnabled;
+    if (key == "telemetry") telemetryEnabled = n != 0; else telemetryMap = n != 0;
+    saveSettings();
+    if (was && !telemetryEnabled) { telemetryRequestForget(); Serial.println(F("telemetry off; the server record is deleted")); }
+    else if (telemetryEnabled) { telemetryRequestNow(); Serial.println(F("saved; ping sent now ('telemetry' shows it)")); }
+    else Serial.println(F("saved"));
+    return;
+  }
   else if (key == "privacy") {
     tftPrivacy = n != 0;
     setDmrDemoMode(tftPrivacy);      // real calls off the screen, the list starts empty
@@ -992,6 +1006,15 @@ static void runLine(char *line)
   else if (cmd == "version") Serial.println(String("Community Edition ") + ceVersion() + " (" + firmwareVersion + ")");
   else if (cmd == "status") { JsonDocument d; consoleFillStatus(d); printJson("status", d); }
   else if (cmd == "stats") { JsonDocument d; consoleFillStats(d); printJson("stats", d); }
+  else if (cmd == "telemetry") {                     // what the anonymous ping sends, exactly
+    if (argc > 1 && String(argv[1]) == "send") { telemetryRequestNow(); Serial.println(F("ping queued")); }
+    else {
+      Serial.printf("telemetry %s, show on map %s, last ping: %s\n", telemetryEnabled ? "on" : "off",
+                    telemetryMap ? "on" : "off", telemetryLastResult().c_str());
+      Serial.println(String("sends to ") + TELEMETRY_URL + ":");
+      Serial.println(telemetryPayload());
+    }
+  }
   else if (cmd == "diag") consoleWriteDiag(Serial);
   else if (cmd == "log") { logSerialEcho = !(argc > 1 && String(argv[1]) == "off"); Serial.println(logSerialEcho ? "log on" : "log off"); }
   else if (cmd == "logs") {

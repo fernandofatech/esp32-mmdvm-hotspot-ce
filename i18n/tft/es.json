@@ -366,5 +366,10 @@
  "Push again to forget": "Pulsa otra vez para olvidar",
  "Forget this network": "Olvidar esta red",
  "the password is erased from the hotspot": "la contraseña se borra del hotspot",
- "Network forgotten": "Red olvidada"
+ "Network forgotten": "Red olvidada",
+ "Statistics: %s": "Estadísticas: %s",
+ "Show on map: %s": "Ver en el mapa: %s",
+ "STATISTICS": "ESTADÍSTICAS",
+ "Anonymous usage ping is on": "Ping anónimo de uso activo",
+ "Turn it off in the menu: Statistics": "Se apaga en el menú: Estadísticas"
 }
