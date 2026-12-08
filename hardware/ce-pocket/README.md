@@ -5,12 +5,112 @@ A pocket DMR / multimode hotspot on a single board: ESP32-S3, MMDVM_HS modem
 buttons, three LEDs, a LiPo battery and USB-C charging. No Raspberry Pi, no
 T-Display module, no stacked boards.
 
+![CE Pocket in a clear case](img/ce-pocket-render-hero.png)
+
+| Front | Back |
+|---|---|
+| ![front](img/ce-pocket-render-frente.png) | ![back](img/ce-pocket-render-verso.png) |
+
+![exploded view: lid, board, battery, base](img/ce-pocket-render-explodida.png)
+
+*Renders made from the real board file (KiCad 3D export) in Blender
+(`cena_pocket.py`: `blender -b --python cena_pocket.py -- pocket.glb screen.png out/ 128`). The
+case is a suggestion: two clear acrylic halves, four M2 standoffs, silicone
+feet. The screen shows the firmware's call page.*
+
+Bare board, as the factory sees it:
+
 ![front](img/ce-pocket-top.png)
 ![back](img/ce-pocket-bottom.png)
 
 > **Status: design only.** DRC is clean (0 errors, 0 unconnected), but no
 > board has been built yet. Order a small prototype batch first and report what
 > you find in an issue.
+
+## How it works
+
+The hotspot is two computers talking over one serial line, the same split as
+every MMDVM hotspot:
+
+1. **The modem** (STM32F103 + ADF7021) is the radio. The ADF7021 receives and
+   transmits 4FSK on UHF through the SMA connector; the STM32 runs the
+   MMDVM_HS firmware by CA6JAU, which turns RF bursts into frames (DMR, YSF,
+   D-Star, P25, NXDN, POCSAG) and frames back into RF. It keys the TX LED and
+   lights the RX LED by itself.
+2. **The ESP32-S3** is the hotspot. It talks to the modem over UART at
+   115200 baud, connects to the network over Wi-Fi (BrandMeister, TGIF,
+   FreeDMR, XLX, YSF and FCS reflectors and others), and runs the screen,
+   the knob, the web dashboard and the serial console. This is the job a
+   Raspberry Pi with Pi-Star or WPSD does in a classic hotspot.
+3. **Power** comes from USB-C or the LiPo. The charger fills the battery while
+   USB is plugged in, and a power path feeds the board from USB when it is
+   there, from the battery when it is not. The slide switch on the top cuts
+   the battery, so the hotspot can stay in a bag without draining it.
+
+From the user's side: power it on, pick a talkgroup with the knob, key up the
+radio. The screen shows who is talking, the talkgroup and the network.
+
+## Board architecture
+
+```mermaid
+flowchart LR
+  subgraph PWR[Power]
+    USB[USB-C] --> CHG[TP4054 charger]
+    CHG --> BAT[LiPo 603450]
+    USB --> PP[power path<br/>AO3401A + B5819W]
+    BAT --> SW[slide switch] --> PP
+    PP --> LDO[ME6217 3.3 V]
+    PP --> LDOM[TLV70233 3.3 V<br/>modem only]
+  end
+  subgraph ESP[ESP32-S3-WROOM-1 N16R8]
+    CPU[firmware:<br/>network, screen, web, console]
+  end
+  subgraph MODEM[MMDVM_HS modem core]
+    STM[STM32F103<br/>MMDVM_HS fw] <-->|SPI + control| ADF[ADF7021<br/>UHF 4FSK]
+    TCXO[14.7456 MHz TCXO] --> ADF
+  end
+  LDO --> ESP
+  LDOM --> MODEM
+  USB <-->|native USB: flash + console| ESP
+  ESP <-->|UART 115200<br/>BOOT0 / NRST| STM
+  ADF <--> SMA[SMA antenna]
+  ESP --> LCD[1.9in ST7789<br/>8-bit parallel]
+  KNOB[EC11 knob + push] --> ESP
+  BTN[SCREEN / RESET] --> ESP
+  STM --> LEDS[TX / RX LEDs]
+  CHG --> LCHG[CHG LED]
+  BAT -.->|1:2 divider| ESP
+  WIFI((Wi-Fi)) <--> ESP
+```
+
+Layer stack (4 layers, 1.6 mm): top for parts and signals, inner 1 for power
+(+3V3 for the ESP32 side, a separate island fed by the modem's own TLV70233
+under the modem core, so the radio stays away from the ESP32 and Wi-Fi noise),
+inner 2 a solid ground plane, bottom for the power section, the battery and
+the SWD pads. Top and bottom are filled with ground too, stitched with vias. The modem core keeps the
+copper of the MMDVM_HS_Hat r2.0 around the ADF7021, the TCXO and the RF
+matching unchanged: that part is proven, so it was not redrawn. The ESP32
+antenna overhangs the right edge with a keepout on every layer.
+
+## Compared with the usual hotspots
+
+| | Raspberry Pi + MMDVM_HS_Hat | ESP32 hotspot (T-Display-S3 + modem) | **CE Pocket** |
+|---|---|---|---|
+| Boards | 2 stacked (Pi + hat) | 2 (display module + modem board) | **1** |
+| Host | Linux on SD card (Pi-Star, WPSD) | ESP32-S3 | ESP32-S3, same firmware |
+| Boot time | about a minute | seconds | seconds |
+| Screen | optional OLED or Nextion | 1.9" color | 1.9" color, on the board |
+| Controls | none or touch | two buttons | **knob with push**, SCREEN, RESET |
+| Status LEDs | on the hat | depends on the build | CHG, TX, RX on the front |
+| Battery | external power bank | small LiPo on the module | **603450 LiPo inside**, power switch on top |
+| Charging | none | on the module | USB-C, 500 mA, power path |
+| Modem debug | needs wires | needs wires | **SWD pads** on the back |
+| Assembly | buy and stack | buy, wire, fit in a case | **factory-assembled both sides**, plug in the screen |
+
+What the Pocket adds is integration: one board, one case, a real knob and a
+battery switch, and nothing to wire by hand. What it keeps is the part that
+works: the same modem core, the same ESP32 pin map as the T-Display-S3, so
+the Community Edition firmware runs on it unchanged.
 
 ## What is on the board
 

@@ -1,0 +1,421 @@
+"""Cena da CE Pocket montada numa caixa de acrílico transparente, com antena, para o Blender 5.
+
+Uso: Blender -b --python cena_pocket.py -- pocket.glb tela.png saida_dir amostras [vistas...]
+Vistas: hero, frente, verso, explodida, lateral. Coordenadas em mm (convertidas para m).
+A placa chega do KiCad centrada: x -45..45, y -24..24, frente para +z (topo do cobre em 1,56 mm).
+"""
+import math
+import os
+import sys
+
+import bmesh
+import bpy
+from mathutils import Euler, Vector
+
+args = sys.argv[sys.argv.index("--") + 1:]
+GLB, TELA_PNG, SAIDA, AMOSTRAS = args[0], args[1], args[2], int(args[3])
+VISTAS = args[4:] or ["hero", "frente", "verso", "explodida", "lateral"]
+M = 0.001
+bpy.ops.wm.read_factory_settings(use_empty=True)
+
+
+def P(kx, ky):
+    """coordenada da placa no KiCad (mm, origem no canto) -> cena (mm)"""
+    return (kx - 45.0, 24.0 - ky)
+
+
+# ------------------------------------------------------------------ materiais
+def mat(nome, cor, rug=0.5, metal=0.0, trans=0.0, ior=1.45, emis=None, emis_f=0.0, coat=0.0, aniso=0.0):
+    m = bpy.data.materials.new(nome)
+    m.use_nodes = True
+    b = m.node_tree.nodes["Principled BSDF"]
+    vals = {"Base Color": (*cor, 1.0), "Roughness": rug, "Metallic": metal, "Transmission Weight": trans,
+            "IOR": ior, "Coat Weight": coat, "Anisotropic": aniso}
+    if emis:
+        vals["Emission Color"] = (*emis, 1.0)
+        vals["Emission Strength"] = emis_f
+    for k, v in vals.items():
+        if k in b.inputs:
+            b.inputs[k].default_value = v
+    return m
+
+
+ACRILICO = mat("acrilico", (0.97, 0.985, 1.0), rug=0.015, trans=1.0, ior=1.49)
+ACRILICO_FOSCO = mat("acrilico_fosco", (0.95, 0.97, 1.0), rug=0.25, trans=1.0, ior=1.49)
+INOX = mat("inox", (0.82, 0.82, 0.84), rug=0.22, metal=1.0, aniso=0.5)
+NIQUEL = mat("niquel", (0.86, 0.84, 0.80), rug=0.15, metal=1.0)
+ALU_KNOB = mat("aluminio_knob", (0.10, 0.11, 0.12), rug=0.28, metal=1.0, aniso=0.7)
+BORRACHA = mat("borracha", (0.025, 0.025, 0.028), rug=0.55, coat=0.15)
+PLASTICO_PRETO = mat("plastico_preto", (0.03, 0.03, 0.035), rug=0.35)
+POUCH = mat("pouch", (0.55, 0.58, 0.62), rug=0.3, metal=0.85)
+ROTULO = mat("rotulo", (0.05, 0.22, 0.55), rug=0.45)
+BRANCO = mat("branco", (0.92, 0.92, 0.92), rug=0.4)
+FIO_VERM = mat("fio_vermelho", (0.65, 0.04, 0.03), rug=0.4)
+FIO_PRETO = mat("fio_preto", (0.02, 0.02, 0.02), rug=0.4)
+FPC = mat("flat", (0.85, 0.42, 0.05), rug=0.35, trans=0.25)
+VIDRO_TELA = mat("vidro_tela", (0.02, 0.02, 0.025), rug=0.03, coat=1.0)
+MOLDURA = mat("moldura", (0.01, 0.01, 0.012), rug=0.4)
+LED_VERM = mat("led_verm", (1.0, 0.1, 0.05), rug=0.3, emis=(1.0, 0.08, 0.03), emis_f=40.0)
+LED_VERDE = mat("led_verde", (0.1, 1.0, 0.2), rug=0.3, emis=(0.1, 1.0, 0.15), emis_f=40.0)
+LED_APAG = mat("led_apagado", (0.5, 0.08, 0.06), rug=0.3, trans=0.4)
+CHAO = mat("chao", (0.86, 0.87, 0.89), rug=0.42)
+TACTIL = mat("tactil", (0.12, 0.12, 0.13), rug=0.5)
+
+
+def tela_mat():
+    m = bpy.data.materials.new("tela")
+    m.use_nodes = True
+    nt = m.node_tree
+    for n in list(nt.nodes):
+        nt.nodes.remove(n)
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    em = nt.nodes.new("ShaderNodeEmission")
+    tx = nt.nodes.new("ShaderNodeTexImage")
+    tx.image = bpy.data.images.load(os.path.abspath(TELA_PNG))
+    tx.interpolation = "Closest"
+    em.inputs["Strength"].default_value = 3.2
+    nt.links.new(tx.outputs["Color"], em.inputs["Color"])
+    # um pouco de reflexo do vidro por cima da imagem
+    gl = nt.nodes.new("ShaderNodeBsdfGlossy")
+    gl.inputs["Roughness"].default_value = 0.04
+    fr = nt.nodes.new("ShaderNodeLayerWeight")
+    fr.inputs["Blend"].default_value = 0.12
+    mix = nt.nodes.new("ShaderNodeMixShader")
+    nt.links.new(fr.outputs["Fresnel"], mix.inputs["Fac"])
+    nt.links.new(em.outputs["Emission"], mix.inputs[1])
+    nt.links.new(gl.outputs["BSDF"], mix.inputs[2])
+    nt.links.new(mix.outputs["Shader"], out.inputs["Surface"])
+    return m
+
+
+# ------------------------------------------------------------------ geometria
+def novo(nome, bm, material, pai=None):
+    me = bpy.data.meshes.new(nome)
+    bm.to_mesh(me)
+    bm.free()
+    o = bpy.data.objects.new(nome, me)
+    bpy.context.scene.collection.objects.link(o)
+    if material:
+        o.data.materials.append(material)
+    if pai:
+        o.parent = pai
+    for p in o.data.polygons:
+        p.use_smooth = True
+    return o
+
+
+def caixa(nome, tam, centro, material, pai=None, chanfro=0.0, seg=4):
+    bm = bmesh.new()
+    bmesh.ops.create_cube(bm, size=1.0)
+    for v in bm.verts:
+        v.co = Vector((v.co.x * tam[0], v.co.y * tam[1], v.co.z * tam[2])) * M + Vector(centro) * M
+    o = novo(nome, bm, material, pai)
+    if chanfro:
+        md = o.modifiers.new("chanfro", "BEVEL")
+        md.width = chanfro * M
+        md.segments = seg
+        md.limit_method = "ANGLE"
+        aplicar(o)
+    o.data.polygons.foreach_set("use_smooth", [False] * len(o.data.polygons)) if not chanfro else None
+    return o
+
+
+def cilindro(nome, r, h, centro, material, pai=None, eixo="z", lados=64, r2=None):
+    bm = bmesh.new()
+    bmesh.ops.create_cone(bm, cap_ends=True, segments=lados, radius1=r * M, radius2=(r2 if r2 is not None else r) * M,
+                          depth=h * M)
+    rot = {"z": Euler((0, 0, 0)), "x": Euler((0, math.pi / 2, 0)), "y": Euler((math.pi / 2, 0, 0)),
+           "-y": Euler((-math.pi / 2, 0, 0))}[eixo]
+    bmesh.ops.rotate(bm, verts=bm.verts, cent=(0, 0, 0), matrix=rot.to_matrix())
+    bmesh.ops.translate(bm, verts=bm.verts, vec=Vector(centro) * M)
+    return novo(nome, bm, material, pai)
+
+
+def aplicar(o):
+    bpy.context.view_layer.objects.active = o
+    for md in list(o.modifiers):
+        bpy.ops.object.modifier_apply(modifier=md.name)
+
+
+def booleana(alvo, corte, op="DIFFERENCE", manter=False):
+    md = alvo.modifiers.new("bool", "BOOLEAN")
+    md.operation = op
+    md.object = corte
+    md.solver = "EXACT"
+    aplicar(alvo)
+    if not manter:
+        bpy.data.objects.remove(corte, do_unlink=True)
+
+
+def vazio(nome, pai=None, loc=(0, 0, 0)):
+    e = bpy.data.objects.new(nome, None)
+    bpy.context.scene.collection.objects.link(e)
+    e.location = Vector(loc) * M
+    e.parent = pai
+    return e
+
+
+# ------------------------------------------------------------------ cena
+cena = bpy.context.scene
+RAIZ = vazio("conjunto")
+G_PLACA = vazio("g_placa", RAIZ)
+G_TAMPA = vazio("g_tampa", RAIZ)
+G_FUNDO = vazio("g_fundo", RAIZ)
+G_BAT = vazio("g_bateria", RAIZ)
+
+bpy.ops.import_scene.gltf(filepath=GLB)
+for o in list(bpy.context.selected_objects):
+    if o.parent is None:
+        o.parent = G_PLACA
+
+Z_TOPO, Z_BAIXO = 1.56, -0.05
+
+# ---- tela 1,9" sobre a fita, na moldura serigrafada
+TX0, TY0, TW, TH = 6.0, 11.1, 49.72, 25.8
+cx, cy = P(TX0 + TW / 2, TY0 + TH / 2)
+zt = Z_TOPO + 0.25
+caixa("tela_corpo", (TW, TH, 1.35), (cx, cy, zt + 0.675), MOLDURA, G_PLACA, chanfro=0.3)
+caixa("tela_vidro", (TW - 0.3, TH - 0.3, 0.25), (cx, cy, zt + 1.35 + 0.125), VIDRO_TELA, G_PLACA, chanfro=0.12)
+bm = bmesh.new()
+bm.loops.layers.uv.new("UVMap")          # sem camada UV o calc_uvs não grava nada e a imagem sai preta
+bmesh.ops.create_grid(bm, x_segments=1, y_segments=1, size=0.5, calc_uvs=True)
+AW, AH = 42.72, 22.70
+for v in bm.verts:
+    v.co = Vector((v.co.x * AW + cx + 1.4, v.co.y * AH + cy, zt + 1.35 + 0.25 + 0.08)) * M
+tela = novo("tela_imagem", bm, tela_mat(), G_PLACA)
+
+# flat da tela: sai da borda esquerda, desce pelo rasgo e entra no J11 por baixo
+fy = P(0, 24.0 - 1.4)[1] if False else 1.4
+for nome, tam, c in (("flat_a", (3.4, 15.5, 0.12), (-40.6 + 0.0, fy, zt + 0.2)),
+                     ("flat_b", (0.12, 15.5, 2.6), (-41.2, fy, 0.75)),
+                     ("flat_c", (4.0, 15.5, 0.12), (-39.2, fy, -0.55))):
+    caixa(nome, tam, c, FPC, G_PLACA)
+
+# ---- knob: encoder EC11 + botão de alumínio serrilhado
+EX, EY = P(77.0, 19.0)
+caixa("ec11_corpo", (12.0, 13.2, 6.5), (EX, EY, Z_TOPO + 3.25), INOX, G_PLACA, chanfro=0.4)
+cilindro("ec11_bucha", 3.5, 5.0, (EX, EY, Z_TOPO + 6.5 + 2.5), NIQUEL, G_PLACA)
+cilindro("ec11_eixo", 3.0, 13.0, (EX, EY, Z_TOPO + 6.5 + 6.5), NIQUEL, G_PLACA)
+bm = bmesh.new()
+N, R1, R2, H0, H1 = 90, 7.2, 6.85, 12.2, 23.0
+aneis = []
+for z in (H0, H0 + 0.6, H1 - 1.6, H1 - 0.6):
+    anel = []
+    for i in range(N):
+        a = 2 * math.pi * i / N
+        r = (R1 if i % 2 == 0 else R2) if H0 + 0.5 < z < H1 - 0.5 else R2 - 0.25 if z in (H0, H1 - 0.6) else R2
+        anel.append(bm.verts.new((EX * M + r * M * math.cos(a), EY * M + r * M * math.sin(a), z * M)))
+    aneis.append(anel)
+topo = []
+for i in range(N):
+    a = 2 * math.pi * i / N
+    topo.append(bm.verts.new((EX * M + 5.6 * M * math.cos(a), EY * M + 5.6 * M * math.sin(a), (H1 - 0.1) * M)))
+aneis.append(topo)
+for k in range(len(aneis) - 1):
+    for i in range(N):
+        j = (i + 1) % N
+        bm.faces.new((aneis[k][i], aneis[k][j], aneis[k + 1][j], aneis[k + 1][i]))
+bm.faces.new(list(reversed(aneis[0])))
+bm.faces.new(aneis[-1])
+knob = novo("knob", bm, ALU_KNOB, G_PLACA)
+caixa("knob_marca", (0.7, 3.2, 0.12), (EX, EY + 3.6, H1), BRANCO, G_PLACA)
+
+# ---- botões táteis + hastes que passam pela tampa
+for nome, kx in (("SCREEN", 70.0), ("RESET", 79.0)):
+    bx, by = P(kx, 33.5)
+    caixa(f"tact_{nome}", (5.1, 5.1, 1.5), (bx, by, Z_TOPO + 0.75), TACTIL, G_PLACA, chanfro=0.2)
+    cilindro(f"haste_{nome}", 2.6, 10.6, (bx, by, Z_TOPO + 1.5 + 5.3), PLASTICO_PRETO, G_PLACA)
+    cilindro(f"cap_{nome}", 3.0, 1.6, (bx, by, 12.3), PLASTICO_PRETO, G_PLACA)
+
+# ---- LEDs acesos (CHG carregando, TX apagado, RX recebendo)
+for kx, m in ((69.0, LED_VERM), (75.0, LED_APAG), (81.0, LED_VERDE)):
+    lx, ly = P(kx, 7.6)
+    caixa(f"led_{kx}", (2.0, 1.25, 0.75), (lx, ly, Z_TOPO + 0.4), m, G_PLACA, chanfro=0.15)
+
+# ---- antena UHF borrachuda na SMA (dobra na articulação)
+SMA = (-25.8, 33.67, -0.585)
+caixa("ant_porca", (1, 1, 1), (0, 0, 0), None)  # placeholder removido abaixo
+bpy.data.objects.remove(bpy.data.objects["ant_porca"], do_unlink=True)
+porca = cilindro("ant_porca", 4.6, 7.0, (SMA[0], 31.2, SMA[2]), NIQUEL, G_PLACA, eixo="y", lados=6)
+md = porca.modifiers.new("chanfro", "BEVEL"); md.width = 0.35 * M; md.segments = 3; md.limit_method = "ANGLE"; aplicar(porca)
+cilindro("ant_colar", 4.0, 4.6, (SMA[0], 37.0, SMA[2]), PLASTICO_PRETO, G_PLACA, eixo="y")
+cilindro("ant_colar_anel", 4.15, 0.8, (SMA[0], 35.3, SMA[2]), NIQUEL, G_PLACA, eixo="y")
+caixa("ant_garfo", (8.0, 3.0, 8.4), (SMA[0], 40.4, SMA[2]), PLASTICO_PRETO, G_PLACA, chanfro=1.2)
+PIVO = vazio("ant_pivo", G_PLACA, (SMA[0], 42.4, SMA[2]))
+cilindro("ant_pino", 3.6, 8.6, (0, 0, 0), PLASTICO_PRETO, PIVO, eixo="x")
+cilindro("ant_pino_tampa_a", 1.6, 0.4, (4.35, 0, 0), NIQUEL, PIVO, eixo="x")
+cilindro("ant_pino_tampa_b", 1.6, 0.4, (-4.35, 0, 0), NIQUEL, PIVO, eixo="x")
+cilindro("ant_base", 4.4, 6.0, (0, 0, 6.0), BORRACHA, PIVO)
+for k in range(6):
+    bm = bmesh.new()
+    bmesh.ops.create_cone(bm, cap_ends=True, segments=48, radius1=5.0 * M, radius2=4.6 * M, depth=1.2 * M)
+    bmesh.ops.translate(bm, verts=bm.verts, vec=Vector((0, 0, 10.0 + 2.0 * k)) * M)
+    novo(f"ant_nervura_{k}", bm, BORRACHA, PIVO)
+cilindro("ant_corpo", 4.5, 80.0, (0, 0, 21.5 + 40.0), BORRACHA, PIVO, r2=3.4)
+bm = bmesh.new()
+bmesh.ops.create_uvsphere(bm, u_segments=32, v_segments=16, radius=3.4 * M)
+bmesh.ops.translate(bm, verts=bm.verts, vec=Vector((0, 0, 101.5)) * M)
+novo("ant_ponta", bm, BORRACHA, PIVO)
+cilindro("ant_faixa", 4.58, 1.2, (0, 0, 26.0), mat("faixa", (0.95, 0.45, 0.05), rug=0.4), PIVO, r2=4.55)
+
+# ---- bateria LiPo 603450 no verso, com fios até o JST
+BX0, BY0 = P(13.0, 6.5)
+BX1, BY1 = P(63.0, 40.5)
+bc = ((BX0 + BX1) / 2, (BY0 + BY1) / 2)
+caixa("bateria", (50.0, 34.0, 5.8), (bc[0], bc[1], -2.7 - 2.9), POUCH, G_BAT, chanfro=1.4)
+caixa("bateria_rotulo", (40.0, 26.0, 0.06), (bc[0], bc[1], -2.7 - 5.8 - 0.03), ROTULO, G_BAT)
+bpy.ops.object.text_add(location=(bc[0] * M, bc[1] * M, (-2.7 - 5.8 - 0.07) * M), rotation=(0, math.pi, 0))
+t = bpy.context.object
+t.data.body = "LiPo 3.7V\n1000 mAh\n603450"
+t.data.align_x = "CENTER"; t.data.align_y = "CENTER"
+t.data.size = 4.2 * M
+t.data.extrude = 0.02 * M
+t.data.materials.append(BRANCO)
+t.parent = G_BAT
+jx, jy = P(8.2, 42.6)
+for nome, dy, m in (("fio_pos", 0.7, FIO_VERM), ("fio_neg", -0.7, FIO_PRETO)):
+    cu = bpy.data.curves.new(nome, "CURVE")
+    cu.dimensions = "3D"; cu.bevel_depth = 0.55 * M; cu.bevel_resolution = 4
+    sp = cu.splines.new("BEZIER"); sp.bezier_points.add(2)
+    pts = ((BX0 + 2.0, BY1 + 3.0 + dy, -4.2), (BX0 - 3.0, jy + 4.5 + dy, -3.6), (jx + 0.5, jy + 2.6 + dy, -1.7))
+    for bp, p in zip(sp.bezier_points, pts):
+        bp.co = Vector(p) * M
+        bp.handle_left_type = bp.handle_right_type = "AUTO"
+    o = bpy.data.objects.new(nome, cu); cena.collection.objects.link(o)
+    o.data.materials.append(m); o.parent = G_BAT
+
+# ---- caixa de acrílico: tampa e fundo, cantos arredondados, furos para knob, botões, SMA, USB e chave
+ZF_EXT, ZF_INT, ZT_INT, ZT_EXT = -11.2, -9.2, 9.5, 11.5
+SEAM = -1.0
+ext = caixa("casca", (97.0, 55.0, ZT_EXT - ZF_EXT), (0, 0, (ZT_EXT + ZF_EXT) / 2), ACRILICO, chanfro=4.0, seg=10)
+inn = caixa("vao", (93.0, 51.0, ZT_INT - ZF_INT), (0, 0, (ZT_INT + ZF_INT) / 2), None, chanfro=2.2, seg=8)
+booleana(ext, inn)
+furos = [cilindro("f_knob", 4.0, 6.0, (EX, EY, ZT_EXT - 1.0), None),
+         cilindro("f_scr", 3.3, 6.0, (*P(70.0, 33.5), ZT_EXT - 1.0), None),
+         cilindro("f_rst", 3.3, 6.0, (*P(79.0, 33.5), ZT_EXT - 1.0), None),
+         cilindro("f_sma", 3.7, 8.0, (SMA[0], 26.5, SMA[2]), None, eixo="y"),
+         caixa("f_usb", (10.6, 8.0, 4.6), (*P(46.0, 48.0), -1.6), None, chanfro=1.0),
+         caixa("f_chave", (9.0, 8.0, 3.4), (P(71.0, 0)[0], 26.5, -1.3), None, chanfro=0.6)]
+for f in furos:
+    booleana(ext, f)
+tampa = ext.copy(); tampa.data = ext.data.copy(); cena.collection.objects.link(tampa)
+booleana(tampa, caixa("corte_t", (120, 80, 40), (0, 0, SEAM + 20), None))
+booleana(ext, caixa("corte_f", (120, 80, 40), (0, 0, SEAM - 20), None))
+tampa.name, ext.name = "tampa", "fundo"
+tampa.parent, ext.parent = G_TAMPA, G_FUNDO
+for o in (tampa, ext):
+    o.data.polygons.foreach_set("use_smooth", [True] * len(o.data.polygons))
+    md = o.modifiers.new("wn", "WEIGHTED_NORMAL")
+
+# colunas e parafusos M2 nos quatro furos da placa
+for i, (kx, ky) in enumerate(((2.6, 2.6), (2.4, 45.6), (64.8, 2.6), (87.4, 2.6))):
+    x, y = P(kx, ky)
+    cilindro(f"coluna_t{i}", 2.2, ZT_INT - Z_TOPO, (x, y, (ZT_INT + Z_TOPO) / 2), ACRILICO_FOSCO, G_TAMPA)
+    cilindro(f"coluna_f{i}", 2.2, Z_BAIXO - ZF_INT, (x, y, (Z_BAIXO + ZF_INT) / 2), ACRILICO_FOSCO, G_FUNDO)
+    cab = cilindro(f"parafuso_{i}", 1.9, 1.3, (x, y, ZT_EXT + 0.65), INOX, G_TAMPA)
+    md = cab.modifiers.new("ch", "BEVEL"); md.width = 0.45 * M; md.segments = 4; aplicar(cab)
+    caixa(f"fenda_{i}", (2.6, 0.45, 0.5), (x, y, ZT_EXT + 1.25), PLASTICO_PRETO, G_TAMPA)
+    cab = cilindro(f"parafuso_b{i}", 1.9, 1.3, (x, y, ZF_EXT - 0.65), INOX, G_FUNDO)
+    md = cab.modifiers.new("ch", "BEVEL"); md.width = 0.45 * M; md.segments = 4; aplicar(cab)
+# pezinhos de silicone no fundo
+for i, (x, y) in enumerate(((-40, -20), (40, -20), (-40, 20), (40, 20))):
+    cilindro(f"pe_{i}", 2.6, 0.8, (x, y, ZF_EXT - 0.4), mat(f"silicone{i}", (0.9, 0.9, 0.9), rug=0.6, trans=0.6),
+             G_FUNDO, r2=2.3)
+
+# ------------------------------------------------------------------ luz, chão, render
+chao_bm = bmesh.new()
+bmesh.ops.create_grid(chao_bm, x_segments=1, y_segments=1, size=1.5)
+bmesh.ops.translate(chao_bm, verts=chao_bm.verts, vec=Vector((0, 0, (ZF_EXT - 0.8) * M)))
+CHAO_OBJ = novo("chao", chao_bm, CHAO)
+
+mundo = bpy.data.worlds.new("estudio")
+cena.world = mundo
+mundo.use_nodes = True
+bg = mundo.node_tree.nodes["Background"]
+bg.inputs["Color"].default_value = (0.92, 0.93, 0.95, 1.0)
+bg.inputs["Strength"].default_value = 0.55
+
+
+def luz(nome, loc, alvo, forca, tam, cor=(1, 1, 1)):
+    ld = bpy.data.lights.new(nome, "AREA")
+    ld.energy = forca
+    ld.size = tam
+    ld.color = cor
+    o = bpy.data.objects.new(nome, ld)
+    cena.collection.objects.link(o)
+    o.location = Vector(loc)
+    o.rotation_euler = (Vector(alvo) - Vector(loc)).to_track_quat("-Z", "Y").to_euler()
+    return o
+
+
+luz("chave", (-0.35, -0.25, 0.55), (0, 0, 0), 120, 0.45, (1.0, 0.97, 0.93))
+luz("preench", (0.45, -0.35, 0.25), (0, 0, 0), 35, 0.6, (0.9, 0.95, 1.0))
+luz("contra", (0.1, 0.5, 0.35), (0, 0, 0), 70, 0.3)
+
+cena.render.engine = "CYCLES"
+try:
+    pref = bpy.context.preferences.addons["cycles"].preferences
+    pref.compute_device_type = "METAL"
+    pref.get_devices()
+    for d in pref.devices:
+        d.use = True
+    cena.cycles.device = "GPU"
+except Exception as e:
+    print("GPU indisponível:", e)
+cena.cycles.samples = AMOSTRAS
+cena.cycles.use_denoising = True
+cena.cycles.max_bounces = 24
+cena.cycles.transmission_bounces = 20
+cena.cycles.glossy_bounces = 8
+cena.cycles.caustics_reflective = False
+cena.cycles.caustics_refractive = False
+cena.render.resolution_x, cena.render.resolution_y = 1920, 1280
+cena.render.resolution_percentage = 40 if AMOSTRAS <= 24 else 100
+cena.view_settings.look = "AgX - Medium High Contrast"
+
+cam_d = bpy.data.cameras.new("cam")
+cam = bpy.data.objects.new("cam", cam_d)
+cena.collection.objects.link(cam)
+cena.camera = cam
+cam_d.clip_start = 0.005
+cam_d.dof.use_dof = True
+cam_d.dof.aperture_fstop = 8.0
+
+
+def mirar(loc, alvo, lente, foco=None):
+    cam.location = Vector(loc) * M
+    cam.rotation_euler = ((Vector(alvo) - Vector(loc)) * M).to_track_quat("-Z", "Y").to_euler()
+    cam_d.lens = lente
+    cam_d.dof.focus_distance = ((Vector(foco or alvo) - Vector(loc)) * M).length
+
+
+def pose(antena_em_pe=True, explodir=0.0, virar=False, chao=True):
+    PIVO.rotation_euler = (0, 0, 0) if antena_em_pe else (-math.pi / 2, 0, 0)
+    G_TAMPA.location = Vector((0, 0, 34.0 * explodir)) * M
+    G_BAT.location = Vector((0, 0, -24.0 * explodir)) * M
+    G_FUNDO.location = Vector((0, 0, -46.0 * explodir)) * M
+    RAIZ.rotation_euler = (0, math.pi, 0) if virar else (0, 0, 0)
+    CHAO_OBJ.hide_render = not chao
+    # de barriga para cima o fundo de acrílico vira espelho do softbox: luz sem reflexo direto
+    for ob in bpy.data.objects:
+        if ob.type == "LIGHT":
+            ob.visible_glossy = not virar
+
+
+ROTEIRO = {
+    "hero": dict(pose=dict(), cam=((235, -275, 185), (4, 10, 36), 62)),
+    "frente": dict(pose=dict(), cam=((0, -40, 330), (0, 6, 0), 60)),
+    "lateral": dict(pose=dict(), cam=((-30, -260, 40), (0, 0, 22), 75)),
+    "verso": dict(pose=dict(antena_em_pe=False, virar=True, chao=False), cam=((-120, -215, 175), (0, 6, 0), 58)),
+    "explodida": dict(pose=dict(antena_em_pe=False, explodir=1.0, chao=False), cam=((215, -235, 150), (0, 8, -4), 52)),
+}
+os.makedirs(SAIDA, exist_ok=True)
+for v in VISTAS:
+    r = ROTEIRO[v]
+    pose(**r["pose"])
+    mirar(*r["cam"])
+    cena.render.film_transparent = False
+    cena.render.filepath = os.path.join(SAIDA, f"ce-pocket-{v}.png")
+    bpy.ops.render.render(write_still=True)
+    print("RENDER", cena.render.filepath)
+bpy.ops.wm.save_as_mainfile(filepath=os.path.join(SAIDA, "ce-pocket-cena.blend"))
