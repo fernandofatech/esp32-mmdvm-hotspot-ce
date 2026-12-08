@@ -18,6 +18,8 @@ def add(t):
     t = re.sub(r'\s+', ' ', t)
     if len(t) < 2 or not re.search(r'[A-Za-z]{2}', t): return
     if re.search(r'[{}=;]|\bfunction\b|\bvar\b|\.value|document\.|\(\)|=>', t): return
+    if "'+" in t or "+'" in t: return                       # JavaScript string building, not text
+    if re.fullmatch(r'[\w-]+(\.[\w-]+)+:\d+', t): return    # host:port
     if re.fullmatch(r'[A-Z0-9]{3,8}', t) and t not in ('DMR','YSF','P25','NXDN','MQTT','POCSAG'): pass
     if re.fullmatch(r'[\w.-]+\.(local|bin|csv|json|db|h)', t) or re.fullmatch(r'(https?://|/)\S*', t): return
     if re.fullmatch(r'[A-Z]{1,2}\d[A-Z]{1,4}', t) or t in ('N0CALL','NOCALL'): return
