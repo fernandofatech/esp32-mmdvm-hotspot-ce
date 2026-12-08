@@ -39,6 +39,7 @@ simplex. Este firmware roda nele: instale pela página [Instalação](install.md
     sem autorização dos autores (veja [Créditos](credits.md)). Este projeto não vende nada e não tem
     ligação com esses vendedores. Se puder, monte o seu.
 
+
 ## Opção 2: monte a partir das peças
 
 ### Lista de compras
@@ -102,6 +103,11 @@ na página web em **Settings → Hardware Settings**.
     frequência tem de estar dentro da faixa de radioamador do seu país e do plano de banda para hotspots
     de voz digital. O firmware é gratuito para radioamadores licenciados, apenas para uso não comercial
     (veja [Créditos](credits.md)).
+
+## Opção 3: a placa CE Pocket
+
+Uma placa aberta feita por esta comunidade, com tudo isso numa placa só de 84 x 40 mm, montada
+pela fábrica: veja [CE Pocket: monte a placa](pocket.md). Ainda é um protótipo.
 
 ## Outras placas
 

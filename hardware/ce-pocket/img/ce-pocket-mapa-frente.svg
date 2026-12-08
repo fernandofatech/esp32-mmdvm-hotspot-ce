@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1556" height="580" viewBox="0 0 1556 580" font-family="Helvetica, Arial, sans-serif">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<rect x="400" y="110" width="756" height="360" rx="18" fill="#1f6f43" stroke="#0b2b1b" stroke-width="3"/>
+<text x="778" y="50" text-anchor="middle" font-size="30" font-weight="bold" fill="#222">CE Pocket v0.2: front (screen side)</text>
+<text x="778" y="546" text-anchor="middle" font-size="20" fill="#555">84 x 40 mm. Positions from the factory position file (fab/posicao-kicad.csv).</text>
+<rect x="443" y="174" width="447" height="232" rx="8" fill="#111" fill-opacity="0.55" stroke="#ddd" stroke-dasharray="10 8" stroke-width="2"/>
+<text x="667" y="284" text-anchor="middle" font-size="24" fill="#eee">1.9" screen</text>
+<text x="667" y="314" text-anchor="middle" font-size="18" fill="#ccc">taped on; its flex goes to J11 on the back</text>
+<rect x="893" y="126" width="112" height="122" rx="4" fill="#f4c542" fill-opacity="0.85" stroke="#7a5a00" stroke-width="2"/>
+<rect x="960" y="288" width="23" height="14" rx="4" fill="#f4c542" fill-opacity="0.85" stroke="#7a5a00" stroke-width="2"/>
+<rect x="1005" y="288" width="23" height="14" rx="4" fill="#f4c542" fill-opacity="0.85" stroke="#7a5a00" stroke-width="2"/>
+<rect x="1050" y="288" width="23" height="14" rx="4" fill="#f4c542" fill-opacity="0.85" stroke="#7a5a00" stroke-width="2"/>
+<rect x="947" y="347" width="49" height="49" rx="4" fill="#f4c542" fill-opacity="0.85" stroke="#7a5a00" stroke-width="2"/>
+<rect x="1033" y="347" width="49" height="49" rx="4" fill="#f4c542" fill-opacity="0.85" stroke="#7a5a00" stroke-width="2"/>
+<polyline points="1005,186 1172,150" fill="none" stroke="#333" stroke-width="1.8"/>
+<circle cx="1005" cy="186" r="4" fill="#333"/>
+<text x="1180" y="156" text-anchor="start" font-size="19" fill="#111"><tspan font-weight="bold">SW10</tspan> Knob (EC11E, push = menu)</text>
+<polyline points="983,295 1172,206" fill="none" stroke="#333" stroke-width="1.8"/>
+<circle cx="983" cy="295" r="4" fill="#333"/>
+<text x="1180" y="212" text-anchor="start" font-size="19" fill="#111"><tspan font-weight="bold">D41</tspan> CHG LED (red)</text>
+<polyline points="1028,295 1172,262" fill="none" stroke="#333" stroke-width="1.8"/>
+<circle cx="1028" cy="295" r="4" fill="#333"/>
+<text x="1180" y="268" text-anchor="start" font-size="19" fill="#111"><tspan font-weight="bold">D42</tspan> TX LED (red)</text>
+<polyline points="1073,295 1172,318" fill="none" stroke="#333" stroke-width="1.8"/>
+<circle cx="1073" cy="295" r="4" fill="#333"/>
+<text x="1180" y="324" text-anchor="start" font-size="19" fill="#111"><tspan font-weight="bold">D43</tspan> RX LED (green)</text>
+<polyline points="996,371 1172,374" fill="none" stroke="#333" stroke-width="1.8"/>
+<circle cx="996" cy="371" r="4" fill="#333"/>
+<text x="1180" y="380" text-anchor="start" font-size="19" fill="#111"><tspan font-weight="bold">SW12</tspan> SCREEN button</text>
+<polyline points="1081,371 1172,430" fill="none" stroke="#333" stroke-width="1.8"/>
+<circle cx="1081" cy="371" r="4" fill="#333"/>
+<text x="1180" y="436" text-anchor="start" font-size="19" fill="#111"><tspan font-weight="bold">SW13</tspan> RESET button</text>
+</svg>

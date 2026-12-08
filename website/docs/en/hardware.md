@@ -40,6 +40,7 @@ This firmware runs on it: install it from the [Install](install.md) page.
     without the authors' permission (see [Credits](credits.md)). This project does not sell
     anything and has no link to those sellers. If you can, build your own.
 
+
 ## Option 2: build it from parts
 
 ### Shopping list
@@ -103,6 +104,11 @@ differently, change them on the web page under **Settings → Hardware Settings*
     This is amateur radio equipment: you need an amateur radio licence to transmit, and the
     frequency must be inside your country's amateur band and band plan for digital voice hotspots.
     The firmware is free for licensed radio amateurs, non-commercial use only (see [Credits](credits.md)).
+
+## Option 3: the CE Pocket board
+
+An open board made by this community, with everything above on one 84 x 40 mm board, assembled by
+the factory: see [CE Pocket: build the board](pocket.md). It is still a prototype.
 
 ## Other boards
 

@@ -35,6 +35,12 @@ Bare board, as the factory sees it:
 ![front](img/ce-pocket-top.png)
 ![back](img/ce-pocket-bottom.png)
 
+**Step-by-step build guide** (ordering, parts, printing, assembly, firmware, tests):
+[on the site](https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/pocket/) ·
+[PDF in English](guia/ce-pocket-build-guide-en.pdf) ·
+[PDF em português](guia/ce-pocket-guia-de-montagem-pt.pdf) ·
+[everything in one zip](guia/ce-pocket-v0.2-kit.zip)
+
 > **Status: design only.** DRC is clean (0 errors, 0 unconnected), but no
 > board has been built yet. Order a small prototype batch first and report what
 > you find in an issue.
@@ -133,7 +139,7 @@ antenna overhangs the right edge with a keepout on every layer.
 | Controls | none or touch | two buttons | **knob with push**, SCREEN, RESET |
 | Status LEDs | on the hat | depends on the build | CHG, TX, RX on the front |
 | Battery | external power bank | small LiPo on the module | **603450 LiPo inside**, power switch on the side |
-| Charging | none | on the module | USB-C, 500 mA, power path |
+| Charging | none | on the module | USB-C, 300 mA, power path |
 | Storage | SD card (the system) | none | **micro-SD** for files |
 | Modem debug | needs wires | needs wires | **SWD pads** on the front |
 | Assembly | buy and stack | buy, wire, fit in a case | **factory-assembled both sides**, plug in the screen |
@@ -152,13 +158,13 @@ the Community Edition firmware runs on it unchanged.
 | Screen | 1.9" 170x320 ST7789, 8-bit parallel, 30-pin 0.5 mm FPC | same panel as the LilyGO T-Display-S3 |
 | Input | EC11E encoder with push, SCREEN button, RESET button | knob push = GPIO0 (also boot) |
 | LEDs | CHG (red), TX (red), RX (green) | TX/RX driven by the modem firmware |
-| Power | USB-C, TP4054 charger (500 mA), power path, ME6217 3.3 V | slide switch on the right edge |
+| Power | USB-C, TP4054 charger (300 mA), power path, ME6217 3.3 V | slide switch on the right edge |
 | Battery | LiPo 3.7 V 603450 (50x34x6 mm, about 1000 mAh), Molex PicoBlade 1.25 mm | sits on the back, on 3.5 mm foam |
 | Storage | micro-SD, Molex 104031-0811 push-push | bottom edge, card goes in from below |
 | RF | SMA edge connector, top left | |
 | Debug | SWD pads for the STM32 on the front, right of the knob | 1=3V3, SWDIO, SWCLK, NRST, GND |
 
-Board: 84 x 40 mm, 4 layers, 1.6 mm, 105 parts placed by the factory.
+Board: 84 x 40 mm, 4 layers, 1.6 mm, 104 parts placed by the factory.
 
 ## Pin map
 
@@ -244,7 +250,7 @@ regenerate.
 * **Check the polarity with a meter before plugging it in.** On this board pin 1
   is positive (marked `+` on the back, next to the plug). Many cheap batteries ship with
   the wires the other way round. Reversed polarity destroys the charger.
-* Charging is 500 mA (R48 = 2 k). The CHG LED is on while charging.
+* Charging is 300 mA (R48 = 3.3 k; see [Heat](#heat)). The CHG LED is on while charging.
 * The battery sits on the back on a 3.5 mm foam pad, which clears the USB-C,
   the micro-SD socket and the plug.
 * The slide switch on the right edge disconnects the system. The charger still

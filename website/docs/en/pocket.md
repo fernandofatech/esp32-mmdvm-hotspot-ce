@@ -1,0 +1,237 @@
+# CE Pocket: build the board
+
+The **CE Pocket** is an open hotspot board made by this community: ESP32-S3, MMDVM_HS modem, 1.9"
+colour screen, a knob, LEDs, micro-SD, battery and USB-C, all on **one board of 84 x 40 mm**. The
+factory solders every part. You plug in the screen, close the 3D printed case and install the
+firmware from this site.
+
+![CE Pocket in its 3D printed case](../assets/pocket/impressa-hero.jpg)
+
+!!! warning "Prototype: no board has been built yet"
+    The design passes every automatic check (DRC: 0 errors, 0 unconnected pads), but **nobody has
+    built one yet**. The first boards are a test. Order the smallest batch (5 boards), build one,
+    follow the [test checklist](#7-test-checklist) and report what you find in an
+    [issue](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/issues). Ordering many boards
+    for a group is for **after** a prototype works.
+
+**Download the whole guide as a PDF:**
+[English](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/raw/main/hardware/ce-pocket/guia/ce-pocket-build-guide-en.pdf) ·
+[Português](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/raw/main/hardware/ce-pocket/guia/ce-pocket-guia-de-montagem-pt.pdf)
+
+## What you get
+
+| Front | Back |
+|---|---|
+| ![front](../assets/pocket/impressa-frente.jpg) | ![back](../assets/pocket/impressa-verso.jpg) |
+| ![knob, LEDs and buttons](../assets/pocket/impressa-knob.jpg) | ![USB-C and micro-SD](../assets/pocket/impressa-portas.jpg) |
+
+- **ESP32-S3-WROOM-1 N16R8** (16 MB flash, 8 MB PSRAM): runs this firmware.
+- **MMDVM_HS modem**: ADF7021 + STM32F103 + 14.7456 MHz TCXO. The RF part is the proven
+  MMDVM_HS_Hat r2.0 copper, not redrawn. UHF, simplex.
+- **1.9" 170 x 320 colour screen**, the same panel as the LilyGO T-Display-S3.
+- **Knob** that turns and pushes, **SCREEN** and **RESET** buttons, **CHG / TX / RX** LEDs.
+- **USB-C** for power, charging, firmware and the serial console.
+- **LiPo battery** inside (603450, about 1000 mAh), charged at 300 mA, with an **on/off switch**.
+- **micro-SD** slot for logs, lists and the user database.
+- The same pin map as the T-Display-S3, so **the Community Edition firmware runs on it unchanged**.
+
+![exploded view: lid, knob cap, board, battery, base](../assets/pocket/impressa-explodida.jpg)
+
+## Where everything is
+
+![front of the board](../assets/pocket/mapa-frente.svg)
+
+![back of the board](../assets/pocket/mapa-verso.svg)
+
+## What you need
+
+### From the factory (one order)
+
+The bare board with every part soldered on both sides. The files are in the repository:
+
+| File | What it is for |
+|---|---|
+| [`ce-pocket-gerbers.zip`](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/raw/main/hardware/ce-pocket/fab/ce-pocket-gerbers.zip) | the board itself (upload this first) |
+| [`bom-jlcpcb.csv`](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/raw/main/hardware/ce-pocket/fab/bom-jlcpcb.csv) + [`posicao-jlcpcb.csv`](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/raw/main/hardware/ce-pocket/fab/posicao-jlcpcb.csv) | parts list and positions for **JLCPCB** |
+| [`bom-pcbway.csv`](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/raw/main/hardware/ce-pocket/fab/bom-pcbway.csv) + [`posicao-pcbway.csv`](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/raw/main/hardware/ce-pocket/fab/posicao-pcbway.csv) | parts list (with manufacturer part numbers) and positions for **PCBWay** |
+| [`ce-pocket-montagem-frente.pdf`](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/raw/main/hardware/ce-pocket/fab/ce-pocket-montagem-frente.pdf), [`-verso.pdf`](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/raw/main/hardware/ce-pocket/fab/ce-pocket-montagem-verso.pdf) | assembly drawings, to check part orientation |
+
+Or download everything at once:
+[`ce-pocket-v0.2-kit.zip`](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/raw/main/hardware/ce-pocket/guia/ce-pocket-v0.2-kit.zip)
+(factory files, case STL files and this guide in PDF).
+
+### Parts you buy separately
+
+| Qty | Part | What to look for |
+|---|---|---|
+| 1 | **1.9" TFT screen** | 170 x 320, ST7789, **8-bit parallel**, **30-pin 0.5 mm flat cable**: the T-Display-S3 panel. PCBWay can source it for you (it is the last line of their BOM). Search: "1.9 inch TFT ST7789 170x320 30 pin". |
+| 1 | **LiPo battery** | 3.7 V, **603450** (50 x 34 x 6 mm) or smaller, **with protection circuit**, plug **Molex PicoBlade 1.25 mm, 2 pins** (the T-Display-S3 battery plug). Search: "603450 lipo 1.25mm". |
+| 1 | **UHF antenna** | SMA **male**, 430-440 MHz. A 3 to 5 cm "stubby" or helical antenna fits the pocket size. |
+| 1 | **micro-SD card** | Optional. Up to 32 GB, formatted FAT32. |
+| 2 | **M2 x 12 self-tapping screws** | They close the case. |
+| 1 | **Foam pad, 3.5 mm** | Under the battery. Double-sided foam tape works. |
+| 1 | **Thin double-sided tape** | To fix the screen on the board. |
+| 4 | **Silicone feet, 5 mm** | Optional. |
+| about 30 g | **PETG or ASA filament** | For the case. Not PLA: it softens in a hot car. |
+
+Tools: a multimeter (to check the battery polarity), a small Phillips screwdriver, a 3D printer
+(or a friend with one, or a printing service), a computer with Chrome or Edge and a **USB-C data
+cable**.
+
+## 1. Order the board
+
+You order online, upload the files above and pay at the end. Both factories need an account.
+
+### JLCPCB
+
+1. On [jlcpcb.com](https://jlcpcb.com), **Order now** and upload `ce-pocket-gerbers.zip`.
+2. Board options:
+    - **Layers: 4**, thickness **1.6 mm**.
+    - Surface finish: **ENIG** (the QFN radio chip and the 0.5 mm screen connector solder much
+      better on it).
+    - Quantity: **5** for the first prototype.
+    - Leave the other options at their defaults.
+3. Turn on **PCB Assembly**:
+    - Type: **Standard**.
+    - Side: **Both sides** (the knob, buttons and LEDs are on the front, everything else on the
+      back). Accept the through-hole soldering step for the knob.
+    - Quantity to assemble: 2 is enough for a first test.
+4. Upload `bom-jlcpcb.csv` and `posicao-jlcpcb.csv`.
+5. On the parts screen, check every line. The LCSC numbers are common parts, but stock changes.
+   **Lines without an LCSC number need a manual match**: the small RF capacitors and inductors of the
+   modem, the screen connector, the battery connector and the micro-SD socket. Use the value and
+   package of the line, and the manufacturer part number from `bom-pcbway.csv`.
+6. On the placement preview, check the rotation of **U1** (ADF7021), **U2** (STM32), **U10**
+   (ESP32), **J11**, **J12** and the three LEDs against the [assembly drawings](#from-the-factory-one-order).
+   Bottom-side rotations and LED polarity are the usual mistakes.
+
+### PCBWay
+
+1. On [pcbway.com](https://www.pcbway.com), **PCB Instant Quote** → **PCB Assembly**, upload
+   `ce-pocket-gerbers.zip`: 4 layers, 1.6 mm, ENIG.
+2. Send `bom-pcbway.csv` and `posicao-pcbway.csv`. This BOM has a manufacturer part number on
+   every line.
+3. In the notes, write: *"Assemble both sides. LCD1 (last BOM line) is not soldered: please source
+   it and ship it loose with the boards."*
+4. PCBWay reviews the files and sends you a quote before you pay.
+
+## 2. Print the case
+
+Three parts, **no supports**, files in
+[`hardware/ce-pocket/caixa/`](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/tree/main/hardware/ce-pocket/caixa):
+
+![the three parts on the print bed](../assets/pocket/impressa-mesa.jpg)
+
+| File | Part | Lay it |
+|---|---|---|
+| `tampa.stl` | lid: screen window, LED holes, two button tongues | face down |
+| `fundo.stl` | base: battery cradle, screw posts, openings | floor on the bed |
+| `capa-knob.stl` | knob cap | upside down |
+
+- **PETG or ASA**, 0.2 mm layers, 3 to 4 walls, 20% infill, 0.4 mm nozzle.
+- At least 3 top/bottom layers on the lid, so the 0.7 mm button tongues flex without cracking.
+- If an opening is tight, open it with a drill bit. Never force the board in.
+
+Closed, the case measures **88 x 44 x 17 mm** (21 mm at the knob).
+
+## 3. Put it together
+
+![side view](../assets/pocket/impressa-lateral.jpg)
+
+1. **Screen.** Pass the screen's flat cable through the slot on the left edge of the board. On the
+   back, lift the latch of **J11**, slide the cable in with the **contacts facing the board**, and
+   press the latch down. Fix the panel on the front with thin double-sided tape, inside the marked
+   outline. Under it are printed the callsigns of the people who made the project.
+2. **Battery polarity. Do not skip this.** With a multimeter, check the battery plug: **pin 1, marked
+   `+` next to J13, must be positive.** Many cheap batteries come with the wires the other way
+   round, and a reversed battery destroys the charger. If yours is reversed, swap the two crimp
+   pins in the plug (lift the small plastic tabs with a needle).
+3. **Battery in the base.** Stick the foam pad in the cradle of the base and lay the battery on it,
+   wires towards the plug. Slide the switch on the right edge to **OFF**.
+4. **Board on top**, screen up, and plug the battery into **J13**.
+5. **Lid.** Press it on: it locks into the step of the base. Put the two **M2 x 12** screws in from
+   below, through the board, into the lid. Snug, not tight.
+6. **Knob.** Put the knob cap over the encoder, fix it with the encoder's own M7 nut and washer, and
+   push the knob on.
+7. Screw on the **antenna**. Never transmit without one.
+
+## 4. Install the firmware
+
+1. Plug in **USB-C** (the switch can stay OFF: USB powers the board and charges the battery). The
+   **CHG** LED lights while the battery charges.
+2. Open the [web installer](web-installer.md) in Chrome or Edge, choose **Community Edition** and
+   **TFT pocket hotspot (T-Display-S3)**, and click **Connect and install**. The board shows up as a
+   USB serial port.
+3. The hotspot starts its own Wi-Fi network. Connect to it and finish the [first setup](setup.md):
+   callsign, DMR ID, network, frequency, and your home Wi-Fi.
+4. In the setup, as **board**, choose **1.9" TFT hotspot (commercial board)**: it uses the same knob
+   pins as the Pocket (A = GPIO 2, B = GPIO 1).
+5. If the picture is upside down, type `set flip 1` (or `set flip 0`) in the
+   [serial console](console.md). It turns at once and is saved.
+
+## 5. Install the modem firmware
+
+The STM32 of the modem comes blank from the factory. The hotspot can program it by itself, through
+the BOOT0 and NRST lines wired to the ESP32. No programmer needed.
+
+1. On the hotspot's web page, open **System > Firmware**.
+2. In **MMDVM Modem Firmware**, choose **Single MMDVM Modem v1.6.1** (this is
+   `mmdvm_hs_hat_fw.bin` by CA6JAU, built for the MMDVM_HS_Hat with the 14.7456 MHz TCXO, which is
+   what the Pocket has).
+3. Click **Download & Flash**, wait for 100%, then reboot.
+4. **System > Modem** should now show the modem version.
+
+If the web flashing fails on a blank chip, use an ST-Link on the **SWD pads** on the front, right of
+the knob (1 = 3V3, SWDIO, SWCLK, NRST, GND), and write the same `mmdvm_hs_hat_fw.bin` at address
+`0x08000000`. Then report it in an issue: it means the automatic path needs a fix.
+
+## 6. Final settings
+
+- **micro-SD:** it is **off by default**. Turn it on in **System > Hardware > SD Card** and save.
+- **Frequency offset:** calibrate as on any MMDVM_HS hotspot. Watch the BER on the
+  [diagnostics page](diagnostics.md) while you talk with the radio close by, and move the RX offset
+  until it is as low as possible.
+- **Battery:** charging takes about 4 hours. Do not charge it in the sun or in a closed car. On USB
+  all day, leave the battery out.
+
+## 7. Test checklist
+
+Please check these on the first boards and post the results in an issue, with photos:
+
+- [ ] Before the first power-up, no short between **3V3** and **GND** (multimeter, continuity).
+- [ ] With USB: 3.3 V on the SWD pad 1, CHG LED lit with a battery, off or flickering without.
+- [ ] The board shows up on USB and the web installer flashes it.
+- [ ] The screen shows the picture, the right way round (or after `set flip`).
+- [ ] Knob: turning changes the screen, push opens the menu. SCREEN and RESET work.
+- [ ] Wi-Fi connects and the web page opens.
+- [ ] The modem firmware flashes from the web page and the modem version shows up.
+- [ ] TX and RX LEDs light; your radio hears the hotspot and the hotspot hears your radio.
+- [ ] BER below 1% after calibration.
+- [ ] Battery: it runs on battery with USB out, the switch turns it off, and it charges.
+- [ ] micro-SD mounts after turning it on.
+- [ ] After 30 minutes on the air, nothing is too hot to touch.
+
+## Troubleshooting
+
+| What you see | Check |
+|---|---|
+| Nothing lights, no USB | USB-C cable for charging only (use a data cable); solder bridges on USB-C (J12) or the ESP32 (U10). |
+| Screen white or black | Flat cable not fully in J11, latch open, or contacts facing the wrong way. |
+| Picture upside down | `set flip 1` in the serial console. |
+| Knob does nothing | Board in the setup must be **1.9" TFT hotspot (commercial board)**. |
+| "Modem not detected" | Flash the modem firmware (step 5). Then check U2 and the 14.7456 MHz TCXO (X1). |
+| Radio does not hear it | Antenna on? Frequency and colour code the same on both? Then the RX/TX offset. |
+| CHG LED off with battery | Battery polarity, protection circuit tripped (charge it once on USB), switch position does not matter for charging. |
+
+Anything else: [open an issue](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/issues)
+with photos of both sides of the board.
+
+## Licence
+
+The modem part comes from the MMDVM_HS_Hat r2.0 by Mathis Schmieder and contributors, under
+[CC BY-NC-SA 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/). The CE Pocket is a derived
+work under the **same licence**: build it for yourself and your friends, share it and change it,
+but **do not sell it for profit**.
+
+The design files, the scripts that make them and the full technical notes are in
+[`hardware/ce-pocket`](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/tree/main/hardware/ce-pocket).
