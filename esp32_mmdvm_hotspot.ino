@@ -63,6 +63,7 @@ POCSAG protocol task (initPocsagTask)
 */
 
 // Configuration
+#include "src/system/system_prefs.h"
 #include <driver/gpio.h>
 #include "include/config.h"
 #include <Preferences.h>
@@ -368,6 +369,7 @@ static void nvsCleanStartIfRequested() {
 
 void loadSettings()
 {
+  PrefsGuard prefsGuard;
   preferences.begin("mmdvm", false); // Read-write mode
 
   // Check if settings have been saved before
@@ -829,6 +831,7 @@ void saveSettings()
 {
   settingsSaveFailures = 0;
   settingsSaveFailedKey = "";
+  PrefsGuard prefsGuard;
   preferences.begin("mmdvm", false);
   nvsCheck(preferences.putBool("mode_dmr", modeDmrEnabled), "mode_dmr");
   nvsCheck(preferences.putBool("mode_dstar", modeDstarEnabled), "mode_dstar");
