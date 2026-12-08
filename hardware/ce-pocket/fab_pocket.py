@@ -35,6 +35,8 @@ MPN = {
     "SMA edge": ("any", "SMA female edge mount, 1.6 mm board"),
     "EC11E knob": ("Alps", "EC11E with push switch, 20 mm shaft"),
     "ON/OFF": ("SHOU HAN", "MSK12C02"), "LiPo 3.7V": ("JST", "S2B-PH-SM4-TB"),
+    "LiPo 3.7V PicoBlade": ("Molex", "53261-0271 (PicoBlade 1.25 mm, 2 pins, right angle SMD)"),
+    "microSD push-push": ("Molex", "104031-0811 (microSD, push-push, 1.28 mm)"),
     "FPC 30p 0.5mm (TFT 1.9in)": ("Hirose", "FH12-30S-0.5SH"),
     "SCREEN": ("XKB", "TS-1187A-B-A-B"), "RESET": ("XKB", "TS-1187A-B-A-B"),
 }

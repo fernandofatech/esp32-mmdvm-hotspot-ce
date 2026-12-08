@@ -1,4 +1,8 @@
-"""CE Pocket v0.1: hotspot MMDVM de bolso numa placa só (ESP32-S3 + tela 1,9" + modem + bateria).
+"""CE Pocket v0.2: hotspot MMDVM de bolso numa placa só (ESP32-S3 + tela 1,9" + modem + bateria + micro-SD).
+
+v0.2: placa compacta (83 x 40 mm, a tela ocupa a frente, knob à direita, SMA no alto à esquerda),
+micro-SD no SPI nativo (GPIO 10-13), bateria no PicoBlade 1,25 mm da T-Display-S3 e os indicativos de
+quem fez o projeto embaixo da tela.
 
 O núcleo do modem (ADF7021, STM32F103, TCXO, regulador e passivos) vem da MMDVM_HS_Hat r2.0
 (DB9MAT/DF2ET, CC-BY-NC-SA), com a posição das peças e as trilhas de RF mantidas; só é virado
@@ -21,8 +25,10 @@ KICAD = os.path.expanduser("~/Applications/KiCad/KiCad.app/Contents/SharedSuppor
 KICAD_FP = os.environ.get("KICAD_FP", KICAD + "/footprints")
 KICAD_SYM = os.environ.get("KICAD_SYM", KICAD + "/symbols")
 OX, OY = 100.0, 100.0
-LARG, ALT, RAIO = 90.0, 48.0, 3.0
-VERSAO = "v0.1"
+LARG, ALT, RAIO = 84.0, 40.0, 3.0
+VERSAO = "v0.2"
+# quem fez o projeto: vai embaixo da tela (frente, escondido pelo painel); acrescente aqui
+COLABORADORES = ("PU2TQF", "PD2EMC", "PD8JO", "CA6JAU", "G4KLX", "M0FXB")
 mm = pcbnew.FromMM
 
 
@@ -49,7 +55,7 @@ for it in nucleo:
 cx = pcbnew.BOX2I()
 for f in board.GetFootprints():
     cx.Merge(f.GetBoundingBox(False))
-NX, NY = 15.0, 1.5          # canto do núcleo na placa
+NX, NY = 8.4, 1.5          # canto do núcleo na placa
 mv = pcbnew.VECTOR2I(mm(OX + NX) - cx.GetX(), mm(OY + NY) - cx.GetY())
 for it in nucleo:
     it.Move(mv)
@@ -209,6 +215,7 @@ redes_esp = {
     esp(14): "BTN_SCREEN",
     esp(43): "ESP_TX", esp(44): "ESP_RX", esp(17): "MODEM_BOOT0", esp(18): "MODEM_NRST",
     esp(19): "USB_DN", esp(20): "USB_DP",
+    esp(10): "SD_CS", esp(11): "SD_MOSI", esp(12): "SD_SCK", esp(13): "SD_MISO",
 }
 for nome, num in ESP_PINOS:
     if nome == "GND":
@@ -239,15 +246,17 @@ pat.SetShape(pcbnew.SHAPE_T_RECT)
 pat.SetStart(P(ESPX - 13.0, ESPY - 9.25)); pat.SetEnd(P(LARG - 0.2, ESPY + 9.25))
 pat.SetLayer(pcbnew.B_CrtYd); pat.SetWidth(mm(0.05))
 u10.Add(pat)
-r0402("R40", "10k", (61.8, 30.5), "+3V3", "ESP_EN", 90)
-c0402("C40", "1uF", (60.6, 30.5), "ESP_EN", rot=90)
-c0805("C41", "22uF", (62.2, 40.0), "+3V3", rot=90)
-c0402("C42", "100nF", (61.4, 44.2), "+3V3", rot=90)
-r0402("R41", "10k", (60.6, 46.6), "+3V3", "ENC_SW", 0)    # GPIO0 é pino de boot: puxado para cima
+FX = LARG - 25.6          # faixa de 0402 entre os pinos do knob e o ESP32 (verso)
+FY = ESPY - 9.0 - 1.25
+r0402("R40", "10k", (FX, FY), "+3V3", "ESP_EN", 0)
+c0402("C40", "1uF", (FX + 2.0, FY), "ESP_EN")
+c0402("C42", "100nF", (FX + 4.0, FY), "+3V3")
+r0402("R41", "10k", (FX + 6.0, FY), "+3V3", "ENC_SW", 0)    # GPIO0 é pino de boot: puxado para cima
+c0805("C41", "22uF", (50.0, 35.6), "+3V3")
 
 # ---- ponte ESP <-> modem
-r0402("R42", "33R", (63.6, 21.5), "ESP_TX", "MODEM_RXD", 90)
-r0402("R43", "33R", (63.6, 18.6), "ESP_RX", "MODEM_TXD", 90)
+r0402("R42", "33R", (39.4, 25.6), "ESP_TX", "MODEM_RXD", 0)
+r0402("R43", "33R", (39.4, 26.9), "ESP_RX", "MODEM_TXD", 0)
 
 # ---- antena: SMA de borda no alto, em cima do C27 da Hat
 c27 = [f for f in board.GetFootprints() if f.GetReference() == "C27"][0]
@@ -269,8 +278,8 @@ if psma.x != pc27.x:
     board.Add(t2)
 
 # ---- tela: TFT 1,9" na frente; o flat passa por um rasgo e entra no conector atrás
-TELA = (6.0, (ALT - 25.8) / 2, 49.72, 25.8)       # x, y, largura, altura do painel (vista de frente)
-FPC = (9.0, TELA[1] + TELA[3] / 2 - 1.4)   # conector de 30 vias, contatos ao longo de y
+TELA = (4.8, (ALT - 25.8) / 2, 49.72, 25.8)       # x, y, largura, altura do painel (vista de frente)
+FPC = (7.8, TELA[1] + TELA[3] / 2 - 2.0)   # conector de 30 vias, contatos ao longo de y
 redes_fpc = {1: "GND", 2: "+3V3", 3: "GND", 4: "GND", 5: "LCD_RST", 6: "LCD_CS", 7: "LCD_DC", 8: "LCD_WR",
              9: "LCD_RD", 10: "GND", 20: "LEDA", 21: "LEDK", 22: "LEDK", 23: "LEDK", 24: "LEDK", 25: "GND", 30: "GND"}
 for k in range(8):
@@ -295,32 +304,32 @@ for pd in sorted(fpc.Pads(), key=lambda q: q.GetPosition().y):
     t.SetWidth(mm(0.2)); t.SetNet(net("GND")); t.SetLocked(True); board.Add(t)
     via = pcbnew.PCB_VIA(board); via.SetPosition(v); via.SetWidth(mm(0.45)); via.SetDrill(mm(0.2))
     via.SetNet(net("GND")); via.SetLayerPair(pcbnew.F_Cu, pcbnew.B_Cu); via.SetLocked(True); board.Add(via)
-r0402("R44", "10R", (9.4, 35.0), "+3V3", "LEDA", 90)
-colocar("Package_TO_SOT_SMD", "SOT-23", "Q43", "S8050", (16.4, 35.0), 0, {1: "BL_B", 2: "GND", 3: "LEDK"})
-r0402("R45", "1k", (19.2, 35.0), "LCD_BL", "BL_B", 90)
-c0402("C43", "1uF", (6.8, 35.0), "+3V3", rot=90)
+colocar("Package_TO_SOT_SMD", "SOT-23", "Q43", "S8050", (4.6, 31.2), 0, {1: "BL_B", 2: "GND", 3: "LEDK"})
+r0402("R45", "1k", (7.6, 31.2), "LCD_BL", "BL_B", 90)
+r0402("R44", "10R", (9.0, 31.2), "+3V3", "LEDA", 90)
+c0402("C43", "1uF", (10.4, 31.2), "+3V3", rot=90)
 
 # ---- frente, à direita da tela: knob (gira e aperta; apertar = GPIO0, que também é o boot),
 # LEDs no alto e dois botões embaixo (tela liga/desliga no GPIO14, como o botão 2 da T-Display, e reset)
-EIXO = (LARG - 13.0, 19.0)
+EIXO = (LARG - 15.5, 11.0)
 colocar("Rotary_Encoder", "RotaryEncoder_Alps_EC11E-Switch_Vertical_H20mm", "SW10", "EC11E knob",
         (EIXO[0] - 7.5, EIXO[1] - 2.5), 0, {"A": "ENC_A", "B": "ENC_B", "C": "GND", "S1": "ENC_SW", "S2": "GND"},
         lado="F")
-c0402("C44", "10nF", (60.2, 26.9), "ENC_A", rot=90)
-c0402("C45", "10nF", (61.5, 26.9), "ENC_B", rot=90)
-BOT_Y = 33.5
-colocar("Button_Switch_SMD", "SW_Push_1P1T_XKB_TS-1187A", "SW12", "SCREEN", (EIXO[0] - 7.0, BOT_Y), 0,
+c0402("C44", "10nF", (FX + 8.0, FY), "ENC_A")
+c0402("C45", "10nF", (FX + 10.0, FY), "ENC_B")
+BOT_Y = 29.0
+colocar("Button_Switch_SMD", "SW_Push_1P1T_XKB_TS-1187A", "SW12", "SCREEN", (EIXO[0] - 5.0, BOT_Y), 0,
         {1: "BTN_SCREEN", 2: "GND"}, lado="F")
-colocar("Button_Switch_SMD", "SW_Push_1P1T_XKB_TS-1187A", "SW13", "RESET", (EIXO[0] + 2.0, BOT_Y), 0,
+colocar("Button_Switch_SMD", "SW_Push_1P1T_XKB_TS-1187A", "SW13", "RESET", (EIXO[0] + 4.5, BOT_Y), 0,
         {1: "ESP_EN", 2: "GND"}, lado="F")
-r0402("R54", "10k", (60.6, 33.0), "+3V3", "BTN_SCREEN", 90)
-c0402("C52", "100nF", (61.8, 33.0), "BTN_SCREEN", rot=90)
-LED_Y = 7.6
+r0402("R54", "10k", (FX + 12.0, FY), "+3V3", "BTN_SCREEN", 0)
+c0402("C52", "100nF", (FX + 14.0, FY), "BTN_SCREEN")
+LED_Y = 20.6
 LEDS = (("D41", "red", "CHG", "LED_CHG_A", "CHRG", "VBUS"),     # anodo pelo resistor ao VBUS, catodo no CHRG
         ("D42", "red", "TX", "PTT_LED", None, None),             # saídas de LED do STM32 (PTT e COS)
         ("D43", "green", "RX", "COS_LED", None, None))
 for k, (ref, cor, nome, rede, cat, alim) in enumerate(LEDS):
-    x = EIXO[0] - 8.0 + 6.0 * k
+    x = EIXO[0] - 5.0 + 5.0 * k
     rref = f"R{55 + k}"
     if cat:   # carga: VBUS -> R -> LED -> CHRG (dreno aberto do TP4054)
         colocar("LED_SMD", "LED_0805_2012Metric", ref, f"{cor} {nome}", (x, LED_Y), 0, {1: cat, 2: rede}, lado="F")
@@ -329,47 +338,71 @@ for k, (ref, cor, nome, rede, cat, alim) in enumerate(LEDS):
         colocar("LED_SMD", "LED_0805_2012Metric", ref, f"{cor} {nome}", (x, LED_Y), 0, {1: "GND", 2: f"{rede}_A"}, lado="F")
         colocar("Resistor_SMD", "R_0805_2012Metric", rref, "1k", (x, LED_Y + 2.6), 0, {1: f"{rede}_A", 2: rede}, lado="F")
 
-# ---- energia: USB-C, carregador, caminho de energia, chave, regulador
-J_USB = (46.0, ALT - 3.9)
+# ---- energia: USB-C no meio da borda de baixo, carregador e reguladores à direita dele
+J_USB = (32.0, ALT - 3.9)
 colocar("Connector_USB", "USB_C_Receptacle_HRO_TYPE-C-31-M-12", "J12", "USB-C",
         J_USB, 0, {"A4": "VBUS", "A9": "VBUS", "B4": "VBUS", "B9": "VBUS", "A1": "GND", "A12": "GND",
                    "B1": "GND", "B12": "GND", "SH": "GND", "A5": "CC1", "B5": "CC2",
                    "A6": "USB_DP_C", "B6": "USB_DP_C", "A7": "USB_DN_C", "B7": "USB_DN_C"})
-r0402("R46", "5k1", (39.2, 41.0), "CC1", "GND", 90)
-r0402("R47", "5k1", (52.8, 41.0), "CC2", "GND", 90)
-colocar("Package_TO_SOT_SMD", "SOT-23-6", "U11", "USBLC6-2SC6", (46.0, 36.0), 0,
+r0402("R46", "5k1", (27.6, 25.9), "CC1", "GND", 0)
+r0402("R47", "5k1", (36.4, 25.9), "CC2", "GND", 0)
+colocar("Package_TO_SOT_SMD", "SOT-23-6", "U11", "USBLC6-2SC6", (32.0, 27.4), 0,
         {1: "USB_DN_C", 2: "GND", 3: "USB_DP_C", 4: "USB_DP", 5: "VBUS", 6: "USB_DN"})
-c0805("C46", "10uF", (41.0, 36.0), "VBUS", rot=90)
-colocar("Package_TO_SOT_SMD", "SOT-23-5", "U12", "TP4054", (56.5, 42.5), 0,
+c0805("C46", "10uF", (28.0, 29.2), "VBUS")
+colocar("Package_TO_SOT_SMD", "SOT-23", "Q40", "AO3401A", (43.0, 26.7), 0, {1: "VBUS", 2: "VSYS", 3: "VBAT"})
+r0402("R50", "100k", (45.5, 26.7), "VBUS", "GND", 90)
+colocar("Package_TO_SOT_SMD", "SOT-23", "Q41", "AO3401A", (48.3, 26.7), 0, {1: "PWR_G", 2: "VSYS", 3: "VSW"})
+r0402("R51", "100k", (50.8, 26.7), "VSYS", "PWR_G", 90)
+c0805("C48", "10uF", (52.6, 26.7), "VSW", rot=90)
+colocar("Package_TO_SOT_SMD", "SOT-23-5", "U12", "TP4054", (40.4, 31.0), 0,
         {1: "CHRG", 2: "GND", 3: "VBAT", 4: "VBUS", 5: "PROG"})
-r0402("R48", "2k", (56.5, 45.7), "PROG", "GND", 0)
-c0805("C47", "4.7uF", (59.6, 42.5), "VBAT", rot=90)
-colocar("Diode_SMD", "D_SOD-123", "D40", "B5819W", (25.5, 44.0), 0, {1: "VSYS", 2: "VBUS"})
-colocar("Package_TO_SOT_SMD", "SOT-23", "Q40", "AO3401A", (25.0, 38.5), 0, {1: "VBUS", 2: "VSYS", 3: "VBAT"})
-r0402("R50", "100k", (28.0, 38.5), "VBUS", "GND", 90)
-colocar("Package_TO_SOT_SMD", "SOT-23", "Q41", "AO3401A", (21.0, 39.5), 0, {1: "PWR_G", 2: "VSYS", 3: "VSW"})
-r0402("R51", "100k", (33.0, 38.5), "VSYS", "PWR_G", 90)
-c0805("C48", "10uF", (30.5, 43.5), "VSW", rot=90)
-# chave liga/desliga na borda de cima, à direita (como num rádio)
-colocar("Button_Switch_SMD", "SW_SPDT_Shouhan_MSK12C02", "SW11", "ON/OFF", (EIXO[0] - 6.0, 2.7), 180,
-        {1: "PWR_G", 2: "PWR_OFF", 3: "GND"})
-colocar("Connector_JST", "JST_PH_S2B-PH-SM4-TB_1x02-1MP_P2.00mm_Horizontal", "J13", "LiPo 3.7V",
-        (8.2, ALT - 5.4), 0, {1: "VBAT", 2: "GND"})
-colocar("Package_TO_SOT_SMD", "SOT-23-5", "U13", "ME6217C33M5G", (55.0, 34.0), 0,
+c0805("C47", "4.7uF", (43.6, 31.0), "VBAT", rot=90)
+r0402("R48", "2k", (45.4, 31.0), "PROG", "GND", 90)
+colocar("Package_TO_SOT_SMD", "SOT-23-5", "U13", "ME6217C33M5G", (48.5, 31.0), 0,
         {1: "VSW", 2: "GND", 3: "VSW", 5: "+3V3"})
-c0805("C49", "10uF", (55.0, 37.6), "+3V3", rot=0)
-c0805("C50", "10uF", (51.5, 34.0), "VSW", rot=90)
+c0805("C50", "10uF", (51.6, 31.0), "VSW", rot=90)
+colocar("Diode_SMD", "D_SOD-123", "D40", "B5819W", (41.4, 35.6), 0, {1: "VSYS", 2: "VBUS"})
+c0805("C49", "10uF", (46.0, 35.6), "+3V3")
 # bateria no GPIO4, divisor 1:2 como na T-Display
-r0402("R52", "100k", (58.5, 34.5), "VBAT", "BAT_ADC", 90)
-r0402("R53", "100k", (58.5, 37.5), "BAT_ADC", "GND", 90)
-c0402("C51", "10nF", (60.3, 38.4), "BAT_ADC", rot=0)
+r0402("R52", "100k", (54.6, 26.7), "VBAT", "BAT_ADC", 90)
+r0402("R53", "100k", (54.6, 30.0), "BAT_ADC", "GND", 90)
+c0402("C51", "10nF", (53.4, 33.4), "BAT_ADC", rot=90)
+# chave liga/desliga na borda direita, ao lado do knob (como num rádio)
+sw = colocar("Button_Switch_SMD", "SW_SPDT_Shouhan_MSK12C02", "SW11", "ON/OFF", (LARG - 3.0, 9.5), 90,
+             {1: "PWR_G", 2: "PWR_OFF", 3: "GND"})
+bb = sw.GetBoundingBox(False)
+if pcbnew.ToMM(bb.GetRight()) - OX < LARG:          # a alavanca tem de sair pela borda
+    sw.SetOrientationDegrees(sw.GetOrientationDegrees() + 180)
+    bb = sw.GetBoundingBox(False)
+sw.Move(pcbnew.VECTOR2I(mm(OX + LARG + 0.45) - bb.GetRight(), 0))
+# bateria: PicoBlade 1,25 mm, o mesmo cabo da T-Display-S3
+colocar("Connector_Molex", "Molex_PicoBlade_53261-0271_1x02-1MP_P1.25mm_Horizontal", "J13", "LiPo 3.7V PicoBlade",
+        (6.6, ALT - 3.4), 0, {1: "VBAT", 2: "GND"})
+
+# ---- micro-SD no SPI nativo do ESP32-S3 (GPIO 10 CS, 11 MOSI, 12 CLK, 13 MISO), cartão entra pela borda de baixo
+SD = (19.4, ALT - 6.7)
+sd = colocar("Connector_Card", "microSD_HC_Molex_104031-0811", "J14", "microSD push-push", SD, 0,
+             {1: "SD_DAT2", 2: "SD_CS", 3: "SD_MOSI", 4: "+3V3", 5: "SD_SCK", 6: "GND", 7: "SD_MISO", 8: "SD_DAT1"})
+ys = [pcbnew.ToMM(p.GetPosition().y) for p in sd.Pads() if p.GetNumber() in "12345678" and p.GetNumber()]
+if sum(ys) / len(ys) > pcbnew.ToMM(sd.GetPosition().y):    # contatos para dentro, boca na borda
+    sd.SetOrientationDegrees(sd.GetOrientationDegrees() + 180)
+for pd in sd.Pads():
+    if not pd.GetNetname():
+        pd.SetNet(net("GND"))          # carcaça
+bb = sd.GetBoundingBox(False)
+sd.Move(pcbnew.VECTOR2I(0, mm(OY + ALT - 0.1) - bb.GetBottom()))
+for k, (rede, ref) in enumerate((("SD_CS", "R60"), ("SD_MOSI", "R61"), ("SD_MISO", "R62"), ("SD_DAT1", "R63"),
+                                 ("SD_DAT2", "R64"))):
+    r0402(ref, "10k", (13.4 + 2.0 * k, 25.6), "+3V3", rede, 0)
+c0402("C60", "100nF", (23.4, 25.6), "+3V3")
 
 # ---- SWD do STM32 (socorro: o ESP regrava o modem pela serial, mas modem novo ou travado entra por aqui)
 for k, rede in enumerate(("MODEM_3V3", "SWDIO", "SWCLK", "MODEM_NRST", "GND")):
-    colocar("TestPoint", "TestPoint_Pad_1.0x1.0mm", f"TP{10 + k}", rede, (3.8 + 2.0 * k, 6.4), 0, {1: rede})
+    colocar("TestPoint", "TestPoint_Pad_1.0x1.0mm", f"TP{10 + k}", rede, (LARG - 5.6, 5.4 + 2.0 * k), 0, {1: rede},
+            lado="F")      # na frente, à direita do knob
 
 # ---- furos de fixação M2
-for i, xy in enumerate(((2.6, 2.6), (2.4, ALT - 2.4), (64.8, 2.6), (LARG - 2.6, 2.6))):
+for i, xy in enumerate(((2.6, 2.6), (LARG - 2.6, 2.6))):
     h = colocar("MountingHole", "MountingHole_2.2mm_M2", f"H{10 + i}", "M2", xy, lado="F")
     h.Reference().SetVisible(False)
 
@@ -402,7 +435,7 @@ def ret_arred(x0, y0, x1, y1, r, camada=pcbnew.Edge_Cuts, larg=0.1):
 
 
 ret_arred(0, 0, LARG, ALT, RAIO)
-RASGO = (3.2, FPC[1] - 8.25, 4.4, FPC[1] + 8.25)
+RASGO = (2.0, FPC[1] - 8.25, 3.2, FPC[1] + 8.25)
 RAIO_RASGO = 0.5      # 16,5 x 1,2 mm para o flat de 15,5 mm
 ret_arred(*RASGO, RAIO_RASGO)
 
@@ -437,7 +470,7 @@ for f in board.GetFootprints():
 tudo = ((0.2, 0.2), (LARG - 0.2, 0.2), (LARG - 0.2, ALT - 0.2), (0.2, ALT - 0.2))
 for cam in (pcbnew.F_Cu, pcbnew.B_Cu, pcbnew.In2_Cu):
     zona(cam, "GND", tudo)
-NUC = ((NX - 0.5, 0.2), (NX + 49.0, 0.2), (NX + 49.0, 26.5), (NX - 0.5, 26.5))
+NUC = ((NX - 0.5, 0.2), (NX + 44.6, 0.2), (NX + 44.6, 24.9), (NX - 0.5, 24.9))
 zona(pcbnew.In1_Cu, "MODEM_3V3", NUC, prioridade=2)
 zona(pcbnew.In1_Cu, "+3V3", tudo, prioridade=1)
 # antena do ESP32: nada de cobre embaixo (módulo rente à borda de cima)
@@ -460,41 +493,44 @@ def texto(t, xy, tam=1.0, camada=pcbnew.F_SilkS, negrito=False, ang=0.0):
 
 S, B = pcbnew.F_SilkS, pcbnew.B_SilkS
 x0, y0, w, h = TELA
+cxt = x0 + w / 2
 ret_arred(x0, y0, x0 + w, y0 + h, 0.8, S, 0.15)
-texto("1.9in TFT 170x320  -  tape here", (x0 + w / 2, y0 + h / 2 - 0.8), 1.0, S, True)
-texto("flex cable goes through the slot", (x0 + w / 2, y0 + h / 2 + 1.2), 0.8, S)
-texto(f"ESP32 MMDVM HOTSPOT  -  COMMUNITY EDITION  -  CE Pocket {VERSAO}", (x0 + w / 2 + 4.0, y0 - 2.2), 0.9, S, True)
-texto("ANT", (ANTX + 4.6, 3.2), 0.8, S, True)
+# embaixo da tela (o painel cobre; aparece na placa antes de montar e em toda foto da placa nua)
+texto("1.9in TFT 170x320  -  tape here, flex through the slot", (cxt, y0 + 1.6), 0.7, S)
+texto("THIS HOTSPOT EXISTS THANKS TO", (cxt, y0 + 6.2), 1.0, S, True)
+texto("  ".join(COLABORADORES), (cxt, y0 + 9.6), 1.05, S, True)
+texto("and to every radio amateur who tested, translated, reported and helped.", (cxt, y0 + 13.4), 0.75, S)
+texto("E a todos os radioamadores que testaram, traduziram e ajudaram.  73!", (cxt, y0 + 15.0), 0.75, S)
+texto("Built by the open source ham radio community", (cxt, y0 + 18.6), 0.8, S, True)
+texto(f"ESP32 MMDVM HOTSPOT  -  COMMUNITY EDITION  -  CE POCKET {VERSAO}", (cxt + 3.0, y0 - 2.6), 0.85, S, True)
+texto("ANT", (ANTX + 4.4, 2.0), 0.8, S, True)
 for k, (_, _, nome, _, _, _) in enumerate(LEDS):
-    texto(nome, (EIXO[0] - 8.0 + 6.0 * k, LED_Y - 2.2), 0.8, S, True)
-texto("ON / OFF", (EIXO[0] - 6.0, 6.0), 0.8, B, True)
-texto("push = OK / boot", (EIXO[0], EIXO[1] + 8.4), 0.8, S)
-texto("SCREEN", (EIXO[0] - 7.0, BOT_Y + 3.9), 0.8, S, True)
-texto("RESET", (EIXO[0] + 2.0, BOT_Y + 3.9), 0.8, S, True)
-texto("USB-C: charge + firmware", (J_USB[0], ALT - 1.1), 0.8, S)
-# comunidade e homenagem: frente, embaixo da tela (à esquerda do USB) e embaixo dos botões
-TX_ = 21.0
-texto("IN MEMORY OF GUSTAVO, PU4BLA", (TX_, y0 + h + 2.0), 1.0, S, True)
-texto("Silent Key, 2024", (TX_, y0 + h + 3.7), 0.8, S)
-texto("His videos taught a generation", (TX_, y0 + h + 5.1), 0.8, S)
-texto("of hams to build hotspots and use DMR.", (TX_, y0 + h + 6.5), 0.8, S)
-texto("Em memória do Gustavo. 73, amigo.", (TX_, y0 + h + 8.1), 0.8, S, True)
-QX = EIXO[0] - 0.5
-texto("Built by the open source", (QX, 39.5), 0.8, S)
-texto("ham radio community", (QX, 40.9), 0.8, S)
-texto("Modem: MMDVM_HS_Hat r2.0", (QX, 42.5), 0.8, S)
-texto("CC-BY-NC-SA 3.0, non-profit", (QX, 43.9), 0.8, S)
-texto("Licence required to TX", (QX, 45.5), 0.8, S)
+    texto(nome, (EIXO[0] - 5.0 + 5.0 * k, LED_Y - 1.9), 0.7, S, True)
+texto("SCREEN", (EIXO[0] - 5.0, BOT_Y + 3.6), 0.75, S, True)
+texto("RESET", (EIXO[0] + 4.5, BOT_Y + 3.6), 0.75, S, True)
+# homenagem: frente, embaixo da tela, visível
+texto("IN MEMORY OF GUSTAVO, PU4BLA  -  SILENT KEY 2024", (cxt, y0 + h + 1.6), 0.85, S, True)
+texto("His videos taught a generation of hams to build hotspots and use DMR.", (cxt, y0 + h + 3.0), 0.7, S)
+texto("Em memória do Gustavo. 73, amigo.", (cxt, y0 + h + 4.4), 0.7, S, True)
+QX = EIXO[0] + 0.5
+texto("Modem: MMDVM_HS_Hat r2.0", (QX, ALT - 4.6), 0.7, S)
+texto("CC-BY-NC-SA 3.0, non-profit", (QX, ALT - 3.3), 0.7, S)
+texto("Licence required to TX", (QX, ALT - 2.0), 0.7, S, True)
 
 # verso: lugar da bateria e o que é cada bloco
-BAT = (13.0, 6.5, 63.0, 40.5)       # 50 x 34 mm (LiPo 603450, ~1000 mAh)
+BAT = (6.0, 3.0, 56.0, 37.0)       # 50 x 34 mm (LiPo 603450, ~1000 mAh)
 for cx, cy, dx, dy in ((BAT[0], BAT[1], 1, 1), (BAT[2], BAT[1], -1, 1), (BAT[0], BAT[3], 1, -1), (BAT[2], BAT[3], -1, -1)):
     linha((cx, cy), (cx + 4.0 * dx, cy), B, 0.25)       # só os cantos: o contorno inteiro cruzaria as peças
     linha((cx, cy), (cx, cy + 4.0 * dy), B, 0.25)
-texto("BATTERY: LiPo 603450 here", (37.5, 27.6), 1.0, B, True)
-texto("foam tape, JST-PH plug, pin 1 = +", (37.5, 29.3), 0.8, B)
-texto("ESP32-S3", (ESPX - 2.0, ESPY - 10.4), 0.8, B, True)
-texto("SWD  1=3V3", (8.4, 4.6), 0.8, B)
+texto("BATTERY LiPo 603450 here, on 3.5 mm foam", (31.0, 3.6), 0.7, B, True)
+texto("ESP32-S3", (ESPX, ESPY), 0.9, B, True)
+texto("microSD", (SD[0], ALT - 1.4), 0.8, B, True)
+j13 = [f for f in board.GetFootprints() if f.GetReference() == "J13"][0]
+p1 = j13.FindPadByNumber("1").GetPosition()
+texto("+", (pcbnew.ToMM(p1.x) - OX, pcbnew.ToMM(p1.y) - OY - 4.6), 1.2, B, True)   # pino 1 = positivo
+texto("ON/OFF", (LARG - 3.0, 16.2), 0.8, B, True)
+texto("SWD", (LARG - 5.6, 15.6), 0.7, S, True)
+texto("1=3V3", (LARG - 3.0, 7.2), 0.55, S)
 
 # ---------------------------------------------------------------- vias de terra das peças novas (antes de rotear)
 import math

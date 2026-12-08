@@ -2,7 +2,7 @@
 
 Uso: Blender -b --python cena_pocket.py -- pocket.glb tela.png saida_dir amostras [vistas...]
 Vistas: hero, frente, verso, explodida, lateral. Coordenadas em mm (convertidas para m).
-A placa chega do KiCad centrada: x -45..45, y -24..24, frente para +z (topo do cobre em 1,56 mm).
+A placa chega do KiCad centrada: x -42..42, y -20..20 (v0.2, 84 x 40 mm), frente para +z (topo do cobre em 1,56 mm).
 """
 import math
 import os
@@ -21,7 +21,7 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 
 def P(kx, ky):
     """coordenada da placa no KiCad (mm, origem no canto) -> cena (mm)"""
-    return (kx - 45.0, 24.0 - ky)
+    return (kx - 42.0, 20.0 - ky)
 
 
 # ------------------------------------------------------------------ materiais
@@ -171,7 +171,7 @@ for o in list(bpy.context.selected_objects):
 Z_TOPO, Z_BAIXO = 1.56, -0.05
 
 # ---- tela 1,9" sobre a fita, na moldura serigrafada
-TX0, TY0, TW, TH = 6.0, 11.1, 49.72, 25.8
+TX0, TY0, TW, TH = 4.8, 7.1, 49.72, 25.8
 cx, cy = P(TX0 + TW / 2, TY0 + TH / 2)
 zt = Z_TOPO + 0.25
 caixa("tela_corpo", (TW, TH, 1.35), (cx, cy, zt + 0.675), MOLDURA, G_PLACA, chanfro=0.3)
@@ -185,14 +185,14 @@ for v in bm.verts:
 tela = novo("tela_imagem", bm, tela_mat(), G_PLACA)
 
 # flat da tela: sai da borda esquerda, desce pelo rasgo e entra no J11 por baixo
-fy = P(0, 24.0 - 1.4)[1] if False else 1.4
-for nome, tam, c in (("flat_a", (3.4, 15.5, 0.12), (-40.6 + 0.0, fy, zt + 0.2)),
-                     ("flat_b", (0.12, 15.5, 2.6), (-41.2, fy, 0.75)),
-                     ("flat_c", (4.0, 15.5, 0.12), (-39.2, fy, -0.55))):
+fy = P(0, 18.0)[1]
+for nome, tam, c in (("flat_a", (2.6, 15.5, 0.12), (P(3.9, 0)[0], fy, zt + 0.2)),
+                     ("flat_b", (0.12, 15.5, 2.6), (P(2.6, 0)[0], fy, 0.75)),
+                     ("flat_c", (5.0, 15.5, 0.12), (P(5.1, 0)[0], fy, -0.55))):
     caixa(nome, tam, c, FPC, G_PLACA)
 
 # ---- knob: encoder EC11 + botão de alumínio serrilhado
-EX, EY = P(77.0, 19.0)
+EX, EY = P(68.5, 11.0)
 caixa("ec11_corpo", (12.0, 13.2, 6.5), (EX, EY, Z_TOPO + 3.25), INOX, G_PLACA, chanfro=0.4)
 cilindro("ec11_bucha", 3.5, 5.0, (EX, EY, Z_TOPO + 6.5 + 2.5), NIQUEL, G_PLACA)
 cilindro("ec11_eixo", 3.0, 13.0, (EX, EY, Z_TOPO + 6.5 + 6.5), NIQUEL, G_PLACA)
@@ -221,27 +221,28 @@ knob = novo("knob", bm, ALU_KNOB, G_PLACA)
 caixa("knob_marca", (0.7, 3.2, 0.12), (EX, EY + 3.6, H1), BRANCO, G_PLACA)
 
 # ---- botões táteis + hastes que passam pela tampa
-for nome, kx in (("SCREEN", 70.0), ("RESET", 79.0)):
-    bx, by = P(kx, 33.5)
+for nome, kx in (("SCREEN", 63.5), ("RESET", 73.0)):
+    bx, by = P(kx, 29.0)
     caixa(f"tact_{nome}", (5.1, 5.1, 1.5), (bx, by, Z_TOPO + 0.75), TACTIL, G_PLACA, chanfro=0.2)
     cilindro(f"haste_{nome}", 2.6, 10.6, (bx, by, Z_TOPO + 1.5 + 5.3), PLASTICO_PRETO, G_PLACA)
     cilindro(f"cap_{nome}", 3.0, 1.6, (bx, by, 12.3), PLASTICO_PRETO, G_PLACA)
 
 # ---- LEDs acesos (CHG carregando, TX apagado, RX recebendo)
-for kx, m in ((69.0, LED_VERM), (75.0, LED_APAG), (81.0, LED_VERDE)):
-    lx, ly = P(kx, 7.6)
+for kx, m in ((63.5, LED_VERM), (68.5, LED_APAG), (73.5, LED_VERDE)):
+    lx, ly = P(kx, 20.6)
     caixa(f"led_{kx}", (2.0, 1.25, 0.75), (lx, ly, Z_TOPO + 0.4), m, G_PLACA, chanfro=0.15)
 
 # ---- antena UHF borrachuda na SMA (dobra na articulação)
-SMA = (-25.8, 33.67, -0.585)
+DY = -4.0              # borda de cima em y=20 (era 24 na v0.1)
+SMA = (P(12.595, 0)[0], 33.67 + DY, -0.585)
 caixa("ant_porca", (1, 1, 1), (0, 0, 0), None)  # placeholder removido abaixo
 bpy.data.objects.remove(bpy.data.objects["ant_porca"], do_unlink=True)
-porca = cilindro("ant_porca", 4.6, 7.0, (SMA[0], 31.2, SMA[2]), NIQUEL, G_PLACA, eixo="y", lados=6)
+porca = cilindro("ant_porca", 4.6, 7.0, (SMA[0], 31.2 + DY, SMA[2]), NIQUEL, G_PLACA, eixo="y", lados=6)
 md = porca.modifiers.new("chanfro", "BEVEL"); md.width = 0.35 * M; md.segments = 3; md.limit_method = "ANGLE"; aplicar(porca)
-cilindro("ant_colar", 4.0, 4.6, (SMA[0], 37.0, SMA[2]), PLASTICO_PRETO, G_PLACA, eixo="y")
-cilindro("ant_colar_anel", 4.15, 0.8, (SMA[0], 35.3, SMA[2]), NIQUEL, G_PLACA, eixo="y")
-caixa("ant_garfo", (8.0, 3.0, 8.4), (SMA[0], 40.4, SMA[2]), PLASTICO_PRETO, G_PLACA, chanfro=1.2)
-PIVO = vazio("ant_pivo", G_PLACA, (SMA[0], 42.4, SMA[2]))
+cilindro("ant_colar", 4.0, 4.6, (SMA[0], 37.0 + DY, SMA[2]), PLASTICO_PRETO, G_PLACA, eixo="y")
+cilindro("ant_colar_anel", 4.15, 0.8, (SMA[0], 35.3 + DY, SMA[2]), NIQUEL, G_PLACA, eixo="y")
+caixa("ant_garfo", (8.0, 3.0, 8.4), (SMA[0], 40.4 + DY, SMA[2]), PLASTICO_PRETO, G_PLACA, chanfro=1.2)
+PIVO = vazio("ant_pivo", G_PLACA, (SMA[0], 42.4 + DY, SMA[2]))
 cilindro("ant_pino", 3.6, 8.6, (0, 0, 0), PLASTICO_PRETO, PIVO, eixo="x")
 cilindro("ant_pino_tampa_a", 1.6, 0.4, (4.35, 0, 0), NIQUEL, PIVO, eixo="x")
 cilindro("ant_pino_tampa_b", 1.6, 0.4, (-4.35, 0, 0), NIQUEL, PIVO, eixo="x")
@@ -251,16 +252,16 @@ for k in range(6):
     bmesh.ops.create_cone(bm, cap_ends=True, segments=48, radius1=5.0 * M, radius2=4.6 * M, depth=1.2 * M)
     bmesh.ops.translate(bm, verts=bm.verts, vec=Vector((0, 0, 10.0 + 2.0 * k)) * M)
     novo(f"ant_nervura_{k}", bm, BORRACHA, PIVO)
-cilindro("ant_corpo", 4.5, 80.0, (0, 0, 21.5 + 40.0), BORRACHA, PIVO, r2=3.4)
+cilindro("ant_corpo", 4.5, 36.0, (0, 0, 21.5 + 18.0), BORRACHA, PIVO, r2=3.6)   # stubby de ~5 cm
 bm = bmesh.new()
-bmesh.ops.create_uvsphere(bm, u_segments=32, v_segments=16, radius=3.4 * M)
-bmesh.ops.translate(bm, verts=bm.verts, vec=Vector((0, 0, 101.5)) * M)
+bmesh.ops.create_uvsphere(bm, u_segments=32, v_segments=16, radius=3.6 * M)
+bmesh.ops.translate(bm, verts=bm.verts, vec=Vector((0, 0, 57.5)) * M)
 novo("ant_ponta", bm, BORRACHA, PIVO)
 cilindro("ant_faixa", 4.58, 1.2, (0, 0, 26.0), mat("faixa", (0.95, 0.45, 0.05), rug=0.4), PIVO, r2=4.55)
 
 # ---- bateria LiPo 603450 no verso, com fios até o JST
-BX0, BY0 = P(13.0, 6.5)
-BX1, BY1 = P(63.0, 40.5)
+BX0, BY0 = P(6.0, 3.0)
+BX1, BY1 = P(56.0, 37.0)
 bc = ((BX0 + BX1) / 2, (BY0 + BY1) / 2)
 caixa("bateria", (50.0, 34.0, 5.8), (bc[0], bc[1], -2.7 - 2.9), POUCH, G_BAT, chanfro=1.4)
 caixa("bateria_rotulo", (40.0, 26.0, 0.06), (bc[0], bc[1], -2.7 - 5.8 - 0.03), ROTULO, G_BAT)
@@ -272,12 +273,12 @@ t.data.size = 4.2 * M
 t.data.extrude = 0.02 * M
 t.data.materials.append(BRANCO)
 t.parent = G_BAT
-jx, jy = P(8.2, 42.6)
+jx, jy = P(6.6, 36.6)
 for nome, dy, m in (("fio_pos", 0.7, FIO_VERM), ("fio_neg", -0.7, FIO_PRETO)):
     cu = bpy.data.curves.new(nome, "CURVE")
     cu.dimensions = "3D"; cu.bevel_depth = 0.55 * M; cu.bevel_resolution = 4
     sp = cu.splines.new("BEZIER"); sp.bezier_points.add(2)
-    pts = ((BX0 + 2.0, BY1 + 3.0 + dy, -4.2), (BX0 - 3.0, jy + 4.5 + dy, -3.6), (jx + 0.5, jy + 2.6 + dy, -1.7))
+    pts = ((BX0 + 3.0, BY1 + 3.0 + dy, -4.2), (BX0 + 1.0, jy + 3.0 + dy, -3.2), (jx + 0.5, jy + 1.6 + dy, -1.7))
     for bp, p in zip(sp.bezier_points, pts):
         bp.co = Vector(p) * M
         bp.handle_left_type = bp.handle_right_type = "AUTO"
@@ -287,15 +288,16 @@ for nome, dy, m in (("fio_pos", 0.7, FIO_VERM), ("fio_neg", -0.7, FIO_PRETO)):
 # ---- caixa de acrílico: tampa e fundo, cantos arredondados, furos para knob, botões, SMA, USB e chave
 ZF_EXT, ZF_INT, ZT_INT, ZT_EXT = -11.2, -9.2, 9.5, 11.5
 SEAM = -1.0
-ext = caixa("casca", (97.0, 55.0, ZT_EXT - ZF_EXT), (0, 0, (ZT_EXT + ZF_EXT) / 2), ACRILICO, chanfro=4.0, seg=10)
-inn = caixa("vao", (93.0, 51.0, ZT_INT - ZF_INT), (0, 0, (ZT_INT + ZF_INT) / 2), None, chanfro=2.2, seg=8)
+ext = caixa("casca", (91.0, 47.0, ZT_EXT - ZF_EXT), (0, 0, (ZT_EXT + ZF_EXT) / 2), ACRILICO, chanfro=4.0, seg=10)
+inn = caixa("vao", (87.0, 43.0, ZT_INT - ZF_INT), (0, 0, (ZT_INT + ZF_INT) / 2), None, chanfro=2.2, seg=8)
 booleana(ext, inn)
 furos = [cilindro("f_knob", 4.0, 6.0, (EX, EY, ZT_EXT - 1.0), None),
-         cilindro("f_scr", 3.3, 6.0, (*P(70.0, 33.5), ZT_EXT - 1.0), None),
-         cilindro("f_rst", 3.3, 6.0, (*P(79.0, 33.5), ZT_EXT - 1.0), None),
-         cilindro("f_sma", 3.7, 8.0, (SMA[0], 26.5, SMA[2]), None, eixo="y"),
-         caixa("f_usb", (10.6, 8.0, 4.6), (*P(46.0, 48.0), -1.6), None, chanfro=1.0),
-         caixa("f_chave", (9.0, 8.0, 3.4), (P(71.0, 0)[0], 26.5, -1.3), None, chanfro=0.6)]
+         cilindro("f_scr", 3.3, 6.0, (*P(63.5, 29.0), ZT_EXT - 1.0), None),
+         cilindro("f_rst", 3.3, 6.0, (*P(73.0, 29.0), ZT_EXT - 1.0), None),
+         cilindro("f_sma", 3.7, 8.0, (SMA[0], 26.5 + DY, SMA[2]), None, eixo="y"),
+         caixa("f_usb", (10.6, 8.0, 4.6), (*P(32.0, 40.0), -1.6), None, chanfro=1.0),
+         caixa("f_sd", (13.0, 8.0, 2.6), (*P(19.4, 40.0), -1.2), None, chanfro=0.6),
+         caixa("f_chave", (8.0, 9.0, 3.4), (44.5, P(0, 9.5)[1], -1.3), None, chanfro=0.6)]
 for f in furos:
     booleana(ext, f)
 tampa = ext.copy(); tampa.data = ext.data.copy(); cena.collection.objects.link(tampa)
@@ -308,7 +310,7 @@ for o in (tampa, ext):
     md = o.modifiers.new("wn", "WEIGHTED_NORMAL")
 
 # colunas e parafusos M2 nos quatro furos da placa
-for i, (kx, ky) in enumerate(((2.6, 2.6), (2.4, 45.6), (64.8, 2.6), (87.4, 2.6))):
+for i, (kx, ky) in enumerate(((2.6, 2.6), (81.4, 2.6))):
     x, y = P(kx, ky)
     cilindro(f"coluna_t{i}", 2.2, ZT_INT - Z_TOPO, (x, y, (ZT_INT + Z_TOPO) / 2), ACRILICO_FOSCO, G_TAMPA)
     cilindro(f"coluna_f{i}", 2.2, Z_BAIXO - ZF_INT, (x, y, (Z_BAIXO + ZF_INT) / 2), ACRILICO_FOSCO, G_FUNDO)
@@ -318,7 +320,7 @@ for i, (kx, ky) in enumerate(((2.6, 2.6), (2.4, 45.6), (64.8, 2.6), (87.4, 2.6))
     cab = cilindro(f"parafuso_b{i}", 1.9, 1.3, (x, y, ZF_EXT - 0.65), INOX, G_FUNDO)
     md = cab.modifiers.new("ch", "BEVEL"); md.width = 0.45 * M; md.segments = 4; aplicar(cab)
 # pezinhos de silicone no fundo
-for i, (x, y) in enumerate(((-40, -20), (40, -20), (-40, 20), (40, 20))):
+for i, (x, y) in enumerate(((-37, -16), (37, -16), (-37, 16), (37, 16))):
     cilindro(f"pe_{i}", 2.6, 0.8, (x, y, ZF_EXT - 0.4), mat(f"silicone{i}", (0.9, 0.9, 0.9), rug=0.6, trans=0.6),
              G_FUNDO, r2=2.3)
 
@@ -403,11 +405,11 @@ def pose(antena_em_pe=True, explodir=0.0, virar=False, chao=True):
 
 
 ROTEIRO = {
-    "hero": dict(pose=dict(), cam=((235, -275, 185), (4, 10, 36), 62)),
-    "frente": dict(pose=dict(), cam=((0, -40, 330), (0, 6, 0), 60)),
+    "hero": dict(pose=dict(), cam=((235, -275, 185), (4, 8, 30), 74)),
+    "frente": dict(pose=dict(), cam=((0, -40, 330), (0, 4, 0), 76)),
     "lateral": dict(pose=dict(), cam=((-30, -260, 40), (0, 0, 22), 75)),
-    "verso": dict(pose=dict(antena_em_pe=False, virar=True, chao=False), cam=((-120, -215, 175), (0, 6, 0), 58)),
-    "explodida": dict(pose=dict(antena_em_pe=False, explodir=1.0, chao=False), cam=((215, -235, 150), (0, 8, -4), 52)),
+    "verso": dict(pose=dict(antena_em_pe=False, virar=True, chao=False), cam=((-120, -215, 175), (0, 4, 0), 70)),
+    "explodida": dict(pose=dict(antena_em_pe=False, explodir=1.0, chao=False), cam=((215, -235, 150), (0, 6, -4), 62)),
 }
 os.makedirs(SAIDA, exist_ok=True)
 for v in VISTAS:

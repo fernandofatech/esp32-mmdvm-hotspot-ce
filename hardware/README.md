@@ -7,7 +7,7 @@ JLCPCB or PCBWay, and a README with ordering and assembly steps.
 | Board | What it is | Layers | Size | License |
 |---|---|---|---|---|
 | [CE Base](ce-base/) | carrier for a LilyGO T-Display-S3 + MMDVM_HS modem, with knob and battery switch | 2 | 84 x 68 mm | CERN-OHL-S-2.0 |
-| [CE Pocket](ce-pocket/) | everything on one board: ESP32-S3, modem, 1.9" screen, knob, buttons, LEDs, LiPo charger | 4 | 90 x 48 mm | CC BY-NC-SA 3.0 |
+| [CE Pocket](ce-pocket/) | everything on one board: ESP32-S3, modem, 1.9" screen, knob, buttons, LEDs, micro-SD, LiPo charger | 4 | 84 x 40 mm | CC BY-NC-SA 3.0 |
 
 Both run the TFT firmware (`update_tft.bin`) because they keep the
 T-Display-S3 pin map.
@@ -19,4 +19,5 @@ by hand, so the next version keeps your fix.
 
 The boards are made by the open source amateur radio community. They carry a
 tribute to Gustavo, PU4BLA, whose videos taught a generation of hams to build
-hotspots.
+hotspots. Under the screen of the CE Pocket are the callsigns of the people who
+made the project, and a thank you to every radio amateur who helped.
