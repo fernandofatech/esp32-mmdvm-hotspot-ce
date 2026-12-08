@@ -124,6 +124,8 @@ def compose_accent(ch, font):
     if any(m in ACCENT for m in marks) and top < 2:      # capitals and tall letters: squeeze into rows 2-7
         keep = [r for i, r in enumerate(rows[:7]) if i != 1]
         rows = [[0] * 5, [0] * 5] + keep
+        if base == 'I':                                  # its top bar would touch the accent: drop it
+            rows[2] = [0] * 5
     for m in marks:
         for x, y in ACCENT.get(m, []):
             rows[y][x] = 1
