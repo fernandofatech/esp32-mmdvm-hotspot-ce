@@ -2,6 +2,8 @@
 
 This document describes the hardware this firmware runs on, with all GPIO assignments.
 
+Want to build your own board? [hardware/](hardware/) has two open designs ready to order: **CE Base** (a carrier for a T-Display-S3 and an MMDVM_HS modem) and **CE Pocket** (everything on one board, with a LiPo battery).
+
 1. [Reference hardware: ETH-Elite + JumboSPOT](#1-reference-hardware-eth-elite--jumbospot), the setup this project is developed and tested on.
 2. [Commercially sold 1.9" TFT version](#2-commercially-sold-19-tft-version), sold by third parties without our permission. The standard (OLED) firmware does not work on it; the official firmware has a separate TFT build for this screen (in first tests).
 3. [GPIO comparison](#3-gpio-comparison), side by side, with the conflicts.

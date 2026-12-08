@@ -1,0 +1,13 @@
+Item #,Designator,Qty,Manufacturer,Mfg Part #,Description / Value,Package/Footprint,Type,Your Instructions / Notes
+1,C1,1,any,1206 47uF X5R 10V,47uF,C_1206_3216Metric,SMD,LCSC C96123 or equivalent
+2,C2,1,any,0805 10uF X5R 16V,10uF,C_0805_2012Metric,SMD,LCSC C15850 or equivalent
+3,C3,1,any,0603 100nF X7R 50V,100nF,C_0603_1608Metric,SMD,LCSC C14663 or equivalent
+4,"C4,C5",2,any,0603 10nF X7R 50V,10nF,C_0603_1608Metric,SMD,LCSC C57112 or equivalent
+5,J1,1,any,MMDVM_HS modem,MMDVM_HS modem,PinHeader_2x20_P2.54mm_Vertical,Thru-Hole,"hand solder, see hardware/ce-base/README.md"
+6,J2,1,any,T-Display-S3 P1,T-Display-S3 P1,PinSocket_1x12_P2.54mm_Vertical,Thru-Hole,"hand solder, see hardware/ce-base/README.md"
+7,J3,1,any,T-Display-S3 P2,T-Display-S3 P2,PinSocket_1x12_P2.54mm_Vertical,Thru-Hole,"hand solder, see hardware/ce-base/README.md"
+8,J4,1,any,BATT 3.7V (JST-PH),BATT 3.7V (JST-PH),JST_PH_B2B-PH-K_1x02_P2.00mm_Vertical,Thru-Hole,"hand solder, see hardware/ce-base/README.md"
+9,J5,1,any,to T-Display BAT,to T-Display BAT,Molex_PicoBlade_53047-0210_1x02_P1.25mm_Vertical,Thru-Hole,"hand solder, see hardware/ce-base/README.md"
+10,"R1,R2",2,any,0603 33R 1%,33R,R_0603_1608Metric,SMD,LCSC C23140 or equivalent
+11,SW1,1,any,ON/OFF,ON/OFF,SW_SPDT_PCM12,Thru-Hole,"hand solder, see hardware/ce-base/README.md"
+12,SW2,1,any,EC11E (knob),EC11E (knob),RotaryEncoder_Alps_EC11E-Switch_Vertical_H20mm,Thru-Hole,"hand solder, see hardware/ce-base/README.md"

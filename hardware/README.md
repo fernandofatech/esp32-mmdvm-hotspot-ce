@@ -1,0 +1,22 @@
+# Hardware
+
+Open boards for the ESP32 MMDVM Hotspot Community Edition. Each folder has the
+KiCad files, the scripts that generate them, a fabrication package ready for
+JLCPCB or PCBWay, and a README with ordering and assembly steps.
+
+| Board | What it is | Layers | Size | License |
+|---|---|---|---|---|
+| [CE Base](ce-base/) | carrier for a LilyGO T-Display-S3 + MMDVM_HS modem, with knob and battery switch | 2 | 84 x 68 mm | CERN-OHL-S-2.0 |
+| [CE Pocket](ce-pocket/) | everything on one board: ESP32-S3, modem, 1.9" screen, knob, buttons, LEDs, LiPo charger | 4 | 90 x 48 mm | CC BY-NC-SA 3.0 |
+
+Both run the TFT firmware (`update_tft.bin`) because they keep the
+T-Display-S3 pin map.
+
+Both are **v0.x designs that have not been built yet**. If you order one,
+please open an issue with photos and what worked or did not. Corrections are
+welcome as pull requests: change the generator script, not the `.kicad_pcb`
+by hand, so the next version keeps your fix.
+
+The boards are made by the open source amateur radio community. They carry a
+tribute to Gustavo, PU4BLA, whose videos taught a generation of hams to build
+hotspots.
