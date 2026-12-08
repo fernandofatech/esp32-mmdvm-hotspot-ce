@@ -38,6 +38,10 @@ void dmrBuildEmbeddedLc(uint32_t src, uint32_t dst, bool group, bool raw128[128]
 // Silent voice burst n of a superframe (0 = A with MS voice sync, 1..5 = B..F with EMB;
 // B..E carry fragment n-1 of the embedded LC, F a null fragment).
 void dmrBuildVoiceBurst(uint8_t n, uint8_t colorCode, const bool embRaw128[128], uint8_t burst[33]);
+// Same with real voice: voice27 = the three 72-bit AMBE frames one after the other (27 bytes), placed
+// in bits 0-107 and 156-263 of the burst; nullptr = silence. (C4FM > DMR cross mode)
+void dmrBuildVoiceBurstWith(uint8_t n, uint8_t colorCode, const bool embRaw128[128], const uint8_t *voice27,
+                            uint8_t burst[33]);
 
 // --- exposed for tests ---
 uint16_t dmrGolay2008Parity(uint8_t data8);   // 12 parity bits of the slot type

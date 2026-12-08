@@ -33,6 +33,7 @@
 #include "src/mmdvm/mmdvm_dmr.h"
 #include "src/mmdvm/mmdvm_pocsag.h"
 #include "src/mmdvm/mmdvm_mode.h"           // multi-mode core: DMR parks while another mode is active
+#include "src/mmdvm/mmdvm_ysf2dmr.h"        // C4FM > DMR: uses this task's network login while DMR is parked
 #include "src/system/system_logger.h"
 #include "src/system/system_modem.h"
 #include "src/services/service_mqtt.h"
@@ -1039,12 +1040,18 @@ static void processDMRDPacket(const uint8_t* packet, int len)
   uint8_t slotNo = (slotBits & 0x80) ? 2 : 1;
   bool isGroup = (slotBits & 0x40) == 0;   // Homebrew protocol: bit 6 = call type, 0 = group, 1 = private
 
+  // C4FM > DMR: the modem belongs to the cross mode. Only group calls to its talkgroup go there (the
+  // cross mode holds them back itself while the C4FM radio talks); nothing else is shown or played.
+  bool bridge = mmdvmActiveMode == MMDVM_MODE_YSF2DMR;
+  if (!bridge && mmdvmActiveMode != MMDVM_MODE_DMR) return;   // a mode switch is running
+  if (bridge && (!isGroup || dstId != ysf2dmrTg)) { ysf2dmrStats.otherTg++; return; }
+
   // RF has priority: while the user's radio is transmitting, a simplex hotspot must not key up.
   // The network call is dropped meanwhile; after the user releases it is picked up as a new call.
   if (dmrTestTxActive) return;                 // test transmission owns the modem (a few seconds)
   static uint32_t heldSrc = 0;                 // log "held" once per call
   if (!rfCallBusy()) heldSrc = 0;
-  if (rfCallBusy()) {
+  if (rfCallBusy() && !bridge) {
     if (srcId != heldSrc) {
       addLogMessage("[DMR] Net→RF held (RF busy): " + String(srcId) + "→" + String(dstId));
       heldSrc = srcId;
@@ -1111,7 +1118,8 @@ static void processDMRDPacket(const uint8_t* packet, int len)
   }
   String callsign, name, city, state, country;
   parseDmrUserInfo(userInfo, callsign, name, city, state, country);
-  setDmrCallRoute(dstId, slotNo, isGroup, true);   // network → RF (for the displays)
+  if (bridge) setModeCallRoute(MMDVM_MODE_YSF2DMR, "TG " + String(dstId), true);   // DMR → the C4FM radio
+  else setDmrCallRoute(dstId, slotNo, isGroup, true);   // network → RF (for the displays)
   setDmrTxUserInfo(callsign, String(srcId), name, city, state, country);
 
   // Talker Alias: extract from embedded LC and show while DB lookup is pending.
@@ -1169,6 +1177,11 @@ static void processDMRDPacket(const uint8_t* packet, int len)
     dmrTxHead = nextHead;
     return true;
   };
+
+  if (bridge) {                                  // C4FM > DMR: converted to C4FM in the mode core
+    ysf2dmrFromNetwork(packet, callsign.c_str());
+    return;
+  }
 
   if (mmdvmReady)
   {
@@ -1446,18 +1459,29 @@ static int dmrModemTxSpace()
 // mode core. When DMR becomes active again it logs in at once.
 volatile bool dmrParked = false;
 static bool dmrResumeNow = false;
+static bool dmrStandby = false;                   // parked and logged out
 
-static bool dmrParkStep()
+// Full: DMR is the active mode. NetOnly: another mode owns the modem but the network login stays up
+// (C4FM > DMR uses it, see mmdvmDmrNetworkWanted). Parked: nothing to do.
+enum DmrRun : uint8_t { DMR_RUN_FULL, DMR_RUN_NET_ONLY, DMR_RUN_PARKED };
+
+static DmrRun dmrParkStep()
 {
   if (mmdvmActiveMode == MMDVM_MODE_DMR) {
     if (dmrParked) {
       dmrParked = false;
-      dmrResumeNow = true;
-      dmrLoginStatus = "Connecting";
-      addLogMessage("[DMR] Active mode again - logging in");
+      if (!dmrLoggedIn) {
+        dmrResumeNow = true;
+        dmrLoginStatus = "Connecting";
+        addLogMessage("[DMR] Active mode again - logging in");
+      } else {
+        addLogMessage("[DMR] Active mode again (still logged in)");
+      }
     }
-    return false;
+    dmrStandby = false;
+    return DMR_RUN_FULL;
   }
+  bool keepNet = mmdvmDmrNetworkWanted() && !dmrServerEspNow;
   if (!dmrParked) {
     endRfToNet("mode change");
     netRxActive = false;
@@ -1465,6 +1489,20 @@ static bool dmrParkStep()
     dmrRfRxActive = false;
     dmrTxHead = 0;
     dmrTxTail = 0;
+    rfCallSrc[1] = rfCallSrc[2] = 0;
+    dmrParked = true;
+    if (keepNet) addLogMessage("[DMR] Modem handed to " + String(mmdvmModeName(MMDVM_MODE_YSF2DMR)) +
+                               ": the DMR network login stays up");
+  }
+  if (keepNet) {
+    if (dmrStandby) {                             // e.g. YSF -> C4FM > DMR: log in again at once
+      dmrStandby = false;
+      dmrResumeNow = true;
+      dmrLoginStatus = "Connecting";
+    }
+    return DMR_RUN_NET_ONLY;
+  }
+  if (!dmrStandby) {
     if (!dmrServerEspNow && dmrLoggedIn) {
       uint8_t pkt[9];
       memcpy(pkt, "RPTCL", 5);
@@ -1475,10 +1513,10 @@ static bool dmrParkStep()
     dmrLoggedIn = false;
     dmrState = DMR_STATE::DISCONNECTED;
     dmrLoginStatus = "Standby";
-    dmrParked = true;
+    dmrStandby = true;
   }
   while (dmrUdp.parsePacket() > 0) dmrUdp.flush();    // nothing from an old session piles up
-  return true;
+  return DMR_RUN_PARKED;
 }
 
 void dmrTask(void *parameter)
@@ -1527,11 +1565,22 @@ void dmrTask(void *parameter)
 
   while (true)
   {
-    if (dmrParkStep()) { vTaskDelay(50 / portTICK_PERIOD_MS); continue; }
+    DmrRun run = dmrParkStep();
+    if (run == DMR_RUN_PARKED) { vTaskDelay(50 / portTICK_PERIOD_MS); continue; }
+    bool netOnly = run == DMR_RUN_NET_ONLY;       // C4FM > DMR owns the modem: network only here
     unsigned long now = millis();
 
     // ===== 1. Handle incoming DMR network packets (UDP or ESP-NOW queue) =====
     handleDMRNetwork();
+    if (netOnly) {                                // C4FM > DMR: its bursts to the master (already paced)
+      uint8_t bp[55];
+      while (ysf2dmrToNetwork(bp)) {
+        if (!dmrLoggedIn || dmrState != DMR_STATE::CONNECTED) continue;
+        putId(bp + 11, getDmrIdToSend());
+        dmrSendToMaster(bp, sizeof(bp));
+        dmrLastNetTxMs = millis();
+      }
+    }
 
     // ===== 2. Login timeout and retry logic (BrandMeister only) =====
     if (!dmrServerEspNow && !dmrLoggedIn)
@@ -1618,8 +1667,9 @@ void dmrTask(void *parameter)
     }
 
     // ===== 4. TX / RX timeouts =====
-    // RF RX: clear if no DMR data frame received from modem for 500ms
-    if (dmrRfRxActive && (millis() - dmrRfRxLastFrameMs > 500))
+    // RF RX: clear if no DMR data frame received from modem for 500ms (the busy flags belong to the
+    // mode core while another mode owns the modem)
+    if (!netOnly && dmrRfRxActive && (millis() - dmrRfRxLastFrameMs > 500))
     {
       dmrRfRxActive = false;
       // terminator lost: end the RF call and its network stream here
@@ -1636,7 +1686,7 @@ void dmrTask(void *parameter)
     if (netRxActive && (millis() - netRxLastPktTime > NET_RX_IDLE_MS))
     {
       netRxActive = false;
-      if (dmrTxActive) {
+      if (dmrTxActive && !netOnly) {
         writeDMRStart(false);
         dmrTxActive = false;
       }
@@ -1656,7 +1706,7 @@ void dmrTask(void *parameter)
     // ===== 4a. Unlink (web, console, TFT button) =====
     if (dmrUnlinkRequested) {
       dmrUnlinkRequested = false;
-      if (rfCallBusy() || rfNetActive) {
+      if (rfCallBusy() || rfNetActive || ysf2dmrRfBusy()) {
         addLogMessage("[DMR] Unlink refused: your radio is transmitting");
       } else {
         bool ok = sendNetUnlink(2);
@@ -1667,7 +1717,7 @@ void dmrTask(void *parameter)
       }
     }
 
-    if (!rfNetActive) netShortCallTick();          // hotspot's own short calls (link / unlink)
+    if (!rfNetActive && !ysf2dmrRfBusy()) netShortCallTick();   // hotspot's own short calls (link / unlink)
 
     // Private call mode ends after 10 minutes without a call from the radio
     if (dmrPrivateTarget && !rfNetActive && !rfCallBusy() && millis() - dmrPrivateTargetMs > DMR_PRIVATE_IDLE_MS)
@@ -1676,7 +1726,7 @@ void dmrTask(void *parameter)
     if (dmrLinkTgRequested) {
       uint32_t tg = dmrLinkTgRequested;
       dmrLinkTgRequested = 0;
-      if (rfCallBusy() || rfNetActive) addLogMessage("[DMR] Link refused: your radio is transmitting");
+      if (rfCallBusy() || rfNetActive || ysf2dmrRfBusy()) addLogMessage("[DMR] Link refused: your radio is transmitting");
       else linkTalkgroup(tg);
     }
 
@@ -1712,8 +1762,10 @@ void dmrTask(void *parameter)
     // ===== 4b. DMR test transmission (requested from the web interface) =====
     if (dmrTestTxRequested) {
       dmrTestTxRequested = false;
-      startDmrTestTx();
+      if (netOnly) addLogMessage("[DMR] Test transmission refused: the modem is in C4FM > DMR mode");
+      else startDmrTestTx();
     }
+    if (netOnly) { vTaskDelay(10 / portTICK_PERIOD_MS); continue; }   // the modem belongs to the mode core
 
     // ===== 5. DMR TX to modem (skip if POCSAG owns modem) =====
     static unsigned long lastTxPaced = 0;

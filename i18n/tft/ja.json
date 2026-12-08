@@ -319,5 +319,15 @@
  "%s NUMBER": "%s 番号",
  "No talkgroup linked": "トークグループ未接続",
  "All talkgroups": "すべてのトークグループ",
- "Type a talkgroup number": "番号を入力"
+ "Type a talkgroup number": "番号を入力",
+ "C4FM > DMR": "C4FM > DMR",
+ "C4FM > DMR talkgroup: %s": "C4FM > DMR トークグループ: %s",
+ "C4FM > DMR talkgroup": "C4FM > DMR トークグループ",
+ "Not a valid talkgroup": "無効なトークグループ",
+ "C4FM > DMR TALKGROUP": "C4FM > DMR トークグループ",
+ "Type the number, OK uses it": "番号を入力 OKで決定",
+ "Talkgroup %s  -  radio in DN": "トークグループ %s  -  無線機はDN",
+ "No talkgroup yet  -  radio in DN": "トークグループなし  -  無線機はDN",
+ "The radio is not in DN": "無線機がDNではありません",
+ "Set the radio to DN": "無線機をDNにしてください"
 }

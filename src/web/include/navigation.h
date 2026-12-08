@@ -66,6 +66,7 @@ String getNavigation(String currentPage = "home", String currentTime = "") {
   if (mmdvmModeImplemented(MMDVM_MODE_YSF)) nav += "<a href='/mode-ysf'>YSF Mode</a>";
   if (mmdvmModeImplemented(MMDVM_MODE_P25)) nav += "<a href='/mode-p25'>P25 Mode</a>";
   if (mmdvmModeImplemented(MMDVM_MODE_NXDN)) nav += "<a href='/mode-nxdn'>NXDN Mode</a>";
+  if (mmdvmModeImplemented(MMDVM_MODE_YSF2DMR)) nav += "<a href='/mode-ysf2dmr'>C4FM to DMR</a>";
   nav += "<a href='/mode-pocsag'>POCSAG Mode</a>";
   nav += "</div>";
   nav += "</div>";

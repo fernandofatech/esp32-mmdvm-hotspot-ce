@@ -1439,5 +1439,21 @@
 "Desenlazar talkgroup",
 "Enlazar el talkgroup guardado al iniciar:",
 "Seguir el talkgroup de la radio:",
-"Activado: una llamada de la radio a otro talkgroup de la lista enlaza ese talkgroup, y el TG 9999 desenlaza."
+"Activado: una llamada de la radio a otro talkgroup de la lista enlaza ese talkgroup, y el TG 9999 desenlaza.",
+"C4FM a DMR",
+"C4FM a DMR (modo cruzado)",
+"Una radio C4FM de Yaesu habla en un talkgroup DMR a través de la red DMR que ya configuró. Ponga la radio en DN (digital estrecho): la voz VW / FR no se puede convertir sin un vocoder.",
+"Estado del modo cruzado",
+"Red DMR:",
+"Tramas fuera de DN:",
+"Hacer de C4FM a DMR el modo activo",
+"Talkgroup DMR",
+"Usar este talkgroup",
+"Talkgroups favoritos",
+"Aún no hay talkgroups favoritos (página DMR).",
+"Configuración de la radio",
+"1. Ponga la radio en la frecuencia del hotspot, modo digital DN (no VW), DG-ID 00.",
+"2. Haga de C4FM a DMR el modo activo y elija el talkgroup aquí, en la pantalla o con el comando de consola xmode tg.",
+"3. Hable: la llamada va al talkgroup con su ID DMR. Las llamadas del talkgroup vuelven a la radio con el indicativo de la estación DMR.",
+"El nivel TX, el tiempo de espera y la desviación baja son los de la página YSF."
 ]

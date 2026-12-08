@@ -32,10 +32,13 @@ test_ysf: test_ysf.cpp ../src/mmdvm/ysf_codec.cpp ../src/mmdvm/ysf_codec.h ../sr
 test_dstar: test_dstar.cpp ../src/mmdvm/dstar_codec.cpp ../src/mmdvm/dstar_codec.h ../src/mmdvm/mmdvm_mode_logic.h
 	$(CXX) $(CXXFLAGS) -o $@ test_dstar.cpp ../src/mmdvm/dstar_codec.cpp
 
+test_ysf2dmr: test_ysf2dmr.cpp ../src/mmdvm/ysf2dmr_codec.cpp ../src/mmdvm/ysf2dmr_codec.h ../src/mmdvm/ysf_codec.cpp ../src/mmdvm/mmdvm_mode_logic.h $(SRC)
+	$(CXX) $(CXXFLAGS) -o $@ test_ysf2dmr.cpp ../src/mmdvm/ysf2dmr_codec.cpp ../src/mmdvm/ysf_codec.cpp $(SRC)
+
 test_p25nxdn: test_p25nxdn.cpp ../src/mmdvm/p25_codec.cpp ../src/mmdvm/p25_codec.h ../src/mmdvm/nxdn_codec.cpp ../src/mmdvm/nxdn_codec.h ../src/mmdvm/tgrefl_logic.h ../src/mmdvm/ysf_codec.cpp
 	$(CXX) $(CXXFLAGS) -o $@ test_p25nxdn.cpp ../src/mmdvm/p25_codec.cpp ../src/mmdvm/nxdn_codec.cpp ../src/mmdvm/ysf_codec.cpp
 
-run: test_dmr test_ce test_profiles test_extras test_rfcmd test_bmapi test_hose test_ysf test_dstar test_p25nxdn
+run: test_dmr test_ce test_profiles test_extras test_rfcmd test_bmapi test_hose test_ysf test_dstar test_p25nxdn test_ysf2dmr
 	./test_dmr
 	./test_ce
 	./test_profiles
@@ -46,8 +49,9 @@ run: test_dmr test_ce test_profiles test_extras test_rfcmd test_bmapi test_hose 
 	./test_ysf
 	./test_dstar
 	./test_p25nxdn
+	./test_ysf2dmr
 
 clean:
-	rm -f test_dmr test_ce test_profiles test_extras test_rfcmd test_bmapi test_hose test_ysf test_dstar test_p25nxdn
+	rm -f test_dmr test_ce test_profiles test_extras test_rfcmd test_bmapi test_hose test_ysf test_dstar test_p25nxdn test_ysf2dmr
 
 .PHONY: all run clean

@@ -13,10 +13,14 @@ Files:
 | `mmdvm_ysf.h/.cpp` | YSF: RF side, YSF reflector protocol, activity, statistics |
 | `ysf_codec.h/.cpp` | Pure YSF codec (host tested): FICH, Golay, CRC, CSD/VD2 callsigns, network packets, host list |
 | `../system/system_ysfdir.*` | YSF reflector list (HTTPS into PSRAM) and the radioid.net name lookup by callsign |
+| `mmdvm_ysf2dmr.h/.cpp` | Cross mode C4FM > DMR: the modem runs YSF, the network is the DMR task's login |
+| `ysf2dmr_codec.h/.cpp` | Pure AMBE+2 re-packing between YSF V/D mode 2 and DMR bursts (host tested) |
 
 ## Mode ids
 
 `MMDVM_MODE_NONE 0, DSTAR 1, DMR 2, YSF 3, P25 4, NXDN 5` are the MMDVM `SET_MODE` values.
+`MMDVM_MODE_YSF2DMR 6` is a cross mode, never sent to the modem: `mmdvmModemMode()` maps it to the mode
+the modem really runs (YSF), and `SET_CONFIG` / `SET_MODE` / the legacy `modeYsfEnabled` flag use that.
 `mmdvmModeBit(m)` is the enable bit in `SET_CONFIG` byte 1. `mmdvmModeKey()` gives the lower case key used
 in JSON, the web and the console (`off`, `dstar`, `dmr`, `ysf`, `p25`, `nxdn`).
 
@@ -122,8 +126,28 @@ CW ID, POCSAG, power saving and the screen arrows; the core and YSF keep them up
 * RF: the FICH is decoded (Golay, Viterbi, CRC) and repaired from the last good one; header and
   terminator carry the callsigns in CSD1; late entry takes the source from VD2 (FN 1) or VD1/FR (FN 0).
   VD1, VD2 and FR payloads pass through unchanged.
-* Not supported: Wires-X commands from the radio and "YSF via DMR" cross mode. Choose the reflector on
-  the screen, the web page or the console (`ysf link`).
+* Not supported: Wires-X commands from the radio. Choose the reflector on the screen, the web page or
+  the console (`ysf link`). A C4FM radio on DMR talkgroups is the cross mode below.
+
+## C4FM > DMR notes (cross mode)
+
+* Why no vocoder: YSF V/D mode 2 (DN) carries the same AMBE+2 3600x2450 speech frames as DMR, only with
+  another FEC and interleaving. Each 49 bit frame is decoded on one side and encoded on the other
+  (`ysf2dmr_codec.cpp`, five frames per YSF frame, three per DMR burst). VW / FR (IMBE) and V/D mode 1 are
+  a different vocoder: they are dropped and the screen, the log and the web page say "set the radio to DN".
+* Network: the **DMR task's login**. With the cross mode active `mmdvmDmrNetworkWanted()` is true and
+  the DMR task runs network-only (`DMR_RUN_NET_ONLY`): login, keepalive, reconnect, link / unlink and the
+  hotspot's short calls, but no modem. Two FreeRTOS queues carry DMRD packets between the tasks; the
+  cross mode paces its bursts (one per 60 ms) before handing them over. Switching between DMR and the
+  cross mode keeps the login; any other mode logs out as before.
+* One talkgroup at a time (`x_tg` in NVS namespace `xmode`), TS2, group calls, source = the hotspot's DMR
+  ID. It is linked with a short call when the mode starts, after each new login and when it changes.
+  Network calls to other destinations are ignored (`other_tg`).
+* RF to network: voice LC header x3, bursts A-F with the embedded LC, the last superframe filled with
+  silence, terminator with LC. Network to RF: YSF header, VD2 frames FN 0-6 (DCH: destination, source,
+  "TG n"), terminator; the source is the DMR station's callsign from the ID lookup, or its ID.
+* The flow follows G4KLX / CA6JAU YSF2DMR (MMDVM_CM); the code is new (MMDVM_CM is GPL-2.0-or-later). Its
+  bit layout was checked against MMDVM_CM, whose output gave the test vectors in `test/test_ysf2dmr.cpp`.
 
 ## D-Star notes
 

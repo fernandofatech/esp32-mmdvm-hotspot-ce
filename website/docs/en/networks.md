@@ -148,8 +148,8 @@ The saved reflector is linked again at each start (setting *Link the saved refle
 **Settings** (*YSF Mode → YSF Settings*): callsign suffix (sent as *CALL-SUFFIX*, leave empty unless
 the reflector asks for it), hang time, TX level (0 = the global one) and low deviation.
 
-Not supported: Wires-X commands from the radio (the reflector is chosen on the hotspot) and the
-"YSF via DMR" cross mode.
+Not supported: Wires-X commands from the radio (the reflector is chosen on the hotspot). To use a C4FM
+radio on DMR talkgroups, see [C4FM radio on DMR talkgroups](crossmode.md).
 
 ## D-Star { #d-star }
 

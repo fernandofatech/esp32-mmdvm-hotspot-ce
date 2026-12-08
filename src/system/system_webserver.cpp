@@ -30,6 +30,8 @@
 #include "src/web/pages/mode_ysf.h"
 #include "src/web/pages/mode_p25.h"
 #include "src/web/pages/mode_nxdn.h"
+#include "src/web/pages/mode_ysf2dmr.h"
+#include "src/web/handlers/web_handlers_ysf2dmr.h"
 #include "src/web/pages/mode_pocsag.h"
 #include "src/web/pages/system_hotspot.h"
 #include "src/web/pages/service_dapnet.h"
@@ -383,6 +385,7 @@ void webServerTask(void *parameter) {
   server.on("/mode-ysf", handleModeYsf);
   server.on("/mode-p25", handleModeP25);
   server.on("/mode-nxdn", handleModeNxdn);
+  server.on("/mode-ysf2dmr", HTTP_GET, []() { requestCount++; server.send(200, "text/html", getModeYsf2DmrPageHTML()); });
   server.on("/mode-pocsag", handleModePocsag);
   server.on("/system-hotspot", handleSystemHotspot);
   server.on("/service-dapnet", handleServiceDapnet);
@@ -507,6 +510,7 @@ void webServerTask(void *parameter) {
   registerModeRoutes();            // multi-mode core + YSF (src/mmdvm/MODES.md)
   registerDstarRoutes();           // D-Star
   registerP25NxdnRoutes();         // P25 / NXDN reflectors
+  registerYsf2DmrRoutes();         // C4FM > DMR cross mode
 
   // Captive portal detection endpoints (iOS, Android, Windows, Firefox).
   // When in AP mode these redirect the device's portal-check to the main page,

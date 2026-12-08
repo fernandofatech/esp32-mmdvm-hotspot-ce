@@ -319,5 +319,15 @@
  "%s NUMBER": "NÚMERO %s",
  "No talkgroup linked": "Nenhum talkgroup conectado",
  "All talkgroups": "Todos os talkgroups",
- "Type a talkgroup number": "Digitar um número"
+ "Type a talkgroup number": "Digitar um número",
+ "C4FM > DMR": "C4FM > DMR",
+ "C4FM > DMR talkgroup: %s": "Talkgroup C4FM > DMR: %s",
+ "C4FM > DMR talkgroup": "Talkgroup C4FM > DMR",
+ "Not a valid talkgroup": "Talkgroup inválido",
+ "C4FM > DMR TALKGROUP": "TALKGROUP C4FM > DMR",
+ "Type the number, OK uses it": "Digite o número, OK usa",
+ "Talkgroup %s  -  radio in DN": "Talkgroup %s  -  rádio em DN",
+ "No talkgroup yet  -  radio in DN": "Sem talkgroup  -  rádio em DN",
+ "The radio is not in DN": "O rádio não está em DN",
+ "Set the radio to DN": "Coloque o rádio em DN"
 }

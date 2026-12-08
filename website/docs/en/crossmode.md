@@ -1,0 +1,99 @@
+# C4FM radio on DMR talkgroups
+
+!!! tip "Requested by users"
+    The cross mode **C4FM > DMR** lets a Yaesu C4FM (System Fusion) radio talk on a DMR talkgroup, like
+    the YSF2DMR program on a Pi-Star. The hotspot uses the DMR network you already set up: BrandMeister,
+    TGIF, FreeDMR or any other master of [Networks](networks.md). There is no second login.
+
+!!! warning "Not tested on the air yet"
+    The conversion was tested on a computer against the reference program, bit for bit, in both
+    directions. Calls from a real C4FM radio have not been tested on the air yet. If you try it, please
+    tell us how it went in [Help](help.md).
+
+## How it works
+
+DMR and C4FM in **DN** (digital narrow, V/D mode 2) use the same voice codec (AMBE+2). The hotspot only
+moves the voice bits from one radio format to the other, so the audio is not decoded and encoded again
+and there is no loss of quality.
+
+**VW** (voice wide, also called FR) uses a different codec. It cannot be turned into DMR without a
+vocoder chip, which the hotspot does not have. When the radio sends VW, nothing goes to the network and
+the screen, the log and the web page say: *set the radio to DN*.
+
+* Your calls go to **one talkgroup** on **time slot 2** as a group call, with the **DMR ID of the
+  hotspot** (the one in *DMR Mode*).
+* Calls on that talkgroup come back to the radio. The radio shows the callsign of the DMR station (from
+  the RadioID lookup), or its DMR ID while the name is not known yet.
+* Only one talkgroup at a time. Calls on other talkgroups and private calls are not passed to the radio.
+
+## Step by step
+
+### 1. Set up DMR first
+
+The cross mode uses the DMR settings: DMR ID, network, password and the hotspot frequency. Check that
+the hotspot logs in to the DMR network in *DMR Mode* before you go on (the screen says *CONNECTED*).
+
+!!! note
+    The *ESP-NOW relay* mode (a second hotspot without its own login) is not supported: the cross mode
+    needs its own DMR network login.
+
+### 2. Set the radio to DN
+
+On the Yaesu radio:
+
+* tune a channel to the **hotspot frequency** (the same RX and TX frequency, simplex);
+* press the **D/X** or **MODE** key until the display shows **DN** (not VW, not FM);
+* set **DG-ID to 00** (or turn DG-ID off).
+
+GPS on the radio is fine. Wires-X is not used.
+
+### 3. Choose the mode
+
+* **Screen:** push the knob, choose *Mode*, then *C4FM > DMR*.
+* **Web page:** *Modes, C4FM to DMR*, then *Make C4FM to DMR the active mode*. The *Active mode*
+  selector on the dashboard works too.
+* **Console:** `mode ysf2dmr` (or `xmode on`).
+
+The choice is kept after a restart. Going back to DMR (`mode dmr`) keeps the DMR login; any other mode
+logs out of the DMR network as before.
+
+### 4. Choose the talkgroup
+
+* **Screen:** push the knob, choose *C4FM > DMR talkgroup*, then one of your DMR favourite talkgroups or
+  *Type a talkgroup number*.
+* **Web page:** *C4FM to DMR, DMR talkgroup*: type the number and push *Use this talkgroup*, or *Use* next
+  to one of your favourites.
+* **Console:** `xmode tg 91`.
+
+The talkgroup is saved. When the mode is active the hotspot links the talkgroup on the network right
+away (a short call, the same as the *Link TG* menu item), so you hear it before you talk. It is linked
+again after each new login to the network.
+
+### 5. Talk
+
+Push PTT in DN. The screen shows your callsign, *TG 91* and RX. Release PTT: the call ends on DMR at the
+same time. Calls from the talkgroup are sent to the radio (TX on the screen).
+
+## Settings
+
+TX level, hang time and low deviation are the ones of *YSF Mode, YSF Settings*: the modem runs C4FM in
+this mode. The color code, the DMR ID and the network are the ones of *DMR Mode*.
+
+## Troubleshooting
+
+| What you see | Why, and what to do |
+|---|---|
+| *The radio is not in DN* | The radio sends VW (FR) or V/D mode 1. Set it to DN. |
+| Nothing goes to the network, note *no talkgroup chosen* | Choose a talkgroup (step 4). |
+| Note *DMR network not connected* | The DMR login is down: see [Login problems](networks.md#login-problems). |
+| You hear nothing from the talkgroup | Check that the talkgroup has traffic. On BrandMeister a dynamic talkgroup is dropped after 15 minutes without a call from the hotspot: choose it again, or make it static in SelfCare. |
+| The other stations hear the call cut at the start | The first half second can be lost while the network links the talkgroup. Wait a moment after choosing it. |
+
+The web page *C4FM to DMR* and the console command `xmode` show the counters: calls each way, frames
+that were not DN, calls on other talkgroups, queue drops.
+
+## Credits
+
+The idea and the call flow follow **YSF2DMR** by Jonathan Naylor G4KLX and Andy Uribe CA6JAU (MMDVM_CM).
+The code in this firmware is new; MMDVM_CM was used to check the bit layout and to make the test
+vectors.
