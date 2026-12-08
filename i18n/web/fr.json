@@ -1485,5 +1485,12 @@
 "bêta",
 "la plus récente",
 "Installer cette version maintenant ? Le hotspot redémarre, la télécharge et redémarre encore (environ une minute). Vos réglages sont conservés.",
-"Toute version de la liste peut être installée, les plus anciennes aussi. Les versions stables sont testées par plus de monde. Les versions bêta apportent les nouveautés en premier."
+"Toute version de la liste peut être installée, les plus anciennes aussi. Les versions stables sont testées par plus de monde. Les versions bêta apportent les nouveautés en premier.",
+"Statistiques et carte",
+"Envoyer des statistiques anonymes :",
+"Afficher sur la carte (indicatif + position ~10 km) :",
+"hotspot.moretes.com",
+"Afficher sur la carte",
+"telemetry",
+"Vie privée"
 ]

@@ -1485,5 +1485,12 @@
 "beta",
 "mais nova",
 "Instalar esta versão agora? O hotspot reinicia, baixa a versão e reinicia de novo (cerca de um minuto). Seus ajustes ficam.",
-"Qualquer versão da lista pode ser instalada, inclusive as mais antigas. As versões estáveis são testadas por mais gente. As versões beta trazem as novidades primeiro."
+"Qualquer versão da lista pode ser instalada, inclusive as mais antigas. As versões estáveis são testadas por mais gente. As versões beta trazem as novidades primeiro.",
+"Estatísticas e mapa",
+"Enviar estatísticas anônimas:",
+"Mostrar no mapa (indicativo + local ~10 km):",
+"hotspot.moretes.com",
+"Mostrar no mapa",
+"telemetry",
+"Privacidade"
 ]
