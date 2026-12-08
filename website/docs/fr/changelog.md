@@ -3,6 +3,28 @@
 Les numéros de version suivent la date du firmware d'origine (`YYYYMMDD`) ; les versions de cette édition sont
 étiquetées `vYYYY.MM.DD` sur GitHub.
 
+## Community Edition, v2026.12.08.1 (décembre 2026) : FCS, XLX en DMR, C4FM > DMR
+
+**Nouveaux réseaux**
+
+- **Nouveau, à la demande des utilisateurs :** salons FCS en mode YSF, à côté des réflecteurs YSF. Environ 1400 salons nommés de la liste de xreflector.net, par serveur ou par numéro (`00450` = FCS004-50), salons favoris, à l'écran (*Réflecteurs YSF → Salons FCS*), sur la page web (*Mode YSF → Salons FCS*) et dans la console (`ysf fcs`). La liaison et la liste des salons ont été testées sur des salons réels. Voir [Salons FCS](networks.md#fcs-rooms).
+- **Nouveau, à la demande des utilisateurs :** réflecteurs XLX comme réseau DMR : choisissez le réflecteur dans une liste d'environ 900 (numéro, pays, module de démarrage) et le module de A à Z, sans adresse à chercher. La radio parle sur le TG 6, time slot 2 ; les appels privés 4001 à 4026 changent de module. Votre master BrandMeister (ou autre) reste enregistré et revient avec `xlx off`. La connexion et la liaison du module ont été testées sur un réflecteur réel. Voir [Réflecteurs XLX](networks.md#xlx).
+- **Nouveau, à la demande des utilisateurs :** mode croisé C4FM > DMR, comme YSF2DMR sur un Pi-Star : une radio Yaesu en DN parle sur un talkgroup DMR par la connexion DMR du hotspot, sans vocodeur et sans perte de qualité (les bits de voix sont déplacés, pas décodés). Le sens DMR vers C4FM a été testé en l'air sur le TG 91 ; une vraie radio Yaesu qui parle vers le DMR reste à tester. Voir [Radio C4FM sur les talkgroups DMR](crossmode.md).
+
+**Guides**
+
+- Nouveau [Premiers pas](quickstart.md) : d'un hotspot neuf au premier appel, pas à pas.
+- Nouveau [Modes voix](voice-modes.md) : une courte section par mode avec la programmation de la radio et les écrans.
+- Captures de chaque nouvel écran en anglais et en portugais.
+
+**Corrections**
+
+- La page *Mode* affiche sept modes au-dessus de la ligne d'aide, et le message de changement ne tombe plus sur la liste.
+- Les titres d'écran longs (par exemple en portugais) utilisent la petite police au lieu d'être coupés.
+- Le I majuscule accentué (Í) ne se confond plus avec son accent à l'écran.
+- Les compteurs des listes (salons FCS, réflecteurs XLX) sont passés dans le titre, loin de la ligne d'aide.
+- C4FM > DMR : une pause jusqu'à 3 s dans l'audio du réseau ne coupe plus un appel en deux, comme pour le DMR, le P25 et le NXDN.
+
 ## Community Edition, v2026.12.07.4 (décembre 2026) : DMR, YSF, D-Star, P25 et NXDN
 
 **Nouveaux modes voix**

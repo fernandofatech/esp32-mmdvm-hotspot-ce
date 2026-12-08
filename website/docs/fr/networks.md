@@ -13,7 +13,7 @@ renseignés pour vous.
 | **ADN Systems** | 62031 | `passw0rd` | Même syntaxe que FreeDMR | Hôtes `NNNN.adn.systems`. |
 | **DMR+ (IPSC2)** | **55555** | `PASSWORD` | `StartRef=4013;RelinkTime=15;TS1_1=262;…` | Les masters sont indiqués par des adresses IP. |
 | **SystemX (FreeSTAR)** | 62031 | `passw0rd` | `TS2=23426,2350;PASS=…` | Hôtes `dmr.freestar.network`, `europe.…`, `usa.…`. |
-| **Réflecteurs XLX** | **62030** | `passw0rd` | Non utilisées | Saisissez l'IP du réflecteur comme serveur personnalisé. |
+| **Réflecteurs XLX** | **62030** | N'importe lequel (`passw0rd`) | Non utilisées | Choisissez *XLX reflector* dans la liste, puis le réflecteur et le module : voir [Réflecteurs XLX](#xlx). |
 
 Les talkgroups statiques de BrandMeister et TGIF peuvent aussi être gérés depuis le hotspot, avec une
 clé API : voir le [gestionnaire BrandMeister](talkgroups.md#bm-manager).
@@ -21,6 +21,71 @@ clé API : voir le [gestionnaire BrandMeister](talkgroups.md#bm-manager).
 Sources : la [liste d'hôtes DMR de Pi-Star](https://www.pistar.uk/downloads/DMR_Hosts.txt), les sites web des
 réseaux et le code source de [DMRGateway](https://github.com/g4klx/DMRGateway). Les hôtes changent : si un
 master cesse de répondre, consultez la page du réseau lui-même.
+
+## Réflecteurs XLX { #xlx }
+
+!!! tip "À la demande des utilisateurs"
+    Un réflecteur XLX peut être le réseau DMR du hotspot : choisissez le réflecteur dans la liste XLX et
+    un module (A à Z), sans adresse à chercher. Votre master BrandMeister (ou autre), le mot de passe et
+    les options restent enregistrés et reviennent quand vous choisissez de nouveau un master.
+
+!!! warning "Partiellement testé en l'air"
+    Construit à partir du code source des réflecteurs XLX (xlxd) et de la façon dont DMRGateway
+    (Pi-Star, WPSD) leur parle. La connexion, la liaison du module et le retour vers BrandMeister ont été
+    testés sur un vrai réflecteur (XLX062, module D). L'audio dans les deux sens n'a pas encore été
+    vérifié : vos retours sont les bienvenus.
+
+Comment ça marche :
+
+* Le hotspot se connecte au réflecteur en UDP **62030** avec votre **DMR ID** (les réflecteurs XLX
+  n'acceptent que les ID qu'ils connaissent, le suffixe ESSID n'est donc pas envoyé). Le mot de passe
+  n'est pas vérifié, `passw0rd` est envoyé.
+* Après chaque connexion (aussi après une reconnexion), il lie le module par un court **appel privé**
+  sur TS2 : 4001 pour le module A, 4002 pour B, jusqu'à 4026 pour Z. Pour changer de module, il envoie
+  d'abord 4000, puis le nouveau.
+* L'audio du réflecteur arrive à votre radio comme un **appel de groupe vers le TG 6 sur TS2** (le
+  réflecteur envoie le TG 9 ; le hotspot le donne à la radio comme TG 6, comme Pi-Star). Tout ce que
+  vous émettez en appel de groupe sur TS2 va au module lié.
+* L'écran affiche le réflecteur et le module (`XLX950 D`) à la place du talkgroup.
+
+Pas à pas :
+
+1. Programmez un canal sur votre radio : fréquence du hotspot, code couleur du hotspot, **TS2**,
+   contact **TG 6** (appel de groupe), et le TG 6 dans la liste de groupes en réception. En option :
+   des contacts d'appel privé 4001 à 4026 pour changer de module depuis la radio, et 4000 pour délier.
+2. Web : **DMR Mode → DMR Network → Server**, choisissez **XLX reflector (choose below)** en bas de la
+   liste.
+3. Tapez le numéro du réflecteur dans *XLX reflector* (par exemple `950`) ou choisissez-le dans les
+   suggestions : le nom ou le pays et le module de démarrage du réflecteur s'affichent en dessous.
+   Choisissez le **module**.
+4. **Link now (no restart)** connecte tout de suite. **Save** le garde pour le prochain démarrage (et
+   redémarre).
+5. Émettez sur le TG 6. Le journal affiche `Connected to XLX950` et `linking module D`.
+
+Sur l'écran du hotspot : appuyez sur la molette → **Talkgroups**. Avec XLX comme réseau, ce menu
+propose *Réflecteurs XLX* (la liste), *Taper un numéro XLX*, *Module* (tournez pour choisir de A à Z,
+appuyez pour lier) et *Délier*.
+
+Console : `xlx` (état), `xlx list [texte]`, `xlx link 950 D`, `xlx module E`, `xlx off` (retour au
+master).
+
+Depuis la radio : un appel privé vers 4001 à 4026 lie ce module quand aucun n'est lié (envoyez d'abord
+4000 pour changer), un appel privé vers 4000 délie.
+
+La liste des réflecteurs (environ 900) est téléchargée au besoin depuis
+[pistar.uk XLXHosts.txt](https://www.pistar.uk/downloads/XLXHosts.txt) (numéro, adresse, module de
+démarrage), avec le [registre XLX](http://xlxapi.rlx.lu/api.php?do=GetXLXDMRMaster) en secours, et les
+noms et pays viennent de la liste des réflecteurs du registre. Elle est gardée 7 jours. L'adresse du
+réflecteur choisi est aussi enregistrée : le hotspot se connecte au démarrage sans la liste.
+
+Les profils gardent aussi le choix XLX : un profil enregistré sur XLX recharge le même réflecteur et le
+même module.
+
+| Problème | Cause habituelle |
+|---|---|
+| *Waiting for the XLX list* (en attente de la liste XLX) | Pas encore d'internet, ou les serveurs de la liste n'ont pas répondu : le hotspot continue d'essayer |
+| Pas de réponse à la connexion | Le réflecteur est arrêté ou n'a pas le DMR, ou votre DMR ID n'est pas encore dans sa base (les nouveaux ID mettent un jour) |
+| Connecté, mais rien n'est entendu | Le module est calme, ou la radio n'est pas sur TG 6 / TS2 (vérifiez la liste de groupes en réception) |
 
 ## Master de secours
 
@@ -153,8 +218,43 @@ réflecteur (NET) ; le nom vient de RadioID par l'indicatif, quand la station y 
 *INDICATIF-SUFFIXE*, laissez vide sauf si le réflecteur le demande), temps de maintien, niveau TX (0 =
 le niveau global) et faible déviation.
 
-Non pris en charge : les commandes Wires-X depuis la radio (le réflecteur se choisit sur le hotspot) et
-le mode croisé « YSF via DMR ».
+Non pris en charge : les commandes Wires-X depuis la radio (le réflecteur se choisit sur le hotspot).
+Pour utiliser une radio C4FM sur des talkgroups DMR, voir
+[Radio C4FM sur les talkgroups DMR](crossmode.md).
+
+### Salons FCS { #fcs-rooms }
+
+!!! tip "À la demande des utilisateurs"
+    FCS est l'autre réseau de réflecteurs System Fusion, à côté de YSF. En mode YSF, le hotspot lie
+    **soit** un réflecteur YSF, **soit** un salon FCS, un à la fois. En lier un délie l'autre.
+
+Un salon s'écrit *FCSsss-rr* : serveur *sss* et salon *rr*, par exemple *FCS004-50* (numéro `00450`).
+Chaque serveur répond sur `fcssss.xreflector.net`, port UDP 62500. Le protocole suit YSFGateway de
+G4KLX : le hotspot envoie un *PING* avec les six premiers caractères de votre indicatif toutes les
+0,8 s, envoie vos fréquences, votre locator (calculé à partir de la latitude et de la longitude du
+hotspot) et votre DMR ID quand le salon répond, et *CLOSE* quand vous déliez. Le suffixe d'indicatif
+des réglages YSF n'est pas utilisé en FCS.
+
+Les noms des salons viennent de la
+[liste des hôtes FCS de Pi-Star](https://www.pistar.uk/downloads/FCS_Hosts.txt) (la liste de
+xreflector.net), téléchargée la première fois que vous ouvrez les salons FCS et gardée une semaine. Les
+salons sans nom (*nn*) ne sont pas listés mais peuvent toujours être liés par leur numéro. Quand la
+liste ne peut pas être téléchargée, la liste des serveurs intégrée au firmware est utilisée : chaque
+salon peut toujours être saisi.
+
+* Écran : appuyez sur la molette → *Réflecteurs YSF* → *Salons FCS* : salons favoris, *Saisir un salon*
+  (`00450`), ou un serveur puis l'un de ses salons. *Ajouter aux favoris* sur la page YSF garde le salon
+  lié dans vos salons favoris.
+* Page web : *Mode YSF → Salons FCS* : saisissez un numéro de salon, ou cherchez par nom ou numéro,
+  filtrez par serveur, marquez vos favoris d'une étoile.
+* Console : `ysf fcs 00450` (aussi `FCS00450` ou `FCS004-50`), `ysf fcs list`, `ysf fcs list 4`,
+  `ysf fcs find <texte>`, `ysf fcs fav [<salon>]` ; `ysf unlink` quitte le salon.
+
+!!! warning "Partiellement testé en l'air"
+    La liaison FCS suit le code source de YSFGateway. La liste des salons (environ 1400 salons) et la
+    liaison ont été testées sur des salons réels (FCS001-00, -01 et -06 ont répondu à chaque
+    interrogation). Aucune voix n'est passée pendant le test, l'audio reste donc à confirmer : si vous
+    l'essayez, dites-nous comment ça s'est passé dans [Aide](help.md).
 
 ## D-Star { #d-star }
 

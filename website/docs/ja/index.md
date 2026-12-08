@@ -20,10 +20,11 @@ hide:
     元のソフトウェアに関するすべての功績は PD2EMC & PD8JO にあります。このエディションの問題は、元の作者ではなく
     [こちらの issues](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/issues) へ報告してください。
 
-!!! tip "v2026.12.07.4 の新機能（ユーザーのリクエストによる）"
-    DMR に加えて YSF、D-Star、P25、NXDN に対応（同時に 1 モード）。詳しくは [ネットワーク](networks.md#ysf-system-fusion) をご覧ください。BM LIVE と BrandMeister / TGIF マネージャーは [画面](screens.md#bm-live) と [トークグループ](talkgroups.md#bm-manager) を、プロファイル、BER による校正、無線機からのリモート操作、ジッターテスト、サポートファイル、ライブ通話ページ、APRS-IS は [変更履歴](changelog.md) をご覧ください。新しいモードの無線機側、BER による校正、リモート操作、BrandMeister / TGIF マネージャーはまだ実際の電波で試験していません。
+!!! tip "v2026.12.08.1 の新機能（ユーザーのリクエストによる）"
+    FCS ルーム、DMR での XLX リフレクター、C4FM 無線機で DMR のトークグループ（C4FM > DMR）。新しいガイド: ゼロから最初の交信までの [はじめの一歩](quickstart.md) と、DMR、C4FM、D-Star、P25、NXDN の無線機設定をまとめた [音声モード](voice-modes.md)。詳しくは [変更履歴](changelog.md) をご覧ください。
 
-[オンラインインストーラー](web-installer.md){ .md-button .md-button--primary }
+[はじめの一歩](quickstart.md){ .md-button .md-button--primary }
+[オンラインインストーラー](web-installer.md){ .md-button }
 [インストール](install.md){ .md-button }
 [最初のセットアップ](setup.md){ .md-button }
 

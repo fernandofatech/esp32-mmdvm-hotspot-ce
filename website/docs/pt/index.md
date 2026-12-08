@@ -20,10 +20,11 @@ melhor e diagnósticos muito mais completos.
     software original é de PD2EMC & PD8JO. Relate problemas desta edição em
     [nossas issues](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/issues), não aos autores originais.
 
-!!! tip "Novo na v2026.12.07.4, a pedido dos usuários"
-    YSF, D-Star, P25 e NXDN junto com o DMR, um modo por vez: veja [Redes](networks.md#ysf-system-fusion). BM LIVE e o gerenciador BrandMeister / TGIF: veja [Telas](screens.md#bm-live) e [Talkgroups](talkgroups.md#bm-manager). Perfis, calibração pelo BER, comandos remotos pelo rádio, teste de jitter, arquivo de suporte, página de chamada ao vivo e APRS-IS: veja o [Histórico de alterações](changelog.md). A parte de rádio dos novos modos, a calibração pelo BER, os comandos remotos e o gerenciador BrandMeister / TGIF ainda não foram testados no ar.
+!!! tip "Novo na v2026.12.08.1, a pedido dos usuários"
+    Salas FCS, refletores XLX no DMR e um rádio C4FM em talkgroups DMR (C4FM > DMR). Guias novos: [Primeiros passos](quickstart.md), do zero até o primeiro QSO, e [Modos de voz](voice-modes.md), com a programação do rádio para DMR, C4FM, D-Star, P25 e NXDN. Veja o [Histórico de alterações](changelog.md).
 
-[Instalador online](web-installer.md){ .md-button .md-button--primary }
+[Primeiros passos](quickstart.md){ .md-button .md-button--primary }
+[Instalador online](web-installer.md){ .md-button }
 [Instalar](install.md){ .md-button }
 [Primeira configuração](setup.md){ .md-button }
 

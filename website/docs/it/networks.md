@@ -13,7 +13,7 @@ compilate per te.
 | **ADN Systems** | 62031 | `passw0rd` | Stessa sintassi di FreeDMR | Host `NNNN.adn.systems`. |
 | **DMR+ (IPSC2)** | **55555** | `PASSWORD` | `StartRef=4013;RelinkTime=15;TS1_1=262;…` | I master si indicano con indirizzi IP. |
 | **SystemX (FreeSTAR)** | 62031 | `passw0rd` | `TS2=23426,2350;PASS=…` | Host `dmr.freestar.network`, `europe.…`, `usa.…`. |
-| **Riflettori XLX** | **62030** | `passw0rd` | Non usate | Inserisci l'IP del riflettore come server personalizzato. |
+| **Reflector XLX** | **62030** | Qualsiasi (`passw0rd`) | Non usate | Scegli *Reflector XLX* nell'elenco, poi il reflector e il modulo: vedi [Reflector XLX](#xlx). |
 
 I talkgroup statici di BrandMeister e TGIF si possono gestire anche dall'hotspot, con una chiave API:
 vedi la [gestione BrandMeister](talkgroups.md#bm-manager).
@@ -21,6 +21,69 @@ vedi la [gestione BrandMeister](talkgroups.md#bm-manager).
 Fonti: l'[elenco host DMR di Pi-Star](https://www.pistar.uk/downloads/DMR_Hosts.txt), i siti web delle
 reti e i sorgenti di [DMRGateway](https://github.com/g4klx/DMRGateway). Gli host cambiano: se un
 master smette di rispondere, controlla la pagina della rete.
+
+## Reflector XLX { #xlx }
+
+!!! tip "Richiesto dagli utenti"
+    Un reflector XLX può essere la rete DMR dell'hotspot: scegli il reflector dall'elenco XLX e un
+    modulo (da A a Z), nessun indirizzo da cercare. Il tuo master BrandMeister (o un altro), la password
+    e le opzioni restano salvati e tornano quando scegli di nuovo un master.
+
+!!! warning "Provato in aria in parte"
+    Costruito a partire dal sorgente dei reflector XLX (xlxd) e dal modo in cui DMRGateway (Pi-Star,
+    WPSD) ci parla. Il login, il collegamento al modulo e il ritorno a BrandMeister sono stati provati su
+    un reflector vero (XLX062, modulo D). L'audio nei due sensi non è ancora stato verificato: le
+    segnalazioni sono benvenute.
+
+Come funziona:
+
+* L'hotspot entra nel reflector sulla porta UDP **62030** con il tuo **DMR ID** (i reflector XLX
+  accettano solo gli ID che conoscono, quindi il suffisso ESSID non viene usato). La password non viene
+  controllata, si invia `passw0rd`.
+* Dopo ogni login (anche dopo una riconnessione) collega il modulo con una breve **chiamata privata**
+  sul TS2: 4001 per il modulo A, 4002 per il B, fino al 4026 per la Z. Per cambiare modulo invia prima
+  il 4000, poi quello nuovo.
+* L'audio del reflector arriva alla tua radio come **chiamata di gruppo al TG 6 sul TS2** (il reflector
+  invia il TG 9; l'hotspot lo passa alla radio come TG 6, come Pi-Star). Tutto quello che trasmetti come
+  chiamata di gruppo sul TS2 va al modulo collegato.
+* Lo schermo mostra il reflector e il modulo (`XLX950 D`) al posto del talkgroup.
+
+Passo dopo passo:
+
+1. Programma un canale sulla radio: frequenza dell'hotspot, color code dell'hotspot, **TS2**, contatto
+   **TG 6** (chiamata di gruppo) e il TG 6 nella lista dei gruppi in ricezione. Facoltativo: contatti di
+   chiamata privata da 4001 a 4026 per cambiare modulo dalla radio, e 4000 per scollegare.
+2. Web: **Modo DMR → Rete DMR → Server**, scegli **Reflector XLX (scegli sotto)** in fondo all'elenco.
+3. Scrivi il numero del reflector in *Reflector XLX* (per esempio `950`) o sceglilo dai suggerimenti:
+   sotto compaiono il nome o il paese e il modulo iniziale del reflector. Scegli il **modulo**.
+4. **Collega ora (senza riavvio)** si collega subito. **Salva** lo conserva per il prossimo avvio (e
+   riavvia).
+5. Trasmetti sul TG 6. Il log mostra `Connected to XLX950` e `linking module D`.
+
+Sullo schermo dell'hotspot: premi la manopola → **Talkgroup**. Con XLX come rete questo menu offre
+*Reflector XLX* (l'elenco), *Scrivi un numero XLX*, *Modulo* (ruota per scegliere da A a Z, premi per
+collegare) e *Scollega*.
+
+Console: `xlx` (stato), `xlx list [testo]`, `xlx link 950 D`, `xlx module E`, `xlx off` (ritorno al
+master).
+
+Dalla radio: una chiamata privata da 4001 a 4026 collega quel modulo quando non ce n'è nessuno
+collegato (per cambiare invia prima il 4000), una chiamata privata al 4000 scollega.
+
+L'elenco dei reflector (circa 900) si scarica quando serve da
+[pistar.uk XLXHosts.txt](https://www.pistar.uk/downloads/XLXHosts.txt) (numero, indirizzo, modulo
+iniziale), con il [registro XLX](http://xlxapi.rlx.lu/api.php?do=GetXLXDMRMaster) come riserva, e i nomi
+e i paesi dall'elenco dei reflector del registro. Viene conservato per 7 giorni. Anche l'indirizzo del
+reflector scelto viene salvato, così l'hotspot si collega all'avvio senza l'elenco.
+
+Anche i profili conservano la scelta XLX: un profilo salvato mentre sei su XLX carica lo stesso
+reflector e lo stesso modulo.
+
+| Problema | Causa abituale |
+|---|---|
+| *In attesa della lista XLX* | Non c'è ancora internet, o i server della lista non hanno risposto: l'hotspot continua a provare |
+| Nessuna risposta al login | Il reflector è spento o non ha il DMR, oppure il tuo DMR ID non è ancora nel suo database (gli ID nuovi ci mettono un giorno) |
+| Collegato, ma non si sente niente | Il modulo è silenzioso, oppure la radio non è sul TG 6 / TS2 (controlla la lista dei gruppi in ricezione) |
 
 ## Master di riserva
 
@@ -150,8 +213,41 @@ dal reflector (NET); il nome arriva da RadioID tramite il nominativo, quando la 
 *NOMINATIVO-SUFFISSO*, lascialo vuoto se il reflector non lo chiede), tempo di hang, livello TX (0 =
 quello globale) e deviazione bassa.
 
-Non supportati: i comandi Wires-X dalla radio (il reflector si sceglie sull'hotspot) e il modo
-incrociato "YSF via DMR".
+Non supportati: i comandi Wires-X dalla radio (il reflector si sceglie sull'hotspot). Per usare una
+radio C4FM sui talkgroup DMR, vedi [Radio C4FM sui talkgroup DMR](crossmode.md).
+
+### Stanze FCS { #fcs-rooms }
+
+!!! tip "Richiesto dagli utenti"
+    FCS è l'altra rete di reflector System Fusion, accanto a YSF. In modo YSF l'hotspot collega
+    **o** un reflector YSF **o** una stanza FCS, uno alla volta. Collegarne uno scollega l'altro.
+
+Una stanza si scrive *FCSsss-rr*: server *sss* e stanza *rr*, per esempio *FCS004-50* (numero `00450`).
+Ogni server risponde su `fcssss.xreflector.net`, porta UDP 62500. Il protocollo segue YSFGateway di
+G4KLX: l'hotspot invia un *PING* con i primi sei caratteri del tuo nominativo ogni 0,8 s, invia le tue
+frequenze, il locatore (dalla latitudine e longitudine dell'hotspot) e il DMR ID quando la stanza
+risponde, e *CLOSE* quando scolleghi. Il suffisso del nominativo delle impostazioni YSF non si usa su
+FCS.
+
+I nomi delle stanze arrivano dall'[elenco host FCS di Pi-Star](https://www.pistar.uk/downloads/FCS_Hosts.txt)
+(l'elenco di xreflector.net), scaricato la prima volta che apri le stanze FCS e conservato per una
+settimana. Le stanze senza nome (*nn*) non compaiono nell'elenco ma si possono collegare lo stesso con il
+numero. Quando l'elenco non si può scaricare si usa l'elenco dei server integrato: ogni stanza si può
+comunque scrivere.
+
+* Schermo: premi la manopola → *Reflector YSF* → *Stanze FCS*: stanze preferite, *Digita una stanza*
+  (`00450`), oppure un server e poi una delle sue stanze. *Aggiungi ai preferiti* nella pagina YSF mette
+  la stanza collegata tra le tue stanze preferite.
+* Pagina web: *Modo YSF → Stanze FCS*: scrivi il numero di una stanza, oppure cerca per nome o numero,
+  filtra per server, segna i preferiti con la stella.
+* Console: `ysf fcs 00450` (anche `FCS00450` o `FCS004-50`), `ysf fcs list`, `ysf fcs list 4`,
+  `ysf fcs find <testo>`, `ysf fcs fav [<stanza>]`; `ysf unlink` lascia la stanza.
+
+!!! warning "Provato in aria in parte"
+    Il collegamento FCS segue il sorgente di YSFGateway. L'elenco delle stanze (circa 1400) e il
+    collegamento sono stati provati su stanze reali (FCS001-00, -01 e -06 hanno risposto a ogni poll).
+    Durante la prova non è passata voce, quindi l'audio è ancora da confermare: se lo provi, raccontaci
+    com'è andata in [Aiuto](help.md).
 
 ## D-Star { #d-star }
 
