@@ -30,6 +30,8 @@ void powerActivity() { lastActivityMs = millis(); }
 
 bool powerIsIdle() { return idle; }
 
+extern volatile bool ethConnected;
+
 static void setWifiPs(wifi_ps_type_t ps)
 {
   if (ps == currentPs || WiFi.getMode() == WIFI_MODE_NULL) return;
@@ -69,7 +71,7 @@ void powerTick()
     lastActivityMs = now;
   // Not on a network yet (booting, roaming, setup AP): full clock and no radio sleep. Changing the
   // CPU clock or the modem sleep in the middle of a Wi-Fi handshake makes the attempt time out.
-  if (WiFi.status() != WL_CONNECTED) lastActivityMs = now;
+  if (WiFi.status() != WL_CONNECTED && !ethConnected) lastActivityMs = now;
   bool nowIdle = now - lastActivityMs > IDLE_AFTER_MS;
   static uint8_t appliedMode = 255;
   if (nowIdle != idle || appliedMode != powerMode) {

@@ -231,7 +231,15 @@ static wl_status_t beginStation(const char *ssid, const char *pass)
   strongestAp();
   wl_status_t r = WiFi.begin(ssid, pass);
   if (r != WL_CONNECT_FAILED) return r;
-  // begin() stored the network but its connect call was refused; a plain connect now goes through
+  // begin() stored the network but its connect call was refused; a plain connect now goes through.
+  // Only when the driver really holds this network (begin() may have refused before storing it,
+  // e.g. an SSID over 32 characters, and a connect would then join the previous network).
+  wifi_config_t held;
+  if (esp_wifi_get_config(WIFI_IF_STA, &held) != ESP_OK ||
+      strncmp((const char *)held.sta.ssid, ssid, sizeof(held.sta.ssid)) != 0) {
+    addLogMessage("[WiFi Task] The Wi-Fi driver refused this network (name or password too long?)");
+    return r;
+  }
   for (int i = 0; i < 4; i++) {
     esp_err_t e = esp_wifi_connect();
     if (e == ESP_OK) return WL_IDLE_STATUS;
@@ -321,7 +329,7 @@ static int visibleSlotsByRssi(int order[WIFI_SLOT_COUNT])
  * connects) every slot in order (0=Default, 1-5), which also covers hidden networks.
  * Returns true if any connected.
  */
-bool tryAllSlots()
+bool tryAllSlots(bool visibleOnly = false)
 {
   int order[WIFI_SLOT_COUNT];
   bool tried[WIFI_SLOT_COUNT] = {false};
@@ -334,6 +342,8 @@ bool tryAllSlots()
     if (tryConnectSlot(order[k]))
       return true;
   }
+  if (visibleOnly)
+    return false;
   for (int i = 0; i < WIFI_SLOT_COUNT; i++)
   {
     if (ethConnected || tryRequested() || wifiScanHeld())
@@ -510,11 +520,16 @@ void wifiTask(void *parameter)
         retryCount = 0;
     }
 
-    // In Soft AP mode the reconnect below never runs: every minute, look for the saved networks
-    // and leave the AP as soon as one is back (the network changed while the hotspot was off,
-    // the router came back after a power cut...)
-    static unsigned long lastApScan = 0;
-    if (softAPActive && !ethConnected && millis() - lastApScan > 60000UL)
+    // In Soft AP mode the reconnect below never runs: now and then look for the saved networks
+    // and leave the AP when one is back (the network changed while the hotspot was off, the
+    // router came back after a power cut...). The first look is 2 minutes after the AP started,
+    // and every attempt that fails doubles the wait (up to 16 minutes): a saved network with a
+    // wrong password must not keep taking the setup network away from someone configuring it.
+    static bool apWasActive = false;
+    static unsigned long lastApScan = 0, apScanEvery = 120000UL;
+    if (softAPActive && !apWasActive) { lastApScan = millis(); }
+    apWasActive = softAPActive;
+    if (softAPActive && !ethConnected && millis() - lastApScan > apScanEvery)
     {
       lastApScan = millis();
       if (savedNetworkBack())
@@ -522,8 +537,13 @@ void wifiTask(void *parameter)
         addLogMessage("[WiFi Task] A saved network is back, leaving setup mode");
         stopSoftAP();
         MDNS.end();
-        if (tryAllSlots()) { onWiFiConnected(); retryCount = 0; }
-        else retryCount = wifiMaxRetries;   // still nothing: back to the AP below
+        if (tryAllSlots(true)) { onWiFiConnected(); retryCount = 0; apScanEvery = 120000UL; }
+        else
+        {
+          retryCount = wifiMaxRetries;   // still nothing: back to the AP below
+          if (apScanEvery < 960000UL) apScanEvery *= 2;
+          addLogMessage("[WiFi Task] Did not connect; next look in " + String(apScanEvery / 60000UL) + " min");
+        }
       }
     }
 
