@@ -104,6 +104,25 @@ extern volatile uint32_t dmrLinkTgRequested; // link this TG from the hotspot (a
 // settings in memory now (server, password, ID, options), then link `tgAfter` (0 = none). No restart.
 void dmrRequestReconnect(uint32_t tgAfter);
 
+// XLX reflector as the DMR network (requested by users). Kept apart from the master settings, so the
+// BrandMeister server, password and options stay as they are and come back when XLX is turned off.
+// NVS: xlx_num ("" = off), xlx_mod, xlx_host. The hotspot logs in on UDP 62030 and links the module
+// with a private call to 4001..4026 on TS2 after every login (src/mmdvm/xlx_logic.h).
+struct DmrXlxSettings {
+  char num[4];        // "950"; "" = XLX off (the master settings are used)
+  char module;        // 'A'..'Z'
+  char host[16];      // address of the reflector (from the list, kept for the next start)
+};
+extern DmrXlxSettings dmrXlx;
+extern volatile char dmrXlxLinkedModule;      // module linked on the reflector now, 0 = none
+bool dmrXlxActive();                          // XLX chosen and the hotspot is not an ESP-NOW relay
+String dmrXlxLabel();                         // "XLX950 D" (the linked module, else the chosen one)
+// Link reflector `num` and `module` from the web, the screen or the console: saves the choice and logs in
+// again (a new reflector) or changes module on the one in use. false = unknown number or module.
+bool dmrXlxLink(const char *num, char module, const char *from);
+bool dmrXlxSetModule(char module, const char *from);  // same reflector, other module
+void dmrXlxOff(const char *from);                     // back to the master settings
+
 // Private call mode (TFT menu, console): while a target is set, calls from the user's radio go to the
 // network as PRIVATE calls to that DMR ID instead of the radio's own destination (not 4000 / 9990).
 // Ends after 10 minutes without a call from the radio, or when cleared. Requested by users.

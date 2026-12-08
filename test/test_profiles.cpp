@@ -40,6 +40,20 @@ static void testRoundTrip() {
   CHECK(!profileFromJson(nullptr, c));
 }
 
+static void testXlx() {
+  ProfileData a = sample(), b;
+  CHECK(profileToJson(a).find("xlx") == std::string::npos);       // no XLX: the file stays as before
+  CHECK(profileFromJson(profileToJson(a).c_str(), b) && b.xlx.empty() && b.xlxmod == "A");
+  a.xlx = "950"; a.xlxmod = "D"; a.xlxhost = "158.64.26.134";
+  CHECK(profileFromJson(profileToJson(a).c_str(), b));
+  CHECK(b.xlx == "950" && b.xlxmod == "D" && b.xlxhost == "158.64.26.134");
+  CHECK(b.server == a.server && b.options == a.options);           // the master settings stay in the profile
+  CHECK(profileValid(b));
+  b.xlxmod = "1"; CHECK(!profileValid(b)); b.xlxmod = "D";
+  b.xlx = "95"; CHECK(!profileValid(b)); b.xlx = "950";
+  b.xlxhost = "1234567890.123456"; CHECK(!profileValid(b));
+}
+
 static void testValid() {
   ProfileData p = sample();
   p.cc = 16; CHECK(!profileValid(p)); p.cc = 0; CHECK(profileValid(p));
@@ -82,6 +96,7 @@ static void testFavs() {
 
 int main() {
   testRoundTrip();
+  testXlx();
   testValid();
   testNames();
   testNext();

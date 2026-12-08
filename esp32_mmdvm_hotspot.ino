@@ -429,6 +429,11 @@ void loadSettings()
     dmrPassword = getStringNonEmpty("dmr_pass", DMR_PASSWORD);
     dmrServer2 = preferences.getString("dmr_srv2", DMR_SERVER2);
     dmrOptions = preferences.getString("dmr_opts", DMR_OPTIONS);
+    // XLX reflector as the network (mmdvm_dmr.h): "" = off, the master settings above are used
+    strlcpy(dmrXlx.num, preferences.getString("xlx_num", "").c_str(), sizeof(dmrXlx.num));
+    dmrXlx.module = (char)preferences.getUChar("xlx_mod", 'A');
+    if (dmrXlx.module < 'A' || dmrXlx.module > 'Z') dmrXlx.module = 'A';
+    strlcpy(dmrXlx.host, preferences.getString("xlx_host", "").c_str(), sizeof(dmrXlx.host));
     powerMode = preferences.getUChar("pwr_mode", 1);
     dmrSingleTg = preferences.getBool("dmr_single", false);
     rfCmdEnabled = preferences.getBool("dmr_rfcmd", false);           // remote commands from the radio
@@ -868,6 +873,9 @@ void saveSettings()
   nvsPutString("dmr_pass", dmrPassword);
   nvsPutString("dmr_srv2", dmrServer2);
   nvsPutString("dmr_opts", dmrOptions);
+  nvsPutString("xlx_num", String(dmrXlx.num));
+  nvsCheck(preferences.putUChar("xlx_mod", (uint8_t)dmrXlx.module), "xlx_mod");
+  nvsPutString("xlx_host", String(dmrXlx.host));
   nvsCheck(preferences.putUChar("pwr_mode", powerMode), "pwr_mode");
   nvsCheck(preferences.putBool("dmr_single", dmrSingleTg), "dmr_single");
   nvsCheck(preferences.putBool("dmr_rfcmd", rfCmdEnabled), "dmr_rfcmd");

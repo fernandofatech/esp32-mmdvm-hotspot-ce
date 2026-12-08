@@ -329,5 +329,12 @@
  "FCS ROOM": "FCS ルーム番号",
  "Type the room (00450 = FCS004-50), OK links it": "ルームを入力 (00450 = FCS004-50) OKで接続",
  "FCS rooms": "FCS ルーム",
- "Not a room number": "ルーム番号が違います"
+ "Not a room number": "ルーム番号が違います",
+ "module linked": "モジュール接続中",
+ "no module linked": "モジュール未接続",
+ "XLX reflectors": "XLXリフレクター",
+ "Module %s": "モジュール %s",
+ "XLX REFLECTORS": "XLXリフレクター",
+ "Type the number, OK picks the module": "番号を入力 OKでモジュール選択",
+ "Not in the XLX list": "XLXリストにありません"
 }

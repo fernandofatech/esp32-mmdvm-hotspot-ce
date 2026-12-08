@@ -81,6 +81,7 @@
 #include "src/system/system_fcsdir.h"
 #include "src/web/handlers/web_handlers_dstar.h"
 #include "src/system/system_dstardir.h"
+#include "src/system/system_xlxdir.h"
 #include "src/system/system_p25nxdndir.h"
 #include "src/web/handlers/web_handlers_p25nxdn.h"
 #include "src/web/handlers/web_handlers_mqtt_settings.h"
@@ -537,6 +538,7 @@ void webServerTask(void *parameter) {
     processYsfDirectory();         // YSF reflector list / caller names (YSF mode)
     processFcsDirectory();         // FCS room names (YSF mode)
     processDstarDirectory();       // D-Star reflector list (D-Star mode)
+    processXlxDirectory();         // XLX reflector list (DMR network XLX)
     processP25NxdnDirectories();   // P25 / NXDN reflector lists, NXDN caller names
 
     // Process captive portal DNS queries while AP is active

@@ -26,6 +26,7 @@
 #include "src/system/system_fcsdir.h"
 #include "src/mmdvm/mmdvm_dstar.h"
 #include "src/system/system_dstardir.h"
+#include "src/system/system_xlxdir.h"
 #include "src/boards/board.h"
 #include "include/config.h"
 #include <WiFi.h>
@@ -245,6 +246,11 @@ static void cmdHelp()
       "  reconnect               log in to the DMR network again\n"
       "  unlink                  drop the dynamic talkgroups (sends 4000)\n"
       "  tg <number>             link a talkgroup from the hotspot\n"
+      "  xlx                     DMR on an XLX reflector: reflector, module, link state\n"
+      "  xlx list [text]         XLX reflectors (number, address, module, country)\n"
+      "  xlx link <nnn> [module] use XLX reflector nnn as the DMR network, module A-Z\n"
+      "  xlx module <A-Z>        another module on the same reflector\n"
+      "  xlx off                 back to the DMR master (BrandMeister, ...)\n"
       "  fav [list|add <tg> [name]|del <tg>]  favourite talkgroups\n"
       "  profile [list]          configuration profiles (network + radio), * = active\n"
       "  profile save <n> [name] save the current network/radio settings as profile n (1-5)\n"
@@ -467,6 +473,70 @@ static void cmdYsf(int argc, char *argv[])
   for (int i = 0; i < n; i++)
     Serial.printf("  %-10s %s  %lu s ago, %u s\n", c[i].call, c[i].rf ? "RF " : "NET",
                   (unsigned long)(now > (time_t)c[i].epoch ? now - c[i].epoch : 0), c[i].secs);
+}
+
+extern bool dmrServerEspNow;
+
+static void cmdXlx(int argc, char *argv[])
+{
+  String sub = argc > 1 ? String(argv[1]) : String("");
+  sub.toLowerCase();
+  if (sub == "list" || sub == "find") {
+    xlxDirRequest();
+    const XlxDirData *d = xlxDirData();
+    if (!d) {
+      Serial.println(xlxDirState() == XLD_FAILED ? F("XLX list download failed (see logs), try again: xlx list")
+                                                 : F("XLX list loading, try again in a moment"));
+      return;
+    }
+    String t = argc > 2 ? String(argv[2]) : String("");
+    t.toLowerCase();
+    int shown = 0, found = 0;
+    for (int i = 0; i < d->count; i++) {
+      const XlxReflector &r = d->entries[i];
+      if (t.length()) {
+        String hay = String(r.num) + " " + r.host + " " + r.country;
+        hay.toLowerCase();
+        if (hay.indexOf(t) < 0) continue;
+      }
+      found++;
+      if (shown < 60) {
+        Serial.printf("  XLX%s %-15s %c  %s\n", r.num, r.host, r.module ? r.module : '-', r.country);
+        shown++;
+      }
+    }
+    Serial.printf("%d found%s (of %d)\n", found, found > shown ? ", first 60: add a search text" : "", d->count);
+    return;
+  }
+  if (sub == "link") {
+    if (argc < 3) { Serial.println(F("xlx link <nnn> [module], e.g. xlx link 950 D")); return; }
+    char m = 0;
+    if (argc > 3 && !(m = xlxParseModule(argv[3]))) { Serial.println(F("module: A-Z")); return; }
+    if (!dmrXlxLink(argv[2], m, "console")) {
+      Serial.println(xlxDirState() == XLD_READY ? F("not in the XLX list (xlx list <text>)") : F("reflector number: 3 digits or letters, e.g. 950"));
+      return;
+    }
+    Serial.printf("XLX%s module %c: logging in again%s\n", dmrXlx.num, dmrXlx.module,
+                  dmrServerEspNow ? " (not while the hotspot is an ESP-NOW relay)" : "");
+    return;
+  }
+  if (sub == "module") {
+    char m = argc > 2 ? xlxParseModule(argv[2]) : 0;
+    if (!dmrXlx.num[0]) { Serial.println(F("no XLX reflector chosen: xlx link <nnn> <module>")); return; }
+    if (!m) { Serial.printf("module %c (xlx module <A-Z>)\n", dmrXlx.module); return; }
+    dmrXlxSetModule(m, "console");
+    Serial.printf("XLX%s module %c\n", dmrXlx.num, m);
+    return;
+  }
+  if (sub == "off") { dmrXlxOff("console"); Serial.println(F("XLX off: logging in to the master again")); return; }
+  if (sub.length() && sub != "status") { Serial.println(F("xlx [status|list [text]|link <nnn> [module]|module <A-Z>|off]")); return; }
+  if (!dmrXlx.num[0]) { Serial.println(F("XLX off (DMR network: the master). xlx link <nnn> <module> to use a reflector")); return; }
+  const XlxReflector *r = xlxDirFind(dmrXlx.num);
+  Serial.printf("XLX%s (%s%s%s), module %c, %s, linked module %c%s\n", dmrXlx.num, dmrXlx.host[0] ? dmrXlx.host : "address not known yet",
+                r && r->country[0] ? ", " : "", r ? r->country : "", dmrXlx.module,
+                dmrLoggedIn && dmrXlxActive() ? "logged in" : dmrLoginStatus.c_str(),
+                dmrXlxLinkedModule ? (char)dmrXlxLinkedModule : '-', dmrServerEspNow ? " (inactive: ESP-NOW relay)" : "");
+  Serial.println(F("Radio: TG 6 on TS2 (group call) talks on the module; private call 4001-4026 = A-Z, 4000 unlinks"));
 }
 
 static void cmdDstar(int argc, char *argv[])
@@ -1078,6 +1148,7 @@ static void runLine(char *line)
   else if (cmd == "mode") cmdMode(argc, argv);
   else if (cmd == "ysf") cmdYsf(argc, argv);
   else if (cmd == "dstar" || cmd == "d-star") cmdDstar(argc, argv);
+  else if (cmd == "xlx") cmdXlx(argc, argv);
   else if (cmd == "p25") cmdP25Nxdn(true, argc, argv);
   else if (cmd == "nxdn") cmdP25Nxdn(false, argc, argv);
   else if (cmd == "update") {

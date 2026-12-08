@@ -1449,5 +1449,13 @@
 "Search room name or number",
 "FCS",
 "The room list could not be downloaded: type the room number above.",
-"Enter a room number, e.g. 00450"
+"Enter a room number, e.g. 00450",
+"XLX reflector (choose below)",
+"XLX reflector:",
+"Link now (no restart)",
+"After every login the hotspot links the module with a private call (4001 to 4026 for modules A to Z). On the radio: TG 6, TS2, group call. Your BrandMeister server and password are kept for later.",
+"Loading the XLX list...",
+"The XLX list could not be loaded.",
+"XLX",
+"Type the XLX reflector number"
 ]

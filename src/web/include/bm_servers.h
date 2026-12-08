@@ -15,7 +15,8 @@
  * change. password == nullptr means a personal password from the network's self-care page
  * (BrandMeister "Hotspot Security", TGIF "User Security"); otherwise it is the public default.
  * Sources: pistar.uk DMR_Hosts.txt (06-Dec-2026) and the network pages.
- * XLX reflectors use port 62030 and change often: enter them as a custom server.
+ * XLX reflectors (port 62030) are not here: they have their own list and choice ("XLX reflector" in the
+ * web form, src/system/system_xlxdir.h); a reflector can still be entered as a custom server.
  */
 
 #ifndef WEB_COMMON_SERVER_UTILS_H

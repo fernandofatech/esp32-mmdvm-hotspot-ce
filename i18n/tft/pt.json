@@ -329,5 +329,12 @@
  "FCS ROOM": "SALA FCS",
  "Type the room (00450 = FCS004-50), OK links it": "Digite a sala (00450 = FCS004-50), OK conecta",
  "FCS rooms": "Salas FCS",
- "Not a room number": "Sala inválida"
+ "Not a room number": "Sala inválida",
+ "module linked": "módulo conectado",
+ "no module linked": "nenhum módulo conectado",
+ "XLX reflectors": "Refletores XLX",
+ "Module %s": "Módulo %s",
+ "XLX REFLECTORS": "REFLETORES XLX",
+ "Type the number, OK picks the module": "Digite o número, OK escolhe o módulo",
+ "Not in the XLX list": "Não está na lista XLX"
 }

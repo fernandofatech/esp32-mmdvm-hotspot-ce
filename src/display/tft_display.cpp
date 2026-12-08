@@ -44,6 +44,7 @@
 #include "src/system/system_fcsdir.h"   // FCS room names
 #include "src/mmdvm/mmdvm_dstar.h"     // D-Star reflector, link state
 #include "src/system/system_dstardir.h"  // D-Star reflector list
+#include "src/system/system_xlxdir.h"   // XLX reflector list (DMR network XLX)
 #include "src/system/system_tgdir.h"    // BrandMeister talkgroup list, RadioID lookup
 #include "src/system/system_profiles.h"  // configuration profiles (menu: Profiles)
 #include "src/system/system_bmapi.h"    // BrandMeister / TGIF Manager (static talkgroups)
@@ -1042,6 +1043,10 @@ static void drawCallView(const CallView &v, int pulse) {
       : (net.indexOf("tgif") >= 0)       ? String("TGIF - DMR")
                                          : String("DMR - ") + dmrServer;
   uint8_t viewMode = v.empty ? (uint8_t)mmdvmActiveMode : v.mode;
+  if (viewMode == MMDVM_MODE_DMR && dmrXlxActive()) {     // XLX reflector: number and name / country
+    const XlxReflector *xr = xlxDirFind(dmrXlx.num);
+    net = "XLX" + String(dmrXlx.num) + " - DMR" + (xr && xr->country[0] ? String(" - ") + xr->country : String(""));
+  }
   if (viewMode == MMDVM_MODE_YSF)
     net = String("YSF - ") + (ysfSettings.reflName[0] ? String(ysfSettings.reflName) : String(TR("no reflector")));
   if (viewMode == MMDVM_MODE_DSTAR) {                // D-Star: the slow data text while a call is on the air
@@ -1067,6 +1072,8 @@ static void drawCallView(const CallView &v, int pulse) {
     String route;
     if (v.mode != MMDVM_MODE_DMR) route = String(mmdvmModeName(v.mode)) + " " + v.dest;   // YSF: the reflector
     if (v.talkgroup) route = String(v.groupCall ? "TG " : "PRIV ") + String(v.talkgroup);
+    if (v.mode == MMDVM_MODE_DMR && v.groupCall && v.talkgroup == XLX_RF_TG && dmrXlxActive())
+      route = dmrXlxLabel();                        // XLX: the reflector and module instead of TG 6
     if (v.slot) route += (route.length() ? "  TS" : "TS") + String(v.slot);
     printFit(route, 6, 126, 2, accent, 15);
     // Country flag at a fixed spot near the right of the map, with some room before the panel
@@ -1097,6 +1104,9 @@ static void drawCallView(const CallView &v, int pulse) {
   extern String dmrServer;
   String foot = dmrNetworkName(dmrNetStats.server.length() ? dmrNetStats.server : dmrServer);
   if (dmrLinkedTg[2]) foot += "  -  " + TRF("TG %s linked", String(dmrLinkedTg[2]));
+  if (dmrXlxActive())
+    foot = dmrXlxLinkedModule ? dmrXlxLabel() + "  -  " + TR("module linked")
+                              : "XLX" + String(dmrXlx.num) + "  -  " + TR("no module linked");
   if (mmdvmActiveMode == MMDVM_MODE_YSF)
     foot = String("YSF  ") + (ysfSettings.reflName[0] ? String(ysfSettings.reflName) : String(TR("no reflector")));
   if (mmdvmActiveMode == MMDVM_MODE_DSTAR)
@@ -1944,7 +1954,7 @@ static void drawWifiPage() {
 // lookup are downloaded by the web server task (src/system/system_tgdir.cpp); this page only asks and
 // shows the state. The keyboard is the Wi-Fi one with another set of keys.
 enum TgView : uint8_t { TV_CHOOSER, TV_GROUPS, TV_LIST, TV_TYPE, TV_PRIV_KEYS, TV_PRIV_LOOKUP, TV_PRIV_CONFIRM,
-                        TV_BM_LIST, TV_BM_CONFIRM };
+                        TV_BM_LIST, TV_BM_CONFIRM, TV_XLX_LIST, TV_XLX_TYPE, TV_XLX_MODULE };
 static uint8_t tgView = TV_CHOOSER;
 static int tgChooseSel = 0;                  // 0 favourites, 1 BrandMeister, 2 type, 3 private call, 4 static (BM/TGIF)
 static uint16_t tgGroupOrder[TGDIR_MAX_GROUPS];   // group indexes in the order shown (home country first)
@@ -2021,9 +2031,95 @@ static bool bmChooserOn() {
   uint8_t net = bmApiNet();
   return net != BMNET_OTHER && bmApiKeySet(net);
 }
-static int tgChooseCount() { return bmChooserOn() ? 5 : 4; }
+static int tgChooseCount() { return dmrXlxActive() ? 4 : bmChooserOn() ? 5 : 4; }
+
+// ---- XLX reflector as the network: the Talkgroups menu offers reflectors and modules instead --------
+static void drawYsfRows(const String *rows, int count, int sel, const bool *green);   // list rows (YSF page)
+static int xlxListSel = 0;
+static char xlxPickNum[4] = "";
+static char xlxPickModule = 'A';
+
+static String xlxDirStateText() {
+  if (xlxDirState() == XLD_FAILED) return TR("List download failed, push to retry");
+  return TR("Loading the reflector list...");
+}
+
+static void drawXlxChooser() {
+  g->fillScreen(C_BG);
+  drawHeader("XLX", true);
+  if (tgChooseSel >= 4) tgChooseSel = 0;
+  String items[4] = {TR("XLX reflectors"), TR("Type an XLX number"), TRF("Module %s", String(dmrXlx.module)), TR("Unlink")};
+  for (int i = 0; i < 4; i++) {
+    int16_t y = 32 + i * 22;
+    bool sel = i == tgChooseSel;
+    if (sel) g->fillRoundRect(2, y - 6, g->width() - 4, 20, 3, C_BAR);
+    printFit(items[i], 12, y, 1, sel ? RGB565_WHITE : (i == 3 ? C_ORANGE : C_MUTED), 50);
+  }
+  const XlxReflector *r = xlxDirFind(dmrXlx.num);
+  String state = dmrXlxLabel() + "  -  " + (dmrXlxLinkedModule ? TR("module linked") : TR("no module linked"));
+  if (r && r->country[0]) state += String("  ") + r->country;
+  printFit(state, 12, 32 + 4 * 22 - 2, 1, dmrXlxLinkedModule ? C_GREEN : C_ORANGE, 50);
+  centerText(TR("turn: move   push: select   hold: back"), g->height() - 24, 1, C_DIM);
+  drawFooter();
+  flush();
+}
+
+static void drawXlxList() {
+  g->fillScreen(C_BG);
+  drawHeader(TR("XLX REFLECTORS"), true);
+  const XlxDirData *d = xlxDirData();
+  if (!d || !d->count) {
+    centerText(d ? String(TR("Nothing here")) : xlxDirStateText(), 70, 1, C_MUTED);
+  } else {
+    if (xlxListSel >= d->count) xlxListSel = d->count - 1;
+    String rows[6];
+    bool green[6];
+    int top = max(0, min(xlxListSel - 3, d->count - 6));
+    for (int i = 0; i < 6 && top + i < d->count; i++) {
+      const XlxReflector &r = d->entries[top + i];
+      rows[i] = String("XLX") + r.num + "  " + (r.country[0] ? String(r.country) : String(r.host));
+      green[i] = !strcmp(r.num, dmrXlx.num);
+    }
+    drawYsfRows(rows, min(6, d->count - top), xlxListSel - top, green);
+    centerText(String(xlxListSel + 1) + "/" + String(d->count) + "   " + TR("turn: move   push: select   hold: back"),
+               g->height() - 24, 1, C_DIM);
+  }
+  drawFooter();
+  flush();
+}
+
+static void drawXlxType() {
+  g->fillScreen(C_BG);
+  drawHeader(TR("XLX NUMBER"), false);
+  const XlxReflector *r = tgKbLen ? xlxDirFind(tgKbText) : nullptr;
+  if (r) printFit(String("XLX") + r->num + "  " + r->country, 6, 24, 1, C_GREEN, 52);
+  else printFit(tgKbLen ? String("XLX") + tgKbText : String(TR("Type the number, OK picks the module")), 6, 24, 1,
+                tgKbLen ? C_ORANGE : C_MUTED, 52);
+  drawKeyboard(tgKbText, tgKbLen, false);
+  flush();
+}
+
+static void drawXlxModule() {
+  g->fillScreen(C_BG);
+  drawHeader(TR("MODULE"), true);
+  String big = String("XLX") + xlxPickNum + " " + xlxPickModule;
+  printFit(big, (g->width() - (int16_t)big.length() * 18) / 2, 60, 3, RGB565_WHITE, 12);
+  const XlxReflector *r = xlxDirFind(xlxPickNum);
+  if (r && r->country[0]) centerText(r->country, 96, 1, C_MUTED);
+  centerText(TR("turn: module   push: link   hold: back"), g->height() - 24, 1, C_DIM);
+  drawFooter();
+  flush();
+}
+
+static void xlxOpenModule(const char *num) {
+  strlcpy(xlxPickNum, num, sizeof(xlxPickNum));
+  const XlxReflector *r = xlxDirFind(num);
+  xlxPickModule = !strcmp(num, dmrXlx.num) ? dmrXlx.module : (r && r->module ? r->module : 'A');
+  tgView = TV_XLX_MODULE;
+}
 
 static void drawTgChooser() {
+  if (dmrXlxActive()) { drawXlxChooser(); return; }
   g->fillScreen(C_BG);
   drawHeader(TR("TALKGROUPS"), true);
   int n = tgChooseCount();
@@ -2291,6 +2387,9 @@ static void drawTgPage() {
     case TV_PRIV_KEYS:    drawTgPrivKeys(); break;
     case TV_PRIV_LOOKUP:  drawTgPrivLookup(); break;
     case TV_PRIV_CONFIRM: drawTgPrivConfirm(); break;
+    case TV_XLX_LIST:     drawXlxList(); break;
+    case TV_XLX_TYPE:     drawXlxType(); break;
+    case TV_XLX_MODULE:   drawXlxModule(); break;
     default:              drawTgChooser(); break;
   }
 }
@@ -3554,7 +3653,60 @@ static bool tgrInput(uint8_t ev, bool back) {
 
 // Knob on the Talkgroups page. Returns true when it goes back to the menu.
 static bool tgInput(uint8_t ev, bool back) {
+  if (tgView == TV_CHOOSER && dmrXlxActive()) {        // XLX: reflectors, a typed number, module, unlink
+    if (back) return true;
+    if (ev == EV_RIGHT) tgChooseSel = (tgChooseSel + 1) % 4;
+    else if (ev == EV_LEFT) tgChooseSel = (tgChooseSel + 3) % 4;
+    else if (ev == EV_PUSH) {
+      xlxDirRequest();
+      if (tgChooseSel == 0) {
+        tgView = TV_XLX_LIST;
+        int i = xlxDirIndex(dmrXlx.num);
+        xlxListSel = i >= 0 ? i : 0;
+      } else if (tgChooseSel == 1) {
+        tgOpenKeys(TV_XLX_TYPE, KBC_CALL);
+      } else if (tgChooseSel == 2) {
+        xlxOpenModule(dmrXlx.num);
+      } else {
+        dmrUnlinkRequested = true;                     // private call 4000: the module is unlinked
+        tgCloseAll();
+      }
+    }
+    return false;
+  }
   switch (tgView) {
+    case TV_XLX_LIST: {
+      if (back) { tgView = TV_CHOOSER; return false; }
+      const XlxDirData *d = xlxDirData();
+      if (!d) { if (ev == EV_PUSH && xlxDirState() == XLD_FAILED) xlxDirRequest(); return false; }
+      if (ev == EV_RIGHT) xlxListSel = tgMove(xlxListSel, d->count, 1);
+      else if (ev == EV_LEFT) xlxListSel = tgMove(xlxListSel, d->count, -1);
+      else if (ev == EV_PUSH && xlxListSel < d->count) xlxOpenModule(d->entries[xlxListSel].num);
+      return false;
+    }
+    case TV_XLX_TYPE:
+      if (back) { tgView = TV_CHOOSER; return false; }
+      if (kbInput(ev, tgKbText, tgKbLen, 3) && tgKbLen) {
+        char n[4];
+        if (!xlxNormaliseNumber(tgKbText, n) || (xlxDirState() == XLD_READY && !xlxDirFind(n)))
+          tftNotify("XLX", TFT_N("Not in the XLX list"), tgKbText, 2000);
+        else xlxOpenModule(n);
+      }
+      return false;
+    case TV_XLX_MODULE:
+      if (back) { tgView = TV_CHOOSER; return false; }
+      if (ev == EV_RIGHT) xlxPickModule = xlxPickModule >= 'Z' ? 'A' : xlxPickModule + 1;
+      else if (ev == EV_LEFT) xlxPickModule = xlxPickModule <= 'A' ? 'Z' : xlxPickModule - 1;
+      else if (ev == EV_PUSH) {
+        if (dmrXlxLink(xlxPickNum, xlxPickModule, "knob menu")) {
+          String line = String("XLX") + xlxPickNum + " " + xlxPickModule;
+          tftNotify("XLX", line.c_str(), TR("linking..."), 2500);
+          tgCloseAll();
+        } else {
+          tftNotify("XLX", TFT_N("Not in the XLX list"), xlxPickNum, 2000);
+        }
+      }
+      return false;
     case TV_CHOOSER:
       if (back) return true;
       if (ev == EV_RIGHT) tgChooseSel = (tgChooseSel + 1) % tgChooseCount();
