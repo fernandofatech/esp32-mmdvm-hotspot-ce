@@ -456,10 +456,11 @@ static void xLoop(unsigned long now) {
   if (!rfActive && dmrRfRxActive && now - rfLastMs > 500) dmrRfRxActive = false;
   outPace(now);
 
-  // Network: packets from the DMR task, 1 s of silence ends the call
+  // Network: packets from the DMR task, 3 s of silence ends the call. BrandMeister sometimes holds the
+  // packets of a distant station for more than a second; 1 s cut one call into many (same as P25/NXDN).
   NetIn in;
   for (int guard = 0; guard < 8 && netInQ && xQueueReceive(netInQ, &in, 0) == pdTRUE; guard++) onNetPacket(in);
-  if (netActive && now - netLastMs > 1000) netEnd("timeout");
+  if (netActive && now - netLastMs > 3000) netEnd("timeout");
 
   // Link the talkgroup on the network once logged in (and again after each new login or TG change)
   bool connected = dmrLoggedIn && dmrState == DMR_STATE::CONNECTED && !dmrServerEspNow;
