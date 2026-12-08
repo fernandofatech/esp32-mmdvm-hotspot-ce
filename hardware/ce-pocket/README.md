@@ -8,18 +8,27 @@ Raspberry Pi, no T-Display module, no stacked boards.
 **84 x 40 mm**: the screen takes most of the front, the knob sits on the right
 and the antenna on the top left, like the commercial pocket hotspots.
 
-![CE Pocket in a clear case](img/ce-pocket-render-hero.png)
+![CE Pocket in its 3D printed case](img/ce-pocket-impressa-hero.png)
 
 | Front | Back |
 |---|---|
-| ![front](img/ce-pocket-render-frente.png) | ![back](img/ce-pocket-render-verso.png) |
+| ![front](img/ce-pocket-impressa-frente.png) | ![back](img/ce-pocket-impressa-verso.png) |
+| ![knob, LEDs and buttons](img/ce-pocket-impressa-knob.png) | ![USB-C and micro-SD](img/ce-pocket-impressa-portas.png) |
 
-![exploded view: lid, board, battery, base](img/ce-pocket-render-explodida.png)
+![exploded view: lid with knob cap, board, battery, base](img/ce-pocket-impressa-explodida.png)
 
-*Renders made from the real board file (KiCad 3D export) in Blender
-(`cena_pocket.py`: `blender -b --python cena_pocket.py -- pocket.glb screen.png out/ 128`). The
-case is a suggestion: two clear acrylic halves, M2 standoffs, silicone feet, a
-short (stubby) antenna. The screen shows the firmware's call page.*
+![side view](img/ce-pocket-impressa-lateral.png)
+
+The case is in `caixa/`, ready to print (see [3D printed case](#3d-printed-case)). A
+clear acrylic case works too:
+
+| Acrylic | Exploded |
+|---|---|
+| ![CE Pocket in a clear case](img/ce-pocket-render-hero.png) | ![exploded, acrylic](img/ce-pocket-render-explodida.png) |
+
+*Renders made from the real board file (KiCad 3D export) and the real case files in
+Blender. The screen shows the firmware's call page. See [Sources](#sources) to make
+them again.*
 
 Bare board, as the factory sees it:
 
@@ -278,6 +287,65 @@ example the Johanson 0433AT62A0020 is rated -6.8 dBi peak). It also does not
 save battery: the ESP32 and Wi-Fi use far more current than the modem
 transmitter. To save battery, lower the TX power in the firmware.
 
+## 3D printed case
+
+Three parts, all printed **without supports**, files in `caixa/`:
+
+| File | Part | Print it |
+|---|---|---|
+| `tampa.stl` | lid: screen window, LED holes, two flexible button tongues, labels | face down |
+| `fundo.stl` | base: battery cradle, screw posts, USB-C, micro-SD, switch and SMA openings, vents | standing, floor on the bed |
+| `capa-knob.stl` | knob cap, covers the encoder body | upside down |
+
+![the three parts on the print bed](img/ce-pocket-impressa-mesa.png)
+
+Closed it measures **88 x 44 x 17 mm** (21 mm at the knob cap, the knob on top).
+
+* **Material: PETG or ASA.** PLA softens at about 55 °C, and a hotspot left in a
+  car in the sun gets hotter than that. Dark colors hide the layer lines.
+* 0.2 mm layers, 3 to 4 walls (the side walls are 1.8 mm), 20% infill. The
+  button tongues are 0.7 mm thin: print the lid with at least 3 top/bottom layers
+  and they flex without cracking.
+* The LED holes and the openings are sized for a 0.4 mm nozzle; if a part is
+  tight, open it with a drill bit, do not force the board.
+
+**Assembly.** Put the battery in the cradle of the base (on its 3.5 mm foam), the
+board on top (screen up), and press the lid on: it locks into the step of the
+base. Two **M2 x 12 self-tapping screws** go in from below, through the board's
+holes, into the lid. Put the knob cap over the encoder and fix it with the
+encoder's own M7 nut and washer, then push the knob on. Four 5 mm silicone feet
+on the bottom are optional.
+
+The case was checked against the 3D board file, plus the parts the KiCad export
+does not include (the encoder body and bushing, the screen, the buttons): nothing
+touches except where the board rests on its supports.
+
+`caixa_pocket.py` makes the files (`blender -b --python caixa_pocket.py -- caixa`):
+every size is a constant at the top, so it is easy to change the wall, the
+clearance or the height.
+
+## Heat
+
+The hotspot uses about 1 W. The case sheds that with a temperature rise of about
+6 °C on its surface (10 °C while charging), so the outside stays cool. What gets
+warm are the small parts inside, and the board is laid out for that:
+
+| Part | Heat (estimate) | What the board does |
+|---|---|---|
+| ESP32-S3 + Wi-Fi | about 0.4 W | metal shield over two full ground planes; vents under it, in the base |
+| 3.3 V regulator (U13) | 0.2 W on USB, under 0.1 W on battery | ground pin tied solid to the plane (no thermal relief) |
+| Charger (U12) | 0.3 to 0.4 W while charging | charge current set to **300 mA** (500 mA would double the heat right under the battery); ground pin tied solid; the chip lowers the current by itself if it gets too hot |
+| Modem (ADF7021 + STM32) | about 0.2 W | low power by design, 10 to 20 mW RF out |
+
+These are estimates from the datasheets, not measurements. Charging 1000 mAh
+at 300 mA takes about 4 hours.
+
+* Do not charge it in the sun or in a closed car: a LiPo should not charge above
+  45 °C.
+* On USB all day (a fixed hotspot), the battery is better left out: the board
+  runs from USB alone and nothing is charging inside (without a battery the CHG
+  LED may flicker: that is the charger looking for one, and it is harmless).
+
 ## ESP32 antenna clearance
 
 The ESP32 antenna is at the bottom right edge of the back. Keep metal, the
@@ -292,10 +360,27 @@ under it on every layer.
 | `gerar_pocket.py` | places everything, draws the outline, zones and silkscreen |
 | `rotear.py` | routes with Freerouting (Specctra DSN/SES) |
 | `costura.py` | ties floating ground pads to the planes and removes stray vias |
+| `termico.py` | ties the charger and regulator ground pins solid to the plane and adds ground vias around them where DRC allows |
 | `fab_pocket.py`, `fabricar.sh` | build the fabrication package |
+| `caixa_pocket.py` | the 3D printed case (STL) |
+| `cena_pocket.py`, `mesa_pocket.py` | the renders |
 
-They need KiCad 10, Freerouting 2.x and a clone of
+They need KiCad 10, Freerouting 2.x, Blender 5 and a clone of
 [MMDVM_HS_Hat](https://github.com/mathisschmieder/MMDVM_HS_Hat) in `ref/`.
+
+Renders, from this folder:
+
+```sh
+kicad-cli pcb export glb -o pocket.glb --subst-models --include-tracks --include-pads \
+  --include-zones --include-silkscreen --include-soldermask --user-origin 142x120mm ce-pocket.kicad_pcb
+blender -b --python caixa_pocket.py -- caixa
+CAIXA=$PWD/caixa blender -b --python cena_pocket.py -- pocket.glb screen.png out 128   # printed case
+blender -b --python cena_pocket.py -- pocket.glb screen.png out 128                    # acrylic case
+blender -b --python mesa_pocket.py -- caixa out/ce-pocket-impressa-mesa.png 128
+```
+
+`--user-origin` puts the board center at the origin; without it the board ends up
+out of the picture.
 
 ## License and credits
 

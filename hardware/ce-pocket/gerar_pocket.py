@@ -357,7 +357,7 @@ c0805("C48", "10uF", (52.6, 26.7), "VSW", rot=90)
 colocar("Package_TO_SOT_SMD", "SOT-23-5", "U12", "TP4054", (40.4, 31.0), 0,
         {1: "CHRG", 2: "GND", 3: "VBAT", 4: "VBUS", 5: "PROG"})
 c0805("C47", "4.7uF", (43.6, 31.0), "VBAT", rot=90)
-r0402("R48", "2k", (45.4, 31.0), "PROG", "GND", 90)
+r0402("R48", "3k3", (45.4, 31.0), "PROG", "GND", 90)   # 300 mA: o TP4054 fica embaixo da bateria, menos calor
 colocar("Package_TO_SOT_SMD", "SOT-23-5", "U13", "ME6217C33M5G", (48.5, 31.0), 0,
         {1: "VSW", 2: "GND", 3: "VSW", 5: "+3V3"})
 c0805("C50", "10uF", (51.6, 31.0), "VSW", rot=90)
@@ -465,7 +465,8 @@ def zona(camada, rede, pts, prioridade=0, keepout=False):
 
 for f in board.GetFootprints():
     for pd in f.Pads():
-        if pd.GetNetname() == "GND" and pd.HasHole():
+        # furo de terra e o terra do carregador e do regulador ligam cheios no plano: o calor sai pelo cobre
+        if pd.GetNetname() == "GND" and (pd.HasHole() or f.GetReference() in ("U12", "U13")):
             pd.SetLocalZoneConnection(pcbnew.ZONE_CONNECTION_FULL)
 tudo = ((0.2, 0.2), (LARG - 0.2, 0.2), (LARG - 0.2, ALT - 0.2), (0.2, ALT - 0.2))
 for cam in (pcbnew.F_Cu, pcbnew.B_Cu, pcbnew.In2_Cu):

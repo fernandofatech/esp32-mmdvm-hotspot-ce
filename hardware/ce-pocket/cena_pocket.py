@@ -1,7 +1,9 @@
 """Cena da CE Pocket montada numa caixa de acrílico transparente, com antena, para o Blender 5.
 
 Uso: Blender -b --python cena_pocket.py -- pocket.glb tela.png saida_dir amostras [vistas...]
-Vistas: hero, frente, verso, explodida, lateral. Coordenadas em mm (convertidas para m).
+Vistas: hero, frente, verso, explodida, lateral, knob, portas.
+Com CAIXA=<pasta com tampa-montada.stl e fundo-montada.stl> no ambiente, usa a caixa impressa
+(caixa_pocket.py) em vez da de acrílico, e os arquivos saem como ce-pocket-impressa-<vista>.png. Coordenadas em mm (convertidas para m).
 A placa chega do KiCad centrada: x -42..42, y -20..20 (v0.2, 84 x 40 mm), frente para +z (topo do cobre em 1,56 mm).
 """
 import math
@@ -16,6 +18,11 @@ args = sys.argv[sys.argv.index("--") + 1:]
 GLB, TELA_PNG, SAIDA, AMOSTRAS = args[0], args[1], args[2], int(args[3])
 VISTAS = args[4:] or ["hero", "frente", "verso", "explodida", "lateral"]
 M = 0.001
+CAIXA = os.environ.get("CAIXA")
+# a luz foi feita para o acrílico transparente; com a caixa opaca e escura ela estoura, então a
+# exposição baixa e o que emite luz (tela, LEDs) sobe na mesma proporção
+EXPOSICAO = float(os.environ.get("EXPOSICAO", "-3.5" if CAIXA else "0"))
+GANHO = 2.0 ** -EXPOSICAO
 bpy.ops.wm.read_factory_settings(use_empty=True)
 
 
@@ -33,7 +40,7 @@ def mat(nome, cor, rug=0.5, metal=0.0, trans=0.0, ior=1.45, emis=None, emis_f=0.
             "IOR": ior, "Coat Weight": coat, "Anisotropic": aniso}
     if emis:
         vals["Emission Color"] = (*emis, 1.0)
-        vals["Emission Strength"] = emis_f
+        vals["Emission Strength"] = emis_f * GANHO
     for k, v in vals.items():
         if k in b.inputs:
             b.inputs[k].default_value = v
@@ -73,7 +80,7 @@ def tela_mat():
     tx = nt.nodes.new("ShaderNodeTexImage")
     tx.image = bpy.data.images.load(os.path.abspath(TELA_PNG))
     tx.interpolation = "Closest"
-    em.inputs["Strength"].default_value = 3.2
+    em.inputs["Strength"].default_value = 3.2 * GANHO
     nt.links.new(tx.outputs["Color"], em.inputs["Color"])
     # um pouco de reflexo do vidro por cima da imagem
     gl = nt.nodes.new("ShaderNodeBsdfGlossy")
@@ -197,7 +204,9 @@ caixa("ec11_corpo", (12.0, 13.2, 6.5), (EX, EY, Z_TOPO + 3.25), INOX, G_PLACA, c
 cilindro("ec11_bucha", 3.5, 5.0, (EX, EY, Z_TOPO + 6.5 + 2.5), NIQUEL, G_PLACA)
 cilindro("ec11_eixo", 3.0, 13.0, (EX, EY, Z_TOPO + 6.5 + 6.5), NIQUEL, G_PLACA)
 bm = bmesh.new()
-N, R1, R2, H0, H1 = 90, 7.2, 6.85, 12.2, 23.0
+N, R1, R2 = 90, 7.2, 6.85
+H0 = 11.9 if CAIXA else 12.2      # caixa impressa: o knob fica acima da porca que prende a capa
+H1 = H0 + 10.8
 aneis = []
 for z in (H0, H0 + 0.6, H1 - 1.6, H1 - 0.6):
     anel = []
@@ -224,8 +233,9 @@ caixa("knob_marca", (0.7, 3.2, 0.12), (EX, EY + 3.6, H1), BRANCO, G_PLACA)
 for nome, kx in (("SCREEN", 63.5), ("RESET", 73.0)):
     bx, by = P(kx, 29.0)
     caixa(f"tact_{nome}", (5.1, 5.1, 1.5), (bx, by, Z_TOPO + 0.75), TACTIL, G_PLACA, chanfro=0.2)
-    cilindro(f"haste_{nome}", 2.6, 10.6, (bx, by, Z_TOPO + 1.5 + 5.3), PLASTICO_PRETO, G_PLACA)
-    cilindro(f"cap_{nome}", 3.0, 1.6, (bx, by, 12.3), PLASTICO_PRETO, G_PLACA)
+    if not CAIXA:      # na caixa impressa o botão é uma lingüeta da própria tampa
+        cilindro(f"haste_{nome}", 2.6, 10.6, (bx, by, Z_TOPO + 1.5 + 5.3), PLASTICO_PRETO, G_PLACA)
+        cilindro(f"cap_{nome}", 3.0, 1.6, (bx, by, 12.3), PLASTICO_PRETO, G_PLACA)
 
 # ---- LEDs acesos (CHG carregando, TX apagado, RX recebendo)
 for kx, m in ((63.5, LED_VERM), (68.5, LED_APAG), (73.5, LED_VERDE)):
@@ -285,44 +295,88 @@ for nome, dy, m in (("fio_pos", 0.7, FIO_VERM), ("fio_neg", -0.7, FIO_PRETO)):
     o = bpy.data.objects.new(nome, cu); cena.collection.objects.link(o)
     o.data.materials.append(m); o.parent = G_BAT
 
-# ---- caixa de acrílico: tampa e fundo, cantos arredondados, furos para knob, botões, SMA, USB e chave
-ZF_EXT, ZF_INT, ZT_INT, ZT_EXT = -11.2, -9.2, 9.5, 11.5
-SEAM = -1.0
-ext = caixa("casca", (91.0, 47.0, ZT_EXT - ZF_EXT), (0, 0, (ZT_EXT + ZF_EXT) / 2), ACRILICO, chanfro=4.0, seg=10)
-inn = caixa("vao", (87.0, 43.0, ZT_INT - ZF_INT), (0, 0, (ZT_INT + ZF_INT) / 2), None, chanfro=2.2, seg=8)
-booleana(ext, inn)
-furos = [cilindro("f_knob", 4.0, 6.0, (EX, EY, ZT_EXT - 1.0), None),
-         cilindro("f_scr", 3.3, 6.0, (*P(63.5, 29.0), ZT_EXT - 1.0), None),
-         cilindro("f_rst", 3.3, 6.0, (*P(73.0, 29.0), ZT_EXT - 1.0), None),
-         cilindro("f_sma", 3.7, 8.0, (SMA[0], 26.5 + DY, SMA[2]), None, eixo="y"),
-         caixa("f_usb", (10.6, 8.0, 4.6), (*P(32.0, 40.0), -1.6), None, chanfro=1.0),
-         caixa("f_sd", (13.0, 8.0, 2.6), (*P(19.4, 40.0), -1.2), None, chanfro=0.6),
-         caixa("f_chave", (8.0, 9.0, 3.4), (44.5, P(0, 9.5)[1], -1.3), None, chanfro=0.6)]
-for f in furos:
-    booleana(ext, f)
-tampa = ext.copy(); tampa.data = ext.data.copy(); cena.collection.objects.link(tampa)
-booleana(tampa, caixa("corte_t", (120, 80, 40), (0, 0, SEAM + 20), None))
-booleana(ext, caixa("corte_f", (120, 80, 40), (0, 0, SEAM - 20), None))
-tampa.name, ext.name = "tampa", "fundo"
-tampa.parent, ext.parent = G_TAMPA, G_FUNDO
-for o in (tampa, ext):
-    o.data.polygons.foreach_set("use_smooth", [True] * len(o.data.polygons))
-    md = o.modifiers.new("wn", "WEIGHTED_NORMAL")
 
-# colunas e parafusos M2 nos quatro furos da placa
-for i, (kx, ky) in enumerate(((2.6, 2.6), (81.4, 2.6))):
-    x, y = P(kx, ky)
-    cilindro(f"coluna_t{i}", 2.2, ZT_INT - Z_TOPO, (x, y, (ZT_INT + Z_TOPO) / 2), ACRILICO_FOSCO, G_TAMPA)
-    cilindro(f"coluna_f{i}", 2.2, Z_BAIXO - ZF_INT, (x, y, (Z_BAIXO + ZF_INT) / 2), ACRILICO_FOSCO, G_FUNDO)
-    cab = cilindro(f"parafuso_{i}", 1.9, 1.3, (x, y, ZT_EXT + 0.65), INOX, G_TAMPA)
-    md = cab.modifiers.new("ch", "BEVEL"); md.width = 0.45 * M; md.segments = 4; aplicar(cab)
-    caixa(f"fenda_{i}", (2.6, 0.45, 0.5), (x, y, ZT_EXT + 1.25), PLASTICO_PRETO, G_TAMPA)
-    cab = cilindro(f"parafuso_b{i}", 1.9, 1.3, (x, y, ZF_EXT - 0.65), INOX, G_FUNDO)
-    md = cab.modifiers.new("ch", "BEVEL"); md.width = 0.45 * M; md.segments = 4; aplicar(cab)
-# pezinhos de silicone no fundo
-for i, (x, y) in enumerate(((-37, -16), (37, -16), (-37, 16), (37, 16))):
-    cilindro(f"pe_{i}", 2.6, 0.8, (x, y, ZF_EXT - 0.4), mat(f"silicone{i}", (0.9, 0.9, 0.9), rug=0.6, trans=0.6),
-             G_FUNDO, r2=2.3)
+def petg(nome, cor):
+    """PETG fosco com as linhas de camada de 0,2 mm (relevo leve ao longo de z)"""
+    m = mat(nome, cor, rug=0.42, coat=0.05)
+    nt = m.node_tree
+    b = nt.nodes["Principled BSDF"]
+    co = nt.nodes.new("ShaderNodeTexCoord")
+    sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+    mt = nt.nodes.new("ShaderNodeMath"); mt.operation = "MULTIPLY"; mt.inputs[1].default_value = 1.0 / (0.2 * M) * 2 * math.pi
+    sn = nt.nodes.new("ShaderNodeMath"); sn.operation = "SINE"
+    bump = nt.nodes.new("ShaderNodeBump"); bump.inputs["Strength"].default_value = 0.12
+    bump.inputs["Distance"].default_value = 0.03 * M
+    nt.links.new(co.outputs["Object"], sep.inputs[0])
+    nt.links.new(sep.outputs["Z"], mt.inputs[0])
+    nt.links.new(mt.outputs[0], sn.inputs[0])
+    nt.links.new(sn.outputs[0], bump.inputs["Height"])
+    nt.links.new(bump.outputs["Normal"], b.inputs["Normal"])
+    return m
+
+
+if CAIXA:
+    # ---- caixa impressa (caixa_pocket.py): STL em mm, mesma origem da placa
+    ZF_EXT = -11.6
+    for nome, pai, cor in (("tampa", G_TAMPA, (0.035, 0.038, 0.042)), ("fundo", G_FUNDO, (0.05, 0.053, 0.058)),
+                           ("capa-knob", G_TAMPA, (0.035, 0.038, 0.042))):
+        bpy.ops.wm.stl_import(filepath=os.path.join(CAIXA, f"{nome}-montada.stl"), global_scale=M)
+        o = bpy.context.selected_objects[0]
+        o.name = nome
+        o.data.materials.clear()
+        o.data.materials.append(petg(f"petg_{nome}", cor))
+        o.data.polygons.foreach_set("use_smooth", [False] * len(o.data.polygons))
+        o.parent = pai
+    porca = cilindro("porca_m7", 5.0, 1.9, (EX, EY, 9.5 + 0.95), NIQUEL, G_PLACA, lados=6)
+    for i, (kx, ky) in enumerate(((2.6, 2.6), (81.4, 2.6))):
+        x, y = P(kx, ky)
+        cab = cilindro(f"parafuso_b{i}", 1.9, 1.2, (x, y, ZF_EXT + 0.6), INOX, G_FUNDO)
+        md = cab.modifiers.new("ch", "BEVEL"); md.width = 0.45 * M; md.segments = 4; aplicar(cab)
+        caixa(f"cruz_{i}a", (2.2, 0.5, 0.3), (x, y, ZF_EXT + 0.05), PLASTICO_PRETO, G_FUNDO)
+        caixa(f"cruz_{i}b", (0.5, 2.2, 0.3), (x, y, ZF_EXT + 0.05), PLASTICO_PRETO, G_FUNDO)
+    for i, (x, y) in enumerate(((-36, -15), (36, -15), (-36, 15), (36, 15))):
+        cilindro(f"pe_{i}", 2.6, 0.8, (x, y, ZF_EXT - 0.4), mat(f"silicone{i}", (0.9, 0.9, 0.9), rug=0.6, trans=0.6),
+                 G_FUNDO, r2=2.3)
+
+# ---- caixa de acrílico: tampa e fundo, cantos arredondados, furos para knob, botões, SMA, USB e chave
+ZF_EXT, ZF_INT, ZT_INT, ZT_EXT = (-11.6 if CAIXA else -11.2), -9.2, 9.5, 11.5
+if not CAIXA:
+    SEAM = -1.0
+    ext = caixa("casca", (91.0, 47.0, ZT_EXT - ZF_EXT), (0, 0, (ZT_EXT + ZF_EXT) / 2), ACRILICO, chanfro=4.0, seg=10)
+    inn = caixa("vao", (87.0, 43.0, ZT_INT - ZF_INT), (0, 0, (ZT_INT + ZF_INT) / 2), None, chanfro=2.2, seg=8)
+    booleana(ext, inn)
+    furos = [cilindro("f_knob", 4.0, 6.0, (EX, EY, ZT_EXT - 1.0), None),
+             cilindro("f_scr", 3.3, 6.0, (*P(63.5, 29.0), ZT_EXT - 1.0), None),
+             cilindro("f_rst", 3.3, 6.0, (*P(73.0, 29.0), ZT_EXT - 1.0), None),
+             cilindro("f_sma", 3.7, 8.0, (SMA[0], 26.5 + DY, SMA[2]), None, eixo="y"),
+             caixa("f_usb", (10.6, 8.0, 4.6), (*P(32.0, 40.0), -1.6), None, chanfro=1.0),
+             caixa("f_sd", (13.0, 8.0, 2.6), (*P(19.4, 40.0), -1.2), None, chanfro=0.6),
+             caixa("f_chave", (8.0, 9.0, 3.4), (44.5, P(0, 9.5)[1], -1.3), None, chanfro=0.6)]
+    for f in furos:
+        booleana(ext, f)
+    tampa = ext.copy(); tampa.data = ext.data.copy(); cena.collection.objects.link(tampa)
+    booleana(tampa, caixa("corte_t", (120, 80, 40), (0, 0, SEAM + 20), None))
+    booleana(ext, caixa("corte_f", (120, 80, 40), (0, 0, SEAM - 20), None))
+    tampa.name, ext.name = "tampa", "fundo"
+    tampa.parent, ext.parent = G_TAMPA, G_FUNDO
+    for o in (tampa, ext):
+        o.data.polygons.foreach_set("use_smooth", [True] * len(o.data.polygons))
+        md = o.modifiers.new("wn", "WEIGHTED_NORMAL")
+
+    # colunas e parafusos M2 nos quatro furos da placa
+    for i, (kx, ky) in enumerate(((2.6, 2.6), (81.4, 2.6))):
+        x, y = P(kx, ky)
+        cilindro(f"coluna_t{i}", 2.2, ZT_INT - Z_TOPO, (x, y, (ZT_INT + Z_TOPO) / 2), ACRILICO_FOSCO, G_TAMPA)
+        cilindro(f"coluna_f{i}", 2.2, Z_BAIXO - ZF_INT, (x, y, (Z_BAIXO + ZF_INT) / 2), ACRILICO_FOSCO, G_FUNDO)
+        cab = cilindro(f"parafuso_{i}", 1.9, 1.3, (x, y, ZT_EXT + 0.65), INOX, G_TAMPA)
+        md = cab.modifiers.new("ch", "BEVEL"); md.width = 0.45 * M; md.segments = 4; aplicar(cab)
+        caixa(f"fenda_{i}", (2.6, 0.45, 0.5), (x, y, ZT_EXT + 1.25), PLASTICO_PRETO, G_TAMPA)
+        cab = cilindro(f"parafuso_b{i}", 1.9, 1.3, (x, y, ZF_EXT - 0.65), INOX, G_FUNDO)
+        md = cab.modifiers.new("ch", "BEVEL"); md.width = 0.45 * M; md.segments = 4; aplicar(cab)
+    # pezinhos de silicone no fundo
+    for i, (x, y) in enumerate(((-37, -16), (37, -16), (-37, 16), (37, 16))):
+        cilindro(f"pe_{i}", 2.6, 0.8, (x, y, ZF_EXT - 0.4), mat(f"silicone{i}", (0.9, 0.9, 0.9), rug=0.6, trans=0.6),
+                 G_FUNDO, r2=2.3)
 
 # ------------------------------------------------------------------ luz, chão, render
 chao_bm = bmesh.new()
@@ -374,6 +428,7 @@ cena.cycles.caustics_refractive = False
 cena.render.resolution_x, cena.render.resolution_y = 1920, 1280
 cena.render.resolution_percentage = 40 if AMOSTRAS <= 24 else 100
 cena.view_settings.look = "AgX - Medium High Contrast"
+cena.view_settings.exposure = EXPOSICAO
 
 cam_d = bpy.data.cameras.new("cam")
 cam = bpy.data.objects.new("cam", cam_d)
@@ -398,6 +453,8 @@ def pose(antena_em_pe=True, explodir=0.0, virar=False, chao=True):
     G_FUNDO.location = Vector((0, 0, -46.0 * explodir)) * M
     RAIZ.rotation_euler = (0, math.pi, 0) if virar else (0, 0, 0)
     CHAO_OBJ.hide_render = not chao
+    # sem chão, o fundo é o mundo: na caixa impressa ele fica claro para a placa aparecer
+    bg.inputs["Strength"].default_value = 0.55 * (GANHO * (1.0 if chao else 0.9) if CAIXA else 1.0)
     # de barriga para cima o fundo de acrílico vira espelho do softbox: luz sem reflexo direto
     for ob in bpy.data.objects:
         if ob.type == "LIGHT":
@@ -410,6 +467,8 @@ ROTEIRO = {
     "lateral": dict(pose=dict(), cam=((-30, -260, 40), (0, 0, 22), 75)),
     "verso": dict(pose=dict(antena_em_pe=False, virar=True, chao=False), cam=((-120, -215, 175), (0, 4, 0), 70)),
     "explodida": dict(pose=dict(antena_em_pe=False, explodir=1.0, chao=False), cam=((215, -235, 150), (0, 6, -4), 62)),
+    "knob": dict(pose=dict(), cam=((95, -95, 105), (24, 2, 6), 105)),
+    "portas": dict(pose=dict(), cam=((-25, -160, 22), (-10, -22, -4), 95)),
 }
 os.makedirs(SAIDA, exist_ok=True)
 for v in VISTAS:
@@ -417,7 +476,7 @@ for v in VISTAS:
     pose(**r["pose"])
     mirar(*r["cam"])
     cena.render.film_transparent = False
-    cena.render.filepath = os.path.join(SAIDA, f"ce-pocket-{v}.png")
+    cena.render.filepath = os.path.join(SAIDA, f"ce-pocket-{'impressa-' if CAIXA else ''}{v}.png")
     bpy.ops.render.render(write_still=True)
     print("RENDER", cena.render.filepath)
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(SAIDA, "ce-pocket-cena.blend"))

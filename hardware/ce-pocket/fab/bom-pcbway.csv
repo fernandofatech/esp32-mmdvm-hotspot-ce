@@ -45,7 +45,7 @@ Item #,Designator,Qty,Manufacturer,Mfg Part #,Description / Value,Package/Footpr
 44,R44,1,any,10R,10R,R_0402_1005Metric,SMD,assemble (bottom side)
 45,R45,1,any,1k,1k,R_0402_1005Metric,SMD,assemble (bottom side)
 46,"R46,R47",2,any,5k1,5k1,R_0402_1005Metric,SMD,assemble (bottom side)
-47,R48,1,any,2k,2k,R_0402_1005Metric,SMD,assemble (bottom side)
+47,R48,1,any,3k3,3k3,R_0402_1005Metric,SMD,assemble (bottom side)
 48,R5,1,Panasonic,ERA-2AEB561X,560,R_0402,SMD,assemble (bottom side)
 49,"R50,R51,R52,R53",4,any,100k,100k,R_0402_1005Metric,SMD,assemble (bottom side)
 50,"R55,R56,R57",3,any,1k,1k,R_0805_2012Metric,SMD,"LCSC C17513 or equivalent, top side"
