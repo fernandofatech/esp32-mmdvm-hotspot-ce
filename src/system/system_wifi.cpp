@@ -89,6 +89,7 @@ WifiTryState wifiTryState() { return (WifiTryState)tryState.load(); }
 // (iPhone above all) often associates fast and then takes well over 15 s to hand out an IP
 static volatile uint8_t staLastReason = 0;
 static volatile bool staAssociated = false;
+volatile uint32_t wifiDisconnects = 0;          // since boot, for the telemetry error counters
 static volatile bool staEverAssoc = false;    // sticky for one try: associated at some point
 static volatile uint8_t tryCause = 0;
 WifiTryCause wifiTryCause() { return (WifiTryCause)tryCause; }
@@ -524,6 +525,7 @@ void wifiTask(void *parameter)
   // Why an attempt failed (wrong password, AP not found, handshake timeout...) goes to the log
   WiFi.onEvent([](WiFiEvent_t, WiFiEventInfo_t info) {
     staLastReason = info.wifi_sta_disconnected.reason;
+    wifiDisconnects++;
     staAssociated = false;
     addLogMessage("[WiFi Task] Disconnected, reason " + String(info.wifi_sta_disconnected.reason) + " (" +
                   WiFi.disconnectReasonName((wifi_err_reason_t)info.wifi_sta_disconnected.reason) + ")");

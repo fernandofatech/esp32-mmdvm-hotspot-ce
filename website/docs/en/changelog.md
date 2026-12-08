@@ -3,6 +3,20 @@
 Version numbers follow the original firmware date (`YYYYMMDD`); this edition's releases are tagged
 `vYYYY.MM.DD` on GitHub.
 
+## Community Edition, v2026.12.08.7 (December 2026): new site, community map, anonymous statistics
+
+**Site**
+
+- **New, at the request of users:** the documentation moved to [hotspot.moretes.com](https://hotspot.moretes.com/) with a new layout: tabs by subject (Get started, Use it, Hardware, Reference, Community), a new home page and a bar that shows the latest version. The GitHub Pages address keeps working.
+- **New:** the [community map](map.md): how many hotspots are on the air, in which countries, with which versions, boards, modes and networks.
+
+**Statistics**
+
+- **New:** about every 6 hours the hotspot sends an anonymous report: a random ID made on the hotspot, version, board, voice mode, network name, Wi-Fi signal, free memory, restart reason and error counters. No callsign, DMR ID, Wi-Fi names, passwords or IP addresses are kept. It feeds the map and shows where to work next (crashes, networks that fail, versions still in use).
+- On by default, off with one switch: knob menu *Statistics*, web page *System > Network*, card *Statistics and map*, or `set telemetry 0` on the console. Turning it off deletes the record on the server. The screen tells you once, after the update.
+- **Show on map** (off by default) adds your callsign to the map, at the location of the settings rounded to about 10 km.
+- `telemetry` on the console prints exactly what is sent. Everything is described in [Telemetry and privacy](privacy.md).
+
 ## Community Edition, v2026.12.08.6 (December 2026): forget a saved network from the knob, phone hotspots
 
 **Wi-Fi**

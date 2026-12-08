@@ -1,6 +1,6 @@
 site_name: ESP32 MMDVM Hotspot CE
 site_description: Community edition of the ESP32 MMDVM Hotspot by PD2EMC & PD8JO. DMR hotspot for every Homebrew network.
-site_url: https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/
+site_url: https://hotspot.moretes.com/
 repo_url: https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce
 repo_name: esp32-mmdvm-hotspot-ce
 edit_uri: edit/main/website/docs/
@@ -12,28 +12,40 @@ docs_dir: docs
 
 theme:
   name: material
+  custom_dir: overrides
+  font:
+    text: Inter
+    code: JetBrains Mono
   logo: assets/logo.png
   favicon: assets/favicon.png
   palette:
     - media: "(prefers-color-scheme: light)"
       scheme: default
-      primary: indigo
-      accent: amber
+      primary: custom
+      accent: custom
       toggle: {icon: material/weather-night, name: Dark mode}
     - media: "(prefers-color-scheme: dark)"
       scheme: slate
-      primary: indigo
-      accent: amber
+      primary: custom
+      accent: custom
       toggle: {icon: material/weather-sunny, name: Light mode}
   features:
+    - announce.dismiss
     - navigation.tracking
+    - navigation.tabs
+    - navigation.tabs.sticky
     - navigation.sections
+    - navigation.indexes
     - navigation.top
     - navigation.footer
+    - toc.follow
     - search.suggest
     - search.highlight
+    - search.share
     - content.code.copy
     - content.action.edit
+    - content.tabs.link
+    - content.tooltips
   icon:
     repo: fontawesome/brands/github
 
@@ -59,49 +71,97 @@ plugins:
       reconfigure_material: true
       reconfigure_search: true
       languages:
-        - {locale: en, name: English, default: true, build: true}
-        - {locale: es, name: Español, build: true}
-        - {locale: pt, name: Português, build: true}
-        - {locale: it, name: Italiano, build: true}
-        - {locale: fr, name: Français, build: true}
-        - {locale: ja, name: 日本語, build: true}
+        - locale: en
+          name: English
+          default: true
+          build: true
+          extra:
+            announce: "Latest release {v}: see what changed"
+            announce_link: changelog/
+        - locale: es
+          name: Español
+          build: true
+          nav_translations: {Home: Inicio, Get started: Empezar, Use it: Uso, Hardware: Hardware, Reference: Referencia, Community: Comunidad}
+          extra:
+            announce: "Última versión {v}: mira qué cambió"
+            announce_link: es/changelog/
+        - locale: pt
+          name: Português
+          build: true
+          nav_translations: {Home: Início, Get started: Começar, Use it: Uso, Hardware: Hardware, Reference: Referência, Community: Comunidade}
+          extra:
+            announce: "Versão mais recente {v}: veja o que mudou"
+            announce_link: pt/changelog/
+        - locale: it
+          name: Italiano
+          build: true
+          nav_translations: {Home: Home, Get started: Per iniziare, Use it: Uso, Hardware: Hardware, Reference: Riferimento, Community: Comunità}
+          extra:
+            announce: "Ultima versione {v}: guarda cosa è cambiato"
+            announce_link: it/changelog/
+        - locale: fr
+          name: Français
+          build: true
+          nav_translations: {Home: Accueil, Get started: Démarrer, Use it: Utilisation, Hardware: Matériel, Reference: Référence, Community: Communauté}
+          extra:
+            announce: "Dernière version {v} : voir ce qui a changé"
+            announce_link: fr/changelog/
+        - locale: ja
+          name: 日本語
+          build: true
+          nav_translations: {Home: ホーム, Get started: はじめに, Use it: 使い方, Hardware: ハードウェア, Reference: リファレンス, Community: コミュニティ}
+          extra:
+            announce: "最新リリース {v}: 変更点を見る"
+            announce_link: ja/changelog/
 
 extra_css:
   - assets/css/extra.css
 extra_javascript:
   - assets/js/web-installer.js
+  - assets/js/map.js
 
 nav:
-  - index.md
-  - in-memory.md
-  - Getting started:
+  - Home: index.md
+  - Get started:
       - quickstart.md
+      - web-installer.md
+      - install.md
+      - setup.md
+  - Use it:
+      - screens.md
+      - talkgroups.md
+      - networks.md
+      - voice-modes.md
+      - crossmode.md
+      - update.md
+      - power.md
+  - Hardware:
       - hardware.md
       - pocket.md
-      - install.md
-      - web-installer.md
-      - setup.md
-      - screens.md
-  - Using it:
-      - voice-modes.md
-      - networks.md
-      - crossmode.md
-      - talkgroups.md
+      - build.md
+  - Reference:
       - console.md
-      - power.md
-      - update.md
-      - videos.md
-  - Help:
-      - help.md
       - diagnostics.md
       - troubleshooting.md
-  - Project:
-      - build.md
+      - help.md
+  - Community:
+      - map.md
+      - privacy.md
       - contributing.md
       - changelog.md
+      - videos.md
       - credits.md
+      - in-memory.md
 
 extra:
+  latest: v2026.12.08.7
   social:
     - icon: fontawesome/brands/github
       link: https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce
+      name: Source code on GitHub
+    - icon: material/tag-outline
+      link: https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/releases
+      name: Releases
+    - icon: material/bug-outline
+      link: https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/issues
+      name: Issues

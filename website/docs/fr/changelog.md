@@ -3,6 +3,20 @@
 Les numéros de version suivent la date du firmware d'origine (`YYYYMMDD`) ; les versions de cette édition sont
 étiquetées `vYYYY.MM.DD` sur GitHub.
 
+## Community Edition, v2026.12.08.7 (décembre 2026) : nouveau site, carte de la communauté, statistiques anonymes
+
+**Site**
+
+- **Nouveau, à la demande des utilisateurs :** la documentation passe sur [hotspot.moretes.com](https://hotspot.moretes.com/) avec une nouvelle mise en page : onglets par sujet, nouvelle page d'accueil et une barre avec la dernière version. L'adresse GitHub Pages fonctionne toujours.
+- **Nouveau :** la [carte de la communauté](map.md) : combien de hotspots sont en service, dans quels pays, avec quelles versions, cartes, modes et réseaux.
+
+**Statistiques**
+
+- **Nouveau :** environ toutes les 6 heures, le hotspot envoie un rapport anonyme : un ID aléatoire créé sur le hotspot, version, carte, mode voix, nom du réseau, signal Wi-Fi, mémoire libre, raison du dernier redémarrage et compteurs d'erreurs. Indicatif, ID DMR, noms Wi-Fi, mots de passe et adresse IP ne sont pas conservés.
+- Actif par défaut, coupé d'un seul interrupteur : menu de la molette *Statistics*, page web *System > Network*, carte *Statistics and map*, ou `set telemetry 0` sur la console. Le couper efface l'enregistrement sur le serveur. L'écran le signale une fois, après la mise à jour.
+- **Show on map** (coupé par défaut) ajoute votre indicatif à la carte, à la position des réglages arrondie à environ 10 km.
+- `telemetry` sur la console affiche exactement ce qui est envoyé. Tout est décrit dans [Télémétrie et vie privée](privacy.md).
+
 ## Community Edition, v2026.12.08.6 (décembre 2026) : oublier un réseau enregistré au bouton, partage de connexion du téléphone
 
 **Wi-Fi**

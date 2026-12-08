@@ -255,6 +255,28 @@ String getSystemNetworkPageHTML()
           "</div>";
 
 
+  // Card: anonymous statistics (system_telemetry.h). Saves on each switch, no reboot.
+  {
+    extern bool telemetryEnabled, telemetryMap;
+    html += "<div class='card'><h3>Statistics and map</h3>"
+            "<div class='metric'><span class='metric-label'>Send anonymous statistics:</span><label class='switch'>"
+            "<input type='checkbox' id='tel-on' onchange='telSave()'" + String(telemetryEnabled ? " checked" : "") + ">"
+            "<span class='slider'></span></label></div>"
+            "<div class='metric'><span class='metric-label'>Show on the map (callsign + location ~10 km):</span><label class='switch'>"
+            "<input type='checkbox' id='tel-map' onchange='telSave()'" + String(telemetryMap ? " checked" : "") + ">"
+            "<span class='slider'></span></label></div>"
+            "<p style='font-size:0.85em;color:#666;margin-top:10px;'>Every 6 hours the hotspot tells "
+            "<a href='https://hotspot.moretes.com/map/' target='_blank'>hotspot.moretes.com</a> that it is running: a random ID, "
+            "version, board, voice mode, network name, Wi-Fi signal and error counters. No callsign, DMR ID, Wi-Fi names or passwords "
+            "unless <b>Show on the map</b> is on. Turning statistics off deletes this hotspot's record. "
+            "The console command <code>telemetry</code> prints exactly what is sent. "
+            "<a href='https://hotspot.moretes.com/privacy/' target='_blank'>Privacy</a></p>"
+            "<span id='tel-msg' style='font-size:0.85em'></span></div>"
+            "<script>function telSave(){var b=new URLSearchParams();b.set('on',document.getElementById('tel-on').checked?'1':'0');"
+            "b.set('map',document.getElementById('tel-map').checked?'1':'0');fetch('/api/telemetry',{method:'POST',body:b})"
+            ".then(function(r){document.getElementById('tel-msg').textContent=r.ok?'Saved':'Error';});}</script>";
+  }
+
   html += "</div>"; // close admin-grid
 
   // Save All & Reboot button

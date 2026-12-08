@@ -19,6 +19,7 @@ python3 tools/console.py status diag
 | `version` | このファームウェアの Community Edition のバージョン（不具合の報告時に記載してください） |
 | `status` | JSON 1 行: ファームウェア、メモリ、Wi-Fi、ネットワーク、周波数、バッテリー |
 | `stats` | ネットワークと音声のカウンターを JSON で表示（[診断](diagnostics.md)を参照） |
+| `telemetry` · `telemetry send` | 匿名の統計で送る内容と最後の結果をそのまま表示。`send` で今すぐ送信。`set telemetry 0` でオフ、`set map 1` で地図にコールサインを表示（[テレメトリーとプライバシー](privacy.md)） |
 | `diag` | 読みやすいチェック: Wi-Fi、DNS、マスター、レイテンシー、音声、モデム、メモリ |
 | `jitter` · `jitter result` | DMR マスターへの 30 秒の ping テスト：遅延、ジッター、失われた ping と判定（[診断](diagnostics.md)） |
 | `support` | 不具合報告用のサポートファイル。秘密情報はすべて除外（[診断](diagnostics.md)） |

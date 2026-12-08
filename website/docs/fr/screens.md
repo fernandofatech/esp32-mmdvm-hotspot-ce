@@ -101,6 +101,8 @@ tout délier : menu → *Disconnect TG (4000)*. Chaque option, en images :
 | Screen off | Éteint le rétroéclairage ; tournez ou appuyez sur la molette pour le rallumer |
 | Screen timeout | jamais, 1, 5, 15 ou 30 minutes sans utilisation (enregistré) |
 | Battery saver | Sur batterie, la luminosité *fort* devient *moyen* (enregistré, activé par défaut) |
+| Statistics | Active ou coupe le ping anonyme d'usage (par défaut : actif). Le couper efface l'enregistrement de ce hotspot sur le serveur. Voir [Télémétrie et vie privée](privacy.md) |
+| Show on map | Seulement avec Statistics actif : votre indicatif sur la [carte de la communauté](map.md), position arrondie à environ 10 km (par défaut : coupé) |
 | Rotate screen | Retourne l'image de 180° (enregistré) |
 | Language | La langue de l'écran : English, Español, Português, Italiano, Français, 日本語. Chaque appui passe à la suivante (enregistré) |
 | Send CW ID | Votre indicatif en morse sur la fréquence du hotspot |

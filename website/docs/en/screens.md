@@ -98,6 +98,8 @@ official list, by region), *Type a talkgroup* and *Private call*. In a list, tur
 | Screen off | Backlight off; turn or push the knob to wake it |
 | Screen timeout | never, 1, 5, 15 or 30 minutes without use (saved) |
 | Battery saver | On battery, *high* brightness becomes *medium* (saved, default on) |
+| Statistics | Anonymous usage ping on or off (default on). Off deletes this hotspot's record on the server. See [Telemetry and privacy](privacy.md) |
+| Show on map | Only with Statistics on: your callsign on the [community map](map.md), location rounded to about 10 km (default off) |
 | Rotate screen | Turn the picture 180° (saved) |
 | Language | The screen language: English, Español, Português, Italiano, Français, 日本語. Each push moves to the next one (saved) |
 | Send CW ID | Your callsign in Morse on the hotspot frequency |

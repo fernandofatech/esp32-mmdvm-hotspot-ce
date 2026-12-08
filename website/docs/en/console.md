@@ -19,6 +19,7 @@ python3 tools/console.py status diag
 | `version` | The Community Edition version of this firmware (quote it in bug reports) |
 | `status` | One line of JSON: firmware, memory, Wi-Fi, network, frequencies, battery |
 | `stats` | Network and audio counters as JSON (see [Diagnostics](diagnostics.md)) |
+| `telemetry` · `telemetry send` | What the anonymous ping sends, exactly, and the last result; `send` pings now. `set telemetry 0` turns it off, `set map 1` shows your callsign on the map ([Telemetry and privacy](privacy.md)) |
 | `diag` | Readable check: Wi-Fi, DNS, master, latency, audio, modem, memory |
 | `jitter` · `jitter result` | 30 s ping test to the DMR master: latency, jitter, lost pings and a verdict ([Diagnostics](diagnostics.md)) |
 | `support` | The support file for bug reports, every secret removed ([Diagnostics](diagnostics.md)) |

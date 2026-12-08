@@ -100,6 +100,8 @@ conectado. Para soltar todos: menu → *Disconnect TG (4000)*. Cada opção, com
 | Screen off | Apaga a luz de fundo; gire ou aperte o knob para acordar |
 | Screen timeout | nunca, 1, 5, 15 ou 30 minutos sem uso (fica salvo) |
 | Battery saver | Na bateria, o brilho *alto* vira *médio* (fica salvo, ligado por padrão) |
+| Statistics | Liga ou desliga o ping anônimo de uso (padrão: ligado). Desligar apaga o registro deste hotspot no servidor. Veja [Telemetria e privacidade](privacy.md) |
+| Show on map | Só com Statistics ligado: seu indicativo no [mapa da comunidade](map.md), local arredondado em uns 10 km (padrão: desligado) |
 | Rotate screen | Gira a imagem 180° (fica salvo) |
 | Language | O idioma da tela: English, Español, Português, Italiano, Français, 日本語. Cada aperto passa para o próximo (fica salvo) |
 | Send CW ID | Seu indicativo em Morse na frequência do hotspot |

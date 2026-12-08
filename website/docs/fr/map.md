@@ -1,0 +1,31 @@
+---
+title: Carte de la communauté
+hide:
+  - toc
+---
+
+# Carte de la communauté
+
+Les hotspots avec cette édition qui se sont manifestés ces derniers jours. Les chiffres viennent de la [télémétrie](privacy.md) anonyme du firmware (version v2026.12.08.7 et suivantes) et se mettent à jour toutes les 5 minutes.
+
+<div id="ce-map-app" data-loading="Chargement…" data-unavailable="Les statistiques ne sont pas encore disponibles. Réessayez plus tard." data-updated="Mis à jour {t}. Actualisé toutes les 5 minutes." data-hotspot="{n} hotspot" data-hotspots="{n} hotspots" data-empty="Pas encore de données">
+<div class="ce-stats">
+<div class="ce-stat"><span class="ce-stat__value" data-stat="active_24h">…</span><span class="ce-stat__label">Actifs ces dernières 24 heures</span></div>
+<div class="ce-stat"><span class="ce-stat__value" data-stat="active_7d">…</span><span class="ce-stat__label">Actifs ces 7 derniers jours</span></div>
+<div class="ce-stat"><span class="ce-stat__value" data-stat="countries">…</span><span class="ce-stat__label">Pays</span></div>
+<div class="ce-stat"><span class="ce-stat__value" data-stat="on_map">…</span><span class="ce-stat__label">Sur la carte</span></div>
+</div>
+<div id="ce-map" class="ce-map" role="region" aria-label="Carte du monde des hotspots en service"></div>
+<p class="ce-legend"><span class="ce-legend__anon">Anonyme : ville de la connexion internet, environ 100 km</span><span class="ce-legend__calls">Avec indicatif (activé par le propriétaire) : environ 10 km</span></p>
+<p class="ce-map-status" aria-live="polite">Chargement…</p>
+<div class="ce-bars">
+<div class="ce-bars__box"><p class="ce-bars__title">Versions du firmware</p><div data-list="versions"></div></div>
+<div class="ce-bars__box"><p class="ce-bars__title">Pays</p><div data-list="countries"></div></div>
+<div class="ce-bars__box"><p class="ce-bars__title">Cartes</p><div data-list="boards"></div></div>
+<div class="ce-bars__box"><p class="ce-bars__title">Modes voix</p><div data-list="modes"></div></div>
+<div class="ce-bars__box"><p class="ce-bars__title">Réseaux</p><div data-list="networks"></div></div>
+</div>
+</div>
+
+!!! info "Vie privée"
+    Chaque point regroupe les hotspots d'une zone. Un hotspot apparaît sans indicatif, à la ville de sa connexion internet arrondie à environ 100 km. Seuls ceux qui activent *Afficher sur la carte* apparaissent avec leur indicatif, arrondi à environ 10 km. Aucune adresse IP, aucun ID DMR ni nom de Wi-Fi n'est conservé. Détails et comment la désactiver : [Télémétrie et vie privée](privacy.md).

@@ -366,5 +366,10 @@
  "Push again to forget": "Appuyez encore pour oublier",
  "Forget this network": "Oublier ce réseau",
  "the password is erased from the hotspot": "le mot de passe est effacé",
- "Network forgotten": "Réseau oublié"
+ "Network forgotten": "Réseau oublié",
+ "Statistics: %s": "Statistiques : %s",
+ "Show on map: %s": "Sur la carte : %s",
+ "STATISTICS": "STATISTIQUES",
+ "Anonymous usage ping is on": "Ping anonyme d'usage actif",
+ "Turn it off in the menu: Statistics": "À couper dans le menu : Statistiques"
 }

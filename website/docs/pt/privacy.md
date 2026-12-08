@@ -1,0 +1,74 @@
+---
+title: Telemetria e privacidade
+---
+
+# Telemetria e privacidade
+
+A partir da versão **v2026.12.08.7** o firmware envia um pequeno relatório anônimo para
+`hotspot.moretes.com`. Esta página diz exatamente o que vai nele, o que nunca vai e como desligar.
+
+## Para quê
+
+- Contar quantos hotspots estão em uso.
+- Ver quais versões, placas e redes o pessoal usa, para testar o que importa.
+- Encontrar travamentos e corrigir.
+
+## Quando
+
+Mais ou menos **a cada 6 horas**, e uma vez alguns minutos depois que o hotspot liga.
+
+## O que é enviado
+
+- Um **ID aleatório do aparelho**, criado no próprio hotspot (não é o endereço MAC).
+- **Versão do firmware** e **placa**.
+- **Tempo ligado** (uptime).
+- Os **modos de voz** ativados.
+- Os **nomes das redes** em uso, por exemplo BrandMeister.
+- **Sinal do Wi-Fi**.
+- **Memória livre**.
+- O **idioma da tela** e o **nível da bateria** (placas com tela).
+- O **motivo do último reinício** e **contadores de erro**.
+
+## O que não é enviado
+
+- Seu **indicativo** (a não ser que você ligue *Mostrar no mapa*, abaixo).
+- Seu **ID DMR**.
+- **Nomes ou senhas de redes Wi-Fi.**
+- O **endereço IP** não é guardado. O servidor guarda só o país e a cidade que a CDN deduz a partir
+  dele.
+
+## O mapa da comunidade
+
+Todo hotspot com a telemetria ligada entra nos totais do [mapa da comunidade](map.md) e aparece lá
+como um ponto anônimo, sem indicativo: na cidade da conexão de internet como a CDN a vê, arredondada
+para cerca de **100 km**, junto com os outros hotspots da mesma região.
+
+**Mostrar no mapa** é uma opção extra, **desligada de fábrica**. Ligada, ela acrescenta o seu
+indicativo, e o hotspot passa a ficar na localização definida nas configurações do hotspot,
+arredondada para cerca de **10 km** (ou na cidade da conexão arredondada para 10 km, se nenhuma
+localização estiver definida).
+
+## Por quanto tempo os dados ficam guardados
+
+**90 dias** depois do último relatório. Desligar a telemetria envia um último pedido de "esquecer",
+e o servidor apaga o registro do aparelho.
+
+## Como desligar
+
+A telemetria vem **ligada de fábrica**. Desligue em qualquer um destes lugares:
+
+- na página web do hotspot: **System > Network**, card **Statistics and map**;
+- no console serial: `set telemetry 0`;
+- no menu da tela, pelo knob: **Estatísticas: ligado/desligado** (e **Mostrar no mapa** logo abaixo).
+
+## Ver o que seria enviado
+
+No [console serial](console.md), o comando `telemetry` mostra exatamente o que o hotspot enviaria.
+
+```
+telemetry
+```
+
+## Dúvidas
+
+Abra uma [issue no GitHub](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/issues).

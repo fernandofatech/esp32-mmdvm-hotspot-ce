@@ -55,6 +55,7 @@
 #include "src/mmdvm/mmdvm_nxdn.h"      // NXDN talkgroup (reflector), link state
 #include "src/mmdvm/mmdvm_ysf2dmr.h"   // C4FM > DMR cross mode: talkgroup
 #include "src/system/system_p25nxdndir.h"   // P25 / NXDN reflector lists
+#include "src/system/system_telemetry.h"     // anonymous usage ping (menu: Statistics)
 #include "src/services/service_mqtt.h"  // publishMqtt (battery)
 
 extern String userCallsign;
@@ -1471,7 +1472,7 @@ static bool drawVoiceActivityScreen(int pulse) {
 // The list is built each time: "Link TG <heard>" only shows when there is a talkgroup to link.
 enum MenuItem : uint8_t { MI_LINK_HEARD, MI_TALKGROUPS, MI_PRIV_CANCEL, MI_UNLINK, MI_WIFI, MI_QR, MI_TODAY, MI_RADIO, MI_CALIB,
                           MI_PROFILES, MI_BRIGHTNESS, MI_SCREEN_OFF, MI_TIMEOUT, MI_BATSAVER, MI_ROTATE, MI_LANG, MI_CWID,
-                          MI_UPDATE, MI_CREDITS, MI_RESTART, MI_MODE, MI_YSF, MI_DSTAR, MI_TGREFL, MI_X2D, MI_BACK, MI_COUNT };
+                          MI_TELEMETRY, MI_TELMAP, MI_UPDATE, MI_CREDITS, MI_RESTART, MI_MODE, MI_YSF, MI_DSTAR, MI_TGREFL, MI_X2D, MI_BACK, MI_COUNT };
 enum SubPage : uint8_t { SUB_NONE, SUB_QR, SUB_WIFI, SUB_TODAY, SUB_RADIO, SUB_UPDATE, SUB_CREDITS, SUB_TG, SUB_PROFILES, SUB_CALIB, SUB_MODE, SUB_YSF, SUB_DSTAR, SUB_TGREFL, SUB_X2D };
 static bool menuMode = false;
 static int menuSel = 0;                 // index in the list below
@@ -1511,6 +1512,7 @@ static void menuBuild() {
     if (!dmrActive && (i == MI_LINK_HEARD || i == MI_TALKGROUPS || i == MI_PRIV_CANCEL || i == MI_UNLINK)) continue;
     if (i == MI_LINK_HEARD && !heardTg) continue;
     if (i == MI_BATSAVER && !BOARD.hasBattery) continue;
+    if (i == MI_TELMAP && !telemetryEnabled) continue;
     if (i == MI_PRIV_CANCEL && !dmrPrivateTarget) continue;
     menuItems[menuCount++] = i;
   }
@@ -1543,6 +1545,8 @@ static String menuLabel(uint8_t item) {
     case MI_TIMEOUT:    return tftScreenTimeoutMin ? TRF("Screen timeout: %s min", String(tftScreenTimeoutMin))
                                                    : String(TR("Screen timeout: never"));
     case MI_BATSAVER:   return TRF("Battery saver: %s", TR(tftBatterySaver ? TFT_N("on") : TFT_N("off")));
+    case MI_TELEMETRY:  return TRF("Statistics: %s", TR(telemetryEnabled ? TFT_N("on") : TFT_N("off")));
+    case MI_TELMAP:     return TRF("Show on map: %s", TR(telemetryMap ? TFT_N("on") : TFT_N("off")));
     case MI_ROTATE:     return TRF("Rotate screen: %s", tftFlip ? String("180\xC2\xB0") : String(TR("normal")));
     case MI_LANG:       return tftLang ? TRF("Language: %s", TFT_LANG_NAME[tftLang]) + " (Language)"
                                        : String("Language: English");
@@ -4413,6 +4417,17 @@ static void tftTask(void *) {
               applyBacklight();
               { extern void saveSettings(); saveSettings(); }
               break;
+            case MI_TELEMETRY:                       // anonymous ping; off deletes the server record
+              telemetryEnabled = !telemetryEnabled;
+              if (telemetryEnabled) telemetryRequestNow(); else telemetryRequestForget();
+              { extern void saveSettings(); saveSettings(); }
+              menuBuild();
+              break;
+            case MI_TELMAP:                          // callsign + location (~10 km) on the public map
+              telemetryMap = !telemetryMap;
+              telemetryRequestNow();
+              { extern void saveSettings(); saveSettings(); }
+              break;
             case MI_RESTART:
               if (!restartArmed) { restartArmed = true; break; }
               restartArmed = false; menuMode = false;
@@ -4539,6 +4554,13 @@ static void tftTask(void *) {
       menuMode = false; subPage = SUB_NONE; restartArmed = updateArmed = false; menuSel = 0; lastDraw = 0;
     }
     if (subPage || menuMode) lastButtonMs = millis();             // keep manual mode while a menu is open
+    // Once, after the update that brought it: say that the anonymous statistics are on and where to turn them off
+    if (!telemetryNoticeSeen && telemetryEnabled && !menuMode && !subPage && millis() > 30000 &&
+        WiFi.status() == WL_CONNECTED) {
+      telemetryNoticeSeen = true;
+      { extern void saveSettings(); saveSettings(); }
+      tftNotify(TFT_N("STATISTICS"), TFT_N("Anonymous usage ping is on"), TR("Turn it off in the menu: Statistics"), 8000);
+    }
     if (subPage == SUB_WIFI) {
       if (wifiPollScan()) lastDraw = 0;
       if (wifiView == WV_TRYING) {

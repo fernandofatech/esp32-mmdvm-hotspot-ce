@@ -2,9 +2,33 @@
 title: ESP32 MMDVM Hotspot CE
 hide:
   - navigation
+  - toc
 ---
 
-# ESP32 MMDVM Hotspot: Community Edition
+<div class="ce-hero" markdown>
+
+<div class="ce-hero__text" markdown>
+
+<p class="ce-hero__eyebrow">Firmware da comunidade para hotspots de radioamador</p>
+
+# ESP32 MMDVM Hotspot CE
+
+<p class="ce-hero__pitch">Um hotspot DMR, YSF, D-Star, P25 e NXDN num ESP32-S3 com uma tela pequena e um knob. Funciona com todas as redes DMR Homebrew e se instala pelo navegador.</p>
+
+[:material-usb-flash-drive: Instalar pelo navegador](web-installer.md){ .md-button .md-button--primary }
+[:material-rocket-launch: Primeiros passos](quickstart.md){ .md-button }
+
+<ul class="ce-chips"><li>DMR</li><li>YSF</li><li>FCS</li><li>D-Star</li><li>P25</li><li>NXDN</li><li>C4FM &gt; DMR</li></ul>
+
+<p class="ce-hero__more" markdown>Outros caminhos: [Instalar](install.md) · [Primeira configuração](setup.md) · [Histórico de alterações](changelog.md)</p>
+
+</div>
+
+<div class="ce-hero__media">
+<div class="ce-device"><img src="../assets/screens/tft-call.png" alt="A tela do hotspot durante uma chamada DMR: indicativo, nome, cidade, talkgroup e um mapa" width="320" height="170"></div>
+</div>
+
+</div>
 
 Um hotspot DMR, YSF, D-Star, P25 e NXDN que cabe no bolso: um ESP32 com um hat MMDVM_HS (ADF7021), Wi-Fi, bateria e uma
 tela de 1,9". Esta **edição da comunidade** parte do
@@ -12,22 +36,120 @@ tela de 1,9". Esta **edição da comunidade** parte do
 suporte a todas as redes DMR Homebrew, controle de talkgroups pelo próprio hotspot, áudio de rede
 melhor e diagnósticos muito mais completos.
 
-!!! note "Em memória de PU4BLA"
-    Esta edição é dedicada ao Gustavo, PU4BLA (Silent Key, 2024), cujos vídeos ensinaram uma geração de radioamadores do Brasil a montar hotspots MMDVM e a usar o DMR. [Leia a homenagem](in-memory.md).
+## O que você ganha
 
-!!! info "Não é a versão oficial"
-    Esta edição é mantida pela comunidade (principal colaborador: PU2TQF). Todo o crédito pelo
-    software original é de PD2EMC & PD8JO. Relate problemas desta edição em
-    [nossas issues](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/issues), não aos autores originais.
+<div class="grid cards ce-features" markdown>
+
+-   :material-access-point-network:{ .lg .middle } **Todas as redes DMR Homebrew**
+
+    ---
+
+    BrandMeister, TGIF, FreeDMR, ADN Systems, DMR+ (IPSC2), SystemX e XLX, com a porta, a senha e as opções certas para cada uma, e um master reserva.
+
+    [:octicons-arrow-right-24: Redes](networks.md)
+
+-   :material-radio-handheld:{ .lg .middle } **YSF e FCS, D-Star, P25, NXDN**
+
+    ---
+
+    Um modo de voz por vez ao lado do DMR, trocado pelo knob, pela página web ou pelo console sem reiniciar: refletores YSF e salas FCS, D-Star (DCS, XLX, XRF), P25 e NXDN.
+
+    [:octicons-arrow-right-24: Modos de voz](voice-modes.md)
+
+-   :material-transit-connection-variant:{ .lg .middle } **Rádio C4FM em talkgroups DMR**
+
+    ---
+
+    Modo cruzado C4FM > DMR, como o YSF2DMR de um Pi-Star: um rádio Yaesu em DN fala num talkgroup DMR pelo login DMR do hotspot. Os bits de voz são repassados, não decodificados.
+
+    [:octicons-arrow-right-24: Modo cruzado](crossmode.md)
+
+-   :material-knob:{ .lg .middle } **Menus na tela, pelo knob**
+
+    ---
+
+    Talkgroups, ligar a estação que você ouve, redes Wi-Fi, Hoje, Ajuste do rádio, QR code da página web, brilho e mais.
+
+    [:octicons-arrow-right-24: Telas](screens.md)
+
+-   :material-cloud-download:{ .lg .middle } **Atualização online, estável ou beta**
+
+    ---
+
+    O hotspot instala a versão mais nova sozinho, pelo knob ou pela página web, e mantém suas configurações. Escolha o canal estável ou o beta, ou volte para uma versão anterior.
+
+    [:octicons-arrow-right-24: Atualizar](update.md)
+
+-   :material-translate:{ .lg .middle } **Página web em seis línguas**
+
+    ---
+
+    Interface web e documentação em inglês, espanhol, português, italiano, francês e japonês.
+
+    [:octicons-arrow-right-24: Interface web](screens.md)
+
+-   :material-console:{ .lg .middle } **Console serial**
+
+    ---
+
+    Configure Wi-Fi, indicativo, frequências e rede pela USB, sem a interface web. `diag` e `stats` mostram o que está acontecendo.
+
+    [:octicons-arrow-right-24: Console](console.md)
+
+-   :material-chip:{ .lg .middle } **CE Pocket, hardware aberto**
+
+    ---
+
+    Uma placa de hotspot aberta feita por esta comunidade: ESP32-S3, modem MMDVM_HS, tela de 1,9", knob, bateria e USB-C numa placa só de 84 x 40 mm. Ainda é um protótipo.
+
+    [:octicons-arrow-right-24: CE Pocket](pocket.md)
+
+</div>
 
 !!! tip "Novo na v2026.12.08.1, a pedido dos usuários"
     Salas FCS, refletores XLX no DMR e um rádio C4FM em talkgroups DMR (C4FM > DMR). Guias novos: [Primeiros passos](quickstart.md), do zero até o primeiro QSO, e [Modos de voz](voice-modes.md), com a programação do rádio para DMR, C4FM, D-Star, P25 e NXDN. Veja o [Histórico de alterações](changelog.md).
 
-[Primeiros passos](quickstart.md){ .md-button .md-button--primary }
-[Instalador online](web-installer.md){ .md-button }
-[Instalar](install.md){ .md-button }
-[Primeira configuração](setup.md){ .md-button }
+## Como funciona
 
+<div class="ce-steps" markdown>
+
+<div class="ce-step" markdown>
+<span class="ce-step__n">1</span>
+
+**Instale pelo navegador**
+
+Ligue o hotspot no computador com um cabo USB, abra o [instalador online](web-installer.md) no Chrome ou no Edge e clique em Instalar. Leva cerca de um minuto.
+
+</div>
+
+<div class="ce-step" markdown>
+<span class="ce-step__n">2</span>
+
+**Conecte no seu Wi-Fi**
+
+O instalador pede o seu Wi-Fi. Ou entre na rede `MMDVM-Setup` pelo celular e cadastre a sua rede lá.
+
+</div>
+
+<div class="ce-step" markdown>
+<span class="ce-step__n">3</span>
+
+**Indicativo, ID e rede**
+
+Na página web do hotspot, coloque seu indicativo, seu ID DMR e a frequência, e escolha uma rede. Porta e senha vêm preenchidas.
+
+</div>
+
+<div class="ce-step" markdown>
+<span class="ce-step__n">4</span>
+
+**Programe o rádio e fale**
+
+Um canal na frequência do hotspot, color code 1, time slot 2. Chame o Parrot (9990) para ouvir a própria voz.
+
+</div>
+
+</div>
 
 ## Vídeo tutorial
 
@@ -37,19 +159,9 @@ Narrado em português, com legendas. Também em inglês, espanhol, italiano, fra
 
 As novidades e um vídeo curto por função: [Vídeos](videos.md).
 
-## O que você ganha
+## E também
 
 <div class="grid cards" markdown>
-
--   :material-access-point-network: **Todas as redes Homebrew**
-
-    BrandMeister, TGIF, FreeDMR, ADN Systems, DMR+ (IPSC2), SystemX e XLX, com a porta, a senha
-    e as opções certas para cada uma, e um master de reserva.
-
--   :material-radio-handheld: **DMR, YSF, D-Star, P25 e NXDN**
-
-    Um modo de voz por vez, trocado pelo knob, pela página web ou pelo console sem reiniciar:
-    refletores YSF, D-Star (DCS, XLX, XRF), P25 e NXDN junto com o DMR (pedido dos usuários).
 
 -   :material-broadcast: **BM LIVE e gerenciador BrandMeister**
 
@@ -74,17 +186,9 @@ As novidades e um vídeo curto por função: [Vídeos](videos.md).
     Teste de jitter da rede com um veredito claro, e um arquivo de suporte sem nenhuma senha
     (pedido dos usuários).
 
--   :material-console: **Console serial**
-
-    Configure Wi-Fi, indicativo, frequências e rede por USB, sem a interface web.
-
 -   :material-battery-charging: **Economiza bateria**
 
     A CPU desacelera e o Wi-Fi entra em repouso enquanto nada acontece.
-
--   :material-knob: **Tudo pelo knob**
-
-    Talkgroups, ligar a estação que você ouve, redes Wi-Fi, Hoje, Configurar rádio, QR code do painel, brilho e mais.
 
 -   :material-image-edit: **Sua própria tela de inicialização**
 
@@ -105,14 +209,6 @@ As novidades e um vídeo curto por função: [Vídeos](videos.md).
     Uma página em tela cheia com quem está falando, para um tablet ou um celular, e a sua posição no
     mapa APRS pela internet (pedido dos usuários).
 
--   :material-cloud-download: **Atualização online**
-
-    O hotspot instala sozinho a última versão, pelo knob ou pela web, e mantém a sua configuração.
-
--   :material-translate: **Seis línguas**
-
-    Painel web e documentação em inglês, espanhol, português, italiano, francês e japonês.
-
 </div>
 
 ## Hardware suportado
@@ -122,6 +218,34 @@ As novidades e um vídeo curto por função: [Vídeos](videos.md).
 | Hotspot de bolso comercial (LilyGO **T-Display-S3** por dentro, MMDVM_HS_Hat, bateria) | TFT ST7789 de 1,9" 320×170 | `tdisplay-s3` |
 | ETH-Elite ESP32-S3 + JumboSPOT (MMDVM_HS) | OLED SSD1306 de 0,96" | `eth-elite` |
 | [CE Pocket](pocket.md) (placa aberta feita por esta comunidade, **protótipo**) | TFT ST7789 de 1,9" 320×170 | `tdisplay-s3` |
+
+!!! note "Em memória de PU4BLA"
+    Esta edição é dedicada ao Gustavo, PU4BLA (Silent Key, 2024), cujos vídeos ensinaram uma geração de radioamadores do Brasil a montar hotspots MMDVM e a usar o DMR. [Leia a homenagem](in-memory.md).
+
+!!! info "Não é a versão oficial"
+    Esta edição é mantida pela comunidade (principal colaborador: PU2TQF). Todo o crédito pelo
+    software original é de PD2EMC & PD8JO. Relate problemas desta edição em
+    [nossas issues](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/issues), não aos autores originais.
+
+<div class="ce-community" markdown>
+
+<div class="ce-community__text" markdown>
+<p class="ce-community__title">Feito com a comunidade</p>
+
+Relatos de problemas, testes em outras redes, traduções e fotos de outras placas ajudam. A maior parte das novidades veio de pedidos dos usuários.
+
+</div>
+
+<div class="ce-community__links" markdown>
+
+[:fontawesome-brands-github: Relatar um problema](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/issues/new/choose){ .md-button }
+[:material-source-pull: Pull requests](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/pulls){ .md-button }
+[:material-hand-heart: Como contribuir](contributing.md){ .md-button }
+[:material-map-marker-radius: Mapa da comunidade](map.md){ .md-button }
+
+</div>
+
+</div>
 
 ## Licença
 

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{#- Announcement bar: the latest release, in the language of the page (extra.announce per language) -#}
+{% block announce %}
+  {%- if config.extra.announce and config.extra.latest -%}
+    {%- set parts = config.extra.announce.split("{v}") -%}
+    <a class="ce-announce" href="{{ config.extra.announce_link | url }}">
+      <span class="twemoji">{% include ".icons/material/tag-outline.svg" %}</span>
+      {{ parts[0] }}<strong>{{ config.extra.latest }}</strong>{{ parts[1] if parts | length > 1 else "" }}
+    </a>
+  {%- endif -%}
+{% endblock %}

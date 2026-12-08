@@ -366,5 +366,10 @@
  "Push again to forget": "もう一度押すと削除",
  "Forget this network": "このネットワークを削除",
  "the password is erased from the hotspot": "パスワードは本体から消去",
- "Network forgotten": "削除しました"
+ "Network forgotten": "削除しました",
+ "Statistics: %s": "統計: %s",
+ "Show on map: %s": "地図に表示: %s",
+ "STATISTICS": "統計",
+ "Anonymous usage ping is on": "匿名の利用統計がオン",
+ "Turn it off in the menu: Statistics": "メニューの「統計」でオフ"
 }

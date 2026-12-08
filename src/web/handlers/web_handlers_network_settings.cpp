@@ -44,9 +44,23 @@ extern uint8_t wifiMaxRetries;
 extern bool ethEnabled;
 extern bool ethDebug;
 extern void saveSettings();
+#include "src/system/system_telemetry.h"
 
 void registerNetworkSettingsRoutes()
 {
+  // Anonymous statistics (hotspot.moretes.com): on/off and "show on map", saved at once.
+  // Turning it off sends one last request that deletes this hotspot's record on the server.
+  server.on("/api/telemetry", HTTP_POST, []()
+            {
+    bool was = telemetryEnabled;
+    if (server.hasArg("on")) telemetryEnabled = server.arg("on") == "1";
+    if (server.hasArg("map")) telemetryMap = server.arg("map") == "1";
+    saveSettings();
+    if (was && !telemetryEnabled) telemetryRequestForget();
+    else if (telemetryEnabled) telemetryRequestNow();
+    addLogMessage(String("[Settings] Statistics ") + (telemetryEnabled ? "on" : "off") + ", map " + (telemetryMap ? "on" : "off"));
+    server.send(200, "text/plain", "saved"); });
+
   // Network Settings (mDNS and Web Server)
   server.on("/api/save-network-settings", HTTP_POST, []()
             {
