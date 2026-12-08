@@ -5,10 +5,11 @@
     the YSF2DMR program on a Pi-Star. The hotspot uses the DMR network you already set up: BrandMeister,
     TGIF, FreeDMR or any other master of [Networks](networks.md). There is no second login.
 
-!!! warning "Not tested on the air yet"
+!!! warning "Half tested on the air"
     The conversion was tested on a computer against the reference program, bit for bit, in both
-    directions. Calls from a real C4FM radio have not been tested on the air yet. If you try it, please
-    tell us how it went in [Help](help.md).
+    directions. On the air, **DMR to C4FM** works: calls from TG 91 on BrandMeister came out of the
+    hotspot as C4FM with no codec errors. **C4FM to DMR** (a real Yaesu radio talking) has not been
+    tested on the air yet. If you try it, please tell us how it went in [Help](help.md).
 
 ## How it works
 

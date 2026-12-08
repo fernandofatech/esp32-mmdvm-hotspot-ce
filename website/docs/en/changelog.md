@@ -3,6 +3,28 @@
 Version numbers follow the original firmware date (`YYYYMMDD`); this edition's releases are tagged
 `vYYYY.MM.DD` on GitHub.
 
+## Community Edition, v2026.12.08.1 (December 2026): FCS, XLX on DMR, C4FM > DMR
+
+**New networks**
+
+- **New, at the request of users:** FCS rooms in YSF mode, next to the YSF reflectors. About 1400 named rooms from the xreflector.net list, by server or by number (`00450` = FCS004-50), favourite rooms, on the screen (*YSF reflectors → FCS rooms*), the web page (*YSF Mode → FCS rooms*) and the console (`ysf fcs`). Linking and the room list were tested on live rooms. See [FCS rooms](networks.md#fcs-rooms).
+- **New, at the request of users:** XLX reflectors as a DMR network: pick the reflector from a list of about 900 (number, country, startup module) and the module A to Z, no address to look up. The radio talks on TG 6, time slot 2; private calls 4001 to 4026 change the module. Your BrandMeister (or other) master stays saved and comes back with `xlx off`. Login and module link were tested on a live reflector. See [XLX reflectors](networks.md#xlx).
+- **New, at the request of users:** C4FM > DMR cross mode, like YSF2DMR on a Pi-Star: a Yaesu radio in DN talks on one DMR talkgroup through the DMR login of the hotspot, with no vocoder and no loss of quality (the voice bits are moved, not decoded). DMR to C4FM was tested on the air on TG 91; a real Yaesu radio talking to DMR is still to be tested. See [C4FM radio on DMR talkgroups](crossmode.md).
+
+**Guides**
+
+- New [First steps](quickstart.md): from a new hotspot to the first call, step by step.
+- New [Voice modes](voice-modes.md): one short section per mode with the radio programming and the screens.
+- Screenshots of every new screen in English and Portuguese.
+
+**Fixes**
+
+- The *Mode* page fits seven modes above the help line, and the switching message no longer lands on the list.
+- Long screen titles (for example in Portuguese) use the small font instead of being cut.
+- The accented capital I (Í) no longer merges with its accent on the screen.
+- List counters (FCS rooms, XLX reflectors) moved to the title, away from the help line.
+- C4FM > DMR: a pause of up to 3 s in the network audio no longer cuts a call in two, as for DMR, P25 and NXDN.
+
 ## Community Edition, v2026.12.07.4 (December 2026): DMR, YSF, D-Star, P25 and NXDN
 
 **New voice modes**

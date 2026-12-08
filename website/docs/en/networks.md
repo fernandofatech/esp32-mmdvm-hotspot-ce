@@ -29,9 +29,10 @@ master stops answering, check the network's own page.
     module (A to Z), no address to look up. Your BrandMeister (or other) master, password and options
     stay saved and come back when you choose a master again.
 
-!!! warning "Not tested on air yet"
+!!! warning "Partly tested on air"
     Built from the XLX reflector source (xlxd) and the way DMRGateway (Pi-Star, WPSD) talks to it.
-    Reports are welcome.
+    The login, the module link and going back to BrandMeister were tested on a real reflector
+    (XLX062, module D). Audio both ways has not been checked yet: reports are welcome.
 
 How it works:
 
@@ -237,9 +238,10 @@ servers is used: every room can still be typed.
 * Console: `ysf fcs 00450` (also `FCS00450` or `FCS004-50`), `ysf fcs list`, `ysf fcs list 4`,
   `ysf fcs find <text>`, `ysf fcs fav [<room>]`; `ysf unlink` leaves the room.
 
-!!! warning "Not tested on air yet"
-    FCS linking follows the YSFGateway source but has not been tested on a live room yet. If you try it,
-    please tell us how it went in [Help](help.md).
+!!! warning "Partly tested on air"
+    FCS linking follows the YSFGateway source. The room list (about 1400 rooms) and linking were tested
+    on live rooms (FCS001-00, -01 and -06 answered every poll). No voice came through during the test,
+    so audio is still to be confirmed: if you try it, please tell us how it went in [Help](help.md).
 
 ## D-Star { #d-star }
 
