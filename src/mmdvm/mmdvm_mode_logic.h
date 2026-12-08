@@ -17,13 +17,20 @@
 #include <string.h>
 #include <ctype.h>
 
-// Mode numbers = the MMDVM modem's own mode numbers (SET_MODE, status byte "state")
+// Mode numbers = the MMDVM modem's own mode numbers (SET_MODE, status byte "state"), 1-5.
+// Cross modes come after them: the modem runs one of the modes above (mmdvmModemMode) and the network
+// side is another one. YSF2DMR: a C4FM radio in DN on a DMR talkgroup (modem in YSF, DMR network).
 enum : uint8_t {
   MMDVM_MODE_NONE = 0, MMDVM_MODE_DSTAR = 1, MMDVM_MODE_DMR = 2, MMDVM_MODE_YSF = 3,
-  MMDVM_MODE_P25 = 4, MMDVM_MODE_NXDN = 5, MMDVM_MODE_COUNT = 6
+  MMDVM_MODE_P25 = 4, MMDVM_MODE_NXDN = 5, MMDVM_MODE_YSF2DMR = 6, MMDVM_MODE_COUNT = 7
 };
 
-// Enable bit of a mode in SET_CONFIG byte 1 (and in the "modes" byte of the status reply)
+// The mode the modem itself runs for a (cross) mode: SET_CONFIG enable bit and SET_MODE
+inline uint8_t mmdvmModemMode(uint8_t mode) { return mode == MMDVM_MODE_YSF2DMR ? MMDVM_MODE_YSF : mode; }
+
+// Enable bit of a mode in SET_CONFIG byte 1 (and in the "modes" byte of the status reply).
+// A cross mode has its own bit here (0x40) only for the masks of implemented modes: it is never sent
+// to the modem, SET_CONFIG uses mmdvmModeBit(mmdvmModemMode(mode)).
 inline uint8_t mmdvmModeBit(uint8_t mode) {
   switch (mode) {
     case MMDVM_MODE_DSTAR: return 0x01;
@@ -31,18 +38,19 @@ inline uint8_t mmdvmModeBit(uint8_t mode) {
     case MMDVM_MODE_YSF:   return 0x04;
     case MMDVM_MODE_P25:   return 0x08;
     case MMDVM_MODE_NXDN:  return 0x10;
+    case MMDVM_MODE_YSF2DMR: return 0x40;
     default:               return 0x00;
   }
 }
 static const uint8_t MMDVM_POCSAG_BIT = 0x20;
 
 inline const char *mmdvmModeName(uint8_t mode) {    // shown to the user
-  static const char *const N[] = {"OFF", "D-STAR", "DMR", "YSF", "P25", "NXDN"};
+  static const char *const N[] = {"OFF", "D-STAR", "DMR", "YSF", "P25", "NXDN", "C4FM > DMR"};
   return mode < MMDVM_MODE_COUNT ? N[mode] : "?";
 }
 
 inline const char *mmdvmModeKey(uint8_t mode) {     // console, web and JSON
-  static const char *const K[] = {"off", "dstar", "dmr", "ysf", "p25", "nxdn"};
+  static const char *const K[] = {"off", "dstar", "dmr", "ysf", "p25", "nxdn", "ysf2dmr"};
   return mode < MMDVM_MODE_COUNT ? K[mode] : "?";
 }
 
@@ -51,13 +59,14 @@ inline uint8_t mmdvmModeFromName(const char *s) {
   char k[12];
   int n = 0;
   for (; s && *s && n < (int)sizeof(k) - 1; s++)
-    if (*s != '-' && *s != '_' && *s != ' ') k[n++] = (char)tolower((unsigned char)*s);
+    if (*s != '-' && *s != '_' && *s != ' ' && *s != '>') k[n++] = (char)tolower((unsigned char)*s);
   k[n] = 0;
   if (!strcmp(k, "dmr")) return MMDVM_MODE_DMR;
   if (!strcmp(k, "ysf") || !strcmp(k, "fusion") || !strcmp(k, "c4fm")) return MMDVM_MODE_YSF;
   if (!strcmp(k, "dstar")) return MMDVM_MODE_DSTAR;
   if (!strcmp(k, "p25")) return MMDVM_MODE_P25;
   if (!strcmp(k, "nxdn")) return MMDVM_MODE_NXDN;
+  if (!strcmp(k, "ysf2dmr") || !strcmp(k, "c4fmdmr") || !strcmp(k, "c4fm2dmr")) return MMDVM_MODE_YSF2DMR;
   return MMDVM_MODE_NONE;
 }
 
@@ -87,9 +96,9 @@ inline int mmdvmBuildConfig(const MmdvmConfigInput &in, uint8_t c[23]) {
   memset(c, 0, 23);
   uint8_t g = in.globalLevel;
   c[0] = 0x80 | (in.ysfLowDev ? 0x08 : 0);         // simplex, YSF low deviation
-  c[1] = mmdvmModeBit(in.mode) | (in.pocsag ? MMDVM_POCSAG_BIT : 0);
+  c[1] = mmdvmModeBit(mmdvmModemMode(in.mode)) | (in.pocsag ? MMDVM_POCSAG_BIT : 0);
   c[2] = in.txDelay;
-  c[3] = in.state == 0xFF ? in.mode : in.state;
+  c[3] = in.state == 0xFF ? mmdvmModemMode(in.mode) : in.state;
   c[4] = 0xFF;                                     // RX level
   c[5] = 0xFF;                                     // CW ID level
   c[6] = in.colorCode;

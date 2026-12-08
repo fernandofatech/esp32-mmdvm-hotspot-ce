@@ -1457,5 +1457,21 @@
  "Carregando a lista XLX...",
  "Não foi possível carregar a lista XLX.",
  "XLX",
- "Digite o número do refletor XLX"
+ "Digite o número do refletor XLX",
+ "C4FM para DMR",
+ "C4FM para DMR (modo cruzado)",
+ "Um rádio C4FM da Yaesu fala num talkgroup DMR pela rede DMR que você já configurou. Coloque o rádio em DN (digital estreito): a voz VW / FR não pode ser convertida sem um vocoder.",
+ "Estado do modo cruzado",
+ "Rede DMR:",
+ "Quadros fora de DN:",
+ "Tornar C4FM para DMR o modo ativo",
+ "Talkgroup DMR",
+ "Usar este talkgroup",
+ "Talkgroups favoritos",
+ "Ainda não há talkgroups favoritos (página DMR).",
+ "Configuração do rádio",
+ "1. Coloque o rádio na frequência do hotspot, modo digital DN (não VW), DG-ID 00.",
+ "2. Torne C4FM para DMR o modo ativo e escolha o talkgroup aqui, na tela ou com o comando de console xmode tg.",
+ "3. Fale: a chamada vai para o talkgroup com o seu ID DMR. As chamadas do talkgroup voltam ao rádio com o indicativo da estação DMR.",
+ "Nível de TX, tempo de espera e desvio baixo são os da página YSF."
 ]

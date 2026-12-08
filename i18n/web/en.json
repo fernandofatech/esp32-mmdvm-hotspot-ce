@@ -1457,5 +1457,21 @@
 "Loading the XLX list...",
 "The XLX list could not be loaded.",
 "XLX",
-"Type the XLX reflector number"
+"Type the XLX reflector number",
+"C4FM to DMR",
+"C4FM to DMR (cross mode)",
+"A Yaesu C4FM radio talks on a DMR talkgroup through the DMR network you already set up. Set the radio to DN (digital narrow): VW / FR voice cannot be converted without a vocoder.",
+"Cross mode status",
+"DMR network:",
+"Frames not in DN:",
+"Make C4FM to DMR the active mode",
+"DMR talkgroup",
+"Use this talkgroup",
+"Favourite talkgroups",
+"No favourite talkgroups yet (DMR page).",
+"Radio setup",
+"1. Set the radio to the hotspot frequency, digital mode DN (not VW), DG-ID 00.",
+"2. Make C4FM to DMR the active mode and pick the talkgroup here, on the screen or with the console command xmode tg.",
+"3. Talk: the call goes to the talkgroup with your DMR ID. Calls on the talkgroup come back to the radio with the callsign of the DMR station.",
+"TX level, hang time and low deviation are the ones of the YSF page."
 ]

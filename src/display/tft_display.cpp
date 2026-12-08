@@ -52,6 +52,7 @@
 #include "src/system/callsign_country.h" // flag from a callsign prefix (BM LIVE page)
 #include "src/mmdvm/mmdvm_p25.h"       // P25 talkgroup (reflector), link state
 #include "src/mmdvm/mmdvm_nxdn.h"      // NXDN talkgroup (reflector), link state
+#include "src/mmdvm/mmdvm_ysf2dmr.h"   // C4FM > DMR cross mode: talkgroup
 #include "src/system/system_p25nxdndir.h"   // P25 / NXDN reflector lists
 #include "src/services/service_mqtt.h"  // publishMqtt (battery)
 
@@ -646,6 +647,7 @@ static int16_t drawStateBadge(bool live, bool fromRf, bool draw) {
   } else if (mmdvmReady && !modemPresent) {
     state = TR("NO MODEM"); bg = RGB565(220, 50, 50);  fg = RGB565_WHITE;
   } else if ((modeDmrEnabled && !dmrLoggedIn) || (mmdvmActiveMode == MMDVM_MODE_YSF && !ysfLinked()) ||
+             (mmdvmActiveMode == MMDVM_MODE_YSF2DMR && (!dmrLoggedIn || !ysf2dmrTg)) ||
              (tgrLink() && !tgrLink()->linked())) {
     state = TR("OFFLINE"); bg = C_ORANGE;              fg = RGB565_BLACK;
   } else if (mmdvmActiveMode == MMDVM_MODE_DSTAR && !dstarLinked()) {
@@ -757,8 +759,9 @@ static void drawStatusPage() {
   g->setCursor(6, 28);
   bool ysfActive = mmdvmActiveMode == MMDVM_MODE_YSF;
   bool dstarActive = mmdvmActiveMode == MMDVM_MODE_DSTAR;
+  bool x2dActive = mmdvmActiveMode == MMDVM_MODE_YSF2DMR;
   TgReflLink *tgr = tgrLink();
-  g->print(dstarActive ? TR("D-STAR REFLECTOR") : ysfActive ? TR("YSF REFLECTOR") : tgr ? TRF("%s TALKGROUP", String(mmdvmModeName(mmdvmActiveMode))) : TR("DMR NETWORK"));
+  g->print(x2dActive ? TR("C4FM > DMR") : dstarActive ? TR("D-STAR REFLECTOR") : ysfActive ? TR("YSF REFLECTOR") : tgr ? TRF("%s TALKGROUP", String(mmdvmModeName(mmdvmActiveMode))) : TR("DMR NETWORK"));
   g->setTextSize(2);
   g->setCursor(6, 40);
   if (dstarActive) {
@@ -770,7 +773,7 @@ static void drawStatusPage() {
   } else if (ysfActive) {
     g->setTextColor(ysfLinked() ? C_GREEN : C_ORANGE);
     g->print(ysfLinked() ? TR("LINKED") : TR(ysfLinkStateName(ysfLinkState())));
-  } else if (!modeDmrEnabled) {
+  } else if (!modeDmrEnabled && !x2dActive) {
     g->setTextColor(C_DIM);
     g->print(TR("DMR off"));
   } else if (dmrLoggedIn) {
@@ -784,6 +787,7 @@ static void drawStatusPage() {
   g->setTextColor(C_MUTED);
   g->setCursor(6, 60);
   if (dstarActive) g->print(dstarLinkedName());
+  else if (x2dActive) g->print((ysf2dmrTg ? "TG " + String(ysf2dmrTg) : String(TR("no talkgroup"))) + "  " + dmrServer.substring(0, 40));
   else if (tgr) g->print(tgrLinkText(*tgr) + (tgr->s.reflHost[0] ? String("  ") + tgr->s.reflHost : String("")));
   else if (ysfActive) g->print(String(ysfSettings.reflName) + (ysfSettings.reflHost[0] ? String("  ") + ysfSettings.reflHost : String("")));
   else g->print(dmrServer.substring(0, 50));
@@ -1049,6 +1053,8 @@ static void drawCallView(const CallView &v, int pulse) {
   }
   if (viewMode == MMDVM_MODE_YSF)
     net = String("YSF - ") + (ysfSettings.reflName[0] ? String(ysfSettings.reflName) : String(TR("no reflector")));
+  if (viewMode == MMDVM_MODE_YSF2DMR)                // C4FM radio on a DMR talkgroup
+    net = String("C4FM > DMR - ") + (ysf2dmrTg ? "TG " + String(ysf2dmrTg) : String(TR("no talkgroup")));
   if (viewMode == MMDVM_MODE_DSTAR) {                // D-Star: the slow data text while a call is on the air
     String text = v.live ? dstarCallText() : String("");
     net = text.length() ? String("D-STAR  ") + text
@@ -1064,6 +1070,9 @@ static void drawCallView(const CallView &v, int pulse) {
     printFit(ysfLinked() ? TR("LINKED") : TR(ysfLinkStateName(ysfLinkState())), 6, 126, 2, ysfLinked() ? C_GREEN : C_ORANGE, 15);
   } else if (v.empty && viewMode == MMDVM_MODE_DSTAR) {
     printFit(dstarLinked() ? TR("LINKED") : TR(dstarLinkStateName(dstarLinkState())), 6, 126, 2, dstarLinked() ? C_GREEN : C_ORANGE, 15);
+  } else if (v.empty && viewMode == MMDVM_MODE_YSF2DMR) {
+    bool ready = dmrLoggedIn && ysf2dmrTg;
+    printFit(!ysf2dmrTg ? TR("no talkgroup") : dmrLoggedIn ? TR("CONNECTED") : TR("connecting..."), 6, 126, 2, ready ? C_GREEN : C_ORANGE, 15);
   } else if (v.empty) {
     bool connected = modeDmrEnabled && dmrLoggedIn;
     printFit(!modeDmrEnabled ? TR("DMR off") : (connected ? TR("CONNECTED") : TR("connecting...")),
@@ -1071,6 +1080,7 @@ static void drawCallView(const CallView &v, int pulse) {
   } else {
     String route;
     if (v.mode != MMDVM_MODE_DMR) route = String(mmdvmModeName(v.mode)) + " " + v.dest;   // YSF: the reflector
+    if (v.mode == MMDVM_MODE_YSF2DMR) route = v.dest;                                     // C4FM > DMR: "TG 91"
     if (v.talkgroup) route = String(v.groupCall ? "TG " : "PRIV ") + String(v.talkgroup);
     if (v.mode == MMDVM_MODE_DMR && v.groupCall && v.talkgroup == XLX_RF_TG && dmrXlxActive())
       route = dmrXlxLabel();                        // XLX: the reflector and module instead of TG 6
@@ -1112,6 +1122,9 @@ static void drawCallView(const CallView &v, int pulse) {
   if (mmdvmActiveMode == MMDVM_MODE_DSTAR)
     foot = String("D-STAR  ") + (dstarSettings.reflName[0] ? dstarLinkedName() : String(TR("no reflector")));
   if (tgrLink()) foot = String(mmdvmModeName(mmdvmActiveMode)) + "  " + tgrLinkText(*tgrLink());
+  if (mmdvmActiveMode == MMDVM_MODE_YSF2DMR)
+    foot = String("C4FM > DMR  ") + (ysf2dmrTg ? "TG " + String(ysf2dmrTg) : String(TR("no talkgroup"))) + "  -  " +
+           dmrNetworkName(dmrNetStats.server.length() ? dmrNetStats.server : dmrServer);
   printFit(foot, 6, g->height() - 11, 1, C_DIM, footerDots >= 0 ? 40 : 50);
   if (footerDots >= 0) {                        // page indicator, right side (the left is the network)
     for (int i = 0; i < 5; i++) {
@@ -1456,8 +1469,8 @@ static bool drawVoiceActivityScreen(int pulse) {
 // The list is built each time: "Link TG <heard>" only shows when there is a talkgroup to link.
 enum MenuItem : uint8_t { MI_LINK_HEARD, MI_TALKGROUPS, MI_PRIV_CANCEL, MI_UNLINK, MI_WIFI, MI_QR, MI_TODAY, MI_RADIO, MI_CALIB,
                           MI_PROFILES, MI_BRIGHTNESS, MI_SCREEN_OFF, MI_TIMEOUT, MI_BATSAVER, MI_ROTATE, MI_LANG, MI_CWID,
-                          MI_UPDATE, MI_CREDITS, MI_RESTART, MI_MODE, MI_YSF, MI_DSTAR, MI_TGREFL, MI_BACK, MI_COUNT };
-enum SubPage : uint8_t { SUB_NONE, SUB_QR, SUB_WIFI, SUB_TODAY, SUB_RADIO, SUB_UPDATE, SUB_CREDITS, SUB_TG, SUB_PROFILES, SUB_CALIB, SUB_MODE, SUB_YSF, SUB_DSTAR, SUB_TGREFL };
+                          MI_UPDATE, MI_CREDITS, MI_RESTART, MI_MODE, MI_YSF, MI_DSTAR, MI_TGREFL, MI_X2D, MI_BACK, MI_COUNT };
+enum SubPage : uint8_t { SUB_NONE, SUB_QR, SUB_WIFI, SUB_TODAY, SUB_RADIO, SUB_UPDATE, SUB_CREDITS, SUB_TG, SUB_PROFILES, SUB_CALIB, SUB_MODE, SUB_YSF, SUB_DSTAR, SUB_TGREFL, SUB_X2D };
 static bool menuMode = false;
 static int menuSel = 0;                 // index in the list below
 static unsigned long menuMs = 0;
@@ -1488,10 +1501,11 @@ static void menuBuild() {
   if (mmdvmActiveMode == MMDVM_MODE_YSF) menuItems[menuCount++] = MI_YSF;
   if (mmdvmActiveMode == MMDVM_MODE_DSTAR) menuItems[menuCount++] = MI_DSTAR;
   if (tgrLink()) menuItems[menuCount++] = MI_TGREFL;            // P25 / NXDN talkgroups
+  if (mmdvmActiveMode == MMDVM_MODE_YSF2DMR) menuItems[menuCount++] = MI_X2D;   // C4FM > DMR talkgroup
   menuItems[menuCount++] = MI_MODE;
   for (int i = 0; i < MI_COUNT; i++) {
     if (i == MI_MODE || i == MI_YSF || i == MI_TGREFL) continue;
-    if (i == MI_DSTAR) continue;
+    if (i == MI_DSTAR || i == MI_X2D) continue;
     if (!dmrActive && (i == MI_LINK_HEARD || i == MI_TALKGROUPS || i == MI_PRIV_CANCEL || i == MI_UNLINK)) continue;
     if (i == MI_LINK_HEARD && !heardTg) continue;
     if (i == MI_BATSAVER && !BOARD.hasBattery) continue;
@@ -1540,6 +1554,7 @@ static String menuLabel(uint8_t item) {
     case MI_TGREFL:     return tgrLink() && tgrLink()->s.reflId
                                ? TRF("%s talkgroup: %s", String(mmdvmModeName(mmdvmActiveMode)), String(tgrLink()->s.reflId))
                                : TRF("%s talkgroups", String(mmdvmModeName(mmdvmActiveMode)));
+    case MI_X2D:        return ysf2dmrTg ? TRF("C4FM > DMR talkgroup: %s", String(ysf2dmrTg)) : String(TR("C4FM > DMR talkgroup"));
     case MI_RESTART:    return restartArmed ? TR("Push again to restart") : TR("Restart hotspot");
     default:            return TR("Back");
   }
@@ -2693,7 +2708,8 @@ static uint8_t modeChoices[MMDVM_MODE_COUNT + 1];
 static int modeChoiceCount = 0;
 
 static void modeBuild() {
-  static const uint8_t ORDER[] = {MMDVM_MODE_DMR, MMDVM_MODE_YSF, MMDVM_MODE_P25, MMDVM_MODE_NXDN, MMDVM_MODE_DSTAR};
+  static const uint8_t ORDER[] = {MMDVM_MODE_DMR, MMDVM_MODE_YSF, MMDVM_MODE_P25, MMDVM_MODE_NXDN, MMDVM_MODE_DSTAR,
+                                  MMDVM_MODE_YSF2DMR};
   modeChoiceCount = 0;
   for (uint8_t m : ORDER) if (mmdvmModeImplemented(m)) modeChoices[modeChoiceCount++] = m;
   modeChoices[modeChoiceCount++] = MMDVM_MODE_NONE;
@@ -2703,12 +2719,12 @@ static void drawModePage() {
   modeBuild();
   g->fillScreen(C_BG);
   drawHeader(TR("MODE"), true);
-  const int step = modeChoiceCount > 5 ? 19 : 22;              // six rows fit above the help line
+  int16_t rowH = modeChoiceCount > 6 ? 15 : modeChoiceCount > 5 ? 19 : 22;   // up to seven choices above the help line
   for (int i = 0; i < modeChoiceCount; i++) {
-    int16_t y = 32 + i * step;
+    int16_t y = (rowH < 22 ? 30 : 32) + i * rowH;
     bool sel = i == modeSel;
     uint8_t m = modeChoices[i];
-    if (sel) g->fillRoundRect(2, y - 6, g->width() - 4, step - 2, 3, C_BAR);
+    if (sel) g->fillRoundRect(2, y - (rowH < 22 ? 4 : 6), g->width() - 4, rowH - 2, 3, C_BAR);
     String label = m == MMDVM_MODE_NONE ? String(TR("Off (no voice mode)")) : String(mmdvmModeName(m));
     if (m == mmdvmActiveMode) label += String("  ") + TR("(active)");
     printFit(label, 12, y, 1, sel ? RGB565_WHITE : (m == mmdvmActiveMode ? C_GREEN : C_MUTED), 50);
@@ -3128,6 +3144,49 @@ static void tgrLinkFromScreen(uint32_t tg) {
   subPage = SUB_NONE; menuMode = false;
 }
 
+// C4FM > DMR page: type a talkgroup number, or one of the DMR favourite talkgroups
+enum X2dView : uint8_t { X2V_LIST, X2V_TYPE };
+static uint8_t x2dView = X2V_LIST;
+static int x2dSel = 0;
+static char x2dKbText[9];
+static uint8_t x2dKbLen = 0;
+
+static void x2dSetFromScreen(uint32_t tg) {
+  if (!ysf2dmrSetTg(tg, "knob menu")) { tftNotify(TR("C4FM > DMR"), TR("Not a valid talkgroup"), String(tg).c_str(), 2000); return; }
+  tftNotify(TR("C4FM > DMR"), (String("TG ") + String(tg)).c_str(), TR("linking..."), 2500);
+  subPage = SUB_NONE; menuMode = false;
+}
+
+static void drawX2dPage() {
+  g->fillScreen(C_BG);
+  if (x2dView == X2V_TYPE) {
+    drawHeader(TR("C4FM > DMR TALKGROUP"), false);
+    printFit(TR("Type the number, OK uses it"), 6, 24, 1, C_MUTED, 52);
+    drawKeyboard(x2dKbText, x2dKbLen, false);
+    flush();
+    return;
+  }
+  drawHeader(TR("C4FM > DMR TALKGROUP"), true);
+  printFit(ysf2dmrTg ? TRF("Talkgroup %s  -  radio in DN", String(ysf2dmrTg)) : String(TR("No talkgroup yet  -  radio in DN")),
+           12, 26, 1, ysf2dmrTg ? C_GREEN : C_ORANGE, 50);
+  int n = 1 + dmrFavoriteCount;
+  if (x2dSel >= n) x2dSel = n - 1;
+  String rows[5];
+  bool green[5];
+  int first = max(0, min(x2dSel - 2, n - 5));
+  for (int i = 0; i < 5 && first + i < n; i++) {
+    int k = first + i;
+    if (k == 0) { rows[i] = TR("Type a talkgroup number"); green[i] = false; continue; }
+    const auto &f = dmrFavorites[k - 1];
+    rows[i] = "TG " + String(f.tg) + "  " + f.name;
+    green[i] = f.tg == ysf2dmrTg;
+  }
+  drawYsfRows(rows, min(5, n - first), x2dSel - first, green);
+  centerText(TR("turn: move   push: select   hold: back"), g->height() - 24, 1, C_DIM);
+  drawFooter();
+  flush();
+}
+
 static void drawTgrPage() {
   g->fillScreen(C_BG);
   TgReflLink *l = tgrLink();
@@ -3206,6 +3265,7 @@ static void drawSubPage() {
     case SUB_YSF: drawYsfPage(); break;
     case SUB_DSTAR: drawDstarPage(); break;
     case SUB_TGREFL: drawTgrPage(); break;
+    case SUB_X2D: drawX2dPage(); break;
     default: drawUpdatePage(); break;
   }
 }
@@ -3647,6 +3707,23 @@ static bool tgrInput(uint8_t ev, bool back) {
       if (back) { tgrView = TRV_CHOOSER; return false; }
       if (kbInput(ev, tgrKbText, tgrKbLen, 5) && tgrKbLen) tgrLinkFromScreen(atol(tgrKbText));
       return false;
+  }
+  return false;
+}
+
+static bool x2dInput(uint8_t ev, bool back) {
+  if (x2dView == X2V_TYPE) {
+    if (back) { x2dView = X2V_LIST; return false; }
+    if (kbInput(ev, x2dKbText, x2dKbLen, 8) && x2dKbLen) x2dSetFromScreen(atol(x2dKbText));
+    return false;
+  }
+  if (back) return true;
+  int n = 1 + dmrFavoriteCount;
+  if (ev == EV_RIGHT) x2dSel = (x2dSel + 1) % n;
+  else if (ev == EV_LEFT) x2dSel = (x2dSel + n - 1) % n;
+  else if (ev == EV_PUSH) {
+    if (x2dSel == 0) { x2dView = X2V_TYPE; kbCharset = KBC_DIGITS; kbSel = 0; kbMode = 0; kbHide = false; x2dKbLen = 0; x2dKbText[0] = 0; }
+    else x2dSetFromScreen(dmrFavorites[x2dSel - 1].tg);
   }
   return false;
 }
@@ -4096,6 +4173,8 @@ static void tftTask(void *) {
           back = dstarInput(ev, back);
         } else if (subPage == SUB_TGREFL) {
           back = tgrInput(ev, back);
+        } else if (subPage == SUB_X2D) {
+          back = x2dInput(ev, back);
         } else if (subPage == SUB_UPDATE && !back && ev == EV_PUSH) {
           CeUpdateState st = ceUpdateState();
           if (st == CEU_AVAILABLE || st == CEU_INSTALL_FAILED) {
@@ -4139,6 +4218,10 @@ static void tftTask(void *) {
             case MI_DSTAR:                                  // D-Star: favourites, XLX/DCS, XRF, number, module
               menuMode = false; subPage = SUB_DSTAR; dsView = DV_CHOOSER; dsChooseSel = 0;
               dstarDirRequest();
+              break;
+            case MI_X2D:                                    // C4FM > DMR: talkgroup number or a favourite
+              menuMode = false; subPage = SUB_X2D; x2dView = X2V_LIST; x2dSel = 0;
+              for (int i = 0; i < dmrFavoriteCount; i++) if (dmrFavorites[i].tg == ysf2dmrTg) x2dSel = i + 1;
               break;
             case MI_TGREFL:                                 // P25 / NXDN talkgroups: favourites, all, number
               menuMode = false; subPage = SUB_TGREFL; tgrView = TRV_CHOOSER; tgrChooseSel = 0;
@@ -4312,7 +4395,7 @@ static void tftTask(void *) {
     bool busyUpdate = ceUpdateState() == CEU_DOWNLOADING || ceUpdateState() == CEU_RESTARTING;
     bool typing = (subPage == SUB_WIFI && wifiView >= WV_KEYS) || (subPage == SUB_TG && tgView >= TV_TYPE) ||
                   (subPage == SUB_YSF && (ysfView == YV_TYPE || ysfView == YV_FCS_TYPE)) || (subPage == SUB_DSTAR && dsView == DV_TYPE) ||
-                  (subPage == SUB_TGREFL && tgrView == TRV_TYPE);
+                  (subPage == SUB_TGREFL && tgrView == TRV_TYPE) || (subPage == SUB_X2D && x2dView == X2V_TYPE);
     unsigned long idleLimit = !subPage ? 15000UL : typing || subPage == SUB_CALIB ? 180000UL : 60000UL;
     if ((menuMode || subPage) && !busyUpdate && millis() - menuMs > idleLimit) {
       if (subPage == SUB_CALIB) calibClose(false);              // left alone: nothing changes
@@ -4358,7 +4441,7 @@ static void tftTask(void *) {
     if (subPage == SUB_UPDATE && shownUpd != ceUpdateState()) { shownUpd = ceUpdateState(); lastDraw = 0; }
     static unsigned long subRefresh = 0;
     if ((subPage == SUB_WIFI || subPage == SUB_TODAY || subPage == SUB_UPDATE || subPage == SUB_TG ||
-         subPage == SUB_MODE || subPage == SUB_YSF || subPage == SUB_DSTAR || subPage == SUB_TGREFL) && millis() - subRefresh > 1000) {
+         subPage == SUB_MODE || subPage == SUB_YSF || subPage == SUB_DSTAR || subPage == SUB_TGREFL || subPage == SUB_X2D) && millis() - subRefresh > 1000) {
       subRefresh = millis(); lastDraw = 0;
     }
     bool manual = lastButtonMs != 0 && millis() - lastButtonMs < MANUAL_HOLD_MS;

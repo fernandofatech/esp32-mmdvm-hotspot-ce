@@ -82,6 +82,7 @@ nav:
       - screens.md
   - Using it:
       - networks.md
+      - crossmode.md
       - talkgroups.md
       - console.md
       - power.md

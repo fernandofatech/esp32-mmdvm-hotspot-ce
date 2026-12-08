@@ -22,6 +22,7 @@
 #include "src/system/system_rfcmd.h"
 #include "src/mmdvm/mmdvm_mode.h"
 #include "src/mmdvm/mmdvm_ysf.h"
+#include "src/mmdvm/mmdvm_ysf2dmr.h"
 #include "src/system/system_ysfdir.h"
 #include "src/system/system_fcsdir.h"
 #include "src/mmdvm/mmdvm_dstar.h"
@@ -271,7 +272,10 @@ static void cmdHelp()
       "  bootlogo reset          TFT: back to the default boot screen\n"
       "  demo [n]                show sample call n (0-3) on the screen, for photos and docs\n"
       "  today                   calls, airtime and busiest talkgroups of the day (JSON)\n"
-      "  mode [dmr|ysf|dstar|p25|nxdn|off]  show or switch the active mode (no reboot)\n"
+      "  mode [dmr|ysf|dstar|p25|nxdn|ysf2dmr|off]  show or switch the active mode (no reboot)\n"
+      "  xmode                   C4FM > DMR cross mode: talkgroup, state, counters\n"
+      "  xmode tg <number>       talkgroup for C4FM > DMR (saved; linked at once when active)\n"
+      "  xmode on                switch to C4FM > DMR (same as mode ysf2dmr)\n"
       "  ysf                     YSF: reflector, link state, packets, last callers\n"
       "  ysf link <number|name>  link a reflector from the list (ysf link host:port for others)\n"
       "  ysf unlink              unlink and forget the reflector\n"
@@ -299,13 +303,38 @@ static void cmdHelp()
       "  about                   project, authors and license"));
 }
 
+// C4FM > DMR cross mode (mmdvm_ysf2dmr.h)
+static void cmdXmode(int argc, char *argv[])
+{
+  if (argc > 2 && String(argv[1]) == "tg") {
+    long tg = atol(argv[2]);
+    if (!ysf2dmrSetTg((uint32_t)max(0L, tg), "console")) { Serial.println(F("talkgroup 1-16776415 (not 4000 or 9990)")); return; }
+    Serial.printf("C4FM > DMR talkgroup %ld%s\n", tg,
+                  mmdvmActiveMode == MMDVM_MODE_YSF2DMR ? " (linking)" : " (used when the mode is active: xmode on)");
+    return;
+  }
+  if (argc > 1 && String(argv[1]) == "on") {
+    mmdvmRequestMode(MMDVM_MODE_YSF2DMR, "console");
+    Serial.println(F("switching to C4FM > DMR"));
+    return;
+  }
+  if (argc > 1) { Serial.println(F("xmode | xmode tg <number> | xmode on")); return; }
+  bool on = mmdvmActiveMode == MMDVM_MODE_YSF2DMR;
+  Serial.printf("C4FM > DMR: %s; talkgroup %s; DMR ID %lu; DMR network %s\n", on ? "active" : "not active (xmode on)",
+                ysf2dmrTg ? String(ysf2dmrTg).c_str() : "none (xmode tg <n>)", (unsigned long)userDmrId,
+                dmrLoggedIn ? "connected" : "not connected");
+  if (ysf2dmrNotice()[0]) Serial.printf("note: %s\n", ysf2dmrNotice());
+  Serial.println(F("set the C4FM radio to DN (V/D mode 2); VW / FR voice cannot be converted"));
+  Serial.println(ysf2dmrStatusJson());
+}
+
 static void cmdMode(int argc, char *argv[])
 {
   if (argc > 1) {
     String m = argv[1];
     m.toLowerCase();
     uint8_t mode = (m == "off" || m == "none") ? (uint8_t)MMDVM_MODE_NONE : mmdvmModeFromName(m.c_str());
-    if (mode == MMDVM_MODE_NONE && m != "off" && m != "none") { Serial.println(F("mode dmr|ysf|dstar|p25|nxdn|off")); return; }
+    if (mode == MMDVM_MODE_NONE && m != "off" && m != "none") { Serial.println(F("mode dmr|ysf|dstar|p25|nxdn|ysf2dmr|off")); return; }
     if (!mmdvmRequestMode(mode, "console")) { Serial.printf("%s is not available in this firmware yet\n", mmdvmModeName(mode)); return; }
     Serial.printf("switching to %s\n", mmdvmModeName(mode));
     return;
@@ -1147,6 +1176,7 @@ static void runLine(char *line)
   }
   else if (cmd == "mode") cmdMode(argc, argv);
   else if (cmd == "ysf") cmdYsf(argc, argv);
+  else if (cmd == "xmode") cmdXmode(argc, argv);
   else if (cmd == "dstar" || cmd == "d-star") cmdDstar(argc, argv);
   else if (cmd == "xlx") cmdXlx(argc, argv);
   else if (cmd == "p25") cmdP25Nxdn(true, argc, argv);

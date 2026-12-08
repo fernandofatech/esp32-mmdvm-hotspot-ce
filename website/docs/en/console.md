@@ -51,7 +51,8 @@ python3 tools/console.py status diag
 | `hose [all\|country]` | BrandMeister talkgroups active right now (the BM LIVE page), live calls first; `all` / `country` change the filter. Connects to the feed for about 15 s ([Screens](screens.md#bm-live)) |
 | `power [performance\|balanced\|saver]` | Power profile |
 | `today` | Today's calls, airtime and busiest talkgroups, as JSON |
-| `mode [dmr\|ysf\|dstar\|p25\|nxdn\|off]` | Show or switch the active voice mode (no restart), with the modem counters |
+| `mode [dmr\|ysf\|dstar\|p25\|nxdn\|ysf2dmr\|off]` | Show or switch the active voice mode (no restart), with the modem counters. `ysf2dmr` is the C4FM > DMR cross mode |
+| `xmode [tg <n>\|on]` | C4FM > DMR cross mode: talkgroup, DMR network state and counters; `xmode tg 91` chooses the talkgroup (saved, linked at once when the mode is active); `xmode on` switches to the mode ([C4FM radio on DMR talkgroups](crossmode.md)) |
 | `ysf [link <n\|name\|host:port>\|unlink\|find <text>\|fav [<n>]]` | YSF: reflector, link state, last callers and packets in/out; link, unlink, search the reflector list, favourites ([Networks](networks.md#ysf-system-fusion)) |
 | `ysf fcs <room>\|list [server]\|find <text>\|fav [<room>]` | FCS rooms: link a room (`00450`, `FCS00450` or `FCS004-50`), list the servers or the named rooms of one, search, favourite rooms. `ysf status` shows the linked room ([Networks](networks.md#fcs-rooms)) |
 | `dstar [link <refl> <module>\|unlink\|find <text>\|fav [<refl> <module>]\|module <A-Z>]` | D-Star: reflector, link state, counters and last callers; link (`dstar link XLX123 B`), unlink, search the reflector list, favourites, this hotspot's module ([Networks](networks.md#d-star)) |

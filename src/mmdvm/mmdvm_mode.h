@@ -62,6 +62,9 @@ void initModeCore();                              // starts the core task (after
 // mode this build does not implement. MMDVM_MODE_NONE = no voice mode (POCSAG only / idle).
 bool mmdvmRequestMode(uint8_t mode, const char *from);
 bool mmdvmModeSwitching();                        // a switch is queued or running
+// The DMR task keeps its network login although DMR is not the active mode: C4FM > DMR is active (it
+// uses that login), or a switch into or out of C4FM > DMR is running (no logout / login in between)
+bool mmdvmDmrNetworkWanted();
 void mmdvmReapplyConfig();                        // send SET_CONFIG again (a mode's level / hang changed)
 
 // TX queue (core task only): one frame = the payload of ops.txCmd, e.g. YSF [0x00 + 120 bytes];

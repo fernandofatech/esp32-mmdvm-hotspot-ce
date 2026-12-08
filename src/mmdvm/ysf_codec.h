@@ -71,6 +71,7 @@ struct YsfFich {
   bool    dev() const  { return (b[2] & 0x40) != 0; }
   uint8_t dgid() const { return b[3] & 0x7F; }
   void setFi(uint8_t v)   { b[0] = (b[0] & 0x3F) | ((v & 3) << 6); }
+  void setCs(uint8_t v)   { b[0] = (b[0] & 0xCF) | ((v & 3) << 4); }
   void setCm(uint8_t v)   { b[0] = (b[0] & 0xF3) | ((v & 3) << 2); }
   void setBn(uint8_t v)   { b[0] = (b[0] & 0xFC) | (v & 3); }
   void setBt(uint8_t v)   { b[1] = (b[1] & 0x3F) | ((v & 3) << 6); }
