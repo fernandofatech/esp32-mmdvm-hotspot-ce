@@ -5,7 +5,7 @@ Narrados por PU2TQF em português, com legendas. Todos os vídeos também estão
 ## Tudo o que ele faz
 
 Todas as funções num vídeo só: como funciona, instalação, configuração, redes, talkgroups, telas, Wi-Fi pelo knob, os seis idiomas da tela, atualização online, bateria, diagnóstico e como montar o seu.
-Atualizado para a v2026.12.07.3: toda a lista da BrandMeister, digitar um talkgroup, chamada privada, a sua tela de inicialização e a tela de Créditos.
+Atualizado para a v2026.12.08.1: os cinco modos de voz (YSF, D-Star, P25 e NXDN ao lado do DMR), salas FCS, XLX no DMR, rádio C4FM em talkgroups DMR, BM AGORA, perfis, calibração e as ferramentas.
 
 
 <video controls preload="none" poster="../assets/video/completo-poster-pt.jpg" style="width:100%;max-width:960px;border-radius:8px" src="../assets/video/completo-pt.mp4"></video>

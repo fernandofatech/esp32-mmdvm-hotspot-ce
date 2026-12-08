@@ -5,7 +5,7 @@ Narrati da PU2TQF in italiano, con sottotitoli. Tutti i video sono anche in ingl
 ## Tutto quello che fa
 
 Tutte le funzioni in un video (narrato in inglese): come funziona, installazione, configurazione, reti, talkgroup, schermate, Wi-Fi con la manopola, le sei lingue dello schermo, aggiornamento online, batteria, diagnostica e come costruirlo da te.
-Aggiornato per la v2026.12.07.3: tutto l'elenco BrandMeister, digitare un talkgroup, chiamata privata, la tua schermata di avvio e la schermata Crediti.
+Aggiornato per la v2026.12.08.1: i cinque modi voce (YSF, D-Star, P25 e NXDN accanto al DMR), stanze FCS, XLX in DMR, radio C4FM sui talkgroup DMR, BM LIVE, profili, calibrazione e gli strumenti.
 
 
 <video controls preload="none" poster="../assets/video/completo-poster-en.jpg" style="width:100%;max-width:960px;border-radius:8px" src="../assets/video/completo-en.mp4"></video>
