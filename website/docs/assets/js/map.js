@@ -185,9 +185,10 @@
         fillOpacity: 0.85,
       });
       var html = '<strong>' + esc(plural(root, n)) + '</strong>';
-      // Anonymous hotspots: one dot per country, at its centre (no city is kept)
+      // Anonymous hotspots: one dot per city of the internet connection (the country centre if the city is unknown)
       if (!named && typeof p.cc === 'string' && /^[A-Za-z]{2}$/.test(p.cc)) {
-        html = '<strong>' + esc((flag(p.cc) ? flag(p.cc) + ' ' : '') + countryName(p.cc)) + '</strong>' + esc(plural(root, n));
+        var place = typeof p.city === 'string' && p.city ? p.city + ', ' + countryName(p.cc) : countryName(p.cc);
+        html = '<strong>' + esc((flag(p.cc) ? flag(p.cc) + ' ' : '') + place) + '</strong>' + esc(plural(root, n));
       }
       if (named) html += '<span class="ce-calls">' + calls.map(esc).join(', ') + '</span>';
       marker.bindPopup(html);
@@ -207,8 +208,8 @@
       .then(function (d) {
         if (!document.body.contains(root)) return;
         fillStats(root, d.totals || {});
-        ['versions', 'countries', 'boards', 'modes', 'networks', 'installs_by_version', 'updates_by_version',
-          'installs_by_country'].forEach(function (k) { fillList(root, k, d[k]); });
+        ['versions', 'countries', 'cities', 'isps', 'boards', 'modes', 'networks', 'installs_by_version',
+          'updates_by_version', 'installs_by_country', 'installs_by_isp'].forEach(function (k) { fillList(root, k, d[k]); });
         fillDaily(root, d.daily);
         if (L && state.map) drawPoints(L, state, d.points);
         var when = d.updated ? new Date(d.updated) : null;

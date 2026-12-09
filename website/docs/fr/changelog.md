@@ -3,9 +3,9 @@
 Les numéros de version suivent la date du firmware d'origine (`YYYYMMDD`) ; les versions de cette édition sont
 étiquetées `vYYYY.MM.DD` sur GitHub.
 
-## Community Edition, v2026.12.09.7 (décembre 2026) : carte par pays, installations et mises à jour
+## Community Edition, v2026.12.09.7 (décembre 2026) : carte par ville, installations et mises à jour
 
-- **Amélioré :** sur la [carte de la communauté](map.md), un hotspot anonyme fait désormais partie d'un point par **pays**, en son centre. Le serveur ne garde plus la ville ni les coordonnées de la connexion ; seul le pays reste. Ceux qui activent *Afficher sur la carte* apparaissent toujours avec leur indicatif à environ 10 km.
+- **Amélioré :** sur la [carte de la communauté](map.md), un hotspot anonyme apparaît au centre de la ville de sa connexion internet, et les listes montrent les villes et les fournisseurs d'accès les plus utilisés. L'adresse IP n'est toujours pas conservée. Ceux qui activent *Afficher sur la carte* apparaissent toujours avec leur indicatif à environ 10 km.
 - **Nouveau :** la carte montre combien d'**installations** et de **mises à jour** le firmware a eues, par version, par pays et par jour. Ce ne sont que des compteurs, qui ne disent pas qui.
 - **Corrigé :** le rapport anonyme pouvait ne jamais partir sur un hotspot allumé depuis des heures, car il attendait 60 Ko de mémoire interne libre sans le dire. Il part maintenant environ une minute après le démarrage, quand la mémoire est encore libre, et la commande `telemetry` indique quand il attend de la mémoire.
 - La télémétrie reste **activée par défaut**, comme convenu avec la communauté. Détails dans [Télémétrie et vie privée](privacy.md).

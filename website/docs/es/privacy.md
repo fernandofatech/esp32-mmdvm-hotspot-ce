@@ -37,18 +37,20 @@ luego **cada 6 horas**.
 - Tu **indicativo** (salvo que actives *Mostrar en el mapa*, más abajo).
 - Tu **ID DMR**.
 - **Nombres ni contraseñas de redes Wi-Fi.**
-- La **dirección IP** no se guarda. El servidor guarda solo el **país** que la CDN deduce de ella: ni ciudad,
-  ni coordenadas.
+- La **dirección IP** no se guarda. El servidor guarda solo lo que la CDN deduce de ella: **país, estado, ciudad**
+  (con las coordenadas del centro de la ciudad) y el **proveedor** de internet. Nada de eso lleva a la persona.
 
 ## El mapa de la comunidad
 
 Cada hotspot con la telemetría activada cuenta en los totales del [mapa de la comunidad](map.md) y aparece
-allí como parte de un punto por **país**, en el centro del país, sin indicativo y sin ciudad. Un país es
-demasiado grande para saber de quién es un hotspot, y por eso este nivel no necesita consentimiento.
+allí como un punto anónimo, sin indicativo, en el centro de la **ciudad** de su conexión a internet, junto con
+los demás hotspots de la misma ciudad. Una ciudad es demasiado grande para saber de quién es un hotspot, y por
+eso este nivel no necesita consentimiento. Las listas muestran también las **ciudades** y los **proveedores**
+más usados.
 
 **Mostrar en el mapa** es una opción extra, **desactivada de fábrica**. Activada, agrega tu indicativo y el
 hotspot pasa a la ubicación definida en sus ajustes, redondeada a unos **10 km** (o a la ciudad de la
-conexión redondeada a 10 km si no hay ubicación definida).
+conexión si no hay ubicación definida).
 
 ## Instalaciones y actualizaciones
 
@@ -56,7 +58,7 @@ El servidor cuenta, solo como números:
 
 - **instalaciones**: la primera vez que aparece un ID de equipo;
 - **actualizaciones**: cuando un ID conocido vuelve con otra versión del firmware;
-- por **versión**, **país**, **placa** y **día**.
+- por **versión**, **país**, **proveedor**, **placa** y **día**.
 
 Estos contadores no guardan el ID, así que siguen después de que un equipo es olvidado. Aparecen en el
 [mapa de la comunidad](map.md).

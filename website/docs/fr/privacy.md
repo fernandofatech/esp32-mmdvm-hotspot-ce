@@ -37,18 +37,20 @@ puis **toutes les 6 heures**.
 - Votre **indicatif** (sauf si vous activez *Afficher sur la carte*, plus bas).
 - Votre **ID DMR**.
 - **Les noms et mots de passe des réseaux Wi-Fi.**
-- L'**adresse IP** n'est pas conservée. Le serveur garde seulement le **pays** que le CDN en déduit : ni ville,
-  ni coordonnées.
+- L'**adresse IP** n'est pas conservée. Le serveur garde seulement ce que le CDN en déduit : **pays, région, ville**
+  (avec les coordonnées du centre de la ville) et le **fournisseur** d'accès. Rien de cela ne mène à une personne.
 
 ## La carte de la communauté
 
-Chaque hotspot avec la télémétrie activée compte dans les totaux de la [carte de la communauté](map.md) et
-y apparaît dans un point par **pays**, au centre du pays, sans indicatif ni ville. Un pays est bien trop
-grand pour savoir à qui est un hotspot, c'est pourquoi ce niveau ne demande pas de consentement.
+Chaque hotspot avec la télémétrie activée compte dans les totaux de la [carte de la communauté](map.md) et y
+apparaît comme un point anonyme, sans indicatif, au centre de la **ville** de sa connexion internet, avec les
+autres hotspots de la même ville. Une ville est bien trop grande pour savoir à qui est un hotspot, c'est pourquoi
+ce niveau ne demande pas de consentement. Les listes montrent aussi les **villes** et les **fournisseurs** les
+plus utilisés.
 
 **Afficher sur la carte** est une option en plus, **désactivée par défaut**. Activée, elle ajoute votre
 indicatif et place le hotspot à la position définie dans ses réglages, arrondie à environ **10 km** (ou à
-la ville de la connexion arrondie à 10 km si aucune position n'est définie).
+la ville de la connexion si aucune position n'est définie).
 
 ## Installations et mises à jour
 
@@ -56,7 +58,7 @@ Le serveur compte, seulement sous forme de nombres :
 
 - les **installations** : la première fois qu'un ID d'appareil apparaît ;
 - les **mises à jour** : quand un ID connu revient avec une autre version du firmware ;
-- par **version**, **pays**, **carte** et **jour**.
+- par **version**, **pays**, **fournisseur**, **carte** et **jour**.
 
 Ces compteurs ne gardent aucun ID et restent donc après l'oubli d'un appareil. Ils sont affichés sur la
 [carte de la communauté](map.md).
