@@ -3,6 +3,11 @@
 Les numéros de version suivent la date du firmware d'origine (`YYYYMMDD`) ; les versions de cette édition sont
 étiquetées `vYYYY.MM.DD` sur GitHub.
 
+## Community Edition, v2026.12.09.2 (décembre 2026) : drapeaux sous Windows, bouton En direct
+
+- **Corrigé :** sous Windows les drapeaux s'affichaient en deux lettres ("US", "ID"), car le système n'a pas de drapeaux en couleur. La page s'en rend compte seule et dessine les drapeaux avec la police Twemoji (drapeaux seulement, 78 Ko, téléchargée une fois depuis jsDelivr et gardée par le navigateur). Sans internet les lettres restent.
+- **Amélioré :** *En direct* est maintenant un bouton rouge à droite de la barre, près de la langue. Avant, il était sous *Accueil* et cassait le menu.
+
 ## Community Edition, v2026.12.09.1 (décembre 2026) : page En direct avec carte du monde
 
 **En direct**

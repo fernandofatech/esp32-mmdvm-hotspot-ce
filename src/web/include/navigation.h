@@ -36,7 +36,6 @@ String getNavigation(String currentPage = "home", String currentTime = "") {
   // Home link
   nav += "<div class='nav-item'>";
   nav += "<a href='/' class='nav-link" + String(currentPage == "home" ? " active" : "") + "'>Home</a>";
-  nav += "<a href='/live' class='nav-link'>Live</a>";
   nav += "</div>";
   
   // Dropdown menu
@@ -132,6 +131,8 @@ String getNavigation(String currentPage = "home", String currentTime = "") {
   
   nav += "</div>";
   
+  // Live page: its own button on the right, where it is easy to find
+  nav += "<a href='/live' class='nav-live' title='Who is talking now, on a world map'><span class='live-dot'></span><span>Live</span></a>";
   // Language (the page text is translated in the browser by /i18n.js; the choice stays in this browser)
   nav += "<select id='langSel' class='lang-select' title='Language' data-noi18n onchange=\"localStorage.setItem('lang',this.value);location.reload()\">"
          "<option value='en'>EN</option><option value='es'>ES</option><option value='pt'>PT</option>"

@@ -3,6 +3,11 @@
 I numeri di versione seguono la data del firmware originale (`YYYYMMDD`); le release di questa edizione sono
 taggate `vYYYY.MM.DD` su GitHub.
 
+## Community Edition, v2026.12.09.2 (dicembre 2026): bandiere su Windows, pulsante Dal vivo
+
+- **Corretto:** su Windows le bandiere apparivano come due lettere ("US", "ID"), perché il sistema non ha bandiere a colori. La pagina se ne accorge da sola e disegna le bandiere con il font Twemoji (solo bandiere, 78 KB, scaricato una volta da jsDelivr e tenuto dal browser). Senza internet restano le lettere.
+- **Migliorato:** *Dal vivo* ora è un pulsante rosso a destra della barra, vicino alla lingua. Prima stava sotto *Home* e rompeva il menu.
+
 ## Community Edition, v2026.12.09.1 (dicembre 2026): pagina In diretta con mappa del mondo
 
 **In diretta**
