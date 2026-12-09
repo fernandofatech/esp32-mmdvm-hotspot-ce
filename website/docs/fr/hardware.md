@@ -113,6 +113,12 @@ surtout le modem et le DevKit, sans batterie (alimentation USB). Dans l'installa
 **CE Lite**. Fichiers, liste des pièces et montage : [hardware/ce-lite](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/tree/main/hardware/ce-lite). C'est encore un
 projet : aucune carte n'a été fabriquée. Page complète, avec photos, boîtier et vidéo : [CE Lite](ce-lite.md).
 
+## La CE Max (écran tactile de 4")
+
+Une version de bureau sans aucune carte à fabriquer : YD-ESP32-S3 N16R8, un écran SPI de 4" (480 x 320)
+tactile et le modem MMDVM_HS, reliés par des fils dupont dans un boîtier imprimé en 3D. Environ 40 à 60 US$.
+Dans l'installateur, choisissez **CE Max (4" touch)**. C'est encore un projet : personne n'en a monté. Page complète : [CE Max](ce-max.md).
+
 ## Autres cartes
 
 Le firmware tourne aussi sur la carte ETH-Elite ESP32-S3, avec OLED et port Ethernet en option (version

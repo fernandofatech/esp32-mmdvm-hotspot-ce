@@ -121,6 +121,12 @@ de 8 pinos, com o mesmo vidro da T-Display-S3. Sai por volta de US$ 24 a 45 por 
 modem e no DevKit, e não tem bateria (funciona no USB). No instalador, escolha **CE Lite**. Arquivos,
 lista de peças e montagem: [hardware/ce-lite](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/tree/main/hardware/ce-lite). Ainda é um projeto: nenhuma placa foi feita. Página completa, com fotos, caixa e vídeo: [CE Lite](ce-lite.md).
 
+## A CE Max (tela de 4" com toque)
+
+Uma versão de mesa sem placa nenhuma para fabricar: YD-ESP32-S3 N16R8, tela SPI de 4" (480 x 320) com toque e o
+modem MMDVM_HS, ligados com jumpers numa caixa impressa em 3D. Custa uns US$ 40 a 60. No instalador, escolha
+**CE Max (4" touch)**. Ainda é um projeto: ninguém montou uma. Página completa: [CE Max](ce-max.md).
+
 ## Outras placas
 
 O firmware também roda na placa ETH-Elite ESP32-S3, com OLED e porta Ethernet opcional (versão

@@ -122,6 +122,12 @@ screen with the same glass as the T-Display-S3. It costs about US$ 24 to 45 per 
 modem and the DevKit, and has no battery (USB powered). In the installer, pick **CE Lite**. Files, parts
 list and assembly: [hardware/ce-lite](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/tree/main/hardware/ce-lite). Still a design: no board has been made yet. Full page, with pictures, case and video: [CE Lite](ce-lite.md).
 
+## The CE Max (4" touch screen)
+
+A desk build with no board to order at all: YD-ESP32-S3 N16R8, a 4" SPI screen (480 x 320) with touch and the
+MMDVM_HS modem, wired with jumpers in a 3D printed case. About US$ 40 to 60. In the installer, pick
+**CE Max (4" touch)**. Still a design: nobody has built one yet. Full page: [CE Max](ce-max.md).
+
 ## Other boards
 
 The firmware also runs on the ETH-Elite ESP32-S3 board with an OLED and an optional Ethernet port

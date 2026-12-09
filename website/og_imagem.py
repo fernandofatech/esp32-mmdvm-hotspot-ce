@@ -54,6 +54,20 @@ TEXTOS = {
         linhas=["O hotspot mais barato: três módulos prontos numa",
                 "placa simples, numa caixa que fica em pé na mesa."],
         chips=["US$ 24-45", "peças de furo", "caixa 3D"]),
+    "max-en": dict(
+        foto="docs/assets/max/hero.jpg",
+        sobre="A COMMUNITY HARDWARE PROJECT",
+        titulo=["CE Max"],
+        linhas=["The desk hotspot with a 4\" touch screen:",
+                "ready-made modules, no board to order."],
+        chips=["4\" touch", "no custom PCB", "3D printed case"]),
+    "max-pt": dict(
+        foto="docs/assets/max/hero.jpg",
+        sobre="UM PROJETO DE HARDWARE DA COMUNIDADE",
+        titulo=["CE Max"],
+        linhas=["O hotspot de mesa com tela de 4\" e toque:",
+                "só módulos prontos, sem placa para fabricar."],
+        chips=["toque 4\"", "sem placa", "caixa 3D"]),
 }
 
 

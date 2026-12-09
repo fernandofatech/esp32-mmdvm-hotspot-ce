@@ -3,6 +3,13 @@
 I numeri di versione seguono la data del firmware originale (`YYYYMMDD`); le release di questa edizione sono
 taggate `vYYYY.MM.DD` su GitHub.
 
+## Community Edition, v2026.12.09.6 (dicembre 2026): CE Max, schermo touch da 4"
+
+- **Novità:** [CE Max](ce-max.md), un hotspot da scrivania senza nessuna scheda da produrre: YD-ESP32-S3 N16R8, uno schermo SPI da 4" (480 x 320, ST7796S) con touch XPT2046 e il modem MMDVM_HS, collegati con cavetti dupont in un case stampato in 3D. L'interfaccia appare ingrandita in alto e sotto c'è una barra touch con `<`, `OK`, `>` e `MENU`. Nell'installer: **CE Max (4" touch)**. È ancora un progetto: nessuno l'ha ancora montata.
+- **Novità:** comandi di console `touch`, `set touchcal` e `get touchcal` per calibrare il touch (solo CE Max).
+- **Novità:** la [CE Lite](ce-lite.md) ha una pagina tutta sua, un case stampato in 3D che sta in piedi sulla scrivania e un video narrato.
+- **Migliorato:** nella pagina *Dal vivo* la mappa è più nitida quando si avvicina a un paese. La mappa dettagliata la scarica il browser di chi guarda, dopo che la mappa integrata è già visibile; senza internet resta quella di sempre. `?lowres` la disattiva.
+
 ## Community Edition, v2026.12.09.5 (dicembre 2026): CE Lite, la versione più economica
 
 - **Novità:** la scheda [CE Lite](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/tree/main/hardware/ce-lite), 98 x 74 mm e solo componenti a foro passante, che ospita tre moduli già pronti: ESP32-S3 DevKit N16R8, modem MMDVM_HS e schermo SPI da 1,9" (lo stesso pannello della T-Display-S3). Circa 24-45 US$ per hotspot. È ancora un progetto: nessuna scheda è stata ancora prodotta.

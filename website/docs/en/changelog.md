@@ -3,6 +3,13 @@
 Version numbers follow the original firmware date (`YYYYMMDD`); this edition's releases are tagged
 `vYYYY.MM.DD` on GitHub.
 
+## Community Edition, v2026.12.09.6 (December 2026): CE Max, 4" touch screen
+
+- **New:** [CE Max](ce-max.md), a desk hotspot with no board to order at all: YD-ESP32-S3 N16R8, a 4" SPI screen (480 x 320, ST7796S) with XPT2046 touch and the MMDVM_HS modem, wired with jumpers in a 3D printed case. The interface is shown scaled up on top, with a touch bar below: `<`, `OK`, `>` and `MENU`. In the installer: **CE Max (4" touch)**. Still a design: nobody has built one yet.
+- **New:** console commands `touch`, `set touchcal` and `get touchcal` to calibrate the touch screen (CE Max only).
+- **New:** the [CE Lite](ce-lite.md) has its own page, a 3D printed case that stands on the desk and a narrated video.
+- **Improved:** on the *Live* page the map is sharper when it zooms into a country. The detailed map is fetched by the viewer's browser after the embedded map is on screen; offline, the usual map stays. `?lowres` turns it off.
+
 ## Community Edition, v2026.12.09.5 (December 2026): CE Lite, the cheapest build
 
 - **New:** the [CE Lite](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/tree/main/hardware/ce-lite) board, 98 x 74 mm and through hole only, that takes three ready-made modules: an ESP32-S3 DevKit N16R8, an MMDVM_HS modem and a 1.9" SPI screen (the same glass as the T-Display-S3). About US$ 24 to 45 per hotspot. Still a design: no board has been made yet.

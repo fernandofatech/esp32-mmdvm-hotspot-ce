@@ -110,6 +110,12 @@
 バッテリーはありません（USB 給電）。インストーラーでは **CE Lite** を選んでください。ファイル、部品表、
 組み立て: [hardware/ce-lite](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/tree/main/hardware/ce-lite)。まだ設計段階で、ボードは製造されていません。写真、ケース、動画つきの詳しいページ: [CE Lite](ce-lite.md)。
 
+## CE Max（4インチのタッチ画面）
+
+製造するボードがまったくない卓上版です。YD-ESP32-S3 N16R8、タッチ付きの 4インチ SPI 画面（480 x 320）、
+MMDVM_HS モデムをジャンパー線でつなぎ、3D プリントのケースに収めます。費用は約 40〜60 US$。
+インストーラーでは **CE Max (4" touch)** を選んでください。まだ設計段階で、組み立てた人はいません。詳しいページ: [CE Max](ce-max.md)。
+
 ## その他のボード
 
 このファームウェアは、OLED とオプションの Ethernet ポートを備えた ETH-Elite ESP32-S3 ボードでも
