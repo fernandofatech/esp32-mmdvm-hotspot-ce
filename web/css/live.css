@@ -12,6 +12,7 @@ body.clear,body.clear #map{background:transparent}
 #arcLine{stroke:var(--net);transition:stroke-dashoffset 1.3s cubic-bezier(.3,.7,.2,1)}
 body.rf #arcGlow,body.rf #arcLine{stroke:var(--rf)}
 #pkt{fill:#fff}
+#distT{fill:#fff;font-weight:700;paint-order:stroke;stroke:#060b11;stroke-width:.25em;stroke-linejoin:round;letter-spacing:.03em}
 .ring{fill:none;stroke-width:1.6;vector-effect:non-scaling-stroke;transform-box:fill-box;transform-origin:center;animation:ring 2.4s ease-out infinite}
 .ring.b{animation-delay:1.2s}
 @keyframes ring{from{transform:scale(1);opacity:.9}to{transform:scale(5);opacity:0}}
@@ -61,6 +62,7 @@ body.rf #chip{background:var(--rf);color:#03210f}
 @keyframes slide{from{transform:translateX(30px);opacity:0}to{transform:none;opacity:1}}
 .row .c{font-weight:800;white-space:nowrap}
 .row .t{color:var(--net);font-variant-numeric:tabular-nums;white-space:nowrap}
+.row .d{color:var(--dim);font-size:.85em;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .row .n{grid-column:1/3;color:#a9b8c6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.85em}
 .row .a{color:var(--dim);font-size:.85em;text-align:right;white-space:nowrap}
 .row.rf .t{color:var(--rf)}

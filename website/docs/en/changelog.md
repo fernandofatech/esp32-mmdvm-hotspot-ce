@@ -8,7 +8,7 @@ Version numbers follow the original firmware date (`YYYYMMDD`); this edition's r
 **Live**
 
 - **New:** the [Live](screens.md#live) page (`/live`) now has a world map. An animated line leaves the caller's country and reaches your station along the shortest path over the globe, and the map zooms in on both ends. The idea came from the original project (PD2EMC and PD8JO) and was rebuilt here to be lighter.
-- Dots on the map for the last stations heard, today's calls and minutes in the top bar, an optional beep when a call starts, and *Live* in the menu.
+- Dots on the map for the last stations heard, today's calls and minutes in the top bar, the approximate distance of each call, each station's transmission time in the list, an optional beep when a call starts, and *Live* in the menu.
 - For live streams: `?view=card` shows only the card (browser source in OBS), `?bg=clear` makes the background transparent, `?view=map` drops the list and `?hideme` drops your position.
 - Your position is shown only as the locator square (4 characters), never the coordinates from the settings.
 - Light on the hotspot: map and script stay in the browser cache (about 15 KB), the JSON is built at most every 0.7 s for all screens together, and the page stops polling while the tab is hidden.

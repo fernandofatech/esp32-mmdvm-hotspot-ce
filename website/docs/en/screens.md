@@ -312,11 +312,12 @@ During a call:
 - a line leaves the caller's country and reaches your station along the shortest path over the
   globe, and the map zooms in to show both ends;
 - the card shows the callsign with its flag, name, city, state and country, talkgroup and its name,
-  slot, duration, and the talker alias when the radio sends one;
+  slot, duration, the approximate distance to you (from the centre of the caller's country to
+  your locator square, also written over the arc), and the talker alias when the radio sends one;
 - a call from your own radio (*RF*) is green, and the map zooms in on your area.
 
 When nobody talks, the map shows the world centred on your station, a dot for each country of the
-last stations heard, and the list on the right. The top bar shows your callsign, locator square,
+last stations heard, and the list on the right with each station's transmission time (⏱). The top bar shows your callsign, locator square,
 mode, network and how many calls and minutes of audio there were today.
 
 ![Live while idle](../assets/screens/web/live-idle.png)

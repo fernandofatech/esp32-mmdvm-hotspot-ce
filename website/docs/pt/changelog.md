@@ -8,7 +8,7 @@ marcadas como `vYYYY.MM.DD` no GitHub.
 **Ao vivo**
 
 - **Novo:** a página [Ao vivo](screens.md#live) (`/live`) ganhou um mapa-múndi. Uma linha animada sai do país de quem fala e chega à sua estação pelo caminho mais curto do globo, e o mapa se aproxima das duas pontas. A ideia veio do projeto original (PD2EMC e PD8JO) e foi refeita aqui mais leve.
-- Pontos no mapa para as últimas estações ouvidas, chamadas e minutos de hoje no topo, bip opcional no começo da chamada e *Ao vivo* no menu.
+- Pontos no mapa para as últimas estações ouvidas, chamadas e minutos de hoje no topo, distância aproximada de cada chamada, tempo de transmissão de cada estação na lista, bip opcional no começo da chamada e *Ao vivo* no menu.
 - Para live: `?view=card` mostra só o cartão (fonte de navegador no OBS), `?bg=clear` deixa o fundo transparente, `?view=map` tira a lista e `?hideme` tira a sua posição.
 - A sua posição aparece só como o quadrado do locator (4 caracteres), nunca a coordenada dos ajustes.
 - Leve para o hotspot: mapa e script ficam no cache do navegador (uns 15 KB), o JSON é montado no máximo a cada 0,7 s para todas as telas juntas e a página para de consultar com a aba escondida.
