@@ -292,7 +292,7 @@
    ========================================================================== */
 .md-typeset .ce-stats {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(6.4rem, 1fr));
   gap: .8rem;
   margin: 1rem 0;
 }
