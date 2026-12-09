@@ -2,6 +2,12 @@
 
 PU2TQFによる日本語ナレーション、字幕付きです。すべての動画は英語、スペイン語、ポルトガル語、イタリア語、フランス語でも見られます。サイト上部で言語を切り替えてください。
 
+## 完全ガイド
+
+ホットスポットのすべてを1本の動画で紹介します。本体の外観と内部、対応ボード、すべてのDMRネットワーク(BrandMeister、TGIF、FreeDMR、ADN、SystemX、DMR+、HAMNET、XLX)、5つの音声モード、ノブ・Webページ・コンソールからの接続方法、TG 91の実際の通話、各種サービス、診断、Qwiicポートを使った拡張のアイデア。英語のナレーションです。
+
+<video controls preload="none" poster="../../assets/video/guia-poster-en.jpg" style="width:100%;max-width:960px;border-radius:8px" src="../../assets/video/guia-en.mp4"></video>
+
 ## CE Pocket: ボード
 
 ボードを作った理由、内部の仕組み、各部品の配置の理由を、実際の設計ファイルの3Dレンダーで紹介します。英語音声・英語字幕です。
