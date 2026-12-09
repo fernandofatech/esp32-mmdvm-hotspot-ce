@@ -3,6 +3,12 @@
 Os números de versão seguem a data do firmware original (`YYYYMMDD`); as versões desta edição são
 marcadas como `vYYYY.MM.DD` no GitHub.
 
+## Community Edition, v2026.12.09.3 (dezembro de 2026): fronteiras e país aceso no Ao vivo
+
+- **Melhorado:** o mapa da página *Ao vivo* agora desenha a fronteira de cada país. Antes era só o contorno da terra, e países vizinhos (na Europa principalmente) viravam uma mancha só. Valeu pela dica, Einstein.
+- **Novo:** durante a chamada, o país de quem está falando acende na cor da chamada (laranja pela rede, verde pelo rádio).
+- **Corrigido:** com `?view=card` (cartão para o OBS) a página enchia o console do navegador de erros do mapa escondido.
+
 ## Community Edition, v2026.12.09.2 (dezembro de 2026): bandeiras no Windows, botão Ao vivo
 
 - **Corrigido:** no Windows as bandeiras apareciam como duas letras ("US", "ID"), porque o sistema não tem bandeiras coloridas. A página percebe isso sozinha e desenha as bandeiras com a fonte Twemoji (só bandeiras, 78 KB, baixada uma vez da jsDelivr e guardada no navegador). Sem internet continuam as letras.

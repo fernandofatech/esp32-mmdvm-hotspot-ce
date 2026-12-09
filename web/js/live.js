@@ -25,9 +25,17 @@
   for (var lo = -180; lo <= 180; lo += 30) g += 'M' + lo * S + ' -420V290';
   for (var la = -30; la <= 60; la += 30) g += 'M-900 ' + (-la * S) + 'H900';
   el('path', { id: 'grat', d: g }, land);
-  el('path', { id: 'land', d: W.d }, land);
+  var all = ''; for (var iso in W.c) all += W.c[iso];
+  el('path', { id: 'land', d: all }, land);      // every country: their outlines are the borders
   el('use', { href: '#land', x: -1800 }, land);  // copies left and right: arcs across the date line
   el('use', { href: '#land', x: 1800 }, land);
+  var hl = el('g', { id: 'hl' }, land);          // the country on the air, lit up
+  var hlP = el('path', { id: 'hlp' }, hl);
+  el('use', { href: '#hlp', x: -1800 }, hl); el('use', { href: '#hlp', x: 1800 }, hl);
+  function light(country) {
+    var iso = window.countryISO && countryISO[country], d = iso && W.c[iso];
+    if (d) { hlP.setAttribute('d', d); hl.classList.add('on'); } else hl.classList.remove('on');
+  }
   var seenG = el('g', {}, svg);
   var arcGlow = el('path', { id: 'arcGlow', 'class': 'arc' }, svg);
   var arcLine = el('path', { id: 'arcLine', 'class': 'arc' }, svg);
@@ -67,6 +75,7 @@
     return [cx - w / 2, -60 - h / 2, w, h];
   }
   function goTo(vb) {
+    if (!vb.every(isFinite)) return;              // map hidden (?view=card): nothing to move
     from = cur.slice(); to = vb; t0 = performance.now();
     if (calm) { cur = to; apply(); return; }
     if (!raf) raf = requestAnimationFrame(step);
@@ -175,6 +184,7 @@
     if (sound) chime();
     var p = c.lat != null ? { lat: c.lat, lon: c.lon } : null;
     place(callerM, c.rf ? null : p);
+    light(c.country || '');
     if (p && me && !c.rf) {
       var pts = arcPoints(p, me), dd = 'M' + pts.map(function (v) { return v[0].toFixed(1) + ' ' + v[1].toFixed(1); }).join('L');
       arcGlow.setAttribute('d', dd); arcLine.setAttribute('d', dd);
@@ -200,7 +210,7 @@
     if (lastKey) {
       lastKey = ''; body.classList.remove('oncall', 'rf');
       arcGlow.removeAttribute('d'); arcLine.removeAttribute('d'); pkt.style.display = 'none'; distT.style.display = 'none';
-      place(callerM, null); place(meM, me); lastBox = null; goTo(world()); $('card').classList.add('idle');
+      place(callerM, null); place(meM, me); light(''); lastBox = null; goTo(world()); $('card').classList.add('idle');
     }
     set('chip', '<span>Idle</span>');
     $('callbox').style.display = 'none'; $('wait').style.display = '';

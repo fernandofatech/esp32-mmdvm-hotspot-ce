@@ -3,6 +3,12 @@
 Les numéros de version suivent la date du firmware d'origine (`YYYYMMDD`) ; les versions de cette édition sont
 étiquetées `vYYYY.MM.DD` sur GitHub.
 
+## Community Edition, v2026.12.09.3 (décembre 2026) : frontières et pays allumé dans En direct
+
+- **Amélioré :** la carte de la page *En direct* dessine maintenant la frontière de chaque pays. Avant, ce n'était que le contour des terres, et les pays voisins (surtout en Europe) formaient une seule tache. Merci pour l'idée, Einstein.
+- **Nouveau :** pendant l'appel, le pays de la station qui parle s'allume dans la couleur de l'appel (orange par le réseau, vert par la radio).
+- **Corrigé :** avec `?view=card` (la carte pour OBS) la page remplissait la console du navigateur d'erreurs de la carte cachée.
+
 ## Community Edition, v2026.12.09.2 (décembre 2026) : drapeaux sous Windows, bouton En direct
 
 - **Corrigé :** sous Windows les drapeaux s'affichaient en deux lettres ("US", "ID"), car le système n'a pas de drapeaux en couleur. La page s'en rend compte seule et dessine les drapeaux avec la police Twemoji (drapeaux seulement, 78 Ko, téléchargée une fois depuis jsDelivr et gardée par le navigateur). Sans internet les lettres restent.
