@@ -16,7 +16,7 @@ from mathutils import Euler, Vector
 
 args = sys.argv[sys.argv.index("--") + 1:]
 GLB, TELA_PNG, SAIDA, AMOSTRAS = args[0], args[1], args[2], int(args[3])
-VISTAS = args[4:] or ["hero", "frente", "verso", "explodida", "lateral", "knob", "portas"]
+VISTAS = args[4:] or [] if os.environ.get("ANIM") else args[4:] or ["hero", "frente", "verso", "explodida", "lateral", "knob", "portas"]
 M = 0.001
 CAIXA = os.environ.get("CAIXA")
 # a luz foi feita para o acrílico transparente; com a caixa opaca e escura ela estoura, então a
@@ -489,7 +489,10 @@ cena.cycles.transmission_bounces = 20
 cena.cycles.glossy_bounces = 8
 cena.cycles.caustics_reflective = False
 cena.cycles.caustics_refractive = False
-cena.render.resolution_x, cena.render.resolution_y = 1920, 1280
+cena.render.resolution_x = int(os.environ.get("RX", 1920))
+cena.render.resolution_y = int(os.environ.get("RY", 1280))
+# nas animações só a câmera e a pose mudam: reaproveita a cena já carregada na GPU entre quadros
+cena.render.use_persistent_data = True
 cena.render.resolution_percentage = int(os.environ.get("RES", 40 if AMOSTRAS <= 24 else 100))
 cena.view_settings.look = "AgX - Medium High Contrast"
 cena.view_settings.exposure = EXPOSICAO
@@ -594,9 +597,40 @@ for v in VISTAS:
     cena.render.filepath = os.path.join(SAIDA, f"ce-pocket-{pref}{v}.png")
     bpy.ops.render.render(write_still=True)
     print("RENDER", cena.render.filepath)
+# tomadas do vídeo: a câmera vai de c0 a c1 (posição, alvo, lente), ou orbita em volta de um
+# centro (raio, altura, ângulo inicial e final em graus); "giro" anima a pose do aparelho
+NUA_V = dict(nua=True, virar=True, chao=False)
+NUA_F = dict(nua=True, chao=False)
+PLANOS = {
+    "abre": dict(pose=PE, giro=(-48, -26), c0=((330, -640, 210), (2, 0, 24), 70), c1=((150, -300, 95), (2, 0, 22), 80)),
+    "final": dict(pose=PE, giro=(-26, -38), c0=((150, -300, 95), (2, 0, 22), 80), c1=((300, -600, 260), (2, 0, 18), 62)),
+    "voo-verso": dict(pose=NUA_V, c0=((75, -80, 62), P_V(14, 12), 55), c1=((-60, -85, 62), P_V(70, 28), 55)),
+    "voo-frente": dict(pose=NUA_F, c0=((-75, -85, 70), P(18, 20) + (3,), 50), c1=((70, -80, 70), P(72, 20) + (3,), 58)),
+    "radio": dict(pose=NUA_V, orbita=(P_V(26, 14), 95, 62, -115, -55), lente=75),
+    "energia": dict(pose=NUA_V, c0=((90, -150, 120), P_V(32, 32), 60), c1=((45, -95, 70), P_V(30, 33), 90)),
+    "leds": dict(pose=PE, c0=((-75, -105, 118), (-28, 0, 44), 85), c1=((75, -105, 118), (28, 0, 44), 85)),
+    "verso-mov": dict(pose=dict(PE, giro=158), c0=((-120, -170, 75), (-24, 0, 28), 62), c1=((90, -260, 110), (0, 0, 24), 72)),
+    "explodida": dict(pose=dict(explodir=1.0, chao=False), orbita=((8, 6, -4), 330, 165, -72, -34), lente=58),
+    "turn": dict(pose=PE, giro=(-70, 20), c0=((150, -300, 95), (2, 0, 22), 80), c1=((150, -300, 95), (2, 0, 22), 80)),
+}
+
+
+def plano(p, t):
+    pz = dict(p["pose"])
+    if "giro" in p:
+        pz["giro"] = p["giro"][0] + (p["giro"][1] - p["giro"][0]) * t
+    pose(**pz)
+    if "orbita" in p:
+        (cx, cy, cz), r, h, a0, a1 = p["orbita"]
+        a = math.radians(a0 + (a1 - a0) * t)
+        mirar((cx + r * math.cos(a), cy + r * math.sin(a), cz + h), (cx, cy, cz), p["lente"])
+    else:
+        (l0, m0, f0), (l1, m1, f1) = p["c0"], p["c1"]
+        mirar(tuple(Vector(l0).lerp(Vector(l1), t)), tuple(Vector(m0).lerp(Vector(m1), t)), f0 + (f1 - f0) * t)
+
+
 # animações: ANIM=giro (volta completa em pé) ou montagem (as peças se juntam e o aparelho fica de pé)
-ANIM = os.environ.get("ANIM")
-if ANIM:
+for ANIM in [a for a in os.environ.get("ANIM", "").split(",") if a]:
     QUADROS = int(os.environ.get("QUADROS", "150"))
     pasta = os.path.join(SAIDA, f"anim-{ANIM}")
     os.makedirs(pasta, exist_ok=True)
@@ -606,7 +640,9 @@ if ANIM:
 
     for q in range(QUADROS):
         t = q / QUADROS
-        if ANIM == "giro":
+        if ANIM in PLANOS:
+            plano(PLANOS[ANIM], suave(t))
+        elif ANIM == "giro":
             pose(em_pe=True, giro=-28 + 360 * t)
             mirar((150, -300, 95), (2, 0, 22), 80)
         else:

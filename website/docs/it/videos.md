@@ -2,6 +2,12 @@
 
 Narrati da PU2TQF in italiano, con sottotitoli. Tutti i video sono anche in inglese, spagnolo, portoghese, francese e giapponese: cambia la lingua del sito in alto.
 
+## CE Pocket: la scheda
+
+Perché la scheda esiste, come funziona dentro e perché ogni componente è dove è, con render 3D dei veri file del progetto. In inglese, con sottotitoli in inglese.
+
+<video controls preload="none" poster="../../assets/video/pocket-poster-en.jpg" style="width:100%;max-width:960px;border-radius:8px" src="../../assets/video/pocket-en.mp4"></video>
+
 ## Tutto quello che fa
 
 Tutte le funzioni in un video (narrato in inglese): come funziona, installazione, configurazione, reti, talkgroup, schermate, Wi-Fi con la manopola, le sei lingue dello schermo, aggiornamento online, batteria, diagnostica e come costruirlo da te.
