@@ -5,6 +5,7 @@ taggate `vYYYY.MM.DD` su GitHub.
 
 ## Community Edition, v2026.12.09.3 (dicembre 2026): confini e paese acceso in Dal vivo
 
+- **Migliorato:** lo zoom della chiamata ora mostra il paese intero della stazione in aria (gli Stati Uniti con l'Alaska, tutta la Russia, il Canada fino al nord). I pezzi piccoli e lontani, come le Hawaii, restano fuori perché la mappa non si allontani troppo.
 - **Migliorato:** la mappa della pagina *Dal vivo* ora disegna il confine di ogni paese. Prima c'era solo il contorno delle terre, e i paesi vicini (soprattutto in Europa) diventavano una macchia sola. Grazie per il suggerimento, Einstein.
 - **Nuovo:** durante la chiamata, il paese della stazione in aria si accende nel colore della chiamata (arancione dalla rete, verde dalla radio).
 - **Corretto:** con `?view=card` (la scheda per OBS) la pagina riempiva la console del browser di errori della mappa nascosta.

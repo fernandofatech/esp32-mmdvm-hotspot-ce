@@ -32,6 +32,29 @@
   var hl = el('g', { id: 'hl' }, land);          // the country on the air, lit up
   var hlP = el('path', { id: 'hlp' }, hl);
   el('use', { href: '#hlp', x: -1800 }, hl); el('use', { href: '#hlp', x: 1800 }, hl);
+  // Box of a country for the camera: its main pieces, moved next to x (arcs use unwrapped longitudes).
+  // Small pieces far away (Hawaii for the US, French Guiana for France) are left out, or the camera would
+  // zoom out over half the world; Alaska is big enough to stay in.
+  function countryBox(iso, x) {
+    var d = W.c[iso]; if (!d) return null;
+    var polys = [], re = /M(-?\d+) ?(-?\d+)l([^z]*)z/g, m, big = 0, box = null;
+    while ((m = re.exec(d))) {
+      var px = +m[1], py = +m[2], n = m[3].match(/-?\d+/g) || [], a = 0, b = [px, py, px, py];
+      for (var i = 0; i + 1 < n.length; i += 2) {
+        var nx = px + +n[i], ny = py + +n[i + 1];
+        a += px * ny - nx * py; px = nx; py = ny;
+        if (px < b[0]) b[0] = px; if (py < b[1]) b[1] = py; if (px > b[2]) b[2] = px; if (py > b[3]) b[3] = py;
+      }
+      a = Math.abs(a) / 2; if (a > big) big = a; polys.push([a, b]);
+    }
+    polys.forEach(function (p) {
+      if (p[0] < big * 0.2) return;
+      var b = p[1], k = Math.round((x - (b[0] + b[2]) / 2) / 1800) * 1800;
+      box = box ? [Math.min(box[0], b[0] + k), Math.min(box[1], b[1]), Math.max(box[2], b[2] + k), Math.max(box[3], b[3])]
+                : [b[0] + k, b[1], b[2] + k, b[3]];
+    });
+    return box;
+  }
   function light(country) {
     var iso = window.countryISO && countryISO[country], d = iso && W.c[iso];
     if (d) { hlP.setAttribute('d', d); hl.classList.add('on'); } else hl.classList.remove('on');
@@ -203,6 +226,8 @@
       var at = c.rf ? me : p;
       lastBox = at ? [at.lon * S - 20 * S, -at.lat * S - 12 * S, at.lon * S + 20 * S, -at.lat * S + 12 * S] : null;
     }
+    var cb = p && !c.rf && countryBox(window.countryISO && countryISO[c.country || ''], pts ? pts[0][0] : p.lon * S);
+    if (cb && lastBox) lastBox = [Math.min(lastBox[0], cb[0]), Math.min(lastBox[1], cb[1]), Math.max(lastBox[2], cb[2]), Math.max(lastBox[3], cb[3])];
     goTo(lastBox ? fit(lastBox) : world());
   }
 
