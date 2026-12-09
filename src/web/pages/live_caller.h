@@ -36,7 +36,7 @@ inline String getLiveCallerPageHTML()
        "<button id='bfs' title='Full screen'>&#x26F6;</button><a href='/'>Dashboard</a></div>"
        "<div id='card' class='idle'>"
        "<div id='callbox' style='display:none'><div id='call'></div><div id='name'></div><div id='loc'></div>"
-       "<div id='route'><span id='tg'></span><span id='slotw'><span class='lbl'>Slot</span><b id='slot'></b></span><span id='dur'>0:00</span></div>"
+       "<div id='route'><span id='tg'></span><span id='slotw'><span class='lbl'>Slot</span><b id='slot'></b></span><span id='distw'><span class='lbl'>Distance</span><b id='dist'></b></span><span id='dur'>0:00</span></div>"
        "<div id='alias'></div></div>"
        "<div id='wait'><div>Waiting for a call</div><div id='waitlast' style='font-size:.7em;margin-top:.6vh'></div></div>"
        "</div>"

@@ -305,11 +305,12 @@ dashboard. Durante una chiamata:
 - una linea parte dal paese di chi parla e arriva alla tua stazione lungo il percorso più breve sul
   globo, e la mappa si avvicina per mostrare i due estremi;
 - la scheda mostra il nominativo con la bandiera, nome, città, stato e paese, talkgroup e nome, slot,
-  durata e il talker alias quando la radio lo invia;
+  durata, la distanza approssimativa fino a te (dal centro del paese di chi parla al tuo quadrato
+  locator, scritta anche sull'arco) e il talker alias quando la radio lo invia;
 - una chiamata dalla tua radio (*RF*) è verde, e la mappa si avvicina alla tua zona.
 
 Quando nessuno parla, la mappa mostra il mondo centrato sulla tua stazione, un punto per ogni paese
-delle ultime stazioni ascoltate e l'elenco a destra. In alto: il tuo nominativo, il quadrato locator,
+delle ultime stazioni ascoltate e l'elenco a destra, con il tempo di trasmissione di ognuna (⏱). In alto: il tuo nominativo, il quadrato locator,
 il modo, la rete e quante chiamate e minuti di audio ci sono stati oggi.
 
 ![In diretta a riposo](../assets/screens/web/live-idle.png)

@@ -312,11 +312,12 @@ uma chamada:
 - uma linha sai do país de quem fala e chega até a sua estação pelo caminho mais curto do globo, e o
   mapa se aproxima para mostrar as duas pontas;
 - o cartão mostra o indicativo com a bandeira, nome, cidade, estado e país, talkgroup e nome, slot,
-  duração e o talker alias quando o rádio envia;
+  duração, a distância aproximada até você (do centro do país de quem fala até o seu quadrado do
+  locator, escrita também sobre o arco) e o talker alias quando o rádio envia;
 - chamada do seu rádio (*RF*) fica em verde, e o mapa se aproxima da sua região.
 
 Sem ninguém falando, o mapa mostra o mundo centrado na sua estação, um ponto para cada país das
-últimas estações ouvidas e a lista à direita. No topo ficam o seu indicativo, o quadrado do locator,
+últimas estações ouvidas e a lista à direita, com o tempo de transmissão de cada uma (⏱). No topo ficam o seu indicativo, o quadrado do locator,
 o modo, a rede e quantas chamadas e minutos de áudio houve hoje.
 
 ![Ao vivo em espera](../assets/screens/web/live-idle.png)

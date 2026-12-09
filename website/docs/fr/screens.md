@@ -307,11 +307,12 @@ tableau de bord. Pendant un appel :
 - une ligne part du pays de celui qui parle et rejoint votre station par le plus court chemin sur le
   globe, et la carte zoome pour montrer les deux extrémités ;
 - la carte affiche l'indicatif avec le drapeau, le nom, la ville, l'état et le pays, le talkgroup et
-  son nom, le slot, la durée et le talker alias quand la radio l'envoie ;
+  son nom, le slot, la durée, la distance approximative jusqu'à vous (du centre du pays du correspondant à
+  votre carré locator, écrite aussi sur l'arc) et le talker alias quand la radio l'envoie ;
 - un appel de votre propre radio (*RF*) est en vert, et la carte zoome sur votre région.
 
 Quand personne ne parle, la carte montre le monde centré sur votre station, un point par pays des
-dernières stations entendues et la liste à droite. En haut : votre indicatif, le carré locator, le
+dernières stations entendues et la liste à droite, avec le temps d'émission de chacune (⏱). En haut : votre indicatif, le carré locator, le
 mode, le réseau et le nombre d'appels et de minutes d'audio du jour.
 
 ![En direct au repos](../assets/screens/web/live-idle.png)

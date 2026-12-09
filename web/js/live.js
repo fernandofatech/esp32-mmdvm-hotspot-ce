@@ -40,6 +40,7 @@
     return { g: m, parts: [a, b, d] };
   }
   var meM = marker('me'), callerM = marker('caller');
+  var distT = el('text', { id: 'distT', 'text-anchor': 'middle', style: 'display:none' }, svg);
 
   // ---------- camera ----------
   var cur = [-900, -420, 1800, 710], from = null, to = null, t0 = 0, raf = 0;
@@ -83,6 +84,7 @@
     callerM.parts[2].setAttribute('r', r * 1.15); callerM.parts[0].setAttribute('r', r); callerM.parts[1].setAttribute('r', r);
     pkt.setAttribute('r', arcLine.getAttribute('d') ? r * 0.8 : 0);
     arcLine.style.strokeWidth = r * 0.38; arcGlow.style.strokeWidth = r * 1.5;
+    distT.style.fontSize = (r * 3.2) + 'px'; distT.setAttribute('dy', -r * 1.6);
     var dots = seenG.childNodes;
     for (var i = 0; i < dots.length; i++) dots[i].setAttribute('r', r * 0.55);
   }
@@ -118,6 +120,11 @@
   function uniq(a) {                              // RadioID sometimes repeats the country in the city or state field
     var seen = {}; return a.filter(function (x) { var k = String(x || '').trim().toLowerCase(); if (!k || seen[k]) return false; seen[k] = 1; return true; });
   }
+  function km(a, b) {                              // great-circle distance, km (caller = centre of the country: approximate)
+    var R = Math.PI / 180, x = Math.sin((b.lat - a.lat) * R / 2), y = Math.sin((b.lon - a.lon) * R / 2);
+    return 12742 * Math.asin(Math.sqrt(x * x + Math.cos(a.lat * R) * Math.cos(b.lat * R) * y * y));
+  }
+  function kmTxt(d) { return '~' + (d >= 100 ? Math.round(d / 100) * 100 : Math.round(d)).toLocaleString() + ' km'; }
   function mmss(s) { return Math.floor(s / 60) + ':' + (s % 60 < 10 ? '0' : '') + s % 60; }
   function ago(s) {
     if (s < 60) return s + ' <span>s ago</span>';
@@ -157,6 +164,8 @@
     set('loc', esc(uniq([c.city, c.state, c.country]).join(', ')));
     set('tg', tgHtml(c));
     $('slotw').style.display = c.slot ? '' : 'none'; set('slot', esc(c.slot || ''));
+    var far = c.lat != null && me && !c.rf ? km({ lat: c.lat, lon: c.lon }, me) : 0;
+    $('distw').style.display = far >= 50 ? '' : 'none'; set('dist', far >= 50 ? kmTxt(far) : '');
     set('alias', c.alias && c.alias !== c.callsign ? '<span class="lbl">Talker alias</span>' + esc(c.alias) : '');
     $('wait').style.display = 'none'; $('callbox').style.display = '';
     if (!isNew) return;
@@ -170,6 +179,9 @@
       var pts = arcPoints(p, me), dd = 'M' + pts.map(function (v) { return v[0].toFixed(1) + ' ' + v[1].toFixed(1); }).join('L');
       arcGlow.setAttribute('d', dd); arcLine.setAttribute('d', dd);
       placeAt(callerM, pts[0]); placeAt(meM, pts[pts.length - 1]);
+      var mid = pts[24], d0 = km(p, me);
+      if (d0 >= 50) { distT.textContent = kmTxt(d0); distT.setAttribute('x', mid[0]); distT.setAttribute('y', mid[1]); distT.style.display = ''; }
+      else distT.style.display = 'none';
       var len = arcLine.getTotalLength();
       arcLine.style.transition = 'none'; arcLine.style.strokeDasharray = len; arcLine.style.strokeDashoffset = len;
       void arcLine.getBoundingClientRect(); arcLine.style.transition = ''; arcLine.style.strokeDashoffset = 0;
@@ -177,7 +189,7 @@
       lastBox = [Math.min.apply(0, xs), Math.min.apply(0, ys), Math.max.apply(0, xs), Math.max.apply(0, ys)];
       pkt.style.display = '';
     } else {
-      arcGlow.removeAttribute('d'); arcLine.removeAttribute('d'); pkt.style.display = 'none';
+      arcGlow.removeAttribute('d'); arcLine.removeAttribute('d'); pkt.style.display = 'none'; distT.style.display = 'none';
       var at = c.rf ? me : p;
       lastBox = at ? [at.lon * S - 20 * S, -at.lat * S - 12 * S, at.lon * S + 20 * S, -at.lat * S + 12 * S] : null;
     }
@@ -187,7 +199,7 @@
   function showIdle(d) {
     if (lastKey) {
       lastKey = ''; body.classList.remove('oncall', 'rf');
-      arcGlow.removeAttribute('d'); arcLine.removeAttribute('d'); pkt.style.display = 'none';
+      arcGlow.removeAttribute('d'); arcLine.removeAttribute('d'); pkt.style.display = 'none'; distT.style.display = 'none';
       place(callerM, null); place(meM, me); lastBox = null; goTo(world()); $('card').classList.add('idle');
     }
     set('chip', '<span>Idle</span>');
@@ -202,10 +214,11 @@
       var x = hs[i], f = window.countryFlag ? countryFlag(x.country || '') : '';
       html += '<div class="row' + (x.rf ? ' rf' : '') + '" data-k="' + esc(x.callsign + x.ago) + '"><span class="c">' + (f ? f + ' ' : '') + esc(x.callsign) +
         '</span><span class="t">' + (x.tg ? (x.group ? 'TG ' : '') + esc(x.tg) : '') + '</span><span class="a">' + ago(x.ago) + '</span>' +
-        '<span class="n">' + esc(uniq([x.name, x.city || x.country]).join(', ')) + '</span></div>';
+        '<span class="n">' + esc(uniq([x.name, x.city || x.country]).join(', ')) + '</span>' +
+        '<span class="d">' + (x.dur ? '&#9201; ' + mmss(x.dur) : '') + '</span></div>';
     }
     // rebuild the list only when somebody new shows up; otherwise just refresh the "ago" texts
-    var sig = hs.slice(0, 8).map(function (x) { return x.callsign + '/' + x.tg; }).join(',');
+    var sig = hs.slice(0, 8).map(function (x) { return x.callsign + '/' + x.tg + '/' + x.dur; }).join(',');
     if (sig !== showList.sig) { showList.sig = sig; $('list').innerHTML = html; }
     else { var rows = $('list').querySelectorAll('.a'); for (var j = 0; j < rows.length; j++) { var t = ago(hs[j].ago); if (rows[j].innerHTML !== t) rows[j].innerHTML = t; } }
     $('empty').style.display = hs.length ? 'none' : '';

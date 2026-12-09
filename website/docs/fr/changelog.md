@@ -8,7 +8,7 @@ Les numéros de version suivent la date du firmware d'origine (`YYYYMMDD`) ; les
 **En direct**
 
 - **Nouveau :** la page [En direct](screens.md#live) (`/live`) a maintenant une carte du monde. Une ligne animée part du pays de celui qui parle et rejoint votre station par le plus court chemin sur le globe, et la carte zoome sur les deux extrémités. L'idée vient du projet original (PD2EMC et PD8JO) et a été refaite ici plus légère.
-- Points sur la carte pour les dernières stations entendues, appels et minutes du jour en haut, bip optionnel au début d'un appel et *En direct* dans le menu.
+- Points sur la carte pour les dernières stations entendues, appels et minutes du jour en haut, distance approximative de chaque appel, temps d'émission de chaque station dans la liste, bip optionnel au début d'un appel et *En direct* dans le menu.
 - Pour les directs : `?view=card` affiche seulement la fiche (source navigateur dans OBS), `?bg=clear` rend le fond transparent, `?view=map` enlève la liste et `?hideme` enlève votre position.
 - Votre position n'apparaît que sous forme de carré locator (4 caractères), jamais les coordonnées des réglages.
 - Légère pour le hotspot : carte et script restent dans le cache du navigateur (environ 15 Ko), le JSON est construit au plus toutes les 0,7 s pour tous les écrans ensemble, et la page arrête d'interroger quand l'onglet est caché.

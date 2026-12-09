@@ -8,7 +8,7 @@ taggate `vYYYY.MM.DD` su GitHub.
 **In diretta**
 
 - **Nuovo:** la pagina [In diretta](screens.md#live) (`/live`) ora ha una mappa del mondo. Una linea animata parte dal paese di chi parla e arriva alla tua stazione lungo il percorso più breve sul globo, e la mappa si avvicina ai due estremi. L'idea viene dal progetto originale (PD2EMC e PD8JO) ed è stata rifatta qui più leggera.
-- Punti sulla mappa per le ultime stazioni ascoltate, chiamate e minuti di oggi in alto, bip opzionale all'inizio della chiamata e *Dal vivo* nel menu.
+- Punti sulla mappa per le ultime stazioni ascoltate, chiamate e minuti di oggi in alto, distanza approssimativa di ogni chiamata, tempo di trasmissione di ogni stazione nell'elenco, bip opzionale all'inizio della chiamata e *Dal vivo* nel menu.
 - Per le dirette: `?view=card` mostra solo la scheda (sorgente browser in OBS), `?bg=clear` rende lo sfondo trasparente, `?view=map` toglie l'elenco e `?hideme` toglie la tua posizione.
 - La tua posizione appare solo come quadrato locator (4 caratteri), mai le coordinate delle impostazioni.
 - Leggera per l'hotspot: mappa e script restano nella cache del browser (circa 15 KB), il JSON viene costruito al massimo ogni 0,7 s per tutti gli schermi insieme e la pagina smette di interrogare con la scheda nascosta.
