@@ -363,6 +363,12 @@
 .md-typeset .ce-legend .ce-legend__calls::before { background: var(--ce-green); }
 .ce-map .leaflet-popup-content { font-family: var(--md-text-font-family); font-size: .7rem; margin: .6rem .8rem; }
 .ce-map .leaflet-popup-content strong { display: block; margin-bottom: .2rem; }
+.md-typeset .ce-daily { display: flex; align-items: flex-end; gap: 2px; height: 5rem; }
+.md-typeset .ce-daily__day { flex: 1; height: 100%; display: flex; flex-direction: column-reverse; min-width: 2px; }
+.md-typeset .ce-daily__day:hover { background: var(--ce-border); }
+.md-typeset .ce-daily__i { background: var(--ce-orange); border-radius: 2px 2px 0 0; }
+.md-typeset .ce-daily__u { background: var(--ce-green); border-radius: 2px 2px 0 0; }
+.md-typeset .ce-daily-box { grid-column: 1 / -1; }
 .ce-map .ce-calls { font-family: var(--md-code-font-family); }
 [data-md-color-scheme="slate"] .ce-map .leaflet-popup-content-wrapper,
 [data-md-color-scheme="slate"] .ce-map .leaflet-popup-tip { background: #13233a; color: #e6edf5; }

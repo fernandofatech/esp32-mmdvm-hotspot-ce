@@ -13,10 +13,12 @@ comment le désactiver.
 - Compter combien de hotspots sont en service.
 - Voir quelles versions, cartes et réseaux sont utilisés, pour tester ce qui compte.
 - Trouver les plantages et les corriger.
+- Compter les installations et les mises à jour de chaque version, pour suivre la croissance de la communauté.
 
 ## Quand
 
-Environ **toutes les 6 heures**, et une fois quelques minutes après le démarrage du hotspot.
+Environ **une minute après le démarrage du hotspot** (juste après l'installation ou la mise à jour du firmware),
+puis **toutes les 6 heures**.
 
 ## Ce qui est envoyé
 
@@ -35,20 +37,35 @@ Environ **toutes les 6 heures**, et une fois quelques minutes après le démarra
 - Votre **indicatif** (sauf si vous activez *Afficher sur la carte*, plus bas).
 - Votre **ID DMR**.
 - **Les noms et mots de passe des réseaux Wi-Fi.**
-- L'**adresse IP** n'est pas conservée. Le serveur ne garde que le pays et la ville que le CDN en
-  déduit.
+- L'**adresse IP** n'est pas conservée. Le serveur garde seulement le **pays** que le CDN en déduit : ni ville,
+  ni coordonnées.
 
 ## La carte de la communauté
 
-Chaque hotspot avec la télémétrie activée compte dans les totaux de la
-[carte de la communauté](map.md) et y apparaît comme un point anonyme, sans indicatif : à la ville de
-sa connexion internet telle que la voit le CDN, arrondie à environ **100 km**, regroupé avec les
-autres hotspots de la même zone.
+Chaque hotspot avec la télémétrie activée compte dans les totaux de la [carte de la communauté](map.md) et
+y apparaît dans un point par **pays**, au centre du pays, sans indicatif ni ville. Un pays est bien trop
+grand pour savoir à qui est un hotspot, c'est pourquoi ce niveau ne demande pas de consentement.
 
-**Afficher sur la carte** est une option en plus, **désactivée par défaut**. Activée, elle ajoute
-votre indicatif, et le hotspot est placé à la position définie dans les réglages du hotspot, arrondie
-à environ **10 km** (ou à la ville de la connexion arrondie à 10 km si aucune position n'est
-définie).
+**Afficher sur la carte** est une option en plus, **désactivée par défaut**. Activée, elle ajoute votre
+indicatif et place le hotspot à la position définie dans ses réglages, arrondie à environ **10 km** (ou à
+la ville de la connexion arrondie à 10 km si aucune position n'est définie).
+
+## Installations et mises à jour
+
+Le serveur compte, seulement sous forme de nombres :
+
+- les **installations** : la première fois qu'un ID d'appareil apparaît ;
+- les **mises à jour** : quand un ID connu revient avec une autre version du firmware ;
+- par **version**, **pays**, **carte** et **jour**.
+
+Ces compteurs ne gardent aucun ID et restent donc après l'oubli d'un appareil. Ils sont affichés sur la
+[carte de la communauté](map.md).
+
+## Pourquoi elle est activée par défaut
+
+La communauté du projet a décidé de livrer la télémétrie **activée par défaut** : elle ne compte que des
+nombres, n'identifie personne et aide à choisir quoi tester et corriger. Chacun peut la désactiver à tout
+moment, comme expliqué ci-dessous.
 
 ## Durée de conservation
 

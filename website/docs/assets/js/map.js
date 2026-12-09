@@ -138,6 +138,36 @@
     box.appendChild(ol);
   }
 
+  // Installs (orange) and updates (green) per day, last 60 days: one stacked bar per day
+  function fillDaily(root, days) {
+    var box = root.querySelector('[data-daily]');
+    if (!box) return;
+    box.textContent = '';
+    days = Array.isArray(days) ? days : [];
+    var max = 0;
+    days.forEach(function (d) { max = Math.max(max, (Number(d.i) || 0) + (Number(d.u) || 0)); });
+    if (!max) {
+      var p = document.createElement('p');
+      p.className = 'ce-bars__empty';
+      p.textContent = word(root, 'empty');
+      box.appendChild(p);
+      return;
+    }
+    var row = document.createElement('div');
+    row.className = 'ce-daily';
+    days.forEach(function (d) {
+      var i = Number(d.i) || 0, u = Number(d.u) || 0;
+      var col = document.createElement('div');
+      col.className = 'ce-daily__day';
+      col.title = new Date(d.d + 'T12:00:00Z').toLocaleDateString(lang(), { day: 'numeric', month: 'short' }) + ': ' +
+        word(root, 'installs').replace('{n}', fmt(i)) + ', ' + word(root, 'updates').replace('{n}', fmt(u));
+      if (u) { var b = document.createElement('span'); b.className = 'ce-daily__u'; b.style.height = (100 * u / max) + '%'; col.appendChild(b); }
+      if (i) { var a = document.createElement('span'); a.className = 'ce-daily__i'; a.style.height = (100 * i / max) + '%'; col.appendChild(a); }
+      row.appendChild(col);
+    });
+    box.appendChild(row);
+  }
+
   function drawPoints(L, state, points) {
     var root = state.root;
     state.layer.clearLayers();
@@ -155,6 +185,10 @@
         fillOpacity: 0.85,
       });
       var html = '<strong>' + esc(plural(root, n)) + '</strong>';
+      // Anonymous hotspots: one dot per country, at its centre (no city is kept)
+      if (!named && typeof p.cc === 'string' && /^[A-Za-z]{2}$/.test(p.cc)) {
+        html = '<strong>' + esc((flag(p.cc) ? flag(p.cc) + ' ' : '') + countryName(p.cc)) + '</strong>' + esc(plural(root, n));
+      }
       if (named) html += '<span class="ce-calls">' + calls.map(esc).join(', ') + '</span>';
       marker.bindPopup(html);
       marker.addTo(state.layer);
@@ -173,7 +207,9 @@
       .then(function (d) {
         if (!document.body.contains(root)) return;
         fillStats(root, d.totals || {});
-        ['versions', 'countries', 'boards', 'modes', 'networks'].forEach(function (k) { fillList(root, k, d[k]); });
+        ['versions', 'countries', 'boards', 'modes', 'networks', 'installs_by_version', 'updates_by_version',
+          'installs_by_country'].forEach(function (k) { fillList(root, k, d[k]); });
+        fillDaily(root, d.daily);
         if (L && state.map) drawPoints(L, state, d.points);
         var when = d.updated ? new Date(d.updated) : null;
         setStatus(root, word(root, 'updated').replace('{t}',

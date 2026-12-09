@@ -40,10 +40,14 @@ extern bool ethConnected;
 extern volatile uint32_t wifiDisconnects;
 extern void saveSettings();
 
-static const unsigned long FIRST_DELAY_MS = 3UL * 60 * 1000;     // first ping 3 min after getting online
+// First ping soon after getting online: internal RAM is freest right after boot, and that is also the moment a
+// new install or an update has just happened (the server counts both by the ID and the version).
+static const unsigned long FIRST_DELAY_MS = 45UL * 1000;
 static const unsigned long DEFAULT_EVERY_MS = 6UL * 3600 * 1000;
 static const unsigned long RETRY_MS = 30UL * 60 * 1000;          // failed: try again in 30 min
-static const size_t MIN_HEAP = 60 * 1024;                         // HTTPS needs ~45 KB of internal RAM
+static const unsigned long LOWMEM_RETRY_MS = 5UL * 60 * 1000;    // not enough internal RAM: look again in 5 min
+static const size_t MIN_HEAP = 48 * 1024;                         // one HTTPS request needs ~45 KB of internal RAM
+static const int CODE_LOWMEM = -200;
 
 static unsigned long onlineSinceMs = 0;
 static unsigned long nextMs = 0;          // 0 = first ping not scheduled yet
@@ -137,6 +141,7 @@ String telemetryLastResult()
 {
   if (!lastCode) return "never sent";
   if (lastCode == 200) return "ok, " + String((millis() - lastOkMs) / 60000) + " min ago";
+  if (lastCode == CODE_LOWMEM) return "waiting for free internal RAM";
   return "error " + String(lastCode);
 }
 
@@ -165,9 +170,10 @@ void processTelemetry()
   bool online = WiFi.status() == WL_CONNECTED || ethConnected;
   if (!online) { onlineSinceMs = 0; return; }
   if (!onlineSinceMs) onlineSinceMs = millis();
-  if (heap_caps_get_free_size(MALLOC_CAP_INTERNAL) < MIN_HEAP) return;
+  size_t freeInternal = heap_caps_get_free_size(MALLOC_CAP_INTERNAL);
 
   if (forgetPending) {
+    if (freeInternal < MIN_HEAP) return;     // kept pending until there is room for HTTPS
     forgetPending = false;
     if (telemetryId.length() == 32) {
       int code = post(TELEMETRY_FORGET, "{\"id\":\"" + telemetryId + "\"}");
@@ -181,6 +187,13 @@ void processTelemetry()
     if (nextMs && (long)(millis() - nextMs) < 0) return;
   }
   sendNow = false;
+  if (freeInternal < MIN_HEAP) {             // used to wait silently forever; now it says so and looks again
+    if (lastCode != CODE_LOWMEM)
+      addLogMessage("[Telemetry] Ping postponed: " + String(freeInternal / 1024) + " KB of internal RAM free");
+    lastCode = CODE_LOWMEM;
+    nextMs = millis() + LOWMEM_RETRY_MS;
+    return;
+  }
   lastCode = post(TELEMETRY_URL, telemetryPayload());
   if (lastCode == 200) { lastOkMs = millis(); nextMs = millis() + everyMs; }
   else nextMs = millis() + RETRY_MS;

@@ -12,10 +12,12 @@ This page lists exactly what goes in it, what never does, and how to turn it off
 - Count how many hotspots are in use.
 - See which versions, boards and networks people use, so testing goes where it matters.
 - Find crashes and fix them.
+- Count how many installs and updates each version had, to follow how the community grows.
 
 ## When
 
-About **every 6 hours**, and once a few minutes after the hotspot starts.
+About **a minute after the hotspot starts** (right after you install or update the firmware), then
+**every 6 hours**.
 
 ## What is sent
 
@@ -34,18 +36,34 @@ About **every 6 hours**, and once a few minutes after the hotspot starts.
 - Your **callsign** (unless you turn on *Show on the map*, below).
 - Your **DMR ID**.
 - **Wi-Fi network names or passwords.**
-- The **IP address** is not stored. The server keeps only the country and the city that the CDN
-  derives from it.
+- The **IP address** is not stored. The server keeps only the **country** that the CDN derives from it:
+  no city, no coordinates.
 
 ## The community map
 
 Every hotspot with telemetry on counts in the totals of the [community map](map.md) and appears
-there as an anonymous dot, with no callsign: at the city of its internet connection as the CDN sees
-it, rounded to about **100 km**, grouped with the other hotspots in the same area.
+there as part of one dot per **country**, at the centre of the country, with no callsign and no city.
+A country is far too large to tell whose hotspot it is, which is why this level needs no consent.
 
 **Show on the map** is an extra option, **off by default**. Turned on, it adds your callsign, and the
 hotspot is placed at the location set in the hotspot settings, rounded to about **10 km** (or at the
 city of the connection rounded to 10 km if no location is set).
+
+## Installs and updates
+
+The server counts, as plain numbers:
+
+- **installs**: the first time a device ID shows up;
+- **updates**: when a known ID comes back with another firmware version;
+- per **version**, **country**, **board** and **day**.
+
+These counters keep no ID, so they stay after a device is forgotten. They are shown on the
+[community map](map.md).
+
+## Why it is on by default
+
+The project community agreed to ship telemetry **on by default**: it only counts numbers, identifies
+nobody and helps decide what to test and fix. Anyone can turn it off at any time, as shown below.
 
 ## How long the data is kept
 
