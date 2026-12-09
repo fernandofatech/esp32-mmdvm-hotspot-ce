@@ -4,7 +4,7 @@ Narrated by PU2TQF in English, with captions. Every video is also available in S
 
 ## The complete guide
 
-Everything the hotspot does in one video: the device outside and inside, the boards it runs on, every DMR network (BrandMeister, TGIF, FreeDMR, ADN, SystemX, DMR+, HAMNET and XLX), the five voice modes, how to join each one from the knob, the web page and the console, a real call on TG 91, the services, diagnostics and expansion ideas for the Qwiic port.
+Everything the hotspot does in one video: the device outside and inside, the boards it runs on, every DMR network (BrandMeister, TGIF, FreeDMR, ADN, SystemX, DMR+, HAMNET and XLX), the five voice modes, how to join each one from the knob, the web page and the console, a real call on TG 91, the services, diagnostics, the anonymous community map and expansion ideas for the Qwiic port.
 
 <video controls preload="none" poster="../assets/video/guia-poster-en.jpg" style="width:100%;max-width:960px;border-radius:8px" src="../assets/video/guia-en.mp4"></video>
 

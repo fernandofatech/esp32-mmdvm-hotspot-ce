@@ -4,7 +4,7 @@ PU2TQFによる日本語ナレーション、字幕付きです。すべての�
 
 ## 完全ガイド
 
-ホットスポットのすべてを1本の動画で紹介します。本体の外観と内部、対応ボード、すべてのDMRネットワーク(BrandMeister、TGIF、FreeDMR、ADN、SystemX、DMR+、HAMNET、XLX)、5つの音声モード、ノブ・Webページ・コンソールからの接続方法、TG 91の実際の通話、各種サービス、診断、Qwiicポートを使った拡張のアイデア。英語のナレーションです。
+ホットスポットのすべてを1本の動画で紹介します。本体の外観と内部、対応ボード、すべてのDMRネットワーク(BrandMeister、TGIF、FreeDMR、ADN、SystemX、DMR+、HAMNET、XLX)、5つの音声モード、ノブ・Webページ・コンソールからの接続方法、TG 91の実際の通話、各種サービス、診断、匿名のコミュニティマップ、Qwiicポートを使った拡張のアイデア。英語のナレーションです。
 
 <video controls preload="none" poster="../../assets/video/guia-poster-en.jpg" style="width:100%;max-width:960px;border-radius:8px" src="../../assets/video/guia-en.mp4"></video>
 
