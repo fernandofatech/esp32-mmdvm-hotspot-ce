@@ -119,7 +119,7 @@ Uma placa simples de 98 x 74 mm, só com peças de furo (dá para soldar com fer
 módulos prontos encaixados: um ESP32-S3-DevKitC-1 N16R8, o mesmo modem MMDVM_HS e uma tela SPI de 1,9"
 de 8 pinos, com o mesmo vidro da T-Display-S3. Sai por volta de US$ 24 a 45 por hotspot, quase tudo no
 modem e no DevKit, e não tem bateria (funciona no USB). No instalador, escolha **CE Lite**. Arquivos,
-lista de peças e montagem: [hardware/ce-lite](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/tree/main/hardware/ce-lite). Ainda é um projeto: nenhuma placa foi feita.
+lista de peças e montagem: [hardware/ce-lite](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/tree/main/hardware/ce-lite). Ainda é um projeto: nenhuma placa foi feita. Página completa, com fotos, caixa e vídeo: [CE Lite](ce-lite.md).
 
 ## Outras placas
 

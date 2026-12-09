@@ -110,7 +110,7 @@ recibe tres módulos ya armados: un ESP32-S3-DevKitC-1 N16R8, el mismo módem MM
 de 1,9" de 8 pines con el mismo panel que la T-Display-S3. Cuesta unos US$ 24 a 45 por hotspot, casi
 todo el módem y el DevKit, y no lleva batería (funciona por USB). En el instalador, elige **CE Lite**.
 Archivos, lista de piezas y montaje: [hardware/ce-lite](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/tree/main/hardware/ce-lite). Todavía es un diseño: aún no se ha
-fabricado ninguna placa.
+fabricado ninguna placa. Página completa, con fotos, caja y vídeo: [CE Lite](ce-lite.md).
 
 ## Otras placas
 
