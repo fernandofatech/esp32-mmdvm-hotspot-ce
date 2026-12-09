@@ -8,7 +8,7 @@ Toutes les fonctions en une vidéo (en anglais) : fonctionnement, installation, 
 Mis à jour pour la v2026.12.08.1 : les cinq modes voix (YSF, D-Star, P25 et NXDN à côté du DMR), les salons FCS, XLX en DMR, une radio C4FM sur les talkgroups DMR, BM LIVE, les profils, la calibration et les outils.
 
 
-<video controls preload="none" poster="../assets/video/completo-poster-en.jpg" style="width:100%;max-width:960px;border-radius:8px" src="../assets/video/completo-en.mp4"></video>
+<video controls preload="none" poster="../../assets/video/completo-poster-en.jpg" style="width:100%;max-width:960px;border-radius:8px" src="../../assets/video/completo-en.mp4"></video>
 
 ## Nouveautés
 

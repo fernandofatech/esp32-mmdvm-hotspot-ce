@@ -1,3 +1,8 @@
+---
+description: "CE Pocket: um hotspot DMR completo numa placa de 84 x 40 mm. ESP32-S3, modem MMDVM_HS (ADF7021 + STM32), tela colorida de 1,9\", knob, LEDs, alto-falante, micro-SD, bateria e USB-C. Gerbers, lista de peças e caixa impressa em 3D."
+image: assets/og/pocket-pt.jpg
+---
+
 # CE Pocket: monte a placa
 
 A **CE Pocket** é uma placa de hotspot aberta, feita por esta comunidade: ESP32-S3, modem MMDVM_HS,

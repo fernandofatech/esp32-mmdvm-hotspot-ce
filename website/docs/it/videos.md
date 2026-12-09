@@ -8,7 +8,7 @@ Tutte le funzioni in un video (narrato in inglese): come funziona, installazione
 Aggiornato per la v2026.12.08.1: i cinque modi voce (YSF, D-Star, P25 e NXDN accanto al DMR), stanze FCS, XLX in DMR, radio C4FM sui talkgroup DMR, BM LIVE, profili, calibrazione e gli strumenti.
 
 
-<video controls preload="none" poster="../assets/video/completo-poster-en.jpg" style="width:100%;max-width:960px;border-radius:8px" src="../assets/video/completo-en.mp4"></video>
+<video controls preload="none" poster="../../assets/video/completo-poster-en.jpg" style="width:100%;max-width:960px;border-radius:8px" src="../../assets/video/completo-en.mp4"></video>
 
 ## Novità
 

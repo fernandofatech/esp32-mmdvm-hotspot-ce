@@ -1,3 +1,7 @@
+---
+description: "Coloque um hotspot ESP32 MMDVM no ar em poucos minutos: instale o firmware pelo navegador, conecte ao Wi-Fi, informe indicativo e DMR ID e escolha a rede."
+---
+
 # Primeiros passos
 
 Do hotspot novo até o primeiro QSO, passo a passo. Leva uns 20 minutos. Cada passo tem o link para a

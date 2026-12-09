@@ -1,3 +1,7 @@
+---
+description: "Put an ESP32 MMDVM hotspot on the air in a few minutes: install the firmware from the browser, connect to Wi-Fi, enter your callsign and DMR ID and pick a network."
+---
+
 # First steps
 
 From a new hotspot to your first call, step by step. It takes about 20 minutes. Every step links to the

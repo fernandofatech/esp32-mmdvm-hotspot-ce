@@ -1,3 +1,7 @@
+---
+description: "Monte o seu hotspot ESP32 MMDVM: LilyGO T-Display-S3, placa MMDVM_HS, antena, bateria e caixa, ou a placa CE Pocket."
+---
+
 # Monte o seu
 
 !!! tip "Pedido dos usuários"

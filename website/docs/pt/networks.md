@@ -1,3 +1,7 @@
+---
+description: "Todas as redes DMR Homebrew no hotspot ESP32: BrandMeister, TGIF, FreeDMR, XLX, ADN, SystemX e outras, com servidor, porta e opções de cada uma."
+---
+
 # Redes
 
 Todas as redes abaixo falam o mesmo protocolo **Homebrew (MMDVM)**, então o hotspot se conecta a
