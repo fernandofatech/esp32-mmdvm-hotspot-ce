@@ -3,6 +3,12 @@
 Los números de versión siguen la fecha del firmware original (`YYYYMMDD`); las versiones de esta edición se etiquetan
 como `vYYYY.MM.DD` en GitHub.
 
+## Community Edition, v2026.12.09.4 (diciembre de 2026): fronteras y país iluminado en la pantalla
+
+- **Nuevo:** el pequeño mapa de la pantalla del equipo ahora muestra la división de los países, en un tono más oscuro de la tierra (sin línea negra, para que los países pequeños no desaparezcan).
+- **Nuevo:** en la pantalla, el país de quien habla se ilumina: naranja por la red, verde por la radio y más apagado cuando la llamada termina. Con el país iluminado, el punto se vuelve un puntito blanco para no taparlo. Los países más pequeños que un píxel de la pantalla mantienen el punto naranja de siempre.
+- Costo: 1,7 KB más de firmware y ningún gasto extra de batería; la pantalla solo se redibuja cuando cambia la llamada.
+
 ## Community Edition, v2026.12.09.3 (diciembre de 2026): fronteras y país iluminado en En vivo
 
 - **Mejorado:** el zoom de la llamada ahora muestra el país entero de quien habla (Estados Unidos con Alaska, toda Rusia, Canadá hasta el norte). Los pedazos pequeños y lejanos, como Hawái, quedan fuera para que el mapa no se aleje demasiado.

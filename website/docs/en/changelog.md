@@ -3,6 +3,12 @@
 Version numbers follow the original firmware date (`YYYYMMDD`); this edition's releases are tagged
 `vYYYY.MM.DD` on GitHub.
 
+## Community Edition, v2026.12.09.4 (December 2026): borders and the country lit up on the screen
+
+- **New:** the small map on the device screen now shows the country borders, as a darker shade of the land (no black line, so small countries do not vanish).
+- **New:** on the screen, the country of the station on the air lights up: orange from the network, green from the radio, and dimmer once the call has ended. When the country is lit the dot becomes a small white point so it does not cover it. Countries smaller than a screen pixel keep the usual orange dot.
+- Cost: 1.7 KB more firmware and no extra battery use; the screen only redraws when the call changes.
+
 ## Community Edition, v2026.12.09.3 (December 2026): borders and the country lit up on Live
 
 - **Improved:** the zoom on a call now shows the whole country of the station on the air (the US with Alaska, all of Russia, Canada up to the north). Small far-away pieces such as Hawaii are left out, so the map does not zoom out too far.

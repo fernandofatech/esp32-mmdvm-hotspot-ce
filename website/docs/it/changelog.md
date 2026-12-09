@@ -3,6 +3,12 @@
 I numeri di versione seguono la data del firmware originale (`YYYYMMDD`); le release di questa edizione sono
 taggate `vYYYY.MM.DD` su GitHub.
 
+## Community Edition, v2026.12.09.4 (dicembre 2026): confini e paese acceso sullo schermo
+
+- **Nuovo:** la piccola mappa sullo schermo del dispositivo ora mostra i confini dei paesi, in un tono più scuro della terra (niente linea nera, così i paesi piccoli non spariscono).
+- **Nuovo:** sullo schermo il paese della stazione in aria si accende: arancione dalla rete, verde dalla radio e più spento a chiamata finita. Con il paese acceso il punto diventa un puntino bianco per non coprirlo. I paesi più piccoli di un pixel dello schermo tengono il solito punto arancione.
+- Costo: 1,7 KB in più di firmware e nessun consumo di batteria in più; lo schermo si ridisegna solo quando cambia la chiamata.
+
 ## Community Edition, v2026.12.09.3 (dicembre 2026): confini e paese acceso in Dal vivo
 
 - **Migliorato:** lo zoom della chiamata ora mostra il paese intero della stazione in aria (gli Stati Uniti con l'Alaska, tutta la Russia, il Canada fino al nord). I pezzi piccoli e lontani, come le Hawaii, restano fuori perché la mappa non si allontani troppo.
