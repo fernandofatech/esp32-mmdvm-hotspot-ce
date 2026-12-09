@@ -154,6 +154,9 @@ jobs:
         run: |
           VERSION=$(git describe --tags --always)
           python3 website/make_manifests.py fw website/docs/firmware "$VERSION" rel
+          # Announcement bar: the newest stable release (no more hand edits of extra.latest)
+          LATEST=$(jq -r '[.[] | select((.isDraft or .isPrerelease) | not)][0].tagName // empty' rel/list.json)
+          if [ -n "$LATEST" ]; then sed -i "s/^  latest: .*/  latest: $LATEST/" website/mkdocs.yml; fi
           mkdocs build -f website/mkdocs.yml -d ../_site --strict
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name != 'pull_request'

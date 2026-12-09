@@ -180,7 +180,7 @@ nav:
       - in-memory.md
 
 extra:
-  latest: v2026.12.08.7
+  latest: v2026.12.09.7   # the CI puts the newest stable release here at build time
   social:
     - icon: fontawesome/brands/github
       link: https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce
