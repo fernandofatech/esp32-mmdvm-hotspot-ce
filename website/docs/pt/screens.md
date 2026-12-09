@@ -298,18 +298,59 @@ A interface web fala inglês, espanhol, português, italiano, francês e japonê
 do navegador; o seletor no canto superior direito (EN, ES, PT, IT, FR, JA) muda, e a escolha fica
 guardada naquele navegador.
 
-### Chamada ao vivo
+### Ao vivo { #live }
 
 !!! tip "Pedido dos usuários"
-    Uma página em tela cheia que mostra quem está falando, grande para ler do outro lado da sala:
-    coloque um tablet ou celular antigo ao lado do rádio.
+    Uma página em tela cheia que mostra quem está falando num mapa-múndi. Serve para um tablet ou
+    celular ao lado do rádio, uma TV na parede ou uma live (OBS).
 
-Abra `http://<hotspot>/live`, ou *⛶ Chamada ao vivo* no canto superior esquerdo do cartão *On Air* do
-painel. Durante uma chamada ela mostra o indicativo com a bandeira do país, o nome, a cidade, o estado
-e o país, o talkgroup e o nome dele, o slot, a duração correndo, se a chamada vem do seu rádio (*RF*)
-ou da rede, e o talker alias quando o rádio envia. Quando ninguém fala, lista as últimas 10 estações
-ouvidas e há quanto tempo. Fundo escuro, na horizontal ou na vertical, nos seis idiomas da interface
-web; o botão ⛶ no topo passa para tela cheia. Usa o mesmo login das outras páginas.
+![Ao vivo durante uma chamada](../assets/screens/web/live-call.png)
+
+Abra `http://<hotspot>/live`, *Ao vivo* no menu, ou *⛶ Live* no cartão *On Air* do painel. Durante
+uma chamada:
+
+- uma linha sai do país de quem fala e chega até a sua estação pelo caminho mais curto do globo, e o
+  mapa se aproxima para mostrar as duas pontas;
+- o cartão mostra o indicativo com a bandeira, nome, cidade, estado e país, talkgroup e nome, slot,
+  duração e o talker alias quando o rádio envia;
+- chamada do seu rádio (*RF*) fica em verde, e o mapa se aproxima da sua região.
+
+Sem ninguém falando, o mapa mostra o mundo centrado na sua estação, um ponto para cada país das
+últimas estações ouvidas e a lista à direita. No topo ficam o seu indicativo, o quadrado do locator,
+o modo, a rede e quantas chamadas e minutos de áudio houve hoje.
+
+![Ao vivo em espera](../assets/screens/web/live-idle.png)
+
+**Privacidade:** a página nunca mostra a sua posição exata, só o quadrado do locator de 4 caracteres
+(uns 100 × 200 km). Quem fala aparece no centro do próprio país. Para esconder até o quadrado, use
+`?hideme`.
+
+**Leve:** o mapa, o script e o estilo ficam no cache do navegador (uns 15 KB comprimidos, baixados
+uma vez). Depois disso a página só busca um JSON de menos de 1 KB: a cada 1,5 s durante uma chamada,
+a cada 3 s parada, e nada com a aba escondida. O hotspot monta esse JSON no máximo a cada 0,7 s,
+então várias telas abertas custam o mesmo que uma. As animações usam só o que o navegador acelera, e
+param quando o sistema está com *reduzir movimento* ligado.
+
+| Endereço | Para quê |
+|---|---|
+| `/live` | Mapa, cartão e lista (TV, tablet) |
+| `/live?view=map` | Sem a lista |
+| `/live?view=card` | Só o cartão de quem fala, ocupando a janela inteira (fonte de navegador no OBS) |
+| `/live?view=card&bg=clear` | O mesmo com fundo transparente, por cima da câmera |
+| `/live?hideme` | Sem a sua posição no mapa |
+
+O botão ♫ toca dois bips curtos quando começa uma chamada (vem desligado; a escolha fica guardada no
+navegador). ⛶ passa para tela cheia, e a tela não apaga com a página aberta, onde o navegador deixa.
+Na vertical, o mapa fica numa faixa em cima e a lista embaixo. Usa o mesmo login das outras páginas.
+
+<img src="../assets/screens/web/live-phone.png" alt="Ao vivo no celular" width="260">
+
+!!! tip "Numa live com o OBS"
+    Adicione uma *Fonte de navegador* com `http://<hotspot>/live?view=card&bg=clear`, largura 1280 e
+    altura 320, e coloque no canto da cena. O texto acompanha o tamanho da fonte. Com o login da
+    interface ligado, entre uma vez pelo botão *Interagir* da fonte.
+
+![Cartão para o OBS](../assets/screens/web/live-obs.png)
 
 ## Suas próprias capturas de tela
 

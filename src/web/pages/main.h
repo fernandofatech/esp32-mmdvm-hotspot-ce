@@ -110,7 +110,7 @@ String getMainPageHTML(int requestCount, float cpuUsage, uint32_t heapSize)
     // Card 1: On Air
     html += "<div class='feature' id='onair-card' style='transition:box-shadow 0.4s,border-color 0.4s;'>"
             "<div style='display:flex;align-items:center;margin-bottom:16px;'>"
-            "<div style='flex:1;'><a href='/live' title='Full screen page for a tablet or phone' style='font-size:0.85em;color:var(--text-secondary);text-decoration:none;'>&#x26F6; Live Caller</a></div>"
+            "<div style='flex:1;'><a href='/live' title='Full screen page for a tablet or phone' style='font-size:0.85em;color:var(--text-secondary);text-decoration:none;'>&#x26F6; Live</a></div>"
             "<div id='onair-badge' style='display:inline-block;padding:6px 20px;border-radius:20px;font-size:1.1em;font-weight:bold;background:#555;color:#fff;'>IDLE</div>"
             "<div style='flex:1;display:flex;justify-content:flex-end;'><span id='onair-timer' style='font-size:1.1em;font-weight:bold;letter-spacing:1px;'></span></div>"
             "</div>"

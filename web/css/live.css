@@ -1,0 +1,80 @@
+/* /live: who is talking now, on a world map. Made for a TV, tablet or a live stream (OBS).
+   Only transform and opacity are animated, so a weak tablet keeps up; nothing moves while the tab is hidden. */
+:root{--bg:#060b11;--land:#111c26;--edge:#1c2c3a;--txt:#e9eef3;--dim:#8796a5;--net:#ffb347;--rf:#3ddc84;--me:#4fc3f7;--card:rgba(8,14,21,.86)}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);overflow:hidden;
+  font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+body.clear,body.clear #map{background:transparent}
+#map{position:fixed;inset:0;width:100%;height:100%;display:block}
+#land{fill:var(--land);stroke:var(--edge);stroke-width:1;vector-effect:non-scaling-stroke}
+#grat{stroke:#0f1922;stroke-width:1;vector-effect:non-scaling-stroke;fill:none}
+.arc{fill:none;stroke-linecap:round}
+#arcGlow{stroke:var(--net);opacity:.16}
+#arcLine{stroke:var(--net);transition:stroke-dashoffset 1.3s cubic-bezier(.3,.7,.2,1)}
+body.rf #arcGlow,body.rf #arcLine{stroke:var(--rf)}
+#pkt{fill:#fff}
+.ring{fill:none;stroke-width:1.6;vector-effect:non-scaling-stroke;transform-box:fill-box;transform-origin:center;animation:ring 2.4s ease-out infinite}
+.ring.b{animation-delay:1.2s}
+@keyframes ring{from{transform:scale(1);opacity:.9}to{transform:scale(5);opacity:0}}
+#me circle{stroke:var(--me)}#me .dot{fill:var(--me);stroke:none}
+#caller circle{stroke:var(--net)}#caller .dot{fill:var(--net);stroke:none}
+body.rf #caller circle{stroke:var(--rf)}body.rf #caller .dot{fill:var(--rf)}
+.seen{fill:var(--net);opacity:.5}
+body.paused *,body.calm *{animation-play-state:paused!important}
+body.calm .ring,body.calm #pkt{display:none}
+
+#top{position:fixed;left:0;right:0;top:0;display:flex;align-items:center;gap:14px;padding:12px 18px;
+  font-size:clamp(13px,1.9vh,20px);color:var(--dim);background:linear-gradient(#060b11ee,#060b1100)}
+#top b{color:var(--txt)}
+#chip{font-weight:800;padding:4px 12px;border-radius:999px;background:#1d2a36;color:#cdd7e1;letter-spacing:.06em}
+body.oncall #chip{background:var(--net);color:#1b1200}
+body.rf #chip{background:var(--rf);color:#03210f}
+#sp{flex:1}
+#top button,#top a{font:inherit;color:var(--dim);background:none;border:1px solid #243241;border-radius:8px;padding:4px 10px;
+  text-decoration:none;cursor:pointer}
+#top button.on{color:var(--txt);border-color:var(--me)}
+#err{display:none;color:#ff9f43}
+#clock{font-variant-numeric:tabular-nums;color:var(--txt)}
+
+#card{position:fixed;left:3vw;bottom:4vh;max-width:min(62vw,900px);padding:2.2vh 2.4vw;border-radius:18px;
+  background:var(--card);border:1px solid #1d2a36;transform:translateY(0);opacity:1;
+  transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .45s}
+#card.idle{opacity:.92}
+#card.in{transform:translateY(14px);opacity:0;transition:none}
+#call{font-size:clamp(40px,12vh,150px);font-weight:800;line-height:1;letter-spacing:.03em;white-space:nowrap}
+#flag{font-size:.78em;margin-right:.18em;vertical-align:.04em}
+#name{font-size:clamp(18px,4.6vh,54px);font-weight:600;margin-top:1vh}
+#loc{font-size:clamp(14px,3vh,34px);color:#a9b8c6;margin-top:.4vh}
+#route{display:flex;flex-wrap:wrap;gap:1.6vw;align-items:baseline;margin-top:1.8vh;font-size:clamp(15px,3.4vh,40px)}
+.lbl{color:var(--dim);font-size:.58em;text-transform:uppercase;letter-spacing:.09em;margin-right:.35em}
+#tg b{color:var(--net)}body.rf #tg b{color:var(--rf)}
+#dur{font-variant-numeric:tabular-nums;font-weight:700}
+#alias{margin-top:1.2vh;font-size:clamp(13px,2.4vh,28px);color:#d9c26a}
+#wait{font-size:clamp(18px,4vh,44px);color:var(--dim)}
+#wait b{color:var(--txt)}
+
+#side{position:fixed;right:2vw;top:9vh;bottom:4vh;width:min(25vw,380px);display:flex;flex-direction:column;
+  font-size:clamp(12px,2.1vh,22px)}
+#side h2{margin:0 0 1vh;font-size:1em;color:var(--dim);text-transform:uppercase;letter-spacing:.1em;font-weight:700}
+#list{flex:1;overflow:hidden}
+.row{display:grid;grid-template-columns:auto 1fr auto;gap:.6em;align-items:baseline;padding:.7vh .8em;margin-bottom:.6vh;
+  border-radius:10px;background:var(--card);border:1px solid #16222d;animation:slide .5s ease-out}
+@keyframes slide{from{transform:translateX(30px);opacity:0}to{transform:none;opacity:1}}
+.row .c{font-weight:800;white-space:nowrap}
+.row .t{color:var(--net);font-variant-numeric:tabular-nums;white-space:nowrap}
+.row .n{grid-column:1/3;color:#a9b8c6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.85em}
+.row .a{color:var(--dim);font-size:.85em;text-align:right;white-space:nowrap}
+.row.rf .t{color:var(--rf)}
+#empty{color:var(--dim)}
+
+/* views: ?view=card (only the caller card, for an OBS overlay), ?view=map (no lists), ?bg=clear */
+body.v-card #map,body.v-card #side,body.v-card #top{display:none}
+body.v-card #card{left:0;top:0;right:0;bottom:0;max-width:none;border-radius:0;padding:5vh 3vw;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center}
+body.v-card #call{font-size:min(36vh,14vw)}body.v-card #name{font-size:13vh;margin-top:2vh}body.v-card #loc{font-size:9vh}
+body.v-card #route{font-size:10vh;margin-top:3vh}body.v-card #alias{font-size:7vh}body.v-card #wait{font-size:14vh}
+body.v-card.clear #card{background:transparent;border:0}
+body.v-map #side{display:none}
+@media (orientation:portrait){#map{top:6vh;height:34vh}#side{top:auto;left:3vw;right:3vw;width:auto;height:32vh;bottom:2vh}
+  #card{bottom:36vh;left:3vw;right:3vw;max-width:none;padding:1.6vh 4vw}
+  #call{font-size:min(9vh,15vw)}#name{font-size:min(3.6vh,7vw)}#loc{font-size:min(2.4vh,4.6vw)}#route{font-size:min(2.6vh,5vw)}}
+@media (max-width:760px){#grid,#mode,#today,#clock{display:none}#top{gap:8px;padding:10px 12px}}
+@media (prefers-reduced-motion:reduce){.ring,#pkt{display:none}.row{animation:none}#card{transition:none}}

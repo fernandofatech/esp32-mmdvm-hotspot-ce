@@ -3,6 +3,22 @@
 Les numéros de version suivent la date du firmware d'origine (`YYYYMMDD`) ; les versions de cette édition sont
 étiquetées `vYYYY.MM.DD` sur GitHub.
 
+## Community Edition, v2026.12.09.1 (décembre 2026) : page En direct avec carte du monde
+
+**En direct**
+
+- **Nouveau :** la page [En direct](screens.md#live) (`/live`) a maintenant une carte du monde. Une ligne animée part du pays de celui qui parle et rejoint votre station par le plus court chemin sur le globe, et la carte zoome sur les deux extrémités. L'idée vient du projet original (PD2EMC et PD8JO) et a été refaite ici plus légère.
+- Points sur la carte pour les dernières stations entendues, appels et minutes du jour en haut, bip optionnel au début d'un appel et *En direct* dans le menu.
+- Pour les directs : `?view=card` affiche seulement la fiche (source navigateur dans OBS), `?bg=clear` rend le fond transparent, `?view=map` enlève la liste et `?hideme` enlève votre position.
+- Votre position n'apparaît que sous forme de carré locator (4 caractères), jamais les coordonnées des réglages.
+- Légère pour le hotspot : carte et script restent dans le cache du navigateur (environ 15 Ko), le JSON est construit au plus toutes les 0,7 s pour tous les écrans ensemble, et la page arrête d'interroger quand l'onglet est caché.
+
+## Community Edition, v2026.12.09 (décembre 2026) : mémoire
+
+- **Corrigé :** la mémoire des réglages (NVS) se remplissait et les nouveaux réglages n'étaient plus enregistrés. Le pilote Wi-Fi gardait sa propre copie du réseau, et d'anciennes clés inutilisées restaient là. Les deux sont nettoyées au démarrage.
+- **Corrigé :** après des heures de fonctionnement la mémoire interne s'épuisait, et la page web et la recherche de mises à jour échouaient. Les demandes de mémoire de plus de 128 octets vont maintenant en PSRAM.
+- La correction a aussi été envoyée au projet original.
+
 ## Community Edition, v2026.12.08.7 (décembre 2026) : nouveau site, carte de la communauté, statistiques anonymes
 
 **Site**

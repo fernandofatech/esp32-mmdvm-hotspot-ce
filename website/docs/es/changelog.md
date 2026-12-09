@@ -3,6 +3,22 @@
 Los números de versión siguen la fecha del firmware original (`YYYYMMDD`); las versiones de esta edición se etiquetan
 como `vYYYY.MM.DD` en GitHub.
 
+## Community Edition, v2026.12.09.1 (diciembre de 2026): página En vivo con mapamundi
+
+**En vivo**
+
+- **Nuevo:** la página [En vivo](screens.md#live) (`/live`) tiene ahora un mapamundi. Una línea animada sale del país de quien habla y llega a su estación por el camino más corto del globo, y el mapa se acerca a los dos extremos. La idea vino del proyecto original (PD2EMC y PD8JO) y aquí se rehízo más ligera.
+- Puntos en el mapa para las últimas estaciones oídas, llamadas y minutos de hoy arriba, pitido opcional al empezar la llamada y *En vivo* en el menú.
+- Para transmisiones: `?view=card` muestra solo la tarjeta (fuente de navegador en OBS), `?bg=clear` deja el fondo transparente, `?view=map` quita la lista y `?hideme` quita su posición.
+- Su posición aparece solo como el cuadrado del locator (4 caracteres), nunca la coordenada de los ajustes.
+- Ligera para el hotspot: mapa y script quedan en la caché del navegador (unos 15 KB), el JSON se arma como mucho cada 0,7 s para todas las pantallas juntas y la página deja de consultar con la pestaña oculta.
+
+## Community Edition, v2026.12.09 (diciembre de 2026): memoria
+
+- **Corregido:** la memoria de ajustes (NVS) se llenaba y los ajustes nuevos dejaban de guardarse. El driver de Wi-Fi guardaba su propia copia de la red, y claves antiguas que ya no se usan seguían allí. Las dos se limpian al encender.
+- **Corregido:** con el hotspot encendido durante horas la memoria interna se agotaba, y la página web y la búsqueda de actualizaciones fallaban. Los pedidos de memoria de más de 128 bytes ahora van a la PSRAM.
+- La corrección también se envió al proyecto original.
+
 ## Community Edition, v2026.12.08.7 (diciembre de 2026): sitio nuevo, mapa de la comunidad, estadísticas anónimas
 
 **Sitio**

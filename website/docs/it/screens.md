@@ -291,19 +291,60 @@ L'interfaccia web parla inglese, spagnolo, portoghese, italiano, francese e giap
 lingua del browser; il selettore in alto a destra (EN, ES, PT, IT, FR, JA) la cambia e la scelta
 resta salvata in quel browser.
 
-### Chiamata in diretta
+### In diretta { #live }
 
 !!! tip "Richiesto dagli utenti"
-    Una pagina a schermo intero che mostra chi sta parlando, leggibile da lontano: metti un vecchio
-    tablet o telefono accanto alla radio.
+    Una pagina a schermo intero che mostra chi sta parlando su una mappa del mondo. Per un tablet o un
+    telefono accanto alla radio, una TV a parete o una diretta (OBS).
 
-Apri `http://<hotspot>/live`, oppure *⛶ Chiamata in diretta* in alto a sinistra nella scheda *On Air*
-del pannello. Durante una chiamata mostra il nominativo con la bandiera del paese, il nome, città,
-regione e paese, il talkgroup e il suo nome, lo slot, la durata che scorre, se la chiamata arriva
-dalla tua radio (*RF*) o dalla rete, e il talker alias quando la radio lo invia. Quando nessuno parla
-elenca le ultime 10 stazioni ascoltate e quanto tempo fa. Sfondo scuro, in orizzontale o verticale,
-nelle sei lingue dell'interfaccia web; il pulsante ⛶ in alto passa a schermo intero. Usa lo stesso
-login delle altre pagine.
+![In diretta durante una chiamata](../assets/screens/web/live-call.png)
+
+Apri `http://<hotspot>/live`, *Dal vivo* nel menu, oppure *⛶ Live* nella scheda *On Air* della
+dashboard. Durante una chiamata:
+
+- una linea parte dal paese di chi parla e arriva alla tua stazione lungo il percorso più breve sul
+  globo, e la mappa si avvicina per mostrare i due estremi;
+- la scheda mostra il nominativo con la bandiera, nome, città, stato e paese, talkgroup e nome, slot,
+  durata e il talker alias quando la radio lo invia;
+- una chiamata dalla tua radio (*RF*) è verde, e la mappa si avvicina alla tua zona.
+
+Quando nessuno parla, la mappa mostra il mondo centrato sulla tua stazione, un punto per ogni paese
+delle ultime stazioni ascoltate e l'elenco a destra. In alto: il tuo nominativo, il quadrato locator,
+il modo, la rete e quante chiamate e minuti di audio ci sono stati oggi.
+
+![In diretta a riposo](../assets/screens/web/live-idle.png)
+
+**Privacy:** la pagina non mostra mai la tua posizione esatta, solo il quadrato locator di 4
+caratteri (circa 100 × 200 km). Chi parla appare al centro del proprio paese. Per nascondere anche il
+quadrato, aggiungi `?hideme`.
+
+**Leggera:** mappa, script e stile restano nella cache del browser (circa 15 KB compressi, scaricati
+una volta). Dopo, la pagina chiede solo un JSON sotto 1 KB: ogni 1,5 s durante una chiamata, ogni 3 s
+a riposo, e niente con la scheda nascosta. L'hotspot costruisce quel JSON al massimo ogni 0,7 s, quindi
+più schermi aperti costano come uno. Le animazioni usano solo ciò che il browser accelera e si fermano
+se il sistema ha *riduci movimento* attivo.
+
+| Indirizzo | A cosa serve |
+|---|---|
+| `/live` | Mappa, scheda ed elenco (TV, tablet) |
+| `/live?view=map` | Senza l'elenco |
+| `/live?view=card` | Solo la scheda di chi parla, a tutta finestra (sorgente browser in OBS) |
+| `/live?view=card&bg=clear` | Lo stesso con sfondo trasparente, sopra la telecamera |
+| `/live?hideme` | Senza la tua posizione sulla mappa |
+
+Il pulsante ♫ suona due bip brevi quando inizia una chiamata (spento di default; la scelta resta nel
+browser). ⛶ passa a schermo intero, e lo schermo resta acceso con la pagina aperta, dove il browser lo
+consente. In verticale la mappa sta in una fascia in alto e l'elenco sotto. Usa lo stesso login delle
+altre pagine.
+
+<img src="../assets/screens/web/live-phone.png" alt="In diretta sul telefono" width="260">
+
+!!! tip "In una diretta con OBS"
+    Aggiungi una *Sorgente browser* con `http://<hotspot>/live?view=card&bg=clear`, larghezza 1280 e
+    altezza 320, e mettila in un angolo della scena. Il testo segue la dimensione della sorgente. Con
+    il login dell'interfaccia attivo, accedi una volta dal pulsante *Interagisci* della sorgente.
+
+![Scheda per OBS](../assets/screens/web/live-obs.png)
 
 ## Le tue schermate
 

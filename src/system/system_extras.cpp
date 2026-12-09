@@ -15,6 +15,9 @@
 #include "src/system/system_tgdir.h"
 #include "src/system/system_eth.h"
 #include "src/mmdvm/mmdvm_dmr.h"
+#include "src/mmdvm/mmdvm_mode.h"
+#include "src/mmdvm/mmdvm_mode_logic.h"
+#include "src/display/worldmap_data.h"
 #include "src/boards/board.h"
 #include "include/config.h"
 #include <WiFi.h>
@@ -349,7 +352,63 @@ static String tgName(uint32_t tg)
   return n ? String(n) : String("");
 }
 
+extern String hotspotLatitude, hotspotLongitude, dmrServer;
+
+// Country name (as RadioID writes it) -> approximate centre, for the map of the /live page
+static bool liveCountryPos(const String &country, float &lat, float &lon)
+{
+  if (!country.length()) return false;
+  // the same dozen countries come up over and over: remember the last ones instead of scanning 270 names
+  static String  cName[12];
+  static int16_t cIdx[12];
+  static uint8_t cNext = 0;
+  int idx = -2;
+  for (int k = 0; k < 12; k++)
+    if (cName[k].length() && cName[k] == country) { idx = cIdx[k]; break; }
+  if (idx == -2) {
+    idx = -1;
+    for (size_t i = 0; i < sizeof(WORLDMAP_COUNTRIES) / sizeof(WORLDMAP_COUNTRIES[0]); i++)
+      if (country.equalsIgnoreCase(WORLDMAP_COUNTRIES[i].name)) { idx = (int)i; break; }
+    cName[cNext] = country; cIdx[cNext] = (int16_t)idx; cNext = (cNext + 1) % 12;
+  }
+  if (idx < 0) return false;
+  lat = WORLDMAP_COUNTRIES[idx].lat10 / 10.0f; lon = WORLDMAP_COUNTRIES[idx].lon10 / 10.0f;
+  return true;
+}
+
+static String livePos(const String &country)
+{
+  float lat, lon;
+  if (!liveCountryPos(country, lat, lon)) return "";
+  return ",\"lat\":" + String(lat, 1) + ",\"lon\":" + String(lon, 1);
+}
+
+// The hotspot itself, only to the precision of its 4-character Maidenhead square (about 110 x 220 km):
+// the page is made to be shown on a live stream, so it never gives the station's exact position away.
+static String liveMe()
+{
+  float lat = hotspotLatitude.toFloat(), lon = hotspotLongitude.toFloat();
+  if ((lat == 0 && lon == 0) || lat < -90 || lat > 90 || lon < -180 || lon > 180) return "";
+  float la = lat + 90, lo = lon + 180;
+  int A = (int)(lo / 20), B = (int)(la / 10), c = (int)(fmodf(lo, 20) / 2), d = (int)fmodf(la, 10);
+  char grid[5] = {(char)('A' + A), (char)('A' + B), (char)('0' + c), (char)('0' + d), 0};
+  float clat = B * 10 + d + 0.5f - 90, clon = A * 20 + c * 2 + 1.0f - 180;
+  return ",\"me\":{\"grid\":\"" + String(grid) + "\",\"lat\":" + String(clat, 1) + ",\"lon\":" + String(clon, 1) + "}";
+}
+
+static String liveJsonBuild();
+
+// Several screens (a TV, a phone, OBS) poll the same data: build it at most every 700 ms and hand out the copy.
+// The web server runs in one task, so no lock is needed around the cache.
 String liveJson()
+{
+  static String cache;
+  static unsigned long builtMs = 0;
+  if (!cache.length() || millis() - builtMs >= 700) { cache = liveJsonBuild(); builtMs = millis(); }
+  return cache;
+}
+
+static String liveJsonBuild()
 {
   DmrCallInfo c = getDmrCallInfo();
   bool active = c.active && (c.callsign.length() || c.id.length());
@@ -360,6 +419,13 @@ String liveJson()
 
   String j = "{\"active\":" + String(active ? "true" : "false");
   j += ",\"callsign\":\"" + jsonEsc(userCallsign) + "\"";
+  j += ",\"mode\":\"" + String(mmdvmModeName(mmdvmActiveMode)) + "\"";
+  if (mmdvmActiveMode == MMDVM_MODE_DMR) j += ",\"net\":\"" + jsonEsc(dmrNetworkName(dmrServer)) + "\"";
+  j += liveMe();
+  {
+    DmrTodayStats t = getDmrToday();
+    j += ",\"today\":{\"calls\":" + String(t.calls) + ",\"air\":" + String(t.airSec) + "}";
+  }
   if (active) {
     j += ",\"elapsed\":" + String((millis() - c.startMillis) / 1000UL);
     j += ",\"current\":{\"callsign\":\"" + jsonEsc(c.callsign) + "\",\"id\":\"" + jsonEsc(c.id) + "\"";
@@ -367,7 +433,7 @@ String liveJson()
     j += ",\"country\":\"" + jsonEsc(c.country) + "\",\"tg\":" + String(c.talkgroup) + ",\"tgname\":\"" + jsonEsc(c.groupCall ? tgName(c.talkgroup) : String("")) + "\"";
     j += ",\"slot\":" + String(c.slot) + ",\"group\":" + String(c.groupCall ? "true" : "false");
     j += ",\"rf\":" + String(c.fromNetwork ? "false" : "true");
-    j += ",\"alias\":\"" + jsonEsc(String(alias)) + "\"}";
+    j += ",\"alias\":\"" + jsonEsc(String(alias)) + "\"" + livePos(c.country) + "}";
   }
   static DmrLastHeard list[10];
   int n = getDmrCallHistoryList(list, 10);
@@ -380,7 +446,7 @@ String liveJson()
     j += ",\"tg\":" + String(h.talkgroup) + ",\"tgname\":\"" + jsonEsc(h.groupCall ? tgName(h.talkgroup) : String("")) + "\"";
     j += ",\"group\":" + String(h.groupCall ? "true" : "false") + ",\"slot\":" + String(h.slot);
     j += ",\"rf\":" + String(h.fromNetwork ? "false" : "true") + ",\"ago\":" + String(h.secondsAgo);
-    j += ",\"dur\":" + String(h.durationSec) + "}";
+    j += ",\"dur\":" + String(h.durationSec) + livePos(h.country) + "}";
   }
   j += "]}";
   return j;
