@@ -293,19 +293,61 @@ L'interface web parle anglais, espagnol, portugais, italien, français et japona
 du navigateur ; le sélecteur en haut à droite (EN, ES, PT, IT, FR, JA) la change, et le choix est
 conservé dans ce navigateur.
 
-### Appel en direct
+### En direct { #live }
 
 !!! tip "Demandé par les utilisateurs"
-    Une page plein écran qui montre qui parle, lisible de loin : posez une vieille tablette ou un
-    vieux téléphone à côté de la radio.
+    Une page plein écran qui montre qui parle sur une carte du monde. Pour une tablette ou un
+    téléphone à côté de la radio, une TV au mur ou un direct (OBS).
 
-Ouvrez `http://<hotspot>/live`, ou *⛶ Appel en direct* en haut à gauche de la carte *On Air* du
-tableau de bord. Pendant un appel, elle affiche l'indicatif avec le drapeau du pays, le nom, la
-ville, la région et le pays, le talkgroup et son nom, le slot, la durée qui défile, si l'appel vient
-de votre radio (*RF*) ou du réseau, et le talker alias quand la radio en envoie un. Quand personne ne
-parle, elle liste les 10 dernières stations entendues et depuis combien de temps. Fond sombre, en
-paysage ou en portrait, dans les six langues de l'interface web ; le bouton ⛶ en haut passe en plein
-écran. Même identifiant que les autres pages.
+![En direct pendant un appel](../assets/screens/web/live-call.png)
+
+Ouvrez `http://<hotspot>/live`, *En direct* dans le menu, ou *⛶ Live* sur la carte *On Air* du
+tableau de bord. Pendant un appel :
+
+- une ligne part du pays de celui qui parle et rejoint votre station par le plus court chemin sur le
+  globe, et la carte zoome pour montrer les deux extrémités ;
+- la carte affiche l'indicatif avec le drapeau, le nom, la ville, l'état et le pays, le talkgroup et
+  son nom, le slot, la durée et le talker alias quand la radio l'envoie ;
+- un appel de votre propre radio (*RF*) est en vert, et la carte zoome sur votre région.
+
+Quand personne ne parle, la carte montre le monde centré sur votre station, un point par pays des
+dernières stations entendues et la liste à droite. En haut : votre indicatif, le carré locator, le
+mode, le réseau et le nombre d'appels et de minutes d'audio du jour.
+
+![En direct au repos](../assets/screens/web/live-idle.png)
+
+**Vie privée :** la page ne montre jamais votre position exacte, seulement le carré locator de 4
+caractères (environ 100 × 200 km). Les correspondants apparaissent au centre de leur pays. Pour cacher
+même le carré, ajoutez `?hideme`.
+
+**Légère :** la carte, le script et le style restent dans le cache du navigateur (environ 15 Ko
+compressés, téléchargés une fois). Ensuite la page ne demande qu'un JSON de moins de 1 Ko : toutes les
+1,5 s pendant un appel, toutes les 3 s au repos, et rien quand l'onglet est caché. Le hotspot construit
+ce JSON au plus toutes les 0,7 s, donc plusieurs écrans ouverts coûtent autant qu'un seul. Les
+animations n'utilisent que ce que le navigateur accélère et s'arrêtent si le système a *réduire les
+animations* activé.
+
+| Adresse | Usage |
+|---|---|
+| `/live` | Carte, fiche et liste (TV, tablette) |
+| `/live?view=map` | Sans la liste |
+| `/live?view=card` | Seulement la fiche de celui qui parle, sur toute la fenêtre (source navigateur dans OBS) |
+| `/live?view=card&bg=clear` | La même avec un fond transparent, par-dessus la caméra |
+| `/live?hideme` | Sans votre position sur la carte |
+
+Le bouton ♫ joue deux bips courts au début d'un appel (désactivé par défaut ; le choix est gardé dans
+le navigateur). ⛶ passe en plein écran, et l'écran reste allumé tant que la page est ouverte, quand le
+navigateur le permet. En portrait, la carte occupe une bande en haut et la liste est en dessous. Même
+identifiant que les autres pages.
+
+<img src="../assets/screens/web/live-phone.png" alt="En direct sur un téléphone" width="260">
+
+!!! tip "Dans un direct avec OBS"
+    Ajoutez une *Source navigateur* avec `http://<hotspot>/live?view=card&bg=clear`, largeur 1280 et
+    hauteur 320, et placez-la dans un coin de la scène. Le texte suit la taille de la source. Avec la
+    connexion de l'interface activée, connectez-vous une fois par le bouton *Interagir* de la source.
+
+![Fiche pour OBS](../assets/screens/web/live-obs.png)
 
 ## Vos propres captures d'écran
 

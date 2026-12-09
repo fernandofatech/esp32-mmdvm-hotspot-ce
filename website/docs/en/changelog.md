@@ -3,6 +3,22 @@
 Version numbers follow the original firmware date (`YYYYMMDD`); this edition's releases are tagged
 `vYYYY.MM.DD` on GitHub.
 
+## Community Edition, v2026.12.09.1 (December 2026): Live page with a world map
+
+**Live**
+
+- **New:** the [Live](screens.md#live) page (`/live`) now has a world map. An animated line leaves the caller's country and reaches your station along the shortest path over the globe, and the map zooms in on both ends. The idea came from the original project (PD2EMC and PD8JO) and was rebuilt here to be lighter.
+- Dots on the map for the last stations heard, today's calls and minutes in the top bar, an optional beep when a call starts, and *Live* in the menu.
+- For live streams: `?view=card` shows only the card (browser source in OBS), `?bg=clear` makes the background transparent, `?view=map` drops the list and `?hideme` drops your position.
+- Your position is shown only as the locator square (4 characters), never the coordinates from the settings.
+- Light on the hotspot: map and script stay in the browser cache (about 15 KB), the JSON is built at most every 0.7 s for all screens together, and the page stops polling while the tab is hidden.
+
+## Community Edition, v2026.12.09 (December 2026): memory
+
+- **Fixed:** the settings memory (NVS) filled up and new settings were no longer saved. The Wi-Fi driver kept its own copy of the network, and old keys no longer used stayed there. Both are cleaned at boot.
+- **Fixed:** with the hotspot on for hours the internal memory ran out, and the web page and the update check failed. Memory requests above 128 bytes now go to PSRAM.
+- The fix was also sent to the original project.
+
 ## Community Edition, v2026.12.08.7 (December 2026): new site, community map, anonymous statistics
 
 **Site**

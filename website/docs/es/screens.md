@@ -291,19 +291,60 @@ La interfaz web habla inglés, español, portugués, italiano, francés y japon�
 navegador; el selector de arriba a la derecha (EN, ES, PT, IT, FR, JA) lo cambia, y la elección se
 guarda en ese navegador.
 
-### Llamada en vivo
+### En vivo { #live }
 
-!!! tip "Pedido por los usuarios"
-    Una página a pantalla completa que muestra quién habla, grande para leerla desde lejos: pon una
-    tableta o un teléfono viejo al lado de la radio.
+!!! tip "Pedido de los usuarios"
+    Una página a pantalla completa que muestra quién habla en un mapamundi. Sirve para una tableta o
+    un móvil junto a la radio, una TV en la pared o una transmisión en vivo (OBS).
 
-Abre `http://<hotspot>/live`, o *⛶ Llamada en vivo* arriba a la izquierda de la tarjeta *On Air* del
-panel. Durante una llamada muestra el indicativo con la bandera del país, el nombre, la ciudad, el
-estado y el país, el talkgroup y su nombre, el slot, la duración corriendo, si la llamada viene de tu
-radio (*RF*) o de la red, y el talker alias cuando la radio lo envía. Cuando nadie habla, lista las
-últimas 10 estaciones escuchadas y hace cuánto. Fondo oscuro, en horizontal o vertical, en los seis
-idiomas de la interfaz web; el botón ⛶ de arriba pasa a pantalla completa. Usa el mismo inicio de
-sesión que las demás páginas.
+![En vivo durante una llamada](../assets/screens/web/live-call.png)
+
+Abra `http://<hotspot>/live`, *En vivo* en el menú, o *⛶ Live* en la tarjeta *On Air* del panel.
+Durante una llamada:
+
+- una línea sale del país de quien habla y llega a su estación por el camino más corto del globo, y
+  el mapa se acerca para mostrar los dos extremos;
+- la tarjeta muestra el indicativo con la bandera, nombre, ciudad, estado y país, talkgroup y su
+  nombre, slot, duración y el talker alias cuando la radio lo envía;
+- una llamada de su propia radio (*RF*) aparece en verde, y el mapa se acerca a su zona.
+
+Sin nadie hablando, el mapa muestra el mundo centrado en su estación, un punto por cada país de las
+últimas estaciones oídas y la lista a la derecha. Arriba quedan su indicativo, el cuadrado del
+locator, el modo, la red y cuántas llamadas y minutos de audio hubo hoy.
+
+![En vivo en espera](../assets/screens/web/live-idle.png)
+
+**Privacidad:** la página nunca muestra su posición exacta, solo el cuadrado del locator de 4
+caracteres (unos 100 × 200 km). Quien habla aparece en el centro de su país. Para ocultar también el
+cuadrado, use `?hideme`.
+
+**Ligera:** el mapa, el script y el estilo quedan en la caché del navegador (unos 15 KB comprimidos,
+descargados una vez). Después la página solo pide un JSON de menos de 1 KB: cada 1,5 s durante una
+llamada, cada 3 s en reposo, y nada con la pestaña oculta. El hotspot arma ese JSON como mucho cada
+0,7 s, así que varias pantallas abiertas cuestan lo mismo que una. Las animaciones usan solo lo que el
+navegador acelera y se detienen si el sistema tiene *reducir movimiento* activado.
+
+| Dirección | Para qué |
+|---|---|
+| `/live` | Mapa, tarjeta y lista (TV, tableta) |
+| `/live?view=map` | Sin la lista |
+| `/live?view=card` | Solo la tarjeta de quien habla, ocupando toda la ventana (fuente de navegador en OBS) |
+| `/live?view=card&bg=clear` | Lo mismo con fondo transparente, sobre la cámara |
+| `/live?hideme` | Sin su posición en el mapa |
+
+El botón ♫ suena dos pitidos cortos al empezar una llamada (viene apagado; la elección queda guardada
+en el navegador). ⛶ pasa a pantalla completa, y la pantalla no se apaga con la página abierta, donde
+el navegador lo permite. En vertical, el mapa queda en una franja arriba y la lista abajo. Usa el
+mismo login que las demás páginas.
+
+<img src="../assets/screens/web/live-phone.png" alt="En vivo en el móvil" width="260">
+
+!!! tip "En una transmisión con OBS"
+    Agregue una *Fuente de navegador* con `http://<hotspot>/live?view=card&bg=clear`, ancho 1280 y
+    alto 320, y póngala en una esquina de la escena. El texto sigue el tamaño de la fuente. Con el
+    login de la interfaz activado, entre una vez con el botón *Interactuar* de la fuente.
+
+![Tarjeta para OBS](../assets/screens/web/live-obs.png)
 
 ## Tus propias capturas de pantalla
 

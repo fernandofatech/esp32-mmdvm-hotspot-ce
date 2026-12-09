@@ -298,19 +298,59 @@ The web interface speaks English, Spanish, Portuguese, Italian, French and Japan
 browser language; the selector at the top right (EN, ES, PT, IT, FR, JA) changes it, and the choice
 is kept in that browser.
 
-### Live Caller
+### Live { #live }
 
 !!! tip "Requested by users"
-    A full-screen page that shows who is talking, big enough to read across the room: put an old
-    tablet or phone next to the radio.
+    A full-screen page that shows who is talking on a world map. Use it on a tablet or phone next to
+    the radio, a TV on the wall, or a live stream (OBS).
 
-Open `http://<hotspot>/live`, or *⛶ Live Caller* at the top left of the *On Air* card of the
-dashboard. During a call it shows the callsign with the country flag, the name, city, state and
-country, the talkgroup and its name, the slot, the duration counting up, whether the call comes from
-your radio (*RF*) or from the network, and the talker alias when the radio sends one. When nobody
-talks it lists the last 10 stations heard and how long ago. Dark background, landscape or portrait,
-in the six languages of the web interface; the ⛶ button at the top switches to full screen. It uses
-the same login as the other pages.
+![Live during a call](../assets/screens/web/live-call.png)
+
+Open `http://<hotspot>/live`, *Live* in the menu, or *⛶ Live* on the *On Air* card of the dashboard.
+During a call:
+
+- a line leaves the caller's country and reaches your station along the shortest path over the
+  globe, and the map zooms in to show both ends;
+- the card shows the callsign with its flag, name, city, state and country, talkgroup and its name,
+  slot, duration, and the talker alias when the radio sends one;
+- a call from your own radio (*RF*) is green, and the map zooms in on your area.
+
+When nobody talks, the map shows the world centred on your station, a dot for each country of the
+last stations heard, and the list on the right. The top bar shows your callsign, locator square,
+mode, network and how many calls and minutes of audio there were today.
+
+![Live while idle](../assets/screens/web/live-idle.png)
+
+**Privacy:** the page never shows your exact position, only the 4-character locator square (about
+100 × 200 km). Callers appear at the centre of their country. To hide even the square, add `?hideme`.
+
+**Light:** the map, script and style stay in the browser cache (about 15 KB compressed, downloaded
+once). After that the page only fetches a JSON under 1 KB: every 1.5 s during a call, every 3 s when
+idle, and nothing while the tab is hidden. The hotspot builds that JSON at most every 0.7 s, so
+several open screens cost the same as one. Animations use only what the browser accelerates, and
+stop when the system has *reduce motion* on.
+
+| Address | What for |
+|---|---|
+| `/live` | Map, card and list (TV, tablet) |
+| `/live?view=map` | Without the list |
+| `/live?view=card` | Only the caller card, filling the window (browser source in OBS) |
+| `/live?view=card&bg=clear` | The same with a transparent background, over the camera |
+| `/live?hideme` | Without your position on the map |
+
+The ♫ button plays two short beeps when a call starts (off by default; the choice is kept in the
+browser). ⛶ switches to full screen, and the screen stays on while the page is open, where the
+browser allows it. In portrait the map sits in a band at the top and the list below. It uses the
+same login as the other pages.
+
+<img src="../assets/screens/web/live-phone.png" alt="Live on a phone" width="260">
+
+!!! tip "In a live stream with OBS"
+    Add a *Browser Source* with `http://<hotspot>/live?view=card&bg=clear`, width 1280 and height
+    320, and put it in a corner of the scene. The text follows the size of the source. With the web
+    login on, sign in once through the source's *Interact* button.
+
+![Card for OBS](../assets/screens/web/live-obs.png)
 
 ## Your own screenshots
 
