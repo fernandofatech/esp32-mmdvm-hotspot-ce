@@ -7,12 +7,13 @@ JLCPCB or PCBWay, and a README with ordering and assembly steps.
 | Board | What it is | Layers | Size | License |
 |---|---|---|---|---|
 | [CE Base](ce-base/) | carrier for a LilyGO T-Display-S3 + MMDVM_HS modem, with knob and battery switch | 2 | 84 x 68 mm | CERN-OHL-S-2.0 |
+| [CE Lite](ce-lite/) | the cheapest build: ESP32-S3 DevKit + 1.9" SPI screen + MMDVM_HS modem, through hole only | 2 | 98 x 74 mm | CERN-OHL-S-2.0 |
 | [CE Pocket](ce-pocket/) | everything on one board: ESP32-S3, modem, 1.9" screen, knob, buttons, LEDs, micro-SD, LiPo charger | 4 | 84 x 40 mm | CC BY-NC-SA 3.0 |
 
-Both run the TFT firmware (`update_tft.bin`) because they keep the
-T-Display-S3 pin map.
+CE Base and CE Pocket run the T-Display-S3 firmware because they keep its pin
+map. CE Lite has its own firmware build (`ce-lite`), picked in the web installer.
 
-Both are **v0.x designs that have not been built yet**. If you order one,
+All three are **designs that have not been built yet**. If you order one,
 please open an issue with photos and what worked or did not. Corrections are
 welcome as pull requests: change the generator script, not the `.kicad_pcb`
 by hand, so the next version keeps your fix.

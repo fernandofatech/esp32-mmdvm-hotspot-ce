@@ -17,7 +17,8 @@ any published version on a hotspot: the newest stable (manifest-stable-<env>.jso
 import json, os, shutil, sys
 
 CHIP = 'ESP32-S3'
-BOARDS = {'tdisplay-s3': 'TFT pocket hotspot (T-Display-S3)', 'eth-elite': 'ETH-Elite (OLED)'}
+BOARDS = {'tdisplay-s3': 'TFT pocket hotspot (T-Display-S3)', 'eth-elite': 'ETH-Elite (OLED)',
+          'ce-lite': 'CE Lite (DevKit + SPI TFT)'}
 FAMILIES = [
     ('', '{env}-factory.bin', 'ESP32 MMDVM Hotspot CE - {board}'),
     ('original-', 'original-{env}-factory.bin', 'ESP32 MMDVM Hotspot (original, PD2EMC & PD8JO) - {board}'),

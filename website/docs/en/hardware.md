@@ -114,6 +114,14 @@ differently, change them on the web page under **Settings → Hardware Settings*
 An open board made by this community, with everything above on one 84 x 40 mm board, assembled by
 the factory: see [CE Pocket: build the board](pocket.md). It is still a prototype.
 
+## The CE Lite board (the cheapest)
+
+A simple 98 x 74 mm board with through-hole parts only (a basic soldering iron is enough) that takes
+three ready-made modules: an ESP32-S3-DevKitC-1 N16R8, the same MMDVM_HS modem and an 8-pin 1.9" SPI
+screen with the same glass as the T-Display-S3. It costs about US$ 24 to 45 per hotspot, mostly the
+modem and the DevKit, and has no battery (USB powered). In the installer, pick **CE Lite**. Files, parts
+list and assembly: [hardware/ce-lite](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/tree/main/hardware/ce-lite). Still a design: no board has been made yet.
+
 ## Other boards
 
 The firmware also runs on the ETH-Elite ESP32-S3 board with an OLED and an optional Ethernet port

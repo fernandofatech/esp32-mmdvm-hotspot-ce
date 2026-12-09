@@ -80,9 +80,14 @@ String getSystemHardwarePageHTML()
 
   html += "<div class='card'>"
           "<h3>Display</h3>";
-  pinRow("Type:", "ST7789 TFT " + String(BOARD.tftHeight) + "x" + String(BOARD.tftWidth) + ", 8-bit parallel");
-  pinRow("Data D0-D7:", "GPIO " + dataPins);
-  pinRow("WR / RD:", pin(BOARD.tftWrPin) + " / " + pin(BOARD.tftRdPin));
+  if (BOARD.display == BoardDisplay::TftSt7789Spi) {
+    pinRow("Type:", "ST7789 TFT " + String(BOARD.tftHeight) + "x" + String(BOARD.tftWidth) + ", SPI");
+    pinRow("SCL / SDA:", pin(BOARD.tftSclkPin) + " / " + pin(BOARD.tftMosiPin));
+  } else {
+    pinRow("Type:", "ST7789 TFT " + String(BOARD.tftHeight) + "x" + String(BOARD.tftWidth) + ", 8-bit parallel");
+    pinRow("Data D0-D7:", "GPIO " + dataPins);
+    pinRow("WR / RD:", pin(BOARD.tftWrPin) + " / " + pin(BOARD.tftRdPin));
+  }
   pinRow("CS / DC / RST:", pin(BOARD.tftCsPin) + " / " + pin(BOARD.tftDcPin) + " / " + pin(BOARD.tftRstPin));
   pinRow("Backlight:", pin(BOARD.tftBacklightPin));
   pinRow("Display power:", pin(BOARD.tftPowerPin));

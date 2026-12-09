@@ -3,6 +3,11 @@
 Les numéros de version suivent la date du firmware d'origine (`YYYYMMDD`) ; les versions de cette édition sont
 étiquetées `vYYYY.MM.DD` sur GitHub.
 
+## Community Edition, v2026.12.09.5 (décembre 2026) : CE Lite, la version la moins chère
+
+- **Nouveau :** la carte [CE Lite](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/tree/main/hardware/ce-lite), 98 x 74 mm et uniquement en composants traversants, qui reçoit trois modules tout faits : un ESP32-S3 DevKit N16R8, un modem MMDVM_HS et un écran SPI 1,9" (la même dalle que la T-Display-S3). Environ 24 à 45 US$ par hotspot. C'est encore un projet : aucune carte n'a été fabriquée.
+- **Nouveau :** firmware `ce-lite` avec l'écran en SPI et des partitions de 6 Mo dès le départ. Proposé dans l'installateur sous le nom **CE Lite**.
+
 ## Community Edition, v2026.12.09.4 (décembre 2026) : frontières et pays allumé sur l'écran
 
 - **Nouveau :** la petite carte de l'écran de l'appareil montre maintenant les frontières, dans un ton plus sombre de la terre (pas de ligne noire, pour que les petits pays ne disparaissent pas).

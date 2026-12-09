@@ -20,6 +20,8 @@
 __attribute__((used)) static const char BOARD_MARKER[] =
 #if defined(BOARD_TDISPLAY_S3)
   MARKER_TEXT_("tdisplay-s3");
+#elif defined(BOARD_CE_LITE)
+  MARKER_TEXT_("ce-lite");
 #else
   MARKER_TEXT_("eth-elite");
 #endif
@@ -67,7 +69,7 @@ String fwBoardCheckResult(const FwBoardScanner &scanner) {
   const String &f = scanner.foundBoard();
   if (f == BOARD.id) return "";
   if (f.length()) return "this firmware is for board '" + f + "', this device is '" + String(BOARD.id) + "'";
-#if defined(BOARD_TDISPLAY_S3)
+#if BOARD_HAS_TFT
   return "no board marker in this firmware (older or ETH-Elite build) - not installed on a TFT board";
 #else
   return "";                                        // older ETH-Elite releases have no marker

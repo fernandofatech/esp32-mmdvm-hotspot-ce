@@ -78,6 +78,8 @@ inline constexpr BoardProfile BOARD_PROFILE_TDISPLAY_S3 = {
   /* tftHeight      */ 320,
   /* tftColOffset   */ 35,
   /* tftRotation    */ 1,
+  /* tftSclkPin     */ -1,
+  /* tftMosiPin     */ -1,
 };
 
 #endif // BOARD_TDISPLAY_S3_H

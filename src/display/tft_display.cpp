@@ -4244,9 +4244,15 @@ static void tftTask(void *) {
   if (button1.pin >= 0) pinMode(button1.pin, INPUT_PULLUP);
   if (button2.pin >= 0) pinMode(button2.pin, INPUT_PULLUP);
 
-  const int *d = BOARD.tftDataPins;
-  bus = new Arduino_ESP32LCD8(BOARD.tftDcPin, BOARD.tftCsPin, BOARD.tftWrPin, BOARD.tftRdPin,
-                              d[0], d[1], d[2], d[3], d[4], d[5], d[6], d[7]);
+  if (BOARD.display == BoardDisplay::TftSt7789Spi) {
+    // CE Lite: the same panel as a cheap SPI module (write only, no MISO), on its own SPI host
+    bus = new Arduino_ESP32SPI(BOARD.tftDcPin, BOARD.tftCsPin, BOARD.tftSclkPin, BOARD.tftMosiPin,
+                               GFX_NOT_DEFINED, FSPI, false);
+  } else {
+    const int *d = BOARD.tftDataPins;
+    bus = new Arduino_ESP32LCD8(BOARD.tftDcPin, BOARD.tftCsPin, BOARD.tftWrPin, BOARD.tftRdPin,
+                                d[0], d[1], d[2], d[3], d[4], d[5], d[6], d[7]);
+  }
   extern bool tftFlip;                          // setting: panel mounted the other way (commercial board)
   appliedFlip = tftFlip;
   panel = new Arduino_ST7789(bus, BOARD.tftRstPin, (BOARD.tftRotation + (tftFlip ? 2 : 0)) % 4, true /* IPS */,

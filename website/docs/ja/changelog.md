@@ -3,6 +3,11 @@
 バージョン番号は元のファームウェアの日付（`YYYYMMDD`）に従います。このエディションのリリースは GitHub 上で
 `vYYYY.MM.DD` のタグが付きます。
 
+## Community Edition, v2026.12.09.5（2026 年 12 月）: いちばん安い CE Lite
+
+- **新機能:** [CE Lite](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/tree/main/hardware/ce-lite) ボード。98 x 74 mm、部品はすべてスルーホールで、完成品のモジュール 3 つを差し込みます: ESP32-S3 DevKit N16R8、MMDVM_HS モデム、1.9 インチ SPI 画面（T-Display-S3 と同じパネル）。ホットスポット 1 台あたり約 24〜45 US$。まだ設計段階で、ボードは製造されていません。
+- **新機能:** 画面を SPI で動かす `ce-lite` ファームウェア。最初から 6 MB のアプリ領域です。インストーラーでは **CE Lite** として表示されます。
+
 ## Community Edition, v2026.12.09.4(2026年12月): 画面に国境と点灯する国
 
 - **新機能:** 本体画面の小さな地図に国境を表示します。陸地より少し暗い色で描くので、小さな国も消えません。
