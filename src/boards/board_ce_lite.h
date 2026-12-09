@@ -87,6 +87,11 @@ inline constexpr BoardProfile BOARD_PROFILE_CE_LITE = {
   /* tftRotation    */ 1,
   /* tftSclkPin     */ 12,     // SCL
   /* tftMosiPin     */ 11,     // SDA
+  /* touchClkPin    */ -1,
+  /* touchDinPin    */ -1,
+  /* touchDoPin     */ -1,
+  /* touchCsPin     */ -1,
+  /* touchIrqPin    */ -1,
 };
 
 #endif // BOARD_CE_LITE_H

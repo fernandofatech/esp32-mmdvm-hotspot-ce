@@ -38,6 +38,9 @@
 #include "src/display/worldmap_data.h"
 #include "src/display/flags_data.h"
 #include "src/system/system_modem.h"   // mmdvmReady, modemPresent
+#if defined(BOARD_CE_MAX)
+#include "src/display/touch_xpt2046.h"   // CE Max: XPT2046 touch bar
+#endif
 #include "src/mmdvm/mmdvm_dmr.h"       // dmrLastNetTxMs / dmrLastNetRxMs (data arrows)
 #include "src/mmdvm/mmdvm_mode.h"      // multi-mode core: active mode, mode switch
 #include "src/mmdvm/mmdvm_ysf.h"       // YSF reflector, link state
@@ -117,6 +120,9 @@ static const uint8_t TDISPLAY_S3_INIT[] = {
 static Arduino_DataBus *bus    = nullptr;
 static Arduino_GFX     *panel  = nullptr;
 static Arduino_Canvas  *canvas = nullptr;   // framebuffer in PSRAM; all drawing goes here
+#if defined(BOARD_CE_MAX)
+static bool touchBarDirty = true;           // the touch bar under the scaled screen must be drawn again
+#endif
 
 
 // ---------------------------------------------------------------------------------------------
@@ -3497,6 +3503,9 @@ static void panelRestart(const char *why) {
   if (!panel) return;
   setBacklight(0);
   panel->begin(GFX_SKIP_DATABUS_BEGIN);   // hardware reset + init sequence + current rotation
+#if defined(BOARD_CE_MAX)
+  touchBarDirty = true;                   // the reset blanked the bar too
+#endif
   if (canvas) canvas->flush();            // the framebuffer still holds the last frame
   addLogMessage(String("[TFT Task] Panel initialised again (") + why + ")");
 }
@@ -3514,7 +3523,11 @@ static void panelRefresh() {
   delay(6);                                // the ST7789 needs 5 ms after SLPOUT before the next command
   bus->beginWrite();
   bus->writeC8D8(0x3A, 0x55);              // COLMOD: 16-bit colour
+#if defined(BOARD_CE_MAX)
+  bus->writeCommand(CE_MAX_TFT_INVERT ? 0x21 : 0x20);   // ST7796S module: INVON only if the board says so
+#else
   bus->writeCommand(0x21);                 // INVON: IPS panel
+#endif
   bus->writeCommand(0x13);                 // NORON
   bus->writeCommand(0x29);                 // DISPON
   bus->endWrite();
@@ -3553,7 +3566,8 @@ static void screenTimeoutCheck() {
 
 // ---- Input events: buttons, rotary encoder and the web buttons all end up here --------------
 // One channel, so screens / menus only need to know "left / right / push", not where it came from.
-enum InputEvent : uint8_t { EV_LEFT = 1, EV_RIGHT, EV_PUSH, EV_PUSH_LONG, EV_RIGHT_LONG };
+enum InputEvent : uint8_t { EV_LEFT = 1, EV_RIGHT, EV_PUSH, EV_PUSH_LONG, EV_RIGHT_LONG,
+                            EV_WAKE };   // CE Max: tap on the picture, only wakes the screen
 
 
 static void wifiConnectSlot(int slot) {      // a saved network: connect now (nothing is saved)
@@ -4226,6 +4240,133 @@ static void encoderBegin() {
   addLogMessage("[TFT Task] Rotary encoder on GPIO " + String(encoderAPin) + "/" + String(encoderBPin));
 }
 
+#if defined(BOARD_CE_MAX)
+// ---- CE Max: 4" ST7796S 480x320 with touch --------------------------------------------------
+// The UI keeps its 320x170 canvas. At flush time it is scaled 1.5x (nearest neighbour: source
+// pixels 0,1 -> screen pixels 0,0,1, the same for rows) into the top 480x255 of the panel, a few
+// rows at a time through a small buffer, so no 480x320 frame is needed. The web screenshot and
+// /api/tft-framebuffer still get the 320x170 canvas. The bottom 480x65 strip is a touch bar that
+// works like the knob: <  OK  >  MENU.
+static const int SCALED_W = 480, SCALED_H = 255;      // 320x170 x 1.5
+static const int BAR_Y = SCALED_H, BAR_H = 320 - SCALED_H;
+static const int BAR_BUTTONS = 4, BAR_BW = 480 / BAR_BUTTONS;
+static const int SCALE_PAIRS = 5;                      // source row pairs per transfer (5 pairs = 15 screen rows)
+
+class ScaledCanvas : public TftCanvas {
+ public:
+  using TftCanvas::TftCanvas;
+  void flush(bool force_flush = false) override {
+    uint16_t *fb = getFramebuffer();
+    if (!_output || !fb) return;
+    if (!rows) {
+      size_t sz = (size_t)SCALED_W * 3 * SCALE_PAIRS * 2;
+      rows = (uint16_t *)heap_caps_malloc(sz, MALLOC_CAP_SPIRAM);
+      if (!rows) rows = (uint16_t *)heap_caps_malloc(sz, MALLOC_CAP_8BIT);
+      if (!rows) { Arduino_Canvas::flush(force_flush); return; }   // no memory: unscaled, top left
+    }
+    const int w = WIDTH, h = HEIGHT;                   // 320x170
+    for (int sy = 0; sy < h; sy += 2 * SCALE_PAIRS) {
+      int n = 0;                                       // screen rows in the buffer
+      for (int p = 0; p < SCALE_PAIRS && sy + 2 * p < h; p++) {
+        const uint16_t *a = fb + (size_t)(sy + 2 * p) * w;
+        const uint16_t *b = sy + 2 * p + 1 < h ? a + w : a;
+        uint16_t *d = rows + (size_t)n * SCALED_W;
+        scaleRow(a, d, w);
+        memcpy(d + SCALED_W, d, SCALED_W * 2);         // first source row twice
+        scaleRow(b, d + 2 * SCALED_W, w);
+        n += 3;
+      }
+      _output->draw16bitRGBBitmap(0, sy / 2 * 3, rows, SCALED_W, n);
+    }
+  }
+ private:
+  uint16_t *rows = nullptr;
+  static void scaleRow(const uint16_t *s, uint16_t *d, int w) {
+    for (int x = 0; x < w; x += 2) {
+      uint16_t p = s[x], q = s[x + 1];
+      *d++ = p; *d++ = p; *d++ = q;
+    }
+  }
+};
+
+static TftCanvas *barCanvas = nullptr;   // 480x65 strip in PSRAM (same text engine as the screen)
+static int barPressed = -1;              // button shown pressed, -1 = none
+static bool barBackLabel = false;        // last button reads "Back" (menu open) instead of "MENU"
+
+static void drawTouchBar() {
+  if (!panel) return;
+  touchBarDirty = false;
+  if (!barCanvas) {
+    barCanvas = new TftCanvas(480, BAR_H, panel, 0, BAR_Y);
+    if (!barCanvas->begin(GFX_SKIP_OUTPUT_BEGIN)) { delete barCanvas; barCanvas = nullptr; }
+  }
+  Arduino_GFX *b = barCanvas ? (Arduino_GFX *)barCanvas : panel;
+  int y0 = barCanvas ? 0 : BAR_Y;
+  b->fillRect(0, y0, 480, BAR_H, C_BG);
+  b->drawFastHLine(0, y0, 480, C_DIM);
+  const char *labels[BAR_BUTTONS] = {"<", "OK", ">", barBackLabel ? TR("Back") : TR("MENU")};
+  for (int i = 0; i < BAR_BUTTONS; i++) {
+    int x = i * BAR_BW + 4, y = y0 + 5, w = BAR_BW - 8, h = BAR_H - 9;
+    bool on = i == barPressed;
+    b->fillRoundRect(x, y, w, h, 8, on ? C_GREEN : C_BAR);
+    b->drawRoundRect(x, y, w, h, 8, on ? C_GREEN : C_MUTED);
+    uint8_t size = tftCols(labels[i]) * 18 > w - 8 ? 2 : 3;
+    b->setTextSize(size);
+    b->setTextColor(on ? C_BG : RGB565_WHITE);
+    b->setCursor(x + (w - (int)tftCols(labels[i]) * 6 * size) / 2, y + (h - 8 * size) / 2);
+    b->print(labels[i]);
+  }
+  if (barCanvas) barCanvas->flush();
+}
+
+// Touch -> the same events as the knob. Arrows act on press and repeat while held; OK acts on
+// release (held 0.8 s = hold, like the knob); MENU opens the menu, and inside a menu it goes back.
+// A tap on the picture only wakes the screen: it could otherwise pick a menu item by accident.
+static void touchService() {
+  static bool wasDown = false;
+  static int held = -1;                  // button under the finger (BAR_BUTTONS = the picture)
+  static unsigned long downMs = 0, repeatMs = 0;
+  static bool longSent = false;
+  int16_t x, y;
+  bool down = touchPoll(x, y);
+  extern bool tftFlip;
+  if (tftFlip) { x = 479 - x; y = 319 - y; }           // panel turned 180 degrees: so is the touch layer
+  bool backLabel = menuMode || subPage;
+  if (backLabel != barBackLabel) { barBackLabel = backLabel; touchBarDirty = true; }
+  if (touchMonitorActive()) { wasDown = false; held = -1; if (barPressed >= 0) { barPressed = -1; touchBarDirty = true; } }
+  else {
+    auto send = [](uint8_t ev) { if (inputQueue) xQueueSend(inputQueue, &ev, 0); };
+    unsigned long now = millis();
+    if (down && !wasDown) {                            // finger down
+      held = y >= BAR_Y ? constrain(x / BAR_BW, 0, BAR_BUTTONS - 1) : BAR_BUTTONS;
+      downMs = repeatMs = now;
+      longSent = false;
+      if (held == BAR_BUTTONS) send(EV_WAKE);
+      else {
+        barPressed = held; touchBarDirty = true;
+        if (held == 0) send(EV_LEFT);
+        else if (held == 2) send(EV_RIGHT);
+      }
+    } else if (down && held >= 0 && held < BAR_BUTTONS) {   // held
+      if ((held == 0 || held == 2) && now - downMs > 500 && now - repeatMs > 180) {
+        repeatMs = now;
+        send(held == 0 ? EV_LEFT : EV_RIGHT);
+      } else if (held == 1 && !longSent && now - downMs > 800) {
+        longSent = true;
+        send(EV_PUSH_LONG);
+      }
+    } else if (!down && wasDown) {                     // released
+      if (held == 1 && !longSent) send(EV_PUSH);
+      else if (held == 3) send(backLabel ? EV_PUSH_LONG : EV_PUSH);
+      if (barPressed >= 0) { barPressed = -1; touchBarDirty = true; }
+      held = -1;
+    }
+    wasDown = down;
+  }
+  if (touchBarDirty) drawTouchBar();
+}
+#endif // BOARD_CE_MAX
+
 static void tftTask(void *) {
   addLogMessage("[TFT Task] Started (" + String(BOARD.name) + ")");
 
@@ -4244,8 +4385,8 @@ static void tftTask(void *) {
   if (button1.pin >= 0) pinMode(button1.pin, INPUT_PULLUP);
   if (button2.pin >= 0) pinMode(button2.pin, INPUT_PULLUP);
 
-  if (BOARD.display == BoardDisplay::TftSt7789Spi) {
-    // CE Lite: the same panel as a cheap SPI module (write only, no MISO), on its own SPI host
+  if (BOARD.display == BoardDisplay::TftSt7789Spi || BOARD.display == BoardDisplay::TftSt7796Spi) {
+    // CE Lite / CE Max: SPI module (write only, no MISO), on its own SPI host
     bus = new Arduino_ESP32SPI(BOARD.tftDcPin, BOARD.tftCsPin, BOARD.tftSclkPin, BOARD.tftMosiPin,
                                GFX_NOT_DEFINED, FSPI, false);
   } else {
@@ -4255,16 +4396,27 @@ static void tftTask(void *) {
   }
   extern bool tftFlip;                          // setting: panel mounted the other way (commercial board)
   appliedFlip = tftFlip;
+#if defined(BOARD_CE_MAX)
+  // ST7796S with the library's own init sequence (BGR colour order in every rotation)
+  panel = new Arduino_ST7796(bus, BOARD.tftRstPin, (BOARD.tftRotation + (tftFlip ? 2 : 0)) % 4, CE_MAX_TFT_INVERT,
+                             BOARD.tftWidth, BOARD.tftHeight);
+#else
   panel = new Arduino_ST7789(bus, BOARD.tftRstPin, (BOARD.tftRotation + (tftFlip ? 2 : 0)) % 4, true /* IPS */,
                              BOARD.tftWidth, BOARD.tftHeight,
                              BOARD.tftColOffset, 0, BOARD.tftColOffset, 0,
                              TDISPLAY_S3_INIT, sizeof(TDISPLAY_S3_INIT));
+#endif
   if (!panel->begin()) {
     addLogMessage("[TFT Task] Display init FAILED");
     vTaskDelete(nullptr);
     return;
   }
+#if defined(BOARD_CE_MAX)
+  panel->fillScreen(RGB565_BLACK);                    // the bar area is not covered by the scaled canvas
+  canvas = new ScaledCanvas(320, 170, panel);   // same UI size as the 1.9" boards, scaled at flush
+#else
   canvas = new TftCanvas(panel->width(), panel->height(), panel);
+#endif
   if (canvas->begin(GFX_SKIP_OUTPUT_BEGIN)) {
     g = canvas;
   } else {
@@ -4285,6 +4437,10 @@ static void tftTask(void *) {
   lastUserActivity = millis();
   inputQueue = xQueueCreate(16, sizeof(uint8_t));
   encoderBegin();
+#if defined(BOARD_CE_MAX)
+  if (!touchBegin()) addLogMessage("[TFT Task] No touch pins in the board profile");
+  touchBarDirty = true;
+#endif
 
   unsigned long lastDraw = 0;
   unsigned long lastActivity = 0;
@@ -4307,6 +4463,9 @@ static void tftTask(void *) {
     if (tftFlip != appliedFlip && panel) {            // "Rotate 180°" changed (web / modem preset): apply live
       appliedFlip = tftFlip;
       panel->setRotation((BOARD.tftRotation + (appliedFlip ? 2 : 0)) % 4);
+#if defined(BOARD_CE_MAX)
+      touchBarDirty = true;                           // the bar moves with the picture
+#endif
       addLogMessage(String("[TFT Task] Screen rotated ") + (appliedFlip ? "180°" : "back to normal"));
       lastDraw = 0;
     }
@@ -4329,6 +4488,9 @@ static void tftTask(void *) {
     if (bev && inputQueue) xQueueSend(inputQueue, &bev, 0);
     if (b2 == 1 && inputQueue) { bev = EV_RIGHT; xQueueSend(inputQueue, &bev, 0); }
     if (b2 == 2 && inputQueue) { bev = EV_RIGHT_LONG; xQueueSend(inputQueue, &bev, 0); }
+#if defined(BOARD_CE_MAX)
+    touchService();                                   // touch bar: same events as the knob
+#endif
 
     uint8_t ev;
     while (inputQueue && xQueueReceive(inputQueue, &ev, 0) == pdTRUE) {
@@ -4339,6 +4501,9 @@ static void tftTask(void *) {
         lastButtonMs = millis(); lastDraw = 0;
         continue;
       }
+#if defined(BOARD_CE_MAX)
+      if (ev == EV_WAKE) continue;                      // tap on the picture: woke / kept awake, nothing else
+#endif
       if (subPage) {                                    // a screen opened from the menu
         menuMs = millis();
         bool back = ev == EV_PUSH_LONG || ev == EV_RIGHT_LONG;
