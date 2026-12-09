@@ -8,7 +8,7 @@ PU2TQFによる日本語ナレーション、字幕付きです。すべての�
 v2026.12.08.1 に合わせて更新: 5 つの音声モード（DMR に加えて YSF、D-Star、P25、NXDN）、FCS ルーム、DMR の XLX、C4FM 無線機で DMR トークグループ、BM LIVE、プロファイル、キャリブレーション、ツール。
 
 
-<video controls preload="none" poster="../assets/video/completo-poster-en.jpg" style="width:100%;max-width:960px;border-radius:8px" src="../assets/video/completo-en.mp4"></video>
+<video controls preload="none" poster="../../assets/video/completo-poster-en.jpg" style="width:100%;max-width:960px;border-radius:8px" src="../../assets/video/completo-en.mp4"></video>
 
 ## 新機能
 

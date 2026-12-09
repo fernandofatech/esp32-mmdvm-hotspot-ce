@@ -1,3 +1,8 @@
+---
+description: "CE Pocket: a complete DMR hotspot on one 84 x 40 mm board. ESP32-S3, MMDVM_HS modem (ADF7021 + STM32), 1.9\" colour screen, knob, LEDs, speaker, micro-SD, battery and USB-C. Gerbers, BOM and 3D printed case included."
+image: assets/og/pocket-en.jpg
+---
+
 # CE Pocket: build the board
 
 The **CE Pocket** is an open hotspot board made by this community: ESP32-S3, MMDVM_HS modem, 1.9"

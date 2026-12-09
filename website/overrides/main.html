@@ -1,5 +1,123 @@
 {% extends "base.html" %}
 
+{#- SEO and link previews (WhatsApp, Telegram, Facebook, X, LinkedIn, Discord).
+    Per-language texts live in mkdocs.yml, under each language's "extra":
+    seo_title (home page title), seo_description (default description) and og_image.
+    A page can set its own "description" and "image" in the front matter. -#}
+
+{% macro page_description() -%}
+  {%- if page.meta and page.meta.description -%}{{ page.meta.description | striptags }}
+  {%- elif config.extra.seo_description -%}{{ config.extra.seo_description }}
+  {%- else -%}{{ config.site_description }}{%- endif -%}
+{%- endmacro %}
+
+{% macro is_home() -%}
+  {%- if page.is_homepage or page.url in ['', (config.theme.language or 'en') ~ '/'] -%}1{%- endif -%}
+{%- endmacro %}
+
+{% macro page_title() -%}
+  {%- if is_home() and config.extra.seo_title -%}{{ config.extra.seo_title }}
+  {%- elif page.meta and page.meta.title and not is_home() -%}{{ page.meta.title | striptags }} - {{ config.site_name }}
+  {%- elif page.title and not is_home() -%}{{ page.title | striptags }} - {{ config.site_name }}
+  {%- else -%}{{ config.site_name }}{%- endif -%}
+{%- endmacro %}
+
+{% block site_meta %}
+{%- if not page %}{{ super() }}{% else %}
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="{{ page_description() | e }}">
+  <meta name="author" content="PU2TQF and the ESP32 MMDVM Hotspot CE community">
+  {% if page.canonical_url %}
+    <link rel="canonical" href="{{ page.canonical_url }}">
+  {% endif %}
+  {% if page.previous_page %}
+    <link rel="prev" href="{{ page.previous_page.url | url }}">
+  {% endif %}
+  {% if page.next_page %}
+    <link rel="next" href="{{ page.next_page.url | url }}">
+  {% endif %}
+  <link rel="icon" href="{{ config.theme.favicon | url }}">
+  <link rel="apple-touch-icon" href="{{ config.theme.logo | url }}">
+  <meta name="theme-color" content="#0b2545">
+  <meta name="generator" content="mkdocs-{{ mkdocs_version }}, mkdocs-material-9.6.14">
+
+  {#- hreflang: the same page in every language (English lives at the root) -#}
+  {%- set langs = ["en", "es", "pt", "it", "fr", "ja"] -%}
+  {%- set cur = config.theme.language or "en" -%}
+  {%- set rel = page.url -%}
+  {%- if cur != "en" and rel.startswith(cur ~ "/") -%}{%- set rel = rel[cur | length + 1:] -%}{%- endif -%}
+  {%- for l in langs %}
+  <link rel="alternate" hreflang="{{ l }}" href="{{ config.site_url }}{{ '' if l == 'en' else l ~ '/' }}{{ rel }}">
+  {%- endfor %}
+  <link rel="alternate" hreflang="x-default" href="{{ config.site_url }}{{ rel }}">
+
+  {#- Open Graph + Twitter/X cards -#}
+  {%- set img = (page.meta.image if page.meta and page.meta.image else config.extra.og_image) or "assets/og/hotspot-en.jpg" -%}
+  {%- set img_url = config.site_url ~ img -%}
+  {%- set locales = {"en": "en_US", "es": "es_ES", "pt": "pt_BR", "it": "it_IT", "fr": "fr_FR", "ja": "ja_JP"} -%}
+  <meta property="og:type" content="{{ 'website' if is_home() else 'article' }}">
+  <meta property="og:site_name" content="{{ config.site_name }}">
+  <meta property="og:title" content="{{ page_title() | e }}">
+  <meta property="og:description" content="{{ page_description() | e }}">
+  <meta property="og:url" content="{{ page.canonical_url or config.site_url }}">
+  <meta property="og:locale" content="{{ locales[cur] or 'en_US' }}">
+  {%- for l in langs if l != cur %}
+  <meta property="og:locale:alternate" content="{{ locales[l] }}">
+  {%- endfor %}
+  <meta property="og:image" content="{{ img_url }}">
+  <meta property="og:image:secure_url" content="{{ img_url }}">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="{{ (config.extra.og_image_alt or 'CE Pocket hotspot with antenna, screen and knob') | e }}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{ page_title() | e }}">
+  <meta name="twitter:description" content="{{ page_description() | e }}">
+  <meta name="twitter:image" content="{{ img_url }}">
+
+  {%- if is_home() %}
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "name": {{ config.site_name | tojson }},
+        "url": {{ config.site_url | tojson }},
+        "inLanguage": {{ cur | tojson }},
+        "description": {{ page_description() | tojson }}
+      },
+      {
+        "@type": "SoftwareApplication",
+        "name": "ESP32 MMDVM Hotspot CE",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "ESP32-S3 (firmware)",
+        "softwareVersion": {{ (config.extra.latest or "") | tojson }},
+        "description": {{ page_description() | tojson }},
+        "url": {{ config.site_url | tojson }},
+        "image": {{ img_url | tojson }},
+        "downloadUrl": "https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/releases",
+        "codeRepository": "https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce",
+        "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+        "author": [
+          {"@type": "Person", "name": "PD2EMC"},
+          {"@type": "Person", "name": "PD8JO"},
+          {"@type": "Person", "name": "PU2TQF"}
+        ],
+        "keywords": "DMR hotspot, MMDVM, ESP32, ESP32-S3, BrandMeister, TGIF, FreeDMR, YSF, D-Star, P25, NXDN, amateur radio, ham radio"
+      }
+    ]
+  }
+  </script>
+  {%- endif %}
+{%- endif %}
+{% endblock %}
+
+{% block htmltitle %}
+  {%- if page %}<title>{{ page_title() | e }}</title>{% else %}{{ super() }}{% endif %}
+{% endblock %}
+
 {#- Announcement bar: the latest release, in the language of the page (extra.announce per language) -#}
 {% block announce %}
   {%- if config.extra.announce and config.extra.latest -%}

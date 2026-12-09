@@ -1,3 +1,7 @@
+---
+description: "Build your own ESP32 MMDVM hotspot: LilyGO T-Display-S3, an MMDVM_HS hat, antenna, battery and case, or the CE Pocket board."
+---
+
 # Build your own
 
 !!! tip "Requested by users"

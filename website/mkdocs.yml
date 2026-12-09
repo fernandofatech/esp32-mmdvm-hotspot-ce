@@ -1,5 +1,5 @@
 site_name: ESP32 MMDVM Hotspot CE
-site_description: Community edition of the ESP32 MMDVM Hotspot by PD2EMC & PD8JO. DMR hotspot for every Homebrew network.
+site_description: "Free community firmware that turns an ESP32-S3 with an MMDVM_HS modem into a DMR, YSF, D-Star, P25 and NXDN hotspot. BrandMeister, TGIF, FreeDMR and every Homebrew network, a colour screen with a knob, and install from the browser."
 site_url: https://hotspot.moretes.com/
 repo_url: https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce
 repo_name: esp32-mmdvm-hotspot-ce
@@ -78,6 +78,10 @@ plugins:
           extra:
             announce: "Latest release {v}: see what changed"
             announce_link: changelog/
+            seo_title: "ESP32 MMDVM Hotspot CE: DMR, YSF, D-Star, P25 and NXDN hotspot on ESP32"
+            seo_description: "Free community firmware that turns an ESP32-S3 with an MMDVM_HS modem into a DMR, YSF, D-Star, P25 and NXDN hotspot. BrandMeister, TGIF, FreeDMR and every Homebrew network, a colour screen with a knob, and install from the browser."
+            og_image: assets/og/hotspot-en.jpg
+            og_image_alt: "CE Pocket hotspot with antenna, colour screen and knob"
         - locale: es
           name: Español
           build: true
@@ -85,6 +89,10 @@ plugins:
           extra:
             announce: "Última versión {v}: mira qué cambió"
             announce_link: es/changelog/
+            seo_title: "ESP32 MMDVM Hotspot CE: hotspot DMR, YSF, D-Star, P25 y NXDN con ESP32"
+            seo_description: "Firmware comunitario y gratuito que convierte un ESP32-S3 con módem MMDVM_HS en un hotspot DMR, YSF, D-Star, P25 y NXDN. BrandMeister, TGIF, FreeDMR y todas las redes Homebrew, pantalla a color con perilla e instalación desde el navegador."
+            og_image: assets/og/hotspot-en.jpg
+            og_image_alt: "Hotspot CE Pocket con antena, pantalla a color y perilla"
         - locale: pt
           name: Português
           build: true
@@ -92,6 +100,10 @@ plugins:
           extra:
             announce: "Versão mais recente {v}: veja o que mudou"
             announce_link: pt/changelog/
+            seo_title: "ESP32 MMDVM Hotspot CE: hotspot DMR, YSF, D-Star, P25 e NXDN com ESP32"
+            seo_description: "Firmware comunitário e gratuito que transforma um ESP32-S3 com modem MMDVM_HS num hotspot DMR, YSF, D-Star, P25 e NXDN. BrandMeister, TGIF, FreeDMR e todas as redes Homebrew, tela colorida com knob e instalação pelo navegador."
+            og_image: assets/og/hotspot-pt.jpg
+            og_image_alt: "Hotspot CE Pocket com antena, tela colorida e knob"
         - locale: it
           name: Italiano
           build: true
@@ -99,6 +111,10 @@ plugins:
           extra:
             announce: "Ultima versione {v}: guarda cosa è cambiato"
             announce_link: it/changelog/
+            seo_title: "ESP32 MMDVM Hotspot CE: hotspot DMR, YSF, D-Star, P25 e NXDN su ESP32"
+            seo_description: "Firmware comunitario e gratuito che trasforma un ESP32-S3 con modem MMDVM_HS in un hotspot DMR, YSF, D-Star, P25 e NXDN. BrandMeister, TGIF, FreeDMR e tutte le reti Homebrew, schermo a colori con manopola e installazione dal browser."
+            og_image: assets/og/hotspot-en.jpg
+            og_image_alt: "Hotspot CE Pocket con antenna, schermo a colori e manopola"
         - locale: fr
           name: Français
           build: true
@@ -106,6 +122,10 @@ plugins:
           extra:
             announce: "Dernière version {v} : voir ce qui a changé"
             announce_link: fr/changelog/
+            seo_title: "ESP32 MMDVM Hotspot CE : hotspot DMR, YSF, D-Star, P25 et NXDN sur ESP32"
+            seo_description: "Firmware communautaire et gratuit qui transforme un ESP32-S3 avec modem MMDVM_HS en hotspot DMR, YSF, D-Star, P25 et NXDN. BrandMeister, TGIF, FreeDMR et tous les réseaux Homebrew, écran couleur avec bouton et installation depuis le navigateur."
+            og_image: assets/og/hotspot-en.jpg
+            og_image_alt: "Hotspot CE Pocket avec antenne, écran couleur et bouton"
         - locale: ja
           name: 日本語
           build: true
@@ -113,6 +133,10 @@ plugins:
           extra:
             announce: "最新リリース {v}: 変更点を見る"
             announce_link: ja/changelog/
+            seo_title: "ESP32 MMDVM Hotspot CE: ESP32 で動く DMR・YSF・D-Star・P25・NXDN ホットスポット"
+            seo_description: "MMDVM_HS モデムを載せた ESP32-S3 を DMR・YSF・D-Star・P25・NXDN ホットスポットにする無料のコミュニティファームウェア。BrandMeister、TGIF、FreeDMR などすべての Homebrew ネットワークに対応。カラー画面とノブ付きで、ブラウザからインストールできます。"
+            og_image: assets/og/hotspot-en.jpg
+            og_image_alt: "アンテナ、カラー画面、ノブ付きの CE Pocket ホットスポット"
 
 extra_css:
   - assets/css/extra.css

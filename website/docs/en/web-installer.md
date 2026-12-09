@@ -1,4 +1,5 @@
 ---
+description: "Install the ESP32 MMDVM Hotspot CE firmware straight from Chrome or Edge over USB. No tools to install, no compiling."
 title: Online installer
 hide:
   - toc
