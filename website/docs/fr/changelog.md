@@ -3,6 +3,12 @@
 Les numéros de version suivent la date du firmware d'origine (`YYYYMMDD`) ; les versions de cette édition sont
 étiquetées `vYYYY.MM.DD` sur GitHub.
 
+## Community Edition, v2026.12.09.4 (décembre 2026) : frontières et pays allumé sur l'écran
+
+- **Nouveau :** la petite carte de l'écran de l'appareil montre maintenant les frontières, dans un ton plus sombre de la terre (pas de ligne noire, pour que les petits pays ne disparaissent pas).
+- **Nouveau :** sur l'écran, le pays de la station qui parle s'allume : orange par le réseau, vert par la radio, et plus terne une fois l'appel terminé. Quand le pays est allumé, le point devient un petit point blanc pour ne pas le cacher. Les pays plus petits qu'un pixel de l'écran gardent le point orange habituel.
+- Coût : 1,7 Ko de firmware en plus et aucune consommation de batterie supplémentaire ; l'écran ne se redessine que quand l'appel change.
+
 ## Community Edition, v2026.12.09.3 (décembre 2026) : frontières et pays allumé dans En direct
 
 - **Amélioré :** le zoom de l'appel montre maintenant le pays entier de la station qui parle (les États-Unis avec l'Alaska, toute la Russie, le Canada jusqu'au nord). Les petits morceaux lointains, comme Hawaï, sont laissés de côté pour que la carte ne s'éloigne pas trop.

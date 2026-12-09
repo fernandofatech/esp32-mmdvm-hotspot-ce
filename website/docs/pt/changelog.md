@@ -3,6 +3,12 @@
 Os números de versão seguem a data do firmware original (`YYYYMMDD`); as versões desta edição são
 marcadas como `vYYYY.MM.DD` no GitHub.
 
+## Community Edition, v2026.12.09.4 (dezembro de 2026): fronteiras e país aceso na tela
+
+- **Novo:** o mapinha da tela do aparelho agora mostra a divisão dos países, num tom mais escuro da terra (sem linha preta, para não sumir com os países pequenos).
+- **Novo:** na tela, o país de quem está falando acende: laranja pela rede, verde pelo rádio e num tom apagado depois que a chamada termina. Quando o país acende, o ponto vira um pontinho branco para não cobri-lo. Nos países menores que um ponto da tela fica o ponto laranja de sempre.
+- Custo: 1,7 KB a mais no firmware e nenhum gasto de bateria a mais, a tela só redesenha quando a chamada muda.
+
 ## Community Edition, v2026.12.09.3 (dezembro de 2026): fronteiras e país aceso no Ao vivo
 
 - **Melhorado:** o zoom da chamada agora mostra o país inteiro de quem fala (os Estados Unidos com o Alasca, a Rússia toda, o Canadá até o norte). Pedaços pequenos e longe, como o Havaí, ficam de fora para o mapa não se afastar demais.
