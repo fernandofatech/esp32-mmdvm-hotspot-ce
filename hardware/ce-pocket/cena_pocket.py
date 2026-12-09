@@ -34,6 +34,7 @@ def P(kx, ky):
 # ------------------------------------------------------------------ materiais
 def mat(nome, cor, rug=0.5, metal=0.0, trans=0.0, ior=1.45, emis=None, emis_f=0.0, coat=0.0, aniso=0.0):
     m = bpy.data.materials.new(nome)
+    m.use_fake_user = True   # o import do glTF apaga material sem uso
     m.use_nodes = True
     b = m.node_tree.nodes["Principled BSDF"]
     vals = {"Base Color": (*cor, 1.0), "Roughness": rug, "Metallic": metal, "Transmission Weight": trans,
@@ -65,12 +66,15 @@ MOLDURA = mat("moldura", (0.01, 0.01, 0.012), rug=0.4)
 LED_VERM = mat("led_verm", (1.0, 0.1, 0.05), rug=0.3, emis=(1.0, 0.08, 0.03), emis_f=40.0)
 LED_VERDE = mat("led_verde", (0.1, 1.0, 0.2), rug=0.3, emis=(0.1, 1.0, 0.15), emis_f=40.0)
 LED_APAG = mat("led_apagado", (0.5, 0.08, 0.06), rug=0.3, trans=0.4)
+LED_AZUL = mat("led_azul", (0.1, 0.3, 1.0), rug=0.3, emis=(0.05, 0.25, 1.0), emis_f=40.0)
+LED_AMAR = mat("led_amarelo", (1.0, 0.7, 0.05), rug=0.3, emis=(1.0, 0.6, 0.02), emis_f=40.0)
 CHAO = mat("chao", (0.86, 0.87, 0.89), rug=0.42)
 TACTIL = mat("tactil", (0.12, 0.12, 0.13), rug=0.5)
 
 
 def tela_mat():
     m = bpy.data.materials.new("tela")
+    m.use_fake_user = True   # o import do glTF apaga material sem uso
     m.use_nodes = True
     nt = m.node_tree
     for n in list(nt.nodes):
@@ -259,12 +263,17 @@ cilindro("knob_ponto", 0.65, 0.2, (EX, EY + 4.2, H1 + 0.05), mat("knob_ponto", (
 cilindro("knob_aro", 7.05, 0.35, (EX, EY, H1 - 1.6), mat("knob_aro", (0.85, 0.86, 0.88), rug=0.2, metal=1.0), G_PLACA,
          lados=96)
 
-# ---- peças do verso que a biblioteca 3D não tem: USB-C, soquete micro-SD (com cartão) e chave
+# ---- peças do verso que a biblioteca 3D não tem: USB-C (borda de cima), soquete micro-SD (com cartão),
+# chave e o conector Qwiic de expansão
 ZB = Z_BAIXO
-ux, uy = P(32.0, 36.3)
+ux, uy = P(54.0, 3.7)
 usb = caixa("usb_c", (8.94, 7.35, 3.16), (ux, uy, ZB - 1.58), INOX, G_PLACA, chanfro=1.2, seg=6)
-caixa("usb_boca", (8.0, 1.0, 2.3), (ux, P(0, 39.95)[1], ZB - 1.58), PLASTICO_PRETO, G_PLACA, chanfro=0.9, seg=4)
-caixa("usb_lingua", (6.6, 1.2, 0.6), (ux, P(0, 39.8)[1], ZB - 1.58), mat("usb_lingua", (0.08, 0.08, 0.09), rug=0.4), G_PLACA)
+caixa("usb_boca", (8.0, 1.0, 2.3), (ux, P(0, 0.05)[1], ZB - 1.58), PLASTICO_PRETO, G_PLACA, chanfro=0.9, seg=4)
+caixa("usb_lingua", (6.6, 1.2, 0.6), (ux, P(0, 0.2)[1], ZB - 1.58), mat("usb_lingua", (0.08, 0.08, 0.09), rug=0.4), G_PLACA)
+qx, qy = P(68.5, 11.0)
+caixa("qwiic_corpo", (6.0, 4.25, 4.25), (qx, qy, ZB - 2.125), mat("jst", (0.86, 0.82, 0.70), rug=0.5), G_PLACA,
+      chanfro=0.2)
+caixa("qwiic_boca", (4.4, 2.0, 0.3), (qx, qy, ZB - 4.25 + 0.1), PLASTICO_PRETO, G_PLACA)
 sx, sy = P(19.4, 33.3)
 caixa("sd_soquete", (11.9, 12.4, 1.3), (sx, sy, ZB - 0.65), INOX, G_PLACA, chanfro=0.15)
 caixa("sd_cartao", (11.0, 15.0, 0.75), (sx, P(0, 32.0)[1], ZB - 0.70), mat("cartao_sd", (0.02, 0.02, 0.025), rug=0.35),
@@ -281,10 +290,12 @@ for nome, kx in (("SCREEN", 63.5), ("RESET", 73.0)):
         cilindro(f"haste_{nome}", 2.6, 10.6, (bx, by, Z_TOPO + 1.5 + 5.3), PLASTICO_PRETO, G_PLACA)
         cilindro(f"cap_{nome}", 3.0, 1.6, (bx, by, 12.3), PLASTICO_PRETO, G_PLACA)
 
-# ---- LEDs acesos (CHG carregando, TX apagado, RX recebendo)
-for kx, m in ((63.5, LED_VERM), (68.5, LED_APAG), (73.5, LED_VERDE)):
-    lx, ly = P(kx, 20.6)
-    caixa(f"led_{kx}", (2.0, 1.25, 0.75), (lx, ly, Z_TOPO + 0.4), m, G_PLACA, chanfro=0.15)
+# ---- LEDs de emissão lateral na borda de cima: TX RX NET WIFI AUX L1-L4 CHG (recebendo, conectado,
+# Wi-Fi, nível 3 de 4, carregando)
+for k, m in enumerate((LED_APAG, LED_VERDE, LED_VERDE, LED_AZUL, LED_APAG, LED_VERDE, LED_VERDE, LED_AMAR,
+                       LED_APAG, LED_VERM)):
+    lx, ly = P(18.9 + 3.1 * k, 0.75)
+    caixa(f"led_{k}", (1.6, 1.0, 0.6), (lx, ly, Z_TOPO + 0.3), m, G_PLACA, chanfro=0.1)
 
 # ---- antena UHF curta e reta na SMA (sem articulação), como as stubby de hotspot
 DY = -4.0              # borda de cima em y=20 (era 24 na v0.1)
@@ -358,8 +369,16 @@ def petg(nome, cor):
 if CAIXA:
     # ---- caixa impressa (caixa_pocket.py): STL em mm, mesma origem da placa
     ZF_EXT = -11.6
-    for nome, pai, cor in (("tampa", G_TAMPA, (0.035, 0.038, 0.042)), ("fundo", G_FUNDO, (0.05, 0.053, 0.058)),
-                           ("capa-knob", G_TAMPA, (0.035, 0.038, 0.042))):
+    CAMPO = os.path.exists(os.path.join(CAIXA, "tampa-preto-montada.stl"))     # tema campo (multicolor)
+    OLIVA, PRETO_C, AREIA = (0.07, 0.087, 0.014), (0.011, 0.011, 0.012), (0.38, 0.26, 0.10)
+    lista = [("tampa", G_TAMPA, OLIVA if CAMPO else (0.035, 0.038, 0.042)),
+             ("fundo", G_FUNDO, OLIVA if CAMPO else (0.05, 0.053, 0.058)),
+             ("capa-knob", G_TAMPA, PRETO_C if CAMPO else (0.035, 0.038, 0.042)),
+             ("botao-screen", G_TAMPA, (0.012, 0.012, 0.014)),
+             ("botao-reset", G_TAMPA, (0.012, 0.012, 0.014))]
+    if CAMPO:
+        lista += [("tampa-preto", G_TAMPA, PRETO_C), ("tampa-areia", G_TAMPA, AREIA), ("fundo-preto", G_FUNDO, PRETO_C)]
+    for nome, pai, cor in lista:
         bpy.ops.wm.stl_import(filepath=os.path.join(CAIXA, f"{nome}-montada.stl"), global_scale=M)
         o = bpy.context.selected_objects[0]
         o.name = nome
@@ -367,6 +386,11 @@ if CAIXA:
         o.data.materials.append(petg(f"petg_{nome}", cor))
         o.data.polygons.foreach_set("use_smooth", [False] * len(o.data.polygons))
         o.parent = pai
+    # alto-falante 20 x 15 x 4 mm no berço do fundo, de cara para a grade
+    fx, fy = P(70.5, 30.0)
+    caixa("falante", (20.0, 15.0, 3.2), (fx, fy, -10.0 + 2.4), PLASTICO_PRETO, G_FUNDO, chanfro=0.6, seg=3)
+    caixa("falante_tela", (17.0, 12.0, 0.8), (fx, fy, -10.0 + 0.45), mat("falante_tela", (0.3, 0.3, 0.32), rug=0.6),
+          G_FUNDO, chanfro=0.3)
     porca = cilindro("porca_m7", 5.0, 1.9, (EX, EY, 9.5 + 0.95), NIQUEL, G_PLACA, lados=6)
     for i, (kx, ky) in enumerate(((2.6, 2.6), (81.4, 2.6))):
         x, y = P(kx, ky)
@@ -543,7 +567,8 @@ ROTEIRO = {
     "deitado": dict(pose=dict(), cam=((235, -275, 185), (4, 8, 0), 74)),
     "explodida": dict(pose=dict(explodir=1.0, chao=False), cam=((215, -260, 160), (8, 6, -4), 58)),
     "knob": dict(pose=dict(), cam=((95, -95, 105), (24, 2, 6), 105)),
-    "portas": dict(pose=dict(), cam=((-25, -160, 22), (-10, -22, -4), 95)),
+    "portas": dict(pose=dict(PE, giro=-18), cam=((60, -125, 125), (6, 0, 40), 88)),
+    "expansao": dict(pose=dict(PE, giro=158), cam=((-95, -160, 70), (-24, 0, 28), 62)),
     # etapas da montagem: bateria no fundo, placa por cima, tampa fechada
     "passo1": dict(pose=dict(ocultar=("tampa", "placa")), cam=((150, -230, 200), (0, 2, -6), 72)),
     "passo2": dict(pose=dict(ocultar=("tampa",)), cam=((150, -230, 200), (0, 2, -6), 72)),

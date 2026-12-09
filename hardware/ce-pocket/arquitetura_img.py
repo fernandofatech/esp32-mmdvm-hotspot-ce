@@ -19,11 +19,17 @@ BLOCOS = {
     "verso": [
         ((9.5, 0.0, 17.0, 5.5), (230, 150, 40), "Antenna (SMA)", "Antena (SMA)"),
         ((12.0, 6.0, 35.0, 24.5), (235, 80, 80), "UHF radio: ADF7021, TCXO, RF filter", "Rádio UHF: ADF7021, TCXO, filtro de RF"),
-        ((35.5, 1.5, 52.0, 21.0), (170, 110, 230), "Modem: STM32F103 (MMDVM)", "Modem: STM32F103 (MMDVM)"),
+        ((35.5, 1.5, 48.0, 21.0), (170, 110, 230), "Modem: STM32F103 (MMDVM)", "Modem: STM32F103 (MMDVM)"),
         ((55.5, 19.5, 84.0, 40.0), (60, 150, 240), "ESP32-S3: Wi-Fi, network, screen", "ESP32-S3: Wi-Fi, rede, tela"),
         ((4.5, 8.0, 11.0, 28.5), (240, 200, 60), "Screen connector", "Conector da tela"),
         ((13.0, 27.0, 26.0, 40.0), (90, 200, 120), "micro-SD", "micro-SD"),
-        ((26.5, 25.0, 37.5, 40.0), (80, 200, 220), "USB-C + protection", "USB-C + proteção"),
+        ((48.5, 0.0, 60.0, 17.0), (80, 200, 220), "USB-C + protection", "USB-C + proteção"),
+        ((62.5, 7.5, 74.5, 19.0), (255, 140, 60), "Qwiic expansion (I2C) + G3/VSYS pads",
+         "Expansão Qwiic (I2C) + pads G3/VSYS"),
+        ((28.5, 25.0, 37.2, 31.0), (120, 220, 200), "LED expander (TCA9534, I2C 0x24)",
+         "Expansor dos LEDs (TCA9534, I2C 0x24)"),
+        ((26.5, 32.6, 39.0, 40.0), (200, 160, 255), "Audio: PAM8302A amp + speaker pads",
+         "Áudio: amplificador PAM8302A + pads do alto-falante"),
         ((38.0, 27.0, 53.0, 35.5), (250, 120, 180), "Charger + 3.3 V", "Carga + 3,3 V"),
         ((3.0, 33.5, 11.0, 40.0), (200, 200, 200), "Battery plug", "Plugue da bateria"),
         ((78.5, 5.0, 84.0, 14.0), (160, 220, 90), "ON/OFF", "Liga/desliga"),
@@ -31,7 +37,8 @@ BLOCOS = {
     "frente": [
         ((4.8, 7.1, 54.5, 32.9), (60, 150, 240), "1.9\" screen (170 x 320)", "Tela 1,9\" (170 x 320)"),
         ((61.5, 4.0, 75.5, 18.0), (240, 200, 60), "Knob (turn + push)", "Knob (gira e aperta)"),
-        ((61.5, 19.0, 75.5, 22.5), (235, 80, 80), "LEDs CHG / TX / RX", "LEDs CHG / TX / RX"),
+        ((17.0, 0.0, 48.5, 6.2), (235, 80, 80), "10 LEDs on the top edge (TX RX NET WIFI AUX LEVEL CHG)",
+         "10 LEDs na borda de cima (TX RX NET WIFI AUX LEVEL CHG)"),
         ((60.5, 26.0, 76.0, 32.0), (90, 200, 120), "SCREEN and RESET", "SCREEN e RESET"),
         ((79.0, 4.0, 83.8, 16.5), (170, 110, 230), "SWD pads (modem)", "Pads SWD (modem)"),
     ],
@@ -72,11 +79,16 @@ def anotar(lado, lingua, origem, destino):
     d = ImageDraw.Draw(camada)
     fn, ft = fonte(int(36 * k)), fonte(int(56 * k))
     rb = int(30 * k)
+    cantos = []
     for n, ((x0, y0, x1, y1), cor, en, pt) in enumerate(BLOCOS[lado], 1):
         ax, ay = px(lado, x0, y0, w, h)
         bx, by = px(lado, x1, y1, w, h)
         r = [min(ax, bx), min(ay, by) + topo, max(ax, bx), max(ay, by) + topo]
         d.rounded_rectangle(r, radius=int(12 * k), fill=cor + (50,), outline=cor + (255,), width=max(2, int(6 * k)))
+        cantos.append(r)
+    # the numbers go on top of every block, so a neighbour never covers one
+    for n, ((x0, y0, x1, y1), cor, en, pt) in enumerate(BLOCOS[lado], 1):
+        r = cantos[n - 1]
         # number badge on the block's corner
         cx, cy = r[0] + rb * 0.2, r[1] + rb * 0.2
         d.ellipse([cx - rb, cy - rb, cx + rb, cy + rb], fill=cor + (255,), outline=(255, 255, 255, 255),
