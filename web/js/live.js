@@ -26,7 +26,7 @@
   for (var la = -30; la <= 60; la += 30) g += 'M-900 ' + (-la * S) + 'H900';
   el('path', { id: 'grat', d: g }, land);
   var all = ''; for (var iso in W.c) all += W.c[iso];
-  el('path', { id: 'land', d: all }, land);      // every country: their outlines are the borders
+  var landP = el('path', { id: 'land', d: all }, land);   // every country: their outlines are the borders
   el('use', { href: '#land', x: -1800 }, land);  // copies left and right: arcs across the date line
   el('use', { href: '#land', x: 1800 }, land);
   var hl = el('g', { id: 'hl' }, land);          // the country on the air, lit up
@@ -55,10 +55,35 @@
     });
     return box;
   }
+  var HD = null, lit = null;                     // sharper map, once it has arrived (see loadHd)
   function light(country) {
-    var iso = window.countryISO && countryISO[country], d = iso && W.c[iso];
-    if (d) { hlP.setAttribute('d', d); hl.classList.add('on'); } else hl.classList.remove('on');
+    lit = country;
+    var iso = window.countryISO && countryISO[country], hd = HD && iso && HD.c[iso], d = hd || (iso && W.c[iso]);
+    if (!d) { hl.classList.remove('on'); return; }
+    hlP.setAttribute('d', d);
+    if (hd) hlP.setAttribute('transform', 'scale(' + 1 / HD.f + ')'); else hlP.removeAttribute('transform');
+    hl.classList.add('on');
   }
+  // Sharper map (Natural Earth 50m, ~10x the embedded 110m): coastlines and borders stay crisp when the
+  // camera zooms into one country. Too big for the firmware, so only the viewer's browser fetches it, from
+  // the jsDelivr CDN, after the embedded map is already on screen. Offline, blocked or an old browser: the
+  // embedded map simply stays. ?lowres skips it. The camera keeps using the small map (same boxes).
+  var HD_URL = 'https://cdn.jsdelivr.net/gh/fernandofatech/esp32-mmdvm-hotspot-ce@main/web/map/worldmap_hd.json.gz';
+  function loadHd() {
+    fetch(HD_URL).then(function (r) { if (!r.ok) throw r.status; return r.arrayBuffer(); }).then(function (buf) {
+      var b = new Uint8Array(buf);
+      if (b[0] !== 0x1f || b[1] !== 0x8b) return JSON.parse(new TextDecoder().decode(b));   // already unpacked
+      return new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
+    }).then(function (h) {
+      if (!h || !h.c || !h.f) return;
+      var a = ''; for (var k in h.c) a += h.c[k];
+      HD = h;
+      landP.setAttribute('d', a);
+      landP.setAttribute('transform', 'scale(' + 1 / h.f + ')');
+      if (lit !== null) light(lit);
+    }).catch(function () {});
+  }
+  if (window.fetch && window.DecompressionStream && !q.has('lowres')) setTimeout(loadHd, 1200);
   var seenG = el('g', {}, svg);
   var arcGlow = el('path', { id: 'arcGlow', 'class': 'arc' }, svg);
   var arcLine = el('path', { id: 'arcLine', 'class': 'arc' }, svg);
