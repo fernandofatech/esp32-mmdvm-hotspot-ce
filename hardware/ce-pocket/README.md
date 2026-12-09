@@ -2,12 +2,14 @@
 
 A pocket DMR / multimode hotspot on a single board: ESP32-S3, MMDVM_HS modem
 (ADF7021 + STM32F103), 1.9" color screen, a knob that turns and pushes, two
-buttons, three LEDs, a micro-SD slot, a LiPo battery and USB-C charging. No
+buttons, ten status LEDs on the top edge, a speaker amplifier, a micro-SD slot, a
+LiPo battery, USB-C charging and a Qwiic expansion port. No
 Raspberry Pi, no T-Display module, no stacked boards.
 
 **84 x 40 mm**: the screen takes most of the front, the knob sits on the right
 and the antenna on the top left, like the commercial pocket hotspots. It stands on
-its bottom edge on the desk with a short, straight antenna on top.
+its bottom edge on the desk with a short, straight antenna on top, and the USB-C
+is on the top edge too, on the right, so it charges standing up.
 
 ![CE Pocket standing on the desk, in its 3D printed case](img/ce-pocket-hero.jpg)
 
@@ -20,10 +22,17 @@ Videos in full size: [turn](img/ce-pocket-giro.mp4) · [assembly](img/ce-pocket-
 | Front | Back |
 |---|---|
 | ![front](img/ce-pocket-frente.jpg) | ![back, vents underneath](img/ce-pocket-verso.jpg) |
-| ![knob, LEDs and the two round buttons](img/ce-pocket-knob.jpg) | ![USB-C and micro-SD slot](img/ce-pocket-portas.jpg) |
-| ![side](img/ce-pocket-lateral.jpg) | ![lying on the desk](img/ce-pocket-deitado.jpg) |
+| ![knob and the two round buttons](img/ce-pocket-knob.jpg) | ![antenna and USB-C on the top edge](img/ce-pocket-portas.jpg) |
+| ![side](img/ce-pocket-lateral.jpg) | ![Qwiic expansion port at the back](img/ce-pocket-expansao.jpg) |
 
 ![exploded view: lid with knob cap, board, battery, base](img/ce-pocket-explodida.jpg)
+
+**Field theme** (`caixa-campo/`): the same case styled after handheld field radios,
+in one colour or multicolour (olive, black, sand):
+
+| Field theme | Back | Controls |
+|---|---|---|
+| ![field theme](img/ce-pocket-campo-hero.jpg) | ![field theme, back](img/ce-pocket-campo-verso.jpg) | ![field theme, controls](img/ce-pocket-campo-knob.jpg) |
 
 The case is in `caixa/`, ready to print (see [3D printed case](#3d-printed-case)). In
 clear PETG it shows the board:
@@ -47,7 +56,7 @@ Blender. The screen shows the firmware's call page. See [Sources](#sources) to m
 them again.*
 
 **Step-by-step build guide** (ordering, parts, printing, assembly, firmware, tests):
-[on the site](https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/pocket/) ·
+[on the site](https://hotspot.moretes.com/pocket/) ·
 [PDF in English](guia/ce-pocket-build-guide-en.pdf) ·
 [PDF em português](guia/ce-pocket-guia-de-montagem-pt.pdf) ·
 [everything in one zip](guia/ce-pocket-v0.2-kit.zip)
@@ -168,10 +177,12 @@ the Community Edition firmware runs on it unchanged.
 | Modem | ADF7021 + STM32F103C8T6 + 14.7456 MHz TCXO | core taken unchanged from MMDVM_HS_Hat r2.0, UHF |
 | Screen | 1.9" 170x320 ST7789, 8-bit parallel, 30-pin 0.5 mm FPC | same panel as the LilyGO T-Display-S3 |
 | Input | EC11E encoder with push, SCREEN button, RESET button | knob push = GPIO0 (also boot) |
-| LEDs | CHG (red), TX (red), RX (green) | TX/RX driven by the modem firmware |
-| Power | USB-C, TP4054 charger (300 mA), power path, ME6217 3.3 V | slide switch on the right edge |
+| LEDs | 10 right-angle LEDs on the top edge, shining up: TX, RX, NET, WIFI, AUX, LEVEL 1-4, CHG | TX/RX from the modem, CHG from the charger, the rest through a TCA9534 I2C expander (0x24) |
+| Sound | PAM8302A class-D amplifier (2.5 W), pads for a 20 x 15 mm 8 Ω speaker | audio from GPIO 15 (PWM/PDM, RC filter); the expander's P7 enables the amp |
+| Power | USB-C on the top edge, TP4054 charger (300 mA), power path, ME6217 3.3 V | slide switch on the right edge |
 | Battery | LiPo 3.7 V 603450 (50x34x6 mm, about 1000 mAh), Molex PicoBlade 1.25 mm | sits on the back, on 3.5 mm foam |
-| Storage | micro-SD, Molex 104031-0811 push-push | bottom edge, card goes in from below |
+| Storage | micro-SD, Molex 104031-0811 push-push | bottom edge, inside the case |
+| Expansion | Qwiic / STEMMA QT (JST SH 4P, vertical), I2C 3.3 V with 4.7k pull-ups; pads G3 and VSYS | on the back under the knob, window in the back of the case |
 | RF | SMA edge connector, top left | |
 | Debug | SWD pads for the STM32 on the front, right of the knob | 1=3V3, SWDIO, SWCLK, NRST, GND |
 
@@ -195,8 +206,30 @@ without changes.
 | Modem BOOT0 / NRST | 17 / 18 |
 | USB D- / D+ | 19 / 20 |
 | micro-SD CS / MOSI / CLK / MISO | 10 / 11 / 12 / 13 |
+| Qwiic SDA / SCL (also the LED expander, 0x24) | 16 / 21 |
+| Audio out (to the amplifier) | 15 |
+| Expansion pad G3 | 3 |
 
-RESET pulls the ESP32 EN pin low. GPIO 3, 15, 16 and 21 are free.
+RESET pulls the ESP32 EN pin low. GPIO 15 is the audio output. The T-Display-S3
+profile drives it high (it powers the screen on that board): on the Pocket that is
+harmless, the coupling capacitor blocks DC and the amplifier stays off.
+
+**LED expander (TCA9534 at 0x24, push-pull outputs, high = LED on):** P0 NET, P1 WIFI, P2 AUX,
+P3 to P6 LEVEL 1 to 4, P7 speaker amplifier enable (high = on, 100k pull-down).
+
+## Expansion: Qwiic and GPIO
+
+A **Qwiic / STEMMA QT** connector (JST SH 1 mm, 4 pins: GND, 3.3 V, SDA, SCL) sits
+on the back under the knob and comes out through a window in the back of the case.
+Grove and M5Stack Port A modules work with a Qwiic-to-Grove cable. Two solder pads
+next to it give **G3** (GPIO 3, also an ADC input) and **VSYS** (battery or USB,
+3.5 to 5 V, before the switch).
+
+The firmware does not use the port yet. Ideas: temperature/humidity sensor
+(SHT31, BME280), GPS for time and position, RTC (DS3231), a second OLED with
+last heard, current meter (INA219), accelerometer for automatic screen rotation,
+port expander for more buttons or a relay, the M5Stack CardKB keyboard, a buzzer
+or an "on air" LED on G3. Pull requests welcome.
 
 ## Ordering
 
@@ -280,9 +313,9 @@ regenerate.
 
 ## micro-SD card
 
-Use a micro-SD card formatted as FAT32 (up to 32 GB). It goes in through the slim
-slot in the bottom edge and clicks in: push it with a fingernail or the tip of a
-paper clip to lock it, and again to release it.
+Use a micro-SD card formatted as FAT32 (up to 32 GB). The socket is on the back
+of the board at the bottom edge, inside the case: put the card in before closing
+it (push to lock, push again to release).
 
 The firmware already knows the pins (GPIO 10 to 13, in the T-Display-S3
 profile), but the card is **off by default**, because the bare LilyGO and the CE
@@ -308,26 +341,34 @@ transmitter. To save battery, lower the TX power in the firmware.
 
 ## 3D printed case
 
-Three parts, all printed **without supports**, files in `caixa/`:
+Four parts (print the button twice), all printed **without supports**, files in `caixa/`:
 
 | File | Part | Print it |
 |---|---|---|
-| `tampa.stl` | lid: screen window, LED holes, two round flexible buttons, labels | face down |
-| `fundo.stl` | base: battery cradle, screw posts, USB-C, micro-SD, switch and SMA openings, vents underneath | standing, floor on the bed |
+| `tampa.stl` | lid: screen window, LED and button holes, labels | face down |
+| `fundo.stl` | base: battery cradle, screw posts, SMA, USB-C and switch openings, vents and Qwiic window at the back | standing, floor on the bed |
 | `capa-knob.stl` | knob cap, covers the encoder body | upside down |
+| `botao.stl` | loose round SCREEN/RESET button (domed top, flange under the lid), print 2 | flange on the bed |
 
 ![the three parts on the print bed](img/ce-pocket-mesa.jpg)
 
 Closed it measures **88 x 44 x 17 mm** (21 mm at the knob cap, the knob on top).
-The sides are closed except for the ports, all with round corners: SMA on top,
-USB-C and a slim micro-SD slot underneath, the switch on the right. The only vents
-are in the bottom, under the ESP32 and the regulators.
+The sides are closed except for the ports, all with round corners: SMA and USB-C
+on top, the switch on the right. At the back, the vents (under the ESP32) and the
+Qwiic window. The micro-SD stays inside.
+
+**Field theme** (`caixa-campo/`, `TEMA=campo` when generating): ribbed grips on the
+sides, corner bumpers, a name plate, a black control panel and a speaker-style
+grille at the back. The single-colour STL files print like the plain case.
+`ce-pocket-campo-multicor.3mf` has one object per part and one volume per colour
+(`corpo` olive, `preto` black, `areia` sand); the lid colours are 0.6 mm inlays in
+the face, so the colour changes happen only in the first layers. The volumes are
+also there as separate STL files.
 
 * **Material: PETG or ASA.** PLA softens at about 55 °C, and a hotspot left in a
   car in the sun gets hotter than that. Dark colors hide the layer lines.
 * 0.2 mm layers, 3 to 4 walls (the side walls are 1.8 mm), 20% infill. The
-  round buttons are 1 mm thin and hang on a small bridge: print the lid with at
-  least 3 top/bottom layers and they flex without cracking.
+  buttons are tiny: print both at once, or with another part, so the layers cool.
 * The LED holes and the openings are sized for a 0.4 mm nozzle; if a part is
   tight, open it with a drill bit, do not force the board.
 
@@ -336,7 +377,8 @@ are in the bottom, under the ESP32 and the regulators.
 | ![battery in the base](img/ce-pocket-passo1.jpg) | ![board on top](img/ce-pocket-passo2.jpg) | ![lid closed](img/ce-pocket-passo3.jpg) |
 
 **Assembly.** Put the battery in the cradle of the base (on its 3.5 mm foam), the
-board on top (screen up), and press the lid on: it locks into the step of the
+board on top (screen up), drop the two buttons into the lid holes from the inside
+(flange down), and press the lid on: it locks into the step of the
 base. Two **M2 x 12 self-tapping screws** go in from below, through the board's
 holes, into the lid. Put the knob cap over the encoder and fix it with the
 encoder's own M7 nut and washer, then push the knob on. Four 5 mm silicone feet
@@ -394,6 +436,13 @@ under it on every layer.
 | `arquitetura_img.py` | the architecture maps (numbered blocks on the top-down renders; needs Pillow) |
 | `mapa_pecas.py` | the part maps (SVG) from the factory position file |
 
+**Two traces on the 3.3 V plane.** After the main routing pass, two connections had no room left
+on the outer layers: VBAT from the battery connector (J13) and the screen line LCD_D3 (J11 to the
+ESP32). They run on In1, the 3.3 V plane, which opens a gap around them. To redo it, run
+`rotear.py` once more on the routed board with In1 temporarily set to `signal` in the layer list,
+then set it back to `power`: Freerouting keeps what is routed and only adds the missing traces.
+In2, the ground plane right under them, stays whole.
+
 They need KiCad 10, Freerouting 2.x, Blender 5 and a clone of
 [MMDVM_HS_Hat](https://github.com/mathisschmieder/MMDVM_HS_Hat) in `ref/`.
 
@@ -404,6 +453,7 @@ python3 modelos3d.py /path/to/KiCad/3dmodels          # writes ce-pocket-3d.kica
 kicad-cli pcb export glb -o pocket.glb --include-tracks --include-pads --include-zones \
   --include-silkscreen --include-soldermask --user-origin 142x120mm ce-pocket-3d.kicad_pcb
 blender -b --python caixa_pocket.py -- caixa
+TEMA=campo blender -b --python caixa_pocket.py -- caixa-campo
 CAIXA=$PWD/caixa blender -b --python cena_pocket.py -- pocket.glb screen.png out 128 \
   hero frente lateral verso deitado explodida knob portas \
   placa-frente placa-verso zoom-radio zoom-esp32 zoom-energia zoom-frente planta-verso planta-frente

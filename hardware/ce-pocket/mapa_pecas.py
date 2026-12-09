@@ -14,15 +14,13 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 X0, X1, Y0, Y1 = 100.0, 184.0, 100.0, 140.0          # board outline (Edge.Cuts), mm
 S = 9.0                                             # px per mm
 PAD = 110                                           # top/bottom margin
-SIDE = 400                                          # label columns left and right
+SIDE = 500                                          # label columns left and right
 
 # ref: (label, width mm, height mm, label side)
 PARTS = {
     "top": {
         "SW10": ("Knob (EC11E, push = menu)", 12.5, 13.5, "up"),
-        "D41": ("CHG LED (red)", 2.6, 1.6, "down"),
-        "D42": ("TX LED (red)", 2.6, 1.6, "down"),
-        "D43": ("RX LED (green)", 2.6, 1.6, "down"),
+        "D42-D41": ("10 LEDs: TX RX NET WIFI AUX L1-L4 CHG", 31.0, 1.6, "down"),
         "SW12": ("SCREEN button", 5.4, 5.4, "down"),
         "SW13": ("RESET button", 5.4, 5.4, "down"),
     },
@@ -38,6 +36,9 @@ PARTS = {
         "J13": ("Battery plug (PicoBlade 1.25)", 6.0, 4.5, "down"),
         "J14": ("micro-SD", 12.0, 11.5, "down"),
         "SW11": ("ON/OFF switch", 3.5, 7.0, "up"),
+        "J15": ("Qwiic I2C (expansion)", 6.0, 4.5, "up"),
+        "U14": ("LED expander TCA9534 (0x24)", 5.0, 6.4, "down"),
+        "U15": ("Audio amp PAM8302A (SPK+/SPK-)", 3.0, 3.0, "down"),
     },
 }
 
@@ -81,7 +82,11 @@ def svg(side, pos):
                    'fill="#ccc">taped on; its flex goes to J11 on the back</text>')
     boxes = []
     for ref, (label, pw, ph, _) in PARTS[side].items():
-        x, y, rot, _s = pos[ref]
+        if "-" in ref:                                # a row of parts: "first-last", drawn as one box
+            a, b = (pos[r] for r in ref.split("-"))
+            x, y, rot = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, a[2]
+        else:
+            x, y, rot, _s = pos[ref]
         if int(round(rot)) % 180 != 0:
             pw, ph = ph, pw
         cx, cy = px(x, y)

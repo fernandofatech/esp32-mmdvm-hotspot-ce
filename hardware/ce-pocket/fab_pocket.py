@@ -21,7 +21,7 @@ LCSC = {
     "TP4054": "C32574", "ME6217C33M5G": "C427602", "USB-C": "C165948",
     "AO3401A": "C15127", "B5819W": "C8598", "USBLC6-2SC6": "C7519", "S8050": "C2146",
     "SMA edge": "C496549", "EC11E knob": "C470743",
-    "red CHG": "C84256", "red TX": "C84256", "green RX": "C2297",
+    "PAM8302AASCR": "C113367",
     "SCREEN": "C318884", "RESET": "C318884",
 }
 LCSC_PAC = {("1k", "R_0805_2012Metric"): "C17513"}
@@ -39,7 +39,14 @@ MPN = {
     "microSD push-push": ("Molex", "104031-0811 (microSD, push-push, 1.28 mm)"),
     "FPC 30p 0.5mm (TFT 1.9in)": ("Hirose", "FH12-30S-0.5SH"),
     "SCREEN": ("XKB", "TS-1187A-B-A-B"), "RESET": ("XKB", "TS-1187A-B-A-B"),
+    "Qwiic I2C (JST SH 4P)": ("JST", "BM04B-SRSS-TB"),
+    "TCA9534PWR": ("TI", "TCA9534PWR (or PCA9534PW, same pinout)"),
+    "PAM8302AASCR": ("Diodes", "PAM8302AASCR"),
 }
+# LEDs de emissão lateral (borda de cima): 1,6 x 0,6 mm, ângulo reto, a cor está no valor
+for _cor in ("red", "green", "blue", "yellow"):
+    for _nome in ("TX", "RX", "NET", "WIFI", "AUX", "L1", "L2", "L3", "L4", "CHG"):
+        MPN[f"{_cor} {_nome}"] = ("Kingbright or equivalent", f"APA1606 series right-angle SMD LED, {_cor}")
 MAO = {"F"} if "--so-verso" in sys.argv else set()
 
 # fabricante e código da BOM original do MMDVM_HS_Hat, para as peças do modem

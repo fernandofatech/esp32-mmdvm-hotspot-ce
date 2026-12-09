@@ -1,50 +1,62 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1556" height="580" viewBox="0 0 1556 580" font-family="Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1756" height="580" viewBox="0 0 1756 580" font-family="Helvetica, Arial, sans-serif">
 <rect width="100%" height="100%" fill="#ffffff"/>
-<rect x="400" y="110" width="756" height="360" rx="18" fill="#1f4f6f" stroke="#0b2b1b" stroke-width="3"/>
-<text x="778" y="50" text-anchor="middle" font-size="30" font-weight="bold" fill="#222">CE Pocket v0.2: back (seen from behind)</text>
-<text x="778" y="546" text-anchor="middle" font-size="20" fill="#555">84 x 40 mm. Positions from the factory position file (fab/posicao-kicad.csv).</text>
-<rect x="1000" y="98" width="86" height="58" rx="4" fill="#f4c542" fill-opacity="0.85" stroke="#7a5a00" stroke-width="2"/>
-<rect x="996" y="252" width="180" height="40" rx="4" fill="#f4c542" fill-opacity="0.85" stroke="#7a5a00" stroke-width="2"/>
-<rect x="892" y="177" width="63" height="63" rx="4" fill="#f4c542" fill-opacity="0.85" stroke="#7a5a00" stroke-width="2"/>
-<rect x="735" y="190" width="81" height="81" rx="4" fill="#f4c542" fill-opacity="0.85" stroke="#7a5a00" stroke-width="2"/>
-<rect x="438" y="263" width="162" height="230" rx="4" fill="#f4c542" fill-opacity="0.85" stroke="#7a5a00" stroke-width="2"/>
-<rect x="779" y="376" width="27" height="27" rx="4" fill="#f4c542" fill-opacity="0.85" stroke="#7a5a00" stroke-width="2"/>
-<rect x="706" y="376" width="27" height="27" rx="4" fill="#f4c542" fill-opacity="0.85" stroke="#7a5a00" stroke-width="2"/>
-<rect x="828" y="401" width="81" height="68" rx="4" fill="#f4c542" fill-opacity="0.85" stroke="#7a5a00" stroke-width="2"/>
-<rect x="1070" y="419" width="54" height="40" rx="4" fill="#f4c542" fill-opacity="0.85" stroke="#7a5a00" stroke-width="2"/>
-<rect x="927" y="358" width="108" height="104" rx="4" fill="#f4c542" fill-opacity="0.85" stroke="#7a5a00" stroke-width="2"/>
-<rect x="393" y="180" width="63" height="32" rx="4" fill="#f4c542" fill-opacity="0.85" stroke="#7a5a00" stroke-width="2"/>
-<polyline points="393,196 384,206" fill="none" stroke="#333" stroke-width="1.8"/>
-<circle cx="393" cy="196" r="4" fill="#333"/>
-<text x="376" y="212" text-anchor="end" font-size="19" fill="#111"><tspan font-weight="bold">SW11</tspan> ON/OFF switch</text>
-<polyline points="735,230 384,262" fill="none" stroke="#333" stroke-width="1.8"/>
-<circle cx="735" cy="230" r="4" fill="#333"/>
-<text x="376" y="268" text-anchor="end" font-size="19" fill="#111"><tspan font-weight="bold">U2</tspan> STM32 modem</text>
-<polyline points="438,377 384,318" fill="none" stroke="#333" stroke-width="1.8"/>
-<circle cx="438" cy="377" r="4" fill="#333"/>
-<text x="376" y="324" text-anchor="end" font-size="19" fill="#111"><tspan font-weight="bold">U10</tspan> ESP32-S3 module</text>
-<polyline points="706,389 384,374" fill="none" stroke="#333" stroke-width="1.8"/>
-<circle cx="706" cy="389" r="4" fill="#333"/>
-<text x="376" y="380" text-anchor="end" font-size="19" fill="#111"><tspan font-weight="bold">U13</tspan> 3.3 V regulator</text>
-<polyline points="1085,128 1172,122" fill="none" stroke="#333" stroke-width="1.8"/>
-<circle cx="1085" cy="128" r="4" fill="#333"/>
-<text x="1180" y="128" text-anchor="start" font-size="19" fill="#111"><tspan font-weight="bold">J10</tspan> SMA antenna (UHF)</text>
-<polyline points="955,208 1172,178" fill="none" stroke="#333" stroke-width="1.8"/>
-<circle cx="955" cy="208" r="4" fill="#333"/>
-<text x="1180" y="184" text-anchor="start" font-size="19" fill="#111"><tspan font-weight="bold">U1</tspan> ADF7021 radio</text>
-<polyline points="1176,272 1172,234" fill="none" stroke="#333" stroke-width="1.8"/>
-<circle cx="1176" cy="272" r="4" fill="#333"/>
-<text x="1180" y="240" text-anchor="start" font-size="19" fill="#111"><tspan font-weight="bold">J11</tspan> Screen flex connector (FPC 30p)</text>
-<polyline points="806,389 1172,290" fill="none" stroke="#333" stroke-width="1.8"/>
+<rect x="500" y="110" width="756" height="360" rx="18" fill="#1f4f6f" stroke="#0b2b1b" stroke-width="3"/>
+<text x="878" y="50" text-anchor="middle" font-size="30" font-weight="bold" fill="#222">CE Pocket v0.2: back (seen from behind)</text>
+<text x="878" y="546" text-anchor="middle" font-size="20" fill="#555">84 x 40 mm. Positions from the factory position file (fab/posicao-kicad.csv).</text>
+<rect x="1100" y="98" width="86" height="58" rx="4" fill="#f4c542" fill-opacity="0.85" stroke="#7a5a00" stroke-width="2"/>
+<rect x="1096" y="252" width="180" height="40" rx="4" fill="#f4c542" fill-opacity="0.85" stroke="#7a5a00" stroke-width="2"/>
+<rect x="992" y="177" width="63" height="63" rx="4" fill="#f4c542" fill-opacity="0.85" stroke="#7a5a00" stroke-width="2"/>
+<rect x="835" y="190" width="81" height="81" rx="4" fill="#f4c542" fill-opacity="0.85" stroke="#7a5a00" stroke-width="2"/>
+<rect x="538" y="263" width="162" height="230" rx="4" fill="#f4c542" fill-opacity="0.85" stroke="#7a5a00" stroke-width="2"/>
+<rect x="879" y="376" width="27" height="27" rx="4" fill="#f4c542" fill-opacity="0.85" stroke="#7a5a00" stroke-width="2"/>
+<rect x="806" y="376" width="27" height="27" rx="4" fill="#f4c542" fill-opacity="0.85" stroke="#7a5a00" stroke-width="2"/>
+<rect x="730" y="111" width="81" height="68" rx="4" fill="#f4c542" fill-opacity="0.85" stroke="#7a5a00" stroke-width="2"/>
+<rect x="1170" y="419" width="54" height="40" rx="4" fill="#f4c542" fill-opacity="0.85" stroke="#7a5a00" stroke-width="2"/>
+<rect x="1027" y="358" width="108" height="104" rx="4" fill="#f4c542" fill-opacity="0.85" stroke="#7a5a00" stroke-width="2"/>
+<rect x="493" y="180" width="63" height="32" rx="4" fill="#f4c542" fill-opacity="0.85" stroke="#7a5a00" stroke-width="2"/>
+<rect x="612" y="189" width="54" height="40" rx="4" fill="#f4c542" fill-opacity="0.85" stroke="#7a5a00" stroke-width="2"/>
+<rect x="946" y="333" width="45" height="58" rx="4" fill="#f4c542" fill-opacity="0.85" stroke="#7a5a00" stroke-width="2"/>
+<rect x="954" y="420" width="27" height="27" rx="4" fill="#f4c542" fill-opacity="0.85" stroke="#7a5a00" stroke-width="2"/>
+<polyline points="730,145 484,150" fill="none" stroke="#333" stroke-width="1.8"/>
+<circle cx="730" cy="145" r="4" fill="#333"/>
+<text x="476" y="156" text-anchor="end" font-size="19" fill="#111"><tspan font-weight="bold">J12</tspan> USB-C</text>
+<polyline points="493,196 484,206" fill="none" stroke="#333" stroke-width="1.8"/>
+<circle cx="493" cy="196" r="4" fill="#333"/>
+<text x="476" y="212" text-anchor="end" font-size="19" fill="#111"><tspan font-weight="bold">SW11</tspan> ON/OFF switch</text>
+<polyline points="612,209 484,262" fill="none" stroke="#333" stroke-width="1.8"/>
+<circle cx="612" cy="209" r="4" fill="#333"/>
+<text x="476" y="268" text-anchor="end" font-size="19" fill="#111"><tspan font-weight="bold">J15</tspan> Qwiic I2C (expansion)</text>
+<polyline points="835,230 484,318" fill="none" stroke="#333" stroke-width="1.8"/>
+<circle cx="835" cy="230" r="4" fill="#333"/>
+<text x="476" y="324" text-anchor="end" font-size="19" fill="#111"><tspan font-weight="bold">U2</tspan> STM32 modem</text>
+<polyline points="538,377 484,374" fill="none" stroke="#333" stroke-width="1.8"/>
+<circle cx="538" cy="377" r="4" fill="#333"/>
+<text x="476" y="380" text-anchor="end" font-size="19" fill="#111"><tspan font-weight="bold">U10</tspan> ESP32-S3 module</text>
+<polyline points="806,389 484,430" fill="none" stroke="#333" stroke-width="1.8"/>
 <circle cx="806" cy="389" r="4" fill="#333"/>
-<text x="1180" y="296" text-anchor="start" font-size="19" fill="#111"><tspan font-weight="bold">U12</tspan> Charger TP4054</text>
-<polyline points="1035,410 1172,346" fill="none" stroke="#333" stroke-width="1.8"/>
-<circle cx="1035" cy="410" r="4" fill="#333"/>
-<text x="1180" y="352" text-anchor="start" font-size="19" fill="#111"><tspan font-weight="bold">J14</tspan> micro-SD</text>
-<polyline points="908,435 1172,402" fill="none" stroke="#333" stroke-width="1.8"/>
-<circle cx="908" cy="435" r="4" fill="#333"/>
-<text x="1180" y="408" text-anchor="start" font-size="19" fill="#111"><tspan font-weight="bold">J12</tspan> USB-C</text>
-<polyline points="1124,439 1172,458" fill="none" stroke="#333" stroke-width="1.8"/>
-<circle cx="1124" cy="439" r="4" fill="#333"/>
-<text x="1180" y="464" text-anchor="start" font-size="19" fill="#111"><tspan font-weight="bold">J13</tspan> Battery plug (PicoBlade 1.25)</text>
+<text x="476" y="436" text-anchor="end" font-size="19" fill="#111"><tspan font-weight="bold">U13</tspan> 3.3 V regulator</text>
+<polyline points="1185,128 1272,115" fill="none" stroke="#333" stroke-width="1.8"/>
+<circle cx="1185" cy="128" r="4" fill="#333"/>
+<text x="1280" y="121" text-anchor="start" font-size="19" fill="#111"><tspan font-weight="bold">J10</tspan> SMA antenna (UHF)</text>
+<polyline points="1055,208 1272,165" fill="none" stroke="#333" stroke-width="1.8"/>
+<circle cx="1055" cy="208" r="4" fill="#333"/>
+<text x="1280" y="171" text-anchor="start" font-size="19" fill="#111"><tspan font-weight="bold">U1</tspan> ADF7021 radio</text>
+<polyline points="1276,272 1272,215" fill="none" stroke="#333" stroke-width="1.8"/>
+<circle cx="1276" cy="272" r="4" fill="#333"/>
+<text x="1280" y="221" text-anchor="start" font-size="19" fill="#111"><tspan font-weight="bold">J11</tspan> Screen flex connector (FPC 30p)</text>
+<polyline points="990,362 1272,265" fill="none" stroke="#333" stroke-width="1.8"/>
+<circle cx="990" cy="362" r="4" fill="#333"/>
+<text x="1280" y="271" text-anchor="start" font-size="19" fill="#111"><tspan font-weight="bold">U14</tspan> LED expander TCA9534 (0x24)</text>
+<polyline points="906,389 1272,315" fill="none" stroke="#333" stroke-width="1.8"/>
+<circle cx="906" cy="389" r="4" fill="#333"/>
+<text x="1280" y="321" text-anchor="start" font-size="19" fill="#111"><tspan font-weight="bold">U12</tspan> Charger TP4054</text>
+<polyline points="1135,410 1272,365" fill="none" stroke="#333" stroke-width="1.8"/>
+<circle cx="1135" cy="410" r="4" fill="#333"/>
+<text x="1280" y="371" text-anchor="start" font-size="19" fill="#111"><tspan font-weight="bold">J14</tspan> micro-SD</text>
+<polyline points="982,433 1272,415" fill="none" stroke="#333" stroke-width="1.8"/>
+<circle cx="982" cy="433" r="4" fill="#333"/>
+<text x="1280" y="421" text-anchor="start" font-size="19" fill="#111"><tspan font-weight="bold">U15</tspan> Audio amp PAM8302A (SPK+/SPK-)</text>
+<polyline points="1224,439 1272,465" fill="none" stroke="#333" stroke-width="1.8"/>
+<circle cx="1224" cy="439" r="4" fill="#333"/>
+<text x="1280" y="471" text-anchor="start" font-size="19" fill="#111"><tspan font-weight="bold">J13</tspan> Battery plug (PicoBlade 1.25)</text>
 </svg>

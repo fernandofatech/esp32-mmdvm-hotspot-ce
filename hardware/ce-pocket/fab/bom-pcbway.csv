@@ -11,56 +11,67 @@ Item #,Designator,Qty,Manufacturer,Mfg Part #,Description / Value,Package/Footpr
 10,C3,1,Murata Electronics,GRM1555C1H221JA01D,220p,C_0402,SMD,assemble (bottom side)
 11,C31,1,Murata Electronics,GRJ155R60J106ME11D,10u,C_0603,SMD,assemble (bottom side)
 12,C4,1,Murata Electronics,GRM1555C1E100GA01D,10p,C_0402,SMD,assemble (bottom side)
-13,"C40,C43",2,any,1uF,1uF,C_0402_1005Metric,SMD,assemble (bottom side)
+13,"C40,C43,C68,C69",4,any,1uF,1uF,C_0402_1005Metric,SMD,assemble (bottom side)
 14,C41,1,any,22uF,22uF,C_0805_2012Metric,SMD,assemble (bottom side)
-15,"C42,C52,C60",3,any,100nF,100nF,C_0402_1005Metric,SMD,assemble (bottom side)
-16,"C44,C45,C51",3,any,10nF,10nF,C_0402_1005Metric,SMD,assemble (bottom side)
-17,"C46,C48,C49,C50",4,any,10uF,10uF,C_0805_2012Metric,SMD,assemble (bottom side)
+15,"C42,C52,C60,C66,C71",5,any,100nF,100nF,C_0402_1005Metric,SMD,assemble (bottom side)
+16,"C44,C45,C51,C67",4,any,10nF,10nF,C_0402_1005Metric,SMD,assemble (bottom side)
+17,"C46,C48,C49,C50,C70",5,any,10uF,10uF,C_0805_2012Metric,SMD,assemble (bottom side)
 18,C47,1,any,4.7uF,4.7uF,C_0805_2012Metric,SMD,assemble (bottom side)
 19,C5,1,Murata Electronics,GRM1555C1H4R7CA01D,4p7,C_0402,SMD,assemble (bottom side)
 20,D40,1,any,B5819W SOD-123,B5819W,D_SOD-123,SMD,"LCSC C8598 or equivalent, bottom side"
-21,D41,1,any,red CHG,red CHG,LED_0805_2012Metric,SMD,"LCSC C84256 or equivalent, top side"
-22,D42,1,any,red TX,red TX,LED_0805_2012Metric,SMD,"LCSC C84256 or equivalent, top side"
-23,D43,1,any,green RX,green RX,LED_0805_2012Metric,SMD,"LCSC C2297 or equivalent, top side"
-24,J10,1,any,"SMA female edge mount, 1.6 mm board",SMA edge,SMA_Samtec_SMA-J-P-H-ST-EM1_EdgeMount,SMD,"LCSC C496549 or equivalent, bottom side"
-25,J11,1,Hirose,FH12-30S-0.5SH,FPC 30p 0.5mm (TFT 1.9in),Hirose_FH12-30S-0.5SH_1x30-1MP_P0.50mm_Horizontal,SMD,assemble (bottom side)
-26,J12,1,Korean Hroparts,TYPE-C-31-M-12,USB-C,USB_C_Receptacle_HRO_TYPE-C-31-M-12,SMD,"LCSC C165948 or equivalent, bottom side"
-27,J13,1,Molex,"53261-0271 (PicoBlade 1.25 mm, 2 pins, right angle SMD)",LiPo 3.7V PicoBlade,Molex_PicoBlade_53261-0271_1x02-1MP_P1.25mm_Horizontal,SMD,assemble (bottom side)
-28,J14,1,Molex,"104031-0811 (microSD, push-push, 1.28 mm)",microSD push-push,microSD_HC_Molex_104031-0811,SMD,assemble (bottom side)
-29,L1,1,Murata Electronics,LQW15CA22NJ00D,22n,L_0402,SMD,assemble (bottom side)
-30,L2,1,TE Connectivity / Sigma Inductors,36501E20NJTDG,20n,L_0402,SMD,assemble (bottom side)
-31,L3,1,Murata Electronics,LQW15AN13NG80D,13n,L_0402,SMD,assemble (bottom side)
-32,L4,1,Murata Electronics,LQW15AN27NG80D,27n,L_0402,SMD,assemble (bottom side)
-33,L5,1,Wurth Electronics,74279277,10u,L_0402,SMD,assemble (bottom side)
-34,"Q40,Q41",2,AOS,AO3401A,AO3401A,SOT-23,SMD,"LCSC C15127 or equivalent, bottom side"
-35,Q43,1,any,S8050 SOT-23,S8050,SOT-23,SMD,"LCSC C2146 or equivalent, bottom side"
-36,"R1,R7",2,Vishay,CRCW040210K0FKED,10k,R_0402,SMD,assemble (bottom side)
-37,"R10,R8,R9",3,Panasonic,ERJ-PA2D1001X,1k,R_0402,SMD,assemble (bottom side)
-38,R2,1,Susumu,RR0510P-112-D,1k1,R_0402,SMD,assemble (bottom side)
-39,R21,1,any,100k,100k,R_0402,SMD,assemble (bottom side)
-40,R3,1,Susumu,RR0510P-3831-D,3k8,R_0402,SMD,assemble (bottom side)
-41,R4,1,Vishay,CRCW04023R90JNED,3r9,R_0402,SMD,assemble (bottom side)
-42,"R40,R41,R54,R60,R61,R62,R63,R64",8,any,10k,10k,R_0402_1005Metric,SMD,assemble (bottom side)
-43,"R42,R43",2,any,33R,33R,R_0402_1005Metric,SMD,assemble (bottom side)
-44,R44,1,any,10R,10R,R_0402_1005Metric,SMD,assemble (bottom side)
-45,R45,1,any,1k,1k,R_0402_1005Metric,SMD,assemble (bottom side)
-46,"R46,R47",2,any,5k1,5k1,R_0402_1005Metric,SMD,assemble (bottom side)
-47,R48,1,any,3k3,3k3,R_0402_1005Metric,SMD,assemble (bottom side)
-48,R5,1,Panasonic,ERA-2AEB561X,560,R_0402,SMD,assemble (bottom side)
-49,"R50,R51,R52,R53",4,any,100k,100k,R_0402_1005Metric,SMD,assemble (bottom side)
-50,"R55,R56,R57",3,any,1k,1k,R_0805_2012Metric,SMD,"LCSC C17513 or equivalent, top side"
-51,R6,1,Panasonic,ERA-2AEB271X,270,R_0402,SMD,assemble (bottom side)
-52,SW10,1,Alps,"EC11E with push switch, 20 mm shaft",EC11E knob,RotaryEncoder_Alps_EC11E-Switch_Vertical_H20mm,Thru-Hole,"LCSC C470743 or equivalent, top side"
-53,SW11,1,SHOU HAN,MSK12C02,ON/OFF,SW_SPDT_Shouhan_MSK12C02,SMD,assemble (bottom side)
-54,SW12,1,XKB,TS-1187A-B-A-B,SCREEN,SW_Push_1P1T_XKB_TS-1187A,SMD,"LCSC C318884 or equivalent, top side"
-55,SW13,1,XKB,TS-1187A-B-A-B,RESET,SW_Push_1P1T_XKB_TS-1187A,SMD,"LCSC C318884 or equivalent, top side"
-56,U1,1,Analog Devices,ADF7021BCPZ,ADF7021,QFN-48-1EP_7x7mm_P0.5mm_EP5.15x5.15mm_ThermalVias,SMD,"LCSC C578990 or equivalent, bottom side"
-57,U10,1,Espressif,ESP32-S3-WROOM-1-N16R8,ESP32-S3-WROOM-1-N16R8,ESP32-S3-WROOM-1,SMD,"LCSC C2913202 or equivalent, bottom side"
-58,U11,1,ST,USBLC6-2SC6,USBLC6-2SC6,SOT-23-6,SMD,"LCSC C7519 or equivalent, bottom side"
-59,U12,1,any,TP4054 (SOT-23-5 Li-ion charger),TP4054,SOT-23-5,SMD,"LCSC C32574 or equivalent, bottom side"
-60,U13,1,MICRONE,ME6217C33M5G,ME6217C33M5G,SOT-23-5,SMD,"LCSC C427602 or equivalent, bottom side"
-61,U2,1,STMicroelectronics,STM32F103C8T6,STM32F103C8T6,LQFP-48_7x7mm_P0.5mm,SMD,"LCSC C8734 or equivalent, bottom side"
-62,U3,1,any,TLV70233_SOT23-5,TLV70233_SOT23-5,SOT-23-5,SMD,"LCSC C26833 or equivalent, bottom side"
-63,X1,1,ECS,ECS-TXO-3225-147.4-TR,TCXO,Crystal_SMD_3225-4Pin_3.2x2.5mm,SMD,"LCSC C253719 or equivalent, bottom side"
-64,Y1,1,ABRACON,ABM3-8.000MHz-D2Y-T,8MHz,Crystal_SMD_5032-2Pin_5.0x3.2mm,SMD,assemble (bottom side)
-65,LCD1,1,any,"1.9in IPS TFT 170x320, ST7789, 8-bit parallel, 30-pin 0.5 mm FPC",1.9in TFT,FPC to J11,Manual,"NOT soldered: insert the flex through the slot into J11 (back) and close the latch; fix the panel on the front with double-sided tape inside the silkscreen outline. If you cannot, ship the panel loose."
+21,D41,1,Kingbright or equivalent,"APA1606 series right-angle SMD LED, red",red CHG,LED_Kingbright_APA1606_1.6x0.6mm_Horizontal,SMD,assemble (top side)
+22,D42,1,Kingbright or equivalent,"APA1606 series right-angle SMD LED, red",red TX,LED_Kingbright_APA1606_1.6x0.6mm_Horizontal,SMD,assemble (top side)
+23,D43,1,Kingbright or equivalent,"APA1606 series right-angle SMD LED, green",green RX,LED_Kingbright_APA1606_1.6x0.6mm_Horizontal,SMD,assemble (top side)
+24,D44,1,Kingbright or equivalent,"APA1606 series right-angle SMD LED, green",green NET,LED_Kingbright_APA1606_1.6x0.6mm_Horizontal,SMD,assemble (top side)
+25,D45,1,Kingbright or equivalent,"APA1606 series right-angle SMD LED, blue",blue WIFI,LED_Kingbright_APA1606_1.6x0.6mm_Horizontal,SMD,assemble (top side)
+26,D46,1,Kingbright or equivalent,"APA1606 series right-angle SMD LED, yellow",yellow AUX,LED_Kingbright_APA1606_1.6x0.6mm_Horizontal,SMD,assemble (top side)
+27,D47,1,Kingbright or equivalent,"APA1606 series right-angle SMD LED, green",green L1,LED_Kingbright_APA1606_1.6x0.6mm_Horizontal,SMD,assemble (top side)
+28,D48,1,Kingbright or equivalent,"APA1606 series right-angle SMD LED, green",green L2,LED_Kingbright_APA1606_1.6x0.6mm_Horizontal,SMD,assemble (top side)
+29,D49,1,Kingbright or equivalent,"APA1606 series right-angle SMD LED, yellow",yellow L3,LED_Kingbright_APA1606_1.6x0.6mm_Horizontal,SMD,assemble (top side)
+30,D50,1,Kingbright or equivalent,"APA1606 series right-angle SMD LED, red",red L4,LED_Kingbright_APA1606_1.6x0.6mm_Horizontal,SMD,assemble (top side)
+31,J10,1,any,"SMA female edge mount, 1.6 mm board",SMA edge,SMA_Samtec_SMA-J-P-H-ST-EM1_EdgeMount,SMD,"LCSC C496549 or equivalent, bottom side"
+32,J11,1,Hirose,FH12-30S-0.5SH,FPC 30p 0.5mm (TFT 1.9in),Hirose_FH12-30S-0.5SH_1x30-1MP_P0.50mm_Horizontal,SMD,assemble (bottom side)
+33,J12,1,Korean Hroparts,TYPE-C-31-M-12,USB-C,USB_C_Receptacle_HRO_TYPE-C-31-M-12,SMD,"LCSC C165948 or equivalent, bottom side"
+34,J13,1,Molex,"53261-0271 (PicoBlade 1.25 mm, 2 pins, right angle SMD)",LiPo 3.7V PicoBlade,Molex_PicoBlade_53261-0271_1x02-1MP_P1.25mm_Horizontal,SMD,assemble (bottom side)
+35,J14,1,Molex,"104031-0811 (microSD, push-push, 1.28 mm)",microSD push-push,microSD_HC_Molex_104031-0811,SMD,assemble (bottom side)
+36,J15,1,JST,BM04B-SRSS-TB,Qwiic I2C (JST SH 4P),JST_SH_BM04B-SRSS-TB_1x04-1MP_P1.00mm_Vertical,SMD,assemble (bottom side)
+37,L1,1,Murata Electronics,LQW15CA22NJ00D,22n,L_0402,SMD,assemble (bottom side)
+38,L2,1,TE Connectivity / Sigma Inductors,36501E20NJTDG,20n,L_0402,SMD,assemble (bottom side)
+39,L3,1,Murata Electronics,LQW15AN13NG80D,13n,L_0402,SMD,assemble (bottom side)
+40,L4,1,Murata Electronics,LQW15AN27NG80D,27n,L_0402,SMD,assemble (bottom side)
+41,L5,1,Wurth Electronics,74279277,10u,L_0402,SMD,assemble (bottom side)
+42,"Q40,Q41",2,AOS,AO3401A,AO3401A,SOT-23,SMD,"LCSC C15127 or equivalent, bottom side"
+43,Q43,1,any,S8050 SOT-23,S8050,SOT-23,SMD,"LCSC C2146 or equivalent, bottom side"
+44,"R1,R7",2,Vishay,CRCW040210K0FKED,10k,R_0402,SMD,assemble (bottom side)
+45,"R10,R8,R9",3,Panasonic,ERJ-PA2D1001X,1k,R_0402,SMD,assemble (bottom side)
+46,R2,1,Susumu,RR0510P-112-D,1k1,R_0402,SMD,assemble (bottom side)
+47,R21,1,any,100k,100k,R_0402,SMD,assemble (bottom side)
+48,R3,1,Susumu,RR0510P-3831-D,3k8,R_0402,SMD,assemble (bottom side)
+49,R4,1,Vishay,CRCW04023R90JNED,3r9,R_0402,SMD,assemble (bottom side)
+50,"R40,R41,R54,R60,R61,R62,R63,R64",8,any,10k,10k,R_0402_1005Metric,SMD,assemble (bottom side)
+51,"R42,R43",2,any,33R,33R,R_0402_1005Metric,SMD,assemble (bottom side)
+52,R44,1,any,10R,10R,R_0402_1005Metric,SMD,assemble (bottom side)
+53,"R45,R75",2,any,1k,1k,R_0402_1005Metric,SMD,assemble (bottom side)
+54,"R46,R47",2,any,5k1,5k1,R_0402_1005Metric,SMD,assemble (bottom side)
+55,R48,1,any,3k3,3k3,R_0402_1005Metric,SMD,assemble (bottom side)
+56,R5,1,Panasonic,ERA-2AEB561X,560,R_0402,SMD,assemble (bottom side)
+57,"R50,R51,R52,R53,R74",5,any,100k,100k,R_0402_1005Metric,SMD,assemble (bottom side)
+58,"R55,R56,R57,R67,R68,R69,R70,R71,R72,R73",10,any,1k,1k,R_0402_1005Metric,SMD,assemble (top side)
+59,R6,1,Panasonic,ERA-2AEB271X,270,R_0402,SMD,assemble (bottom side)
+60,"R65,R66",2,any,4k7,4k7,R_0402_1005Metric,SMD,assemble (bottom side)
+61,SW10,1,Alps,"EC11E with push switch, 20 mm shaft",EC11E knob,RotaryEncoder_Alps_EC11E-Switch_Vertical_H20mm,Thru-Hole,"LCSC C470743 or equivalent, top side"
+62,SW11,1,SHOU HAN,MSK12C02,ON/OFF,SW_SPDT_Shouhan_MSK12C02,SMD,assemble (bottom side)
+63,SW12,1,XKB,TS-1187A-B-A-B,SCREEN,SW_Push_1P1T_XKB_TS-1187A,SMD,"LCSC C318884 or equivalent, top side"
+64,SW13,1,XKB,TS-1187A-B-A-B,RESET,SW_Push_1P1T_XKB_TS-1187A,SMD,"LCSC C318884 or equivalent, top side"
+65,U1,1,Analog Devices,ADF7021BCPZ,ADF7021,QFN-48-1EP_7x7mm_P0.5mm_EP5.15x5.15mm_ThermalVias,SMD,"LCSC C578990 or equivalent, bottom side"
+66,U10,1,Espressif,ESP32-S3-WROOM-1-N16R8,ESP32-S3-WROOM-1-N16R8,ESP32-S3-WROOM-1,SMD,"LCSC C2913202 or equivalent, bottom side"
+67,U11,1,ST,USBLC6-2SC6,USBLC6-2SC6,SOT-23-6,SMD,"LCSC C7519 or equivalent, bottom side"
+68,U12,1,any,TP4054 (SOT-23-5 Li-ion charger),TP4054,SOT-23-5,SMD,"LCSC C32574 or equivalent, bottom side"
+69,U13,1,MICRONE,ME6217C33M5G,ME6217C33M5G,SOT-23-5,SMD,"LCSC C427602 or equivalent, bottom side"
+70,U14,1,TI,"TCA9534PWR (or PCA9534PW, same pinout)",TCA9534PWR,TSSOP-16_4.4x5mm_P0.65mm,SMD,assemble (bottom side)
+71,U15,1,Diodes,PAM8302AASCR,PAM8302AASCR,MSOP-8_3x3mm_P0.65mm,SMD,"LCSC C113367 or equivalent, bottom side"
+72,U2,1,STMicroelectronics,STM32F103C8T6,STM32F103C8T6,LQFP-48_7x7mm_P0.5mm,SMD,"LCSC C8734 or equivalent, bottom side"
+73,U3,1,any,TLV70233_SOT23-5,TLV70233_SOT23-5,SOT-23-5,SMD,"LCSC C26833 or equivalent, bottom side"
+74,X1,1,ECS,ECS-TXO-3225-147.4-TR,TCXO,Crystal_SMD_3225-4Pin_3.2x2.5mm,SMD,"LCSC C253719 or equivalent, bottom side"
+75,Y1,1,ABRACON,ABM3-8.000MHz-D2Y-T,8MHz,Crystal_SMD_5032-2Pin_5.0x3.2mm,SMD,assemble (bottom side)
+76,LCD1,1,any,"1.9in IPS TFT 170x320, ST7789, 8-bit parallel, 30-pin 0.5 mm FPC",1.9in TFT,FPC to J11,Manual,"NOT soldered: insert the flex through the slot into J11 (back) and close the latch; fix the panel on the front with double-sided tape inside the silkscreen outline. If you cannot, ship the panel loose."

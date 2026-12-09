@@ -1,7 +1,7 @@
 # CE Pocket: monte a placa
 
 A **CE Pocket** é uma placa de hotspot aberta, feita por esta comunidade: ESP32-S3, modem MMDVM_HS,
-tela colorida de 1,9", knob, LEDs, micro-SD, bateria e USB-C, tudo em **uma placa de 84 x 40 mm**.
+tela colorida de 1,9", knob, LEDs, alto-falante, micro-SD, bateria e USB-C, tudo em **uma placa de 84 x 40 mm**.
 A fábrica solda todas as peças. Você encaixa a tela, fecha a caixa impressa em 3D e instala o
 firmware por este site.
 
@@ -23,8 +23,16 @@ firmware por este site.
 | Frente | Verso |
 |---|---|
 | ![frente](../assets/pocket/frente.jpg) | ![verso, com a ventilação embaixo](../assets/pocket/verso.jpg) |
-| ![knob, LEDs e os dois botões redondos](../assets/pocket/knob.jpg) | ![USB-C e fenda do micro-SD](../assets/pocket/portas.jpg) |
-| ![lateral](../assets/pocket/lateral.jpg) | ![deitado na mesa](../assets/pocket/deitado.jpg) |
+| ![knob e os dois botões redondos](../assets/pocket/knob.jpg) | ![antena e USB-C na borda de cima](../assets/pocket/portas.jpg) |
+| ![lateral](../assets/pocket/lateral.jpg) | ![porta de expansão Qwiic atrás](../assets/pocket/expansao.jpg) |
+
+Tem também o **tema Campo**, inspirado nos rádios portáteis de campo: grip serrilhado nas laterais,
+cantoneiras, plaqueta de identificação e grade de alto-falante atrás. Sai em uma cor ou multicolor
+(oliva, preto e areia), veja [Tema Campo](#tema-campo):
+
+| Tema Campo | Tema Campo, verso |
+|---|---|
+| ![tema campo](../assets/pocket/campo-hero.jpg) | ![tema campo, verso](../assets/pocket/campo-verso.jpg) |
 
 Impressa em PETG transparente, a placa aparece, como nas caixas de acrílico dos hotspots comerciais:
 
@@ -36,10 +44,18 @@ Impressa em PETG transparente, a placa aparece, como nas caixas de acrílico dos
 - **Modem MMDVM_HS**: ADF7021 + STM32F103 + TCXO de 14,7456 MHz. A parte de RF é o cobre do
   MMDVM_HS_Hat r2.0, já comprovado, sem redesenho. UHF, simplex.
 - **Tela colorida de 1,9" e 170 x 320**, o mesmo painel da LilyGO T-Display-S3.
-- **Knob** que gira e aperta, botões **SCREEN** e **RESET**, LEDs **CHG / TX / RX**.
-- **USB-C** para alimentação, carga, firmware e console serial.
+- **Knob** que gira e aperta, botões **SCREEN** e **RESET**.
+- **10 LEDs na borda de cima**, acendendo para cima, longe da tela: **TX** e **RX** (do modem),
+  **NET** (conectado na rede, BrandMeister ou outra), **WIFI**, **AUX**, uma barra **LEVEL** de 4
+  pontos (nível de sinal, BER ou bateria) e **CHG** (carga), ao lado do USB-C.
+- **Alto-falante** atrás da grade, com amplificador de 2,5 W: bipes, avisos de voz e, no futuro,
+  ouvir a rede como num rádio (veja [Som](#som)).
+- **USB-C** na borda de cima, do lado oposto à antena: carrega com o hotspot em pé na mesa. Também
+  serve para firmware e console serial.
 - **Bateria LiPo** interna (603450, uns 1000 mAh), carga de 300 mA, com **chave liga/desliga**.
-- Slot de **micro-SD** para logs, listas e o banco de usuários.
+- **micro-SD** dentro da caixa, para logs, listas e o banco de usuários.
+- **Porta de expansão Qwiic/STEMMA QT** (I2C) atrás, e pads de GPIO, para a comunidade crescer a
+  placa. Veja [Expansão](#expansao-qwiic-e-gpio).
 - A mesma pinagem da T-Display-S3, então **o firmware Community Edition roda nela sem mudar nada**.
 
 ![vista explodida: tampa, capa do knob, placa, bateria, fundo](../assets/pocket/explodida.jpg)
@@ -65,11 +81,79 @@ Tudo que faz o trabalho fica no verso da placa. Cada bloco está numerado:
 | ![USB-C, carregador, 3,3 V e micro-SD](../assets/pocket/zoom-energia.jpg) | ![frente: knob, LEDs, botões](../assets/pocket/zoom-frente.jpg) |
 | ![a placa inteira, frente](../assets/pocket/placa-frente.jpg) | ![a placa inteira, verso](../assets/pocket/placa-verso.jpg) |
 
+## Expansão: Qwiic e GPIO
+
+A placa foi pensada para crescer. Atrás, embaixo do knob, tem um conector **Qwiic / STEMMA QT**
+(JST SH de 1 mm e 4 vias, I2C a 3,3 V), o padrão da SparkFun e da Adafruit, com uma janela na caixa.
+Módulos **Grove** e **M5Stack** (Port A) entram com o cabo adaptador Qwiic-Grove. Do lado, dois pads
+de solda para quem quiser ir além.
+
+| Onde | Sinal | GPIO do ESP32-S3 |
+|---|---|---|
+| Qwiic, pino 1 | GND | |
+| Qwiic, pino 2 | 3,3 V (até uns 200 mA) | |
+| Qwiic, pino 3 | SDA (pull-up de 4,7k na placa) | GPIO 16 |
+| Qwiic, pino 4 | SCL (pull-up de 4,7k na placa) | GPIO 21 |
+| pad **G3** | entrada/saída livre (também é ADC) | GPIO 3 |
+| pad **VSYS** | bateria ou USB, 3,5 a 5 V, antes da chave | |
+
+![porta de expansão Qwiic na traseira da caixa](../assets/pocket/expansao.jpg)
+
+O mesmo barramento I2C também leva o expansor dos LEDs da placa, no endereço **0x24**: evite
+módulos nesse endereço. O firmware ainda não usa a porta: ela está aí para a comunidade. **Ideias** do que dá para ligar:
+
+- **Sensor de temperatura e umidade** (SHT31, BME280): mostra o clima na tela e avisa se o hotspot
+  esquentar dentro do carro.
+- **GPS** (módulos Qwiic com u-blox): hora certa sem internet e posição para mandar no DMR/APRS.
+- **Relógio RTC** (DS3231): mantém a hora com o hotspot desligado.
+- **Segunda tela OLED** (SSD1306 Qwiic): o last heard numa telinha extra, ou um painel de sinal.
+- **Medidor de corrente** (INA219): consumo real da bateria e tempo restante de verdade.
+- **Acelerômetro** (LIS3DH, MPU6050): gira a tela sozinho conforme a posição do aparelho.
+- **Expansor de portas** (PCF8574, MCP23017): mais botões, LEDs ou um relé.
+- **Teclado I2C** (o CardKB do M5Stack): digitar indicativo e talkgroup sem celular.
+- **Buzzer ou LED no G3**: bipe quando alguém chama, ou uma luz de "no ar" bem visível.
+- **Botão extra no G3**: um atalho para o talkgroup favorito.
+
+Fez algo funcionar? Mande um [pull request](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/pulls)
+ou conte numa [issue](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/issues): a ideia é
+virar opção do firmware para todo mundo.
+
+## Os LEDs
+
+| LED | Cor | O que mostra |
+|---|---|---|
+| TX | vermelho | o hotspot transmitindo para o seu rádio |
+| RX | verde | o hotspot recebendo o seu rádio |
+| NET | verde | conectado no servidor da rede (BrandMeister, TGIF, XLX...) |
+| WIFI | azul | conectado no Wi-Fi |
+| AUX | amarelo | livre para o firmware (chamada privada, modo, alerta) |
+| LEVEL 1 a 4 | verde, verde, amarelo, vermelho | barra de nível: sinal do rádio, BER ou bateria |
+| CHG | vermelho | bateria carregando |
+
+TX, RX e CHG funcionam sozinhos (são ligados ao modem e ao carregador). NET, WIFI, AUX e LEVEL
+passam por um expansor I2C (TCA9534, endereço 0x24) e precisam do firmware: estão no plano da
+próxima versão. Todos acendem para cima, por janelinhas na borda da caixa, e dá para ver de longe
+sem que fiquem piscando na frente da tela.
+
+## Som
+
+Atrás, por trás da grade, cabe um **alto-falante retangular de 20 x 15 mm** (até 4 mm de altura, 8 Ω),
+ligado num amplificador **PAM8302A** de 2,5 W. O ESP32 manda o áudio pelo GPIO 15, e o expansor
+liga o amplificador só quando tem som, para não gastar bateria.
+
+- **Já dá para fazer no firmware:** bipe quando alguém chama, aviso de rede caída, e anúncios de voz
+  gravados ("conectado", "talkgroup 724").
+- **Ouvir a rede como rádio**, por exemplo o talkgroup do seu grupo sem ligar o HT: aí o ESP32
+  precisa decodificar a voz digital. O **M17** usa o Codec2, aberto, e é o caminho mais simples.
+  **DMR, YSF, D-Star e NXDN** usam o vocoder AMBE, que é proprietário: decodificar em software
+  esbarra em licença e patente, e cada um precisa avaliar isso no seu país. O hardware já fica pronto
+  para quem quiser experimentar.
+
 Como as peças se encaixam, e uma volta completa:
 
-<video src="https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/assets/pocket/montagem.mp4" controls muted loop playsinline width="100%"></video>
+<video src="../../assets/pocket/montagem.mp4" controls muted loop playsinline width="100%"></video>
 
-<video src="https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/assets/pocket/giro.mp4" controls muted loop playsinline width="100%"></video>
+<video src="../../assets/pocket/giro.mp4" controls muted loop playsinline width="100%"></video>
 
 ## O que você precisa
 
@@ -95,7 +179,9 @@ Ou baixe tudo de uma vez:
 | 1 | **Tela TFT de 1,9"** | 170 x 320, ST7789, **paralela de 8 bits**, **cabo flat de 30 vias e 0,5 mm**: o painel da T-Display-S3. A PCBWay pode comprar para você (é a última linha da BOM deles). Busca: "1.9 inch TFT ST7789 170x320 30 pin". |
 | 1 | **Bateria LiPo** | 3,7 V, **603450** (50 x 34 x 6 mm) ou menor, **com circuito de proteção**, plugue **Molex PicoBlade 1,25 mm de 2 vias** (o plugue da bateria da T-Display-S3). Busca: "603450 lipo 1.25mm". |
 | 1 | **Antena UHF** | SMA **macho**, 430-440 MHz, **reta, de 4 a 5 cm, sem articulação** (uma "stubby" de hotspot ou de HT). Fica em pé, reta, com o hotspot de pé na mesa. |
-| 1 | **Cartão micro-SD** | Opcional. Até 32 GB, formatado em FAT32. |
+| 1 | **Cartão micro-SD** | Opcional. Até 32 GB, formatado em FAT32. Fica dentro da caixa. |
+| 1 | **Alto-falante** | Opcional. Retangular de 20 x 15 mm, até 4 mm de altura, 8 Ω, 0,5 a 1 W, com fios. |
+| 1 | **Cabo Qwiic** | Opcional, só para usar a expansão. Qwiic-Qwiic, ou Qwiic-Grove para módulos Grove/M5Stack. |
 | 2 | **Parafusos autoatarraxantes M2 x 12** | Fecham a caixa. |
 | 1 | **Espuma de 3,5 mm** | Embaixo da bateria. Fita dupla face de espuma serve. |
 | 1 | **Fita dupla face fina** | Para fixar a tela na placa. |
@@ -130,10 +216,14 @@ pagar. No Brasil, o Mercado Livre entrega mais rápido; o AliExpress costuma ser
 6. **Fitas**: [fita dupla face de espuma de 3 mm](https://lista.mercadolivre.com.br/fita-dupla-face-espuma-3mm) para a bateria e
    [fita dupla face fina](https://lista.mercadolivre.com.br/fita-dupla-face-fina) para a tela.
 7. **micro-SD** (opcional): qualquer [cartão micro-SD](https://lista.mercadolivre.com.br/cartao-micro-sd-32gb) de até 32 GB.
-8. **A caixa**: imprima em [PETG](https://lista.mercadolivre.com.br/filamento-petg-1.75) (cinza escuro ou transparente), ou mande
-   os três STL para um serviço de impressão, por exemplo a [JLC3DP](https://jlcpcb.com/3d-printing)
+8. **A caixa**: imprima em [PETG](https://lista.mercadolivre.com.br/filamento-petg-1.75) (cinza escuro ou transparente; no tema
+   Campo, verde oliva, preto e areia), ou mande os STL para um serviço de impressão, por exemplo a [JLC3DP](https://jlcpcb.com/3d-printing)
    em nylon (MJF), no mesmo carrinho da placa.
-9. **Ferramentas que talvez faltem**: um [cabo USB-C de dados](https://lista.mercadolivre.com.br/cabo-usb-c-dados), um
+9. **Alto-falante** (opcional): [alto-falante 2015 8 ohm](https://www.aliexpress.com/w/wholesale-speaker-2015-8ohm.html)
+   (20 x 15 mm, até 4 mm de altura, com fios).
+10. **Expansão** (opcional): [cabo Qwiic](https://www.aliexpress.com/w/wholesale-qwiic-cable.html) ou
+   [cabo Qwiic para Grove](https://www.aliexpress.com/w/wholesale-qwiic-to-grove-cable.html), e o módulo que quiser.
+11. **Ferramentas que talvez faltem**: um [cabo USB-C de dados](https://lista.mercadolivre.com.br/cabo-usb-c-dados), um
    [multímetro](https://lista.mercadolivre.com.br/multimetro-digital) simples para a polaridade da bateria e, só se o modem não
    gravar pela página web, um [ST-Link V2](https://lista.mercadolivre.com.br/st-link-v2).
 
@@ -177,22 +267,45 @@ pedem uma conta.
 
 ## 2. Imprima a caixa
 
-Três peças, **sem suporte**, arquivos em
+Quatro peças (o botão sai duas vezes), **sem suporte**, arquivos em
 [`hardware/ce-pocket/caixa/`](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/tree/main/hardware/ce-pocket/caixa):
 
-![as três peças na mesa da impressora](../assets/pocket/mesa.jpg)
+![as peças na mesa da impressora](../assets/pocket/mesa.jpg)
 
 | Arquivo | Peça | Como deitar |
 |---|---|---|
-| `tampa.stl` | tampa: janela da tela, furos dos LEDs, dois botões redondos flexíveis | face para baixo |
-| `fundo.stl` | fundo: berço da bateria, torres dos parafusos, aberturas | piso na mesa |
+| `tampa.stl` | tampa: janela da tela, furos dos botões, janelinhas dos LEDs na borda de cima, nomes dos LEDs | face para baixo |
+| `fundo.stl` | fundo: berço da bateria e do alto-falante, torres dos parafusos, grade de ventilação e janela do Qwiic | piso na mesa |
 | `capa-knob.stl` | capa do knob | de cabeça para baixo |
+| `botao.stl` | botão SCREEN/RESET, **imprima 2** | aba na mesa, topo para cima |
 
 - **PETG ou ASA**, camada de 0,2 mm, 3 a 4 paredes, 20% de preenchimento, bico de 0,4 mm.
-- No mínimo 3 camadas de topo/fundo na tampa, para os botões redondos de 1 mm dobrarem sem trincar.
+- Os botões são pequenos: imprima os dois juntos, ou com outra peça, para a camada ter tempo de esfriar.
 - Se uma abertura ficar justa, abra com uma broca. Nunca force a placa.
 
-Fechada, a caixa mede **88 x 44 x 17 mm** (21 mm no knob).
+Fechada, a caixa mede **88 x 44 x 17 mm** (21 mm no knob). As únicas aberturas são as de uso: SMA,
+USB-C e as janelinhas dos LEDs em cima, a chave na lateral direita, o knob e os botões na frente, e atrás a ventilação e o
+Qwiic. O micro-SD fica dentro: para trocar o cartão, abra a caixa.
+
+### Tema Campo
+
+A mesma caixa com cara de rádio portátil de campo, em
+[`hardware/ce-pocket/caixa-campo/`](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/tree/main/hardware/ce-pocket/caixa-campo).
+Mesmas peças, mesma montagem.
+
+| Tema Campo | Traseira | Controles |
+|---|---|---|
+| ![tema campo](../assets/pocket/campo-hero.jpg) | ![grade e cantoneiras](../assets/pocket/campo-verso.jpg) | ![painel preto dos controles](../assets/pocket/campo-knob.jpg) |
+
+- **Uma cor:** imprima `tampa.stl`, `fundo.stl`, `capa-knob.stl` e `botao.stl` dessa pasta, como na
+  caixa normal. Verde oliva fica bem.
+- **Multicolor** (AMS, MMU ou troca de filamento): abra o `ce-pocket-campo-multicor.3mf`. Quando o
+  fatiador perguntar se junta as partes num objeto só, responda **sim**, e escolha o filamento de cada
+  parte: **corpo** em verde oliva, **preto** nas cantoneiras, no grip, no painel dos controles, na
+  moldura da tela e na grade de trás, **areia** na plaqueta do nome. Capa do knob e botões em preto.
+- As partes coloridas da tampa são embutidas na face (0,6 mm): com a tampa de face para baixo, a troca
+  de cor acontece só nas primeiras camadas. Se preferir montar à mão, as partes também vêm em STL
+  separado (`tampa-corpo`, `tampa-preto`, `tampa-areia`, `fundo-corpo`, `fundo-preto`).
 
 ## 3. Monte
 
@@ -210,12 +323,17 @@ Fechada, a caixa mede **88 x 44 x 17 mm** (21 mm no knob).
    terminais de lugar no plugue (levante as travinhas de plástico com uma agulha).
 3. **Bateria no fundo.** Cole a espuma no berço do fundo e deite a bateria sobre ela, com os fios
    para o lado do plugue. Deixe a chave da borda direita em **OFF**.
-4. **Placa por cima**, tela para cima, e ligue a bateria no **J13**.
-5. **Tampa.** Pressione: ela trava no degrau do fundo. Coloque os dois parafusos **M2 x 12** por
+4. **Alto-falante** (opcional): solde os fios nos pads **SPK+** e **SPK-** do verso da placa, perto do
+   micro-SD, e encaixe o alto-falante no berço do fundo, com a tela de pano virada para a grade.
+   Passe os fios pela borda de baixo, ao lado da bateria.
+5. **Placa por cima**, tela para cima, e ligue a bateria no **J13**.
+6. **Botões.** Coloque os dois botões nos furos da tampa, por dentro, com a aba para baixo. Segure
+   no lugar com o dedo enquanto vira a tampa.
+7. **Tampa.** Pressione: ela trava no degrau do fundo. Coloque os dois parafusos **M2 x 12** por
    baixo, passando pela placa, até a tampa. Firmes, sem apertar demais.
-6. **Knob.** Coloque a capa sobre o encoder, prenda com a porca M7 e a arruela do próprio encoder,
+8. **Knob.** Coloque a capa sobre o encoder, prenda com a porca M7 e a arruela do próprio encoder,
    e encaixe o botão do knob.
-7. Rosqueie a **antena**. Nunca transmita sem antena.
+9. Rosqueie a **antena**. Nunca transmita sem antena.
 
 ## 4. Instale o firmware
 
@@ -248,8 +366,9 @@ do knob (1 = 3V3, SWDIO, SWCLK, NRST, GND), e grave o mesmo `mmdvm_hs_hat_fw.bin
 
 ## 6. Ajustes finais
 
-- **micro-SD:** vem **desligado**. Ligue em **System > Hardware > SD Card** e salve. O cartão entra pela
-  fenda da borda de baixo: empurre com a unha ou a ponta de um clipe até travar, e de novo para soltar.
+- **micro-SD:** vem **desligado**. Ligue em **System > Hardware > SD Card** e salve. O soquete fica no
+  verso da placa, na borda de baixo: coloque o cartão antes de fechar a caixa (empurre até travar, e
+  de novo para soltar).
 - **Offset de frequência:** calibre como em qualquer hotspot MMDVM_HS. Acompanhe o BER na
   [página de diagnóstico](diagnostics.md) enquanto fala com o rádio perto, e ajuste o offset de RX
   até ficar o mais baixo possível.
@@ -268,9 +387,12 @@ Confira nas primeiras placas e poste o resultado numa issue, com fotos:
 - [ ] O Wi-Fi conecta e a página web abre.
 - [ ] O firmware do modem grava pela página web e a versão do modem aparece.
 - [ ] Os LEDs TX e RX acendem; o rádio ouve o hotspot e o hotspot ouve o rádio.
+- [ ] A luz dos LEDs aparece pelas janelinhas da borda de cima.
 - [ ] BER abaixo de 1% depois da calibração.
 - [ ] Bateria: funciona na bateria sem o USB, a chave desliga e ela carrega.
 - [ ] O micro-SD monta depois de ligado.
+- [ ] Os botões soltos voltam sozinhos e não ficam presos.
+- [ ] Qwiic: 3,3 V entre os pinos 2 e 1 do conector, com a placa ligada.
 - [ ] Depois de 30 minutos no ar, nada esquenta a ponto de incomodar ao toque.
 
 ## Problemas comuns

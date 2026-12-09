@@ -215,6 +215,7 @@ redes_esp = {
     esp(14): "BTN_SCREEN",
     esp(43): "ESP_TX", esp(44): "ESP_RX", esp(17): "MODEM_BOOT0", esp(18): "MODEM_NRST",
     esp(19): "USB_DN", esp(20): "USB_DP",
+    esp(21): "EXP_SCL", esp(16): "EXP_SDA", esp(3): "EXP_G3", esp(15): "AUD_PWM",
     esp(10): "SD_CS", esp(11): "SD_MOSI", esp(12): "SD_SCK", esp(13): "SD_MISO",
 }
 for nome, num in ESP_PINOS:
@@ -324,31 +325,66 @@ colocar("Button_Switch_SMD", "SW_Push_1P1T_XKB_TS-1187A", "SW13", "RESET", (EIXO
         {1: "ESP_EN", 2: "GND"}, lado="F")
 r0402("R54", "10k", (FX + 12.0, FY), "+3V3", "BTN_SCREEN", 0)
 c0402("C52", "100nF", (FX + 14.0, FY), "BTN_SCREEN")
-LED_Y = 20.6
-LEDS = (("D41", "red", "CHG", "LED_CHG_A", "CHRG", "VBUS"),     # anodo pelo resistor ao VBUS, catodo no CHRG
-        ("D42", "red", "TX", "PTT_LED", None, None),             # saídas de LED do STM32 (PTT e COS)
-        ("D43", "green", "RX", "COS_LED", None, None))
-for k, (ref, cor, nome, rede, cat, alim) in enumerate(LEDS):
-    x = EIXO[0] - 5.0 + 5.0 * k
-    rref = f"R{55 + k}"
-    if cat:   # carga: VBUS -> R -> LED -> CHRG (dreno aberto do TP4054)
-        colocar("LED_SMD", "LED_0805_2012Metric", ref, f"{cor} {nome}", (x, LED_Y), 0, {1: cat, 2: rede}, lado="F")
-        colocar("Resistor_SMD", "R_0805_2012Metric", rref, "1k", (x, LED_Y + 2.6), 0, {1: rede, 2: alim}, lado="F")
-    else:     # STM32 -> R -> LED -> GND
-        colocar("LED_SMD", "LED_0805_2012Metric", ref, f"{cor} {nome}", (x, LED_Y), 0, {1: "GND", 2: f"{rede}_A"}, lado="F")
-        colocar("Resistor_SMD", "R_0805_2012Metric", rref, "1k", (x, LED_Y + 2.6), 0, {1: f"{rede}_A", 2: rede}, lado="F")
+# ---- LEDs: fileira de LEDs de emissão lateral na borda de cima (frente), longe da tela, acendendo para
+# cima, como nos hotspots de bolso. TX/RX vêm do STM32, CHG do carregador; os outros 7 são do firmware,
+# por um expansor I2C (TCA9534, endereço 0x24) no mesmo barramento do Qwiic.
+LED_Y = 0.95                 # a lente do LED fica rente à borda
+LED_X0, LED_P = 18.9, 3.1
+LEDS = (("D42", "red", "TX", "STM"), ("D43", "green", "RX", "STM"),
+        ("D44", "green", "NET", 0), ("D45", "blue", "WIFI", 1), ("D46", "yellow", "AUX", 2),
+        ("D47", "green", "L1", 3), ("D48", "green", "L2", 4), ("D49", "yellow", "L3", 5), ("D50", "red", "L4", 6),
+        ("D41", "red", "CHG", "CHG"))
+RLED = {"D41": "R55", "D42": "R56", "D43": "R57"}
+for k, (ref, cor, nome, fonte) in enumerate(LEDS):
+    x = LED_X0 + LED_P * k
+    rref = RLED.get(ref, f"R{67 + k - 2}")
+    led = lambda cat, an: colocar("LED_SMD", "LED_Kingbright_APA1606_1.6x0.6mm_Horizontal", ref, f"{cor} {nome}",
+                                  (x, LED_Y), 0, {1: cat, 2: an}, lado="F")
+    res = lambda a, b: colocar("Resistor_SMD", "R_0402_1005Metric", rref, "1k", (x, LED_Y + 3.45), 90, {1: a, 2: b},
+                               lado="F")
+    if fonte == "CHG":       # VBUS -> R -> LED -> CHRG (dreno aberto do TP4054)
+        led("CHRG", "LED_CHG_A"); res("LED_CHG_A", "VBUS")
+    elif fonte == "STM":     # STM32 -> R -> LED -> GND
+        rede = "PTT_LED" if nome == "TX" else "COS_LED"
+        led("GND", f"{rede}_A"); res(f"{rede}_A", rede)
+    else:                    # pino do expansor (push-pull) -> R -> LED -> GND: acende em nível alto. Sem trilha de
+        led("GND", f"LED_{nome}_A"); res(f"LED_{nome}_A", f"EXP_P{fonte}")   # 3V3 no miolo do modem
 
-# ---- energia: USB-C no meio da borda de baixo, carregador e reguladores à direita dele
-J_USB = (32.0, ALT - 3.9)
-colocar("Connector_USB", "USB_C_Receptacle_HRO_TYPE-C-31-M-12", "J12", "USB-C",
-        J_USB, 0, {"A4": "VBUS", "A9": "VBUS", "B4": "VBUS", "B9": "VBUS", "A1": "GND", "A12": "GND",
+# expansor I2C dos LEDs e do liga/desliga do amplificador (verso, onde ficava o USB-C)
+exp = {1: "GND", 2: "GND", 3: "+3V3", 8: "GND", 14: "EXP_SCL", 15: "EXP_SDA", 16: "+3V3", 12: "SPK_SD"}
+for n, pino in enumerate((4, 5, 6, 7, 9, 10, 11)):
+    exp[pino] = f"EXP_P{n}"
+colocar("Package_SO", "TSSOP-16_4.4x5mm_P0.65mm", "U14", "TCA9534PWR", (32.0, 28.0), 0, exp)
+c0402("C66", "100nF", (36.4, 26.4), "+3V3", rot=90)
+r0402("R74", "100k", (36.4, 29.6), "SPK_SD", "GND", 90)       # amplificador desligado até o firmware ligar
+
+# ---- áudio: GPIO15 (PWM/PDM) -> filtro RC -> PAM8302A (classe D, 2,5 W) -> alto-falante no fundo da caixa
+colocar("Package_SO", "MSOP-8_3x3mm_P0.65mm", "U15", "PAM8302AASCR", (32.0, 35.9), 0,
+        {1: "SPK_SD", 3: "AUD_IN", 4: "AUD_REF", 5: "SPK_P", 6: "VSW", 7: "GND", 8: "SPK_N"})
+r0402("R75", "1k", (27.8, 33.4), "AUD_PWM", "AUD_F", 0)
+c0402("C67", "10nF", (27.8, 34.6), "AUD_F")
+colocar("Capacitor_SMD", "C_0402_1005Metric", "C68", "1uF", (27.8, 35.8), 0, {1: "AUD_F", 2: "AUD_IN"})
+c0402("C69", "1uF", (27.8, 37.0), "AUD_REF")
+c0805("C70", "10uF", (36.4, 34.4), "VSW", rot=90)
+c0402("C71", "100nF", (38.0, 36.6), "VSW", rot=90)
+for ref, rede, xy in (("TP22", "SPK_P", (29.0, 38.8)), ("TP23", "SPK_N", (35.0, 38.8))):
+    colocar("TestPoint", "TestPoint_Pad_1.5x1.5mm", ref, rede, xy, 0, {1: rede})
+
+# ---- energia: USB-C na borda de cima, do lado oposto ao SMA (o aparelho carrega em pé na mesa),
+# entre o modem e o knob; carregador e reguladores continuam no meio do verso
+J_USB = (54.0, 3.9)
+usb = colocar("Connector_USB", "USB_C_Receptacle_HRO_TYPE-C-31-M-12", "J12", "USB-C",
+        J_USB, 180, {"A4": "VBUS", "A9": "VBUS", "B4": "VBUS", "B9": "VBUS", "A1": "GND", "A12": "GND",
                    "B1": "GND", "B12": "GND", "SH": "GND", "A5": "CC1", "B5": "CC2",
                    "A6": "USB_DP_C", "B6": "USB_DP_C", "A7": "USB_DN_C", "B7": "USB_DN_C"})
-r0402("R46", "5k1", (27.6, 25.9), "CC1", "GND", 0)
-r0402("R47", "5k1", (36.4, 25.9), "CC2", "GND", 0)
-colocar("Package_TO_SOT_SMD", "SOT-23-6", "U11", "USBLC6-2SC6", (32.0, 27.4), 0,
+bb = usb.GetBoundingBox(False)
+if pcbnew.ToMM(bb.GetTop()) - OY > 0:              # a boca tem de sair pela borda de cima
+    usb.SetOrientationDegrees(usb.GetOrientationDegrees() + 180)
+r0402("R46", "5k1", (50.4, 11.6), "CC1", "GND", 90)
+r0402("R47", "5k1", (57.8, 11.6), "CC2", "GND", 90)
+colocar("Package_TO_SOT_SMD", "SOT-23-6", "U11", "USBLC6-2SC6", (54.0, 12.2), 0,
         {1: "USB_DN_C", 2: "GND", 3: "USB_DP_C", 4: "USB_DP", 5: "VBUS", 6: "USB_DN"})
-c0805("C46", "10uF", (28.0, 29.2), "VBUS")
+c0805("C46", "10uF", (51.4, 15.6), "VBUS", rot=90)
 colocar("Package_TO_SOT_SMD", "SOT-23", "Q40", "AO3401A", (43.0, 26.7), 0, {1: "VBUS", 2: "VSYS", 3: "VBAT"})
 r0402("R50", "100k", (45.5, 26.7), "VBUS", "GND", 90)
 colocar("Package_TO_SOT_SMD", "SOT-23", "Q41", "AO3401A", (48.3, 26.7), 0, {1: "PWR_G", 2: "VSYS", 3: "VSW"})
@@ -395,6 +431,21 @@ for k, (rede, ref) in enumerate((("SD_CS", "R60"), ("SD_MOSI", "R61"), ("SD_MISO
                                  ("SD_DAT2", "R64"))):
     r0402(ref, "10k", (13.4 + 2.0 * k, 25.6), "+3V3", rede, 0)
 c0402("C60", "100nF", (23.4, 25.6), "+3V3")
+
+# ---- expansão: conector Qwiic / STEMMA QT (JST SH 1 mm, I2C a 3,3 V) no verso, embaixo do knob, saindo
+# pela face de trás da caixa. Pinagem Qwiic: 1 GND, 2 3V3, 3 SDA, 4 SCL; GPIO16 = SDA, GPIO21 = SCL.
+# Grove/M5Stack entram com o cabo adaptador Qwiic-Grove. Mais dois pads para quem quiser crescer a placa:
+# GPIO3 (livre) e VSYS (bateria ou USB, antes da chave).
+QWIIC = (68.5, 11.0)
+qw = colocar("Connector_JST", "JST_SH_BM04B-SRSS-TB_1x04-1MP_P1.00mm_Vertical", "J15", "Qwiic I2C (JST SH 4P)",
+             QWIIC, 0, {1: "GND", 2: "+3V3", 3: "EXP_SDA", 4: "EXP_SCL"})
+for pd in qw.Pads():
+    if not pd.GetNetname():
+        pd.SetNet(net("GND"))
+r0402("R65", "4k7", (64.0, 11.0), "+3V3", "EXP_SDA", 90)
+r0402("R66", "4k7", (73.0, 11.0), "+3V3", "EXP_SCL", 90)
+for k, (rede, ref) in enumerate((("EXP_G3", "TP20"), ("VSYS", "TP21"))):
+    colocar("TestPoint", "TestPoint_Pad_1.5x1.5mm", ref, rede, (64.0 + 9.0 * k, 15.6), 0, {1: rede})
 
 # ---- SWD do STM32 (socorro: o ESP regrava o modem pela serial, mas modem novo ou travado entra por aqui)
 for k, rede in enumerate(("MODEM_3V3", "SWDIO", "SWCLK", "MODEM_NRST", "GND")):
@@ -505,8 +556,8 @@ texto("E a todos os radioamadores que testaram, traduziram e ajudaram.  73!", (c
 texto("Built by the open source ham radio community", (cxt, y0 + 18.6), 0.8, S, True)
 texto(f"ESP32 MMDVM HOTSPOT  -  COMMUNITY EDITION  -  CE POCKET {VERSAO}", (cxt + 3.0, y0 - 2.6), 0.85, S, True)
 texto("ANT", (ANTX + 4.4, 2.0), 0.8, S, True)
-for k, (_, _, nome, _, _, _) in enumerate(LEDS):
-    texto(nome, (EIXO[0] - 5.0 + 5.0 * k, LED_Y - 1.9), 0.7, S, True)
+for k, (_, _, nome, _) in enumerate(LEDS):
+    texto(nome, (LED_X0 + LED_P * k, LED_Y + 5.3), 0.55, S, True)
 texto("SCREEN", (EIXO[0] - 5.0, BOT_Y + 3.6), 0.75, S, True)
 texto("RESET", (EIXO[0] + 4.5, BOT_Y + 3.6), 0.75, S, True)
 # homenagem: frente, embaixo da tela, visível
@@ -526,6 +577,11 @@ for cx, cy, dx, dy in ((BAT[0], BAT[1], 1, 1), (BAT[2], BAT[1], -1, 1), (BAT[0],
 texto("BATTERY LiPo 603450 here, on 3.5 mm foam", (31.0, 3.6), 0.7, B, True)
 texto("ESP32-S3", (ESPX, ESPY), 0.9, B, True)
 texto("microSD", (SD[0], ALT - 1.4), 0.8, B, True)
+texto("QWIIC I2C", (QWIIC[0], QWIIC[1] - 3.8), 0.7, B, True)
+texto("SPK+", (26.6, 38.8), 0.6, B, True)
+texto("SPK-", (37.6, 38.8), 0.6, B, True)
+texto("G3", (64.0, 17.4), 0.6, B, True)
+texto("VSYS", (73.0, 17.4), 0.6, B, True)
 j13 = [f for f in board.GetFootprints() if f.GetReference() == "J13"][0]
 p1 = j13.FindPadByNumber("1").GetPosition()
 texto("+", (pcbnew.ToMM(p1.x) - OX, pcbnew.ToMM(p1.y) - OY - 4.6), 1.2, B, True)   # pino 1 = positivo
