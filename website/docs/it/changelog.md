@@ -3,6 +3,12 @@
 I numeri di versione seguono la data del firmware originale (`YYYYMMDD`); le release di questa edizione sono
 taggate `vYYYY.MM.DD` su GitHub.
 
+## Community Edition, v2026.12.09.3 (dicembre 2026): confini e paese acceso in Dal vivo
+
+- **Migliorato:** la mappa della pagina *Dal vivo* ora disegna il confine di ogni paese. Prima c'era solo il contorno delle terre, e i paesi vicini (soprattutto in Europa) diventavano una macchia sola. Grazie per il suggerimento, Einstein.
+- **Nuovo:** durante la chiamata, il paese della stazione in aria si accende nel colore della chiamata (arancione dalla rete, verde dalla radio).
+- **Corretto:** con `?view=card` (la scheda per OBS) la pagina riempiva la console del browser di errori della mappa nascosta.
+
 ## Community Edition, v2026.12.09.2 (dicembre 2026): bandiere su Windows, pulsante Dal vivo
 
 - **Corretto:** su Windows le bandiere apparivano come due lettere ("US", "ID"), perché il sistema non ha bandiere a colori. La pagina se ne accorge da sola e disegna le bandiere con il font Twemoji (solo bandiere, 78 KB, scaricato una volta da jsDelivr e tenuto dal browser). Senza internet restano le lettere.

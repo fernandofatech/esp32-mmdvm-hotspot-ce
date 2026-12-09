@@ -3,6 +3,12 @@
 Version numbers follow the original firmware date (`YYYYMMDD`); this edition's releases are tagged
 `vYYYY.MM.DD` on GitHub.
 
+## Community Edition, v2026.12.09.3 (December 2026): borders and the country lit up on Live
+
+- **Improved:** the map on the *Live* page now draws the border of every country. Before it was only the land outline, and neighbours (in Europe above all) became one blob. Thanks for the tip, Einstein.
+- **New:** during a call, the country of the station on the air lights up in the call colour (orange from the network, green from the radio).
+- **Fixed:** with `?view=card` (the OBS card) the page filled the browser console with errors from the hidden map.
+
 ## Community Edition, v2026.12.09.2 (December 2026): flags on Windows, Live button
 
 - **Fixed:** on Windows flags showed as two letters ("US", "ID"), because the system has no colour flags. The page notices it by itself and draws the flags with the Twemoji font (flags only, 78 KB, downloaded once from jsDelivr and kept by the browser). Without internet the letters stay.
