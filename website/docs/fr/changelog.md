@@ -5,6 +5,7 @@ Les numéros de version suivent la date du firmware d'origine (`YYYYMMDD`) ; les
 
 ## Community Edition, v2026.12.09.3 (décembre 2026) : frontières et pays allumé dans En direct
 
+- **Amélioré :** le zoom de l'appel montre maintenant le pays entier de la station qui parle (les États-Unis avec l'Alaska, toute la Russie, le Canada jusqu'au nord). Les petits morceaux lointains, comme Hawaï, sont laissés de côté pour que la carte ne s'éloigne pas trop.
 - **Amélioré :** la carte de la page *En direct* dessine maintenant la frontière de chaque pays. Avant, ce n'était que le contour des terres, et les pays voisins (surtout en Europe) formaient une seule tache. Merci pour l'idée, Einstein.
 - **Nouveau :** pendant l'appel, le pays de la station qui parle s'allume dans la couleur de l'appel (orange par le réseau, vert par la radio).
 - **Corrigé :** avec `?view=card` (la carte pour OBS) la page remplissait la console du navigateur d'erreurs de la carte cachée.

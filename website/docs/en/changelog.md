@@ -5,6 +5,7 @@ Version numbers follow the original firmware date (`YYYYMMDD`); this edition's r
 
 ## Community Edition, v2026.12.09.3 (December 2026): borders and the country lit up on Live
 
+- **Improved:** the zoom on a call now shows the whole country of the station on the air (the US with Alaska, all of Russia, Canada up to the north). Small far-away pieces such as Hawaii are left out, so the map does not zoom out too far.
 - **Improved:** the map on the *Live* page now draws the border of every country. Before it was only the land outline, and neighbours (in Europe above all) became one blob. Thanks for the tip, Einstein.
 - **New:** during a call, the country of the station on the air lights up in the call colour (orange from the network, green from the radio).
 - **Fixed:** with `?view=card` (the OBS card) the page filled the browser console with errors from the hidden map.

@@ -5,6 +5,7 @@ como `vYYYY.MM.DD` en GitHub.
 
 ## Community Edition, v2026.12.09.3 (diciembre de 2026): fronteras y país iluminado en En vivo
 
+- **Mejorado:** el zoom de la llamada ahora muestra el país entero de quien habla (Estados Unidos con Alaska, toda Rusia, Canadá hasta el norte). Los pedazos pequeños y lejanos, como Hawái, quedan fuera para que el mapa no se aleje demasiado.
 - **Mejorado:** el mapa de la página *En vivo* ahora dibuja la frontera de cada país. Antes era solo el contorno de la tierra, y los países vecinos (sobre todo en Europa) quedaban como una mancha. Gracias por la idea, Einstein.
 - **Nuevo:** durante la llamada, el país de quien habla se ilumina con el color de la llamada (naranja por la red, verde por la radio).
 - **Corregido:** con `?view=card` (la tarjeta para OBS) la página llenaba la consola del navegador de errores del mapa oculto.
