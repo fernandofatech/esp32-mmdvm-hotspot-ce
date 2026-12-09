@@ -562,7 +562,7 @@ void initAprsTask()
   aprsLoad();
   if (aprsTaskHandle) return;
   // Own low priority task on core 0: a slow DNS lookup or TCP connect never touches the DMR path
-  xTaskCreatePinnedToCore(aprsTask, "APRS", 6144, NULL, 1, &aprsTaskHandle, 0);
+  xTaskCreatePinnedToCore(aprsTask, "APRS", 4096,   /* 0.7 KB used (2026-12-09) */ NULL, 1, &aprsTaskHandle, 0);
 }
 
 void aprsRequestNow() { aprsNowRequested = true; }

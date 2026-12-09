@@ -110,6 +110,8 @@ POCSAG protocol task (initPocsagTask)
 #include "src/mmdvm/mmdvm_dapnet.h"
 #include "src/system/system_rfcmd.h"
 #include "src/system/system_telemetry.h"
+#include <nvs.h>
+#include <nvs_flash.h>
 
 // Preferences for persistent storage
 Preferences preferences;
@@ -1089,6 +1091,37 @@ void saveSettings()
 }
 
 /*
+ * NVS housekeeping, every boot (cheap when there is nothing to do). The settings partition is 20 KB
+ * (504 usable entries) and cannot grow with an online update. A device in use had it full: settings
+ * stopped saving. Two things took space for nothing:
+ *  - the Wi-Fi driver's own copy of the last network (namespace nvs.net80211, ~64 entries). The
+ *    firmware keeps its own list and now runs with WiFi.persistent(false);
+ *  - keys of older firmware versions that nothing reads any more.
+ */
+static void nvsHousekeeping()
+{
+  nvs_handle_t h;
+  if (nvs_open("nvs.net80211", NVS_READWRITE, &h) == ESP_OK) {
+    nvs_iterator_t it = nullptr;
+    bool any = nvs_entry_find(NVS_DEFAULT_PART_NAME, "nvs.net80211", NVS_TYPE_ANY, &it) == ESP_OK;
+    nvs_release_iterator(it);
+    if (any && nvs_erase_all(h) == ESP_OK && nvs_commit(h) == ESP_OK)
+      addLogMessage("[Settings] Freed the Wi-Fi driver's copy of the network (NVS)");
+    nvs_close(h);
+  }
+  static const char *const oldKeys[] = {"dmr_tg", "dmr_tg_list", "dmr_tg_idx", "dmr_xlx_num", "dmr_xlx_host",
+                                        "dmr_xlx_mod", "ysf_server", "ysf_port", "ysf_refl", "freq_offset"};
+  PrefsGuard prefsGuard;
+  if (preferences.begin("mmdvm", false)) {
+    int removed = 0;
+    for (const char *k : oldKeys)
+      if (preferences.isKey(k) && preferences.remove(k)) removed++;
+    preferences.end();
+    if (removed) addLogMessage("[Settings] Removed " + String(removed) + " old setting(s) from NVS");
+  }
+}
+
+/*
  * Arduino Setup - Initialize all system modules
  */
 void setup()
@@ -1134,6 +1167,10 @@ void setup()
 
   // "Clean start" requested from the Admin page: erase the complete NVS before anything uses it
   nvsCleanStartIfRequested();
+
+  // The firmware keeps its own Wi-Fi list (6 slots): the driver must not store a second copy in NVS
+  WiFi.persistent(false);
+  nvsHousekeeping();
 
   // Load settings from NVS (or defaults on first boot)
   loadSettings();

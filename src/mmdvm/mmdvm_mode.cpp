@@ -442,7 +442,7 @@ static void modeCoreTask(void *) {
 
 void initModeCore() {
   registerBuiltinModes();
-  xTaskCreatePinnedToCore(modeCoreTask, "Mode Core", 8192, NULL, MMDVM_DMR_PRIORITY, &coreTaskHandle, 1);
+  xTaskCreatePinnedToCore(modeCoreTask, "Mode Core", 6144,   /* 0.8 KB used (2026-12-09) */ NULL, MMDVM_DMR_PRIORITY, &coreTaskHandle, 1);
 }
 
 // ---------------------------------------------------------------------------------------------
