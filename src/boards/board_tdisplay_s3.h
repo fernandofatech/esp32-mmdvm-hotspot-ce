@@ -80,6 +80,11 @@ inline constexpr BoardProfile BOARD_PROFILE_TDISPLAY_S3 = {
   /* tftRotation    */ 1,
   /* tftSclkPin     */ -1,
   /* tftMosiPin     */ -1,
+  /* touchClkPin    */ -1,
+  /* touchDinPin    */ -1,
+  /* touchDoPin     */ -1,
+  /* touchCsPin     */ -1,
+  /* touchIrqPin    */ -1,
 };
 
 #endif // BOARD_TDISPLAY_S3_H

@@ -22,6 +22,8 @@ __attribute__((used)) static const char BOARD_MARKER[] =
   MARKER_TEXT_("tdisplay-s3");
 #elif defined(BOARD_CE_LITE)
   MARKER_TEXT_("ce-lite");
+#elif defined(BOARD_CE_MAX)
+  MARKER_TEXT_("ce-max");
 #else
   MARKER_TEXT_("eth-elite");
 #endif

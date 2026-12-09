@@ -24,7 +24,8 @@ enum class BoardDisplay {
   None,
   OledSsd1306I2c,     // SSD1306 128x64 OLED on I2C
   TftSt7789Parallel,  // ST7789 170x320 TFT on the 8-bit parallel (i80) bus
-  TftSt7789Spi        // the same 1.9" ST7789 170x320 panel as a cheap SPI module (CE Lite)
+  TftSt7789Spi,       // the same 1.9" ST7789 170x320 panel as a cheap SPI module (CE Lite)
+  TftSt7796Spi        // 4" ST7796S 320x480 SPI module with XPT2046 touch (CE Max): the 320x170 UI scaled 1.5x
 };
 
 struct BoardProfile {
@@ -96,6 +97,13 @@ struct BoardProfile {
   // TFT on SPI (TftSt7789Spi): clock and data out. CS, DC, RST and backlight are the fields above.
   int tftSclkPin;
   int tftMosiPin;
+
+  // Resistive touch (XPT2046) on its own pins, bit-banged (CE Max). -1 = no touch.
+  int touchClkPin;
+  int touchDinPin;              // to the controller (T_DIN)
+  int touchDoPin;               // from the controller (T_DO)
+  int touchCsPin;
+  int touchIrqPin;              // T_IRQ, low while touched
 };
 
 #endif // BOARD_PROFILE_H

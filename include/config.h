@@ -459,6 +459,8 @@ const int MMDVM_TX_LEVEL = 128;   // TX level (0-255)
 // so a file for another board is refused before it is activated.
 #if defined(BOARD_CE_LITE)
   #define CE_BOARD_ASSET            "ce-lite-app.bin"
+#elif defined(BOARD_CE_MAX)
+  #define CE_BOARD_ASSET            "ce-max-app.bin"
 #elif BOARD_HAS_TFT
   #define CE_BOARD_ASSET            "tdisplay-s3-app.bin"
 #else

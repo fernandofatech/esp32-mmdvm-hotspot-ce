@@ -83,6 +83,11 @@ String getSystemHardwarePageHTML()
   if (BOARD.display == BoardDisplay::TftSt7789Spi) {
     pinRow("Type:", "ST7789 TFT " + String(BOARD.tftHeight) + "x" + String(BOARD.tftWidth) + ", SPI");
     pinRow("SCL / SDA:", pin(BOARD.tftSclkPin) + " / " + pin(BOARD.tftMosiPin));
+  } else if (BOARD.display == BoardDisplay::TftSt7796Spi) {
+    pinRow("Type:", "ST7796S TFT " + String(BOARD.tftHeight) + "x" + String(BOARD.tftWidth) + ", SPI (screen scaled 1.5x)");
+    pinRow("SCK / MOSI:", pin(BOARD.tftSclkPin) + " / " + pin(BOARD.tftMosiPin));
+    pinRow("Touch (XPT2046):", "CLK " + pin(BOARD.touchClkPin) + ", DIN " + pin(BOARD.touchDinPin) + ", DO " +
+                               pin(BOARD.touchDoPin) + ", CS " + pin(BOARD.touchCsPin) + ", IRQ " + pin(BOARD.touchIrqPin));
   } else {
     pinRow("Type:", "ST7789 TFT " + String(BOARD.tftHeight) + "x" + String(BOARD.tftWidth) + ", 8-bit parallel");
     pinRow("Data D0-D7:", "GPIO " + dataPins);

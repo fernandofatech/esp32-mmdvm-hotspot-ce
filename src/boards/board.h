@@ -15,6 +15,7 @@
  *   -DBOARD_ETH_ELITE     ETH-Elite ESP32-S3 + JumboSPOT + OLED (default)
  *   -DBOARD_TDISPLAY_S3   LilyGO T-Display-S3 (1.9" TFT) + MMDVM_HS modem
  *   -DBOARD_CE_LITE       CE Lite: ESP32-S3 DevKit + 1.9" SPI TFT + MMDVM_HS modem
+ *   -DBOARD_CE_MAX        CE Max: ESP32-S3 N16R8 dev board + 4" SPI TFT with touch + MMDVM_HS modem
  *
  * PlatformIO sets the flag per environment (platformio.ini). Builds without a flag
  * (Arduino IDE, arduino-cli, build-firmware.sh) use the default board.
@@ -37,6 +38,11 @@
   inline constexpr const BoardProfile& BOARD = BOARD_PROFILE_CE_LITE;
   #define BOARD_HAS_TFT 1
   #define BOARD_HAS_SQLITE 0   // no SD card slot
+#elif defined(BOARD_CE_MAX)
+  #include "src/boards/board_ce_max.h"
+  inline constexpr const BoardProfile& BOARD = BOARD_PROFILE_CE_MAX;
+  #define BOARD_HAS_TFT 1
+  #define BOARD_HAS_SQLITE 0   // the module's SD slot is not used yet
 #else
   // BOARD_ETH_ELITE, also the default board
   #include "src/boards/board_eth_elite.h"

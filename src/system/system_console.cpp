@@ -41,6 +41,9 @@
 #if BOARD_HAS_TFT
 #include "src/display/tft_display.h"
 #endif
+#if defined(BOARD_CE_MAX)
+#include "src/display/touch_xpt2046.h"
+#endif
 
 #define CONSOLE_WIFI_SLOTS 6
 
@@ -308,6 +311,13 @@ static void cmdHelp()
       "  update install [<version>]    install the newest, or any listed version (rollback)\n"
       "  reboot\n"
       "  about                   project, authors and license"));
+#if defined(BOARD_CE_MAX)
+  Serial.println(F(
+      "  touch                   raw touch readings for 5 s (to calibrate)\n"
+      "  get touchcal            touch calibration: xmin xmax ymin ymax swap invx invy\n"
+      "  set touchcal <xmin> <xmax> <ymin> <ymax> [swap] [invx] [invy]   raw value at the left/right and\n"
+      "                          top/bottom edge (after swap), saved; 'set touchcal default' resets it"));
+#endif
 }
 
 // C4FM > DMR cross mode (mmdvm_ysf2dmr.h)
@@ -755,6 +765,9 @@ static bool keyValue(const String &key, String &out)
 #if BOARD_HAS_TFT
   else if (key == "lang") out = tftLangCode(tftLang);
 #endif
+#if defined(BOARD_CE_MAX)
+  else if (key == "touchcal") out = touchCalString() + "   (xmin xmax ymin ymax swap invx invy)";
+#endif
   else if (key == "privacy") out = tftPrivacy ? "1" : "0";
   else if (key == "rxoffset") out = String(mmdvmRxOffset);
   else if (key == "txoffset") out = String(mmdvmTxOffset);
@@ -796,6 +809,14 @@ static void cmdSet(const String &key, const String &val)
     if (i < 0) { Serial.println(F("lang: en, es, pt, it, fr or ja")); return; }
     tftLang = i;
     tftLangChosen = true;
+  }
+#endif
+#if defined(BOARD_CE_MAX)
+  else if (key == "touchcal") {                        // touch calibration, own NVS namespace, applied at once
+    String err;
+    if (!touchSetCal(val, err)) { Serial.println(err); return; }
+    Serial.println("saved: " + touchCalString());
+    return;
   }
 #endif
   else if (key == "rxoffset" || key == "txoffset") {     // frequency correction in Hz, sent to the modem at once
@@ -995,8 +1016,8 @@ static void cmdHose(int argc, char *argv[])
 
 static void runLine(char *line)
 {
-  char *argv[8];
-  int argc = tokenize(line, argv, 8);
+  char *argv[10];
+  int argc = tokenize(line, argv, 10);                 // "set touchcal" takes 7 values
   if (argc == 0) return;
   powerActivity();
   String cmd = argv[0];
@@ -1087,6 +1108,13 @@ static void runLine(char *line)
     addLogMessage("[TFT] Boot screen back to the default (console)");
     Serial.println(F("ok: default boot screen"));
   }
+#if defined(BOARD_CE_MAX)
+  else if (cmd == "touch") {                           // raw touch readings for 5 s (printed by the TFT task)
+    if (!touchMonitorStart(5000)) { Serial.println(F("touch: not started")); return; }
+    Serial.println("touch: press the screen corners for 5 s; calibration " + touchCalString() +
+                   " (xmin xmax ymin ymax swap invx invy)");
+  }
+#endif
   else if (cmd == "screenshot") {
     int w = 0, h = 0;
     const uint16_t *fb = tftFramebuffer(w, h);
