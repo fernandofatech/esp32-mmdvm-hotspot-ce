@@ -3,6 +3,11 @@
 Version numbers follow the original firmware date (`YYYYMMDD`); this edition's releases are tagged
 `vYYYY.MM.DD` on GitHub.
 
+## Community Edition, v2026.12.09.2 (December 2026): flags on Windows, Live button
+
+- **Fixed:** on Windows flags showed as two letters ("US", "ID"), because the system has no colour flags. The page notices it by itself and draws the flags with the Twemoji font (flags only, 78 KB, downloaded once from jsDelivr and kept by the browser). Without internet the letters stay.
+- **Improved:** *Live* is now a red button on the right of the bar, next to the language. Before, it sat under *Home* and broke the menu.
+
 ## Community Edition, v2026.12.09.1 (December 2026): Live page with a world map
 
 **Live**

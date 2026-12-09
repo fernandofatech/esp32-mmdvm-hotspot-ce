@@ -3,6 +3,11 @@
 Os números de versão seguem a data do firmware original (`YYYYMMDD`); as versões desta edição são
 marcadas como `vYYYY.MM.DD` no GitHub.
 
+## Community Edition, v2026.12.09.2 (dezembro de 2026): bandeiras no Windows, botão Ao vivo
+
+- **Corrigido:** no Windows as bandeiras apareciam como duas letras ("US", "ID"), porque o sistema não tem bandeiras coloridas. A página percebe isso sozinha e desenha as bandeiras com a fonte Twemoji (só bandeiras, 78 KB, baixada uma vez da jsDelivr e guardada no navegador). Sem internet continuam as letras.
+- **Melhorado:** *Ao vivo* virou um botão vermelho no lado direito da barra, perto do idioma. Antes ficava embaixo de *Início* e quebrava o menu.
+
 ## Community Edition, v2026.12.09.1 (dezembro de 2026): página Ao vivo com mapa-múndi
 
 **Ao vivo**
