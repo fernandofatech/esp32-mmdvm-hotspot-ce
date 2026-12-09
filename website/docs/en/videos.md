@@ -2,6 +2,12 @@
 
 Narrated by PU2TQF in English, with captions. Every video is also available in Spanish, Portuguese, Italian, French and Japanese: switch the site language at the top.
 
+## CE Pocket: the board
+
+Why the board exists, how it works inside and why every part is where it is, with 3D renders of the real design files.
+
+<video controls preload="none" poster="../assets/video/pocket-poster-en.jpg" style="width:100%;max-width:960px;border-radius:8px" src="../assets/video/pocket-en.mp4"></video>
+
 ## Everything it does
 
 Every feature in one video: how it works, install, setup, networks, talkgroups, the screens, Wi-Fi from the knob, the six screen languages, online update, battery, diagnostics and how to build your own.

@@ -23,6 +23,12 @@ firmware from this site.
 [English](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/raw/main/hardware/ce-pocket/guia/ce-pocket-build-guide-en.pdf) ·
 [Português](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/raw/main/hardware/ce-pocket/guia/ce-pocket-guia-de-montagem-pt.pdf)
 
+## Video: the story and the design
+
+About five minutes, narrated by PU2TQF: why the board exists, how it works inside and why every part is where it is.
+
+<video controls preload="none" poster="../assets/video/pocket-poster-en.jpg" style="width:100%;max-width:960px;border-radius:8px" src="../assets/video/pocket-en.mp4"></video>
+
 ## What you get
 
 | Front | Back |

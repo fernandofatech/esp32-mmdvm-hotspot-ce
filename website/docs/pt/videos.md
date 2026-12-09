@@ -2,6 +2,12 @@
 
 Narrados por PU2TQF em português, com legendas. Todos os vídeos também estão em inglês, espanhol, italiano, francês e japonês: troque a língua do site no topo.
 
+## CE Pocket: a placa
+
+Por que a placa existe, como ela funciona por dentro e por que cada peça está onde está, com renders 3D dos arquivos reais do projeto.
+
+<video controls preload="none" poster="../../assets/video/pocket-poster-pt.jpg" style="width:100%;max-width:960px;border-radius:8px" src="../../assets/video/pocket-pt.mp4"></video>
+
 ## Tudo o que ele faz
 
 Todas as funções num vídeo só: como funciona, instalação, configuração, redes, talkgroups, telas, Wi-Fi pelo knob, os seis idiomas da tela, atualização online, bateria, diagnóstico e como montar o seu.
