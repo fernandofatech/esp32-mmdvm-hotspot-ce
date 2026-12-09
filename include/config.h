@@ -534,12 +534,12 @@ const int SENSOR_TASK_STACK = 4000;
 const int NTP_TASK_STACK = 4096;
 const int MQTT_TASK_STACK = 4096;
 const int ARDUINO_OTA_TASK_STACK = 4096;
-const int MODEM_TASK_STACK = 8000;   // measured ~2.2 KB used incl. init, DMR off (2026-12-04)
+const int MODEM_TASK_STACK = 6000;   // measured ~2.2 KB used incl. init, DMR off (2026-12-04); 2.0 KB with DMR on (2026-12-09)
 // WireGuard Task Settings
 const int WG_TASK_STACK = 8192;
 
 // MMDVM Protocol task stack sizes (words)
-const int MMDVM_DMR_STACK = 12000;
+const int MMDVM_DMR_STACK = 9000;    // 4.3 KB used at most on BrandMeister with web load (2026-12-09)
 const int MMDVM_DSTAR_STACK = 8000;
 const int MMDVM_YSF_STACK = 8000;
 const int MMDVM_P25_STACK = 8000;
