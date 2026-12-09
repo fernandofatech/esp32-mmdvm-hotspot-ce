@@ -3,6 +3,13 @@
 Les numéros de version suivent la date du firmware d'origine (`YYYYMMDD`) ; les versions de cette édition sont
 étiquetées `vYYYY.MM.DD` sur GitHub.
 
+## Community Edition, v2026.12.09.6 (décembre 2026) : CE Max, écran tactile de 4"
+
+- **Nouveau :** [CE Max](ce-max.md), un hotspot de bureau sans aucune carte à fabriquer : YD-ESP32-S3 N16R8, un écran SPI de 4" (480 x 320, ST7796S) tactile XPT2046 et le modem MMDVM_HS, reliés par des fils dupont dans un boîtier imprimé en 3D. L'interface s'affiche agrandie en haut, avec une barre tactile en bas : `<`, `OK`, `>` et `MENU`. Dans l'installateur : **CE Max (4" touch)**. C'est encore un projet : personne n'en a monté.
+- **Nouveau :** commandes de console `touch`, `set touchcal` et `get touchcal` pour calibrer le tactile (CE Max uniquement).
+- **Nouveau :** la [CE Lite](ce-lite.md) a sa propre page, un boîtier imprimé en 3D qui tient debout sur le bureau et une vidéo commentée.
+- **Amélioré :** sur la page *En direct*, la carte est plus nette quand elle zoome sur un pays. La carte détaillée est téléchargée par le navigateur de celui qui regarde, une fois la carte intégrée affichée ; hors ligne, la carte habituelle reste. `?lowres` la désactive.
+
 ## Community Edition, v2026.12.09.5 (décembre 2026) : CE Lite, la version la moins chère
 
 - **Nouveau :** la carte [CE Lite](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/tree/main/hardware/ce-lite), 98 x 74 mm et uniquement en composants traversants, qui reçoit trois modules tout faits : un ESP32-S3 DevKit N16R8, un modem MMDVM_HS et un écran SPI 1,9" (la même dalle que la T-Display-S3). Environ 24 à 45 US$ par hotspot. C'est encore un projet : aucune carte n'a été fabriquée.

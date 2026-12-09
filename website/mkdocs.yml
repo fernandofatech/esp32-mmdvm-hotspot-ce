@@ -163,6 +163,7 @@ nav:
       - hardware.md
       - pocket.md
       - ce-lite.md
+      - ce-max.md
       - build.md
   - Reference:
       - console.md

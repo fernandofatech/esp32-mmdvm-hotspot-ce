@@ -112,6 +112,12 @@ todo el módem y el DevKit, y no lleva batería (funciona por USB). En el instal
 Archivos, lista de piezas y montaje: [hardware/ce-lite](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/tree/main/hardware/ce-lite). Todavía es un diseño: aún no se ha
 fabricado ninguna placa. Página completa, con fotos, caja y vídeo: [CE Lite](ce-lite.md).
 
+## La CE Max (pantalla de 4" táctil)
+
+Una versión de escritorio sin ninguna placa que fabricar: YD-ESP32-S3 N16R8, pantalla SPI de 4" (480 x 320)
+táctil y el módem MMDVM_HS, conectados con cables dupont en una caja impresa en 3D. Cuesta unos US$ 40 a 60.
+En el instalador, elige **CE Max (4" touch)**. Todavía es un proyecto: nadie ha montado una. Página completa: [CE Max](ce-max.md).
+
 ## Otras placas
 
 El firmware también funciona en la placa ETH-Elite ESP32-S3, con OLED y puerto Ethernet opcional
