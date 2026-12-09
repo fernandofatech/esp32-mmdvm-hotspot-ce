@@ -12,10 +12,12 @@ A partir da versão **v2026.12.08.7** o firmware envia um pequeno relatório an�
 - Contar quantos hotspots estão em uso.
 - Ver quais versões, placas e redes o pessoal usa, para testar o que importa.
 - Encontrar travamentos e corrigir.
+- Contar quantas instalações e atualizações cada versão teve, para acompanhar a evolução da comunidade.
 
 ## Quando
 
-Mais ou menos **a cada 6 horas**, e uma vez alguns minutos depois que o hotspot liga.
+Cerca de **um minuto depois que o hotspot liga** (logo depois de instalar ou atualizar o firmware) e depois
+**a cada 6 horas**.
 
 ## O que é enviado
 
@@ -34,19 +36,36 @@ Mais ou menos **a cada 6 horas**, e uma vez alguns minutos depois que o hotspot 
 - Seu **indicativo** (a não ser que você ligue *Mostrar no mapa*, abaixo).
 - Seu **ID DMR**.
 - **Nomes ou senhas de redes Wi-Fi.**
-- O **endereço IP** não é guardado. O servidor guarda só o país e a cidade que a CDN deduz a partir
-  dele.
+- O **endereço IP** não é guardado. O servidor guarda só o **país** que a CDN deduz dele: nem cidade, nem
+  coordenadas.
 
 ## O mapa da comunidade
 
 Todo hotspot com a telemetria ligada entra nos totais do [mapa da comunidade](map.md) e aparece lá
-como um ponto anônimo, sem indicativo: na cidade da conexão de internet como a CDN a vê, arredondada
-para cerca de **100 km**, junto com os outros hotspots da mesma região.
+como parte de um ponto por **país**, no centro do país, sem indicativo e sem cidade. Um país é grande
+demais para dizer de quem é um hotspot, e é por isso que esse nível dispensa pedir consentimento.
 
 **Mostrar no mapa** é uma opção extra, **desligada de fábrica**. Ligada, ela acrescenta o seu
 indicativo, e o hotspot passa a ficar na localização definida nas configurações do hotspot,
 arredondada para cerca de **10 km** (ou na cidade da conexão arredondada para 10 km, se nenhuma
 localização estiver definida).
+
+## Instalações e atualizações
+
+O servidor conta, só como números:
+
+- **instalações**: a primeira vez que um ID de aparelho aparece;
+- **atualizações**: quando um ID já conhecido volta com outra versão do firmware;
+- por **versão**, **país**, **placa** e **dia**.
+
+Esses contadores não guardam o ID, e por isso continuam depois que um aparelho é esquecido. Eles
+aparecem no [mapa da comunidade](map.md).
+
+## Por que vem ligada
+
+A comunidade do projeto combinou deixar a telemetria **ligada de fábrica**: ela só conta números,
+não identifica ninguém e ajuda a decidir o que testar e corrigir. Quem preferir pode desligar a
+qualquer momento, como explicado abaixo.
 
 ## Por quanto tempo os dados ficam guardados
 

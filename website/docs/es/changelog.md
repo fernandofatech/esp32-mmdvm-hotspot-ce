@@ -3,6 +3,13 @@
 Los números de versión siguen la fecha del firmware original (`YYYYMMDD`); las versiones de esta edición se etiquetan
 como `vYYYY.MM.DD` en GitHub.
 
+## Community Edition, v2026.12.09.7 (diciembre de 2026): mapa por país, instalaciones y actualizaciones
+
+- **Mejorado:** en el [mapa de la comunidad](map.md) un hotspot anónimo ahora es parte de un punto por **país**, en su centro. El servidor dejó de guardar la ciudad y las coordenadas de la conexión; solo queda el país. Quien activa *Mostrar en el mapa* sigue apareciendo con su indicativo a unos 10 km.
+- **Nuevo:** el mapa muestra cuántas **instalaciones** y **actualizaciones** tuvo el firmware, por versión, por país y por día. Son solo contadores y no dicen de quién.
+- **Corregido:** el informe anónimo podía no salir nunca en un hotspot encendido desde hacía horas, porque esperaba 60 KB de memoria interna libre sin avisar. Ahora sale cerca de un minuto después de encender, cuando la memoria todavía está libre, y el comando `telemetry` muestra cuándo está esperando memoria.
+- La telemetría sigue **activada de fábrica**, como acordó la comunidad. Detalles en [Telemetría y privacidad](privacy.md).
+
 ## Community Edition, v2026.12.09.6 (diciembre de 2026): CE Max, pantalla táctil de 4"
 
 - **Nuevo:** [CE Max](ce-max.md), un hotspot de escritorio sin ninguna placa que fabricar: YD-ESP32-S3 N16R8, pantalla SPI de 4" (480 x 320, ST7796S) con táctil XPT2046 y el módem MMDVM_HS, conectados con cables dupont en una caja impresa en 3D. La interfaz se ve ampliada arriba y abajo queda una barra táctil con `<`, `OK`, `>` y `MENU`. En el instalador: **CE Max (4" touch)**. Todavía es un proyecto: nadie ha montado una.

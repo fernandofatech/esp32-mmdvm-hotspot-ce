@@ -13,10 +13,12 @@ desactivarlo.
 - Contar cuántos hotspots están en uso.
 - Ver qué versiones, placas y redes se usan, para probar lo que importa.
 - Encontrar fallos y corregirlos.
+- Contar cuántas instalaciones y actualizaciones tuvo cada versión, para seguir cómo crece la comunidad.
 
 ## Cuándo
 
-Más o menos **cada 6 horas**, y una vez unos minutos después de que el hotspot arranca.
+Cerca de **un minuto después de que el hotspot arranca** (justo después de instalar o actualizar el firmware) y
+luego **cada 6 horas**.
 
 ## Qué se envía
 
@@ -35,19 +37,35 @@ Más o menos **cada 6 horas**, y una vez unos minutos después de que el hotspot
 - Tu **indicativo** (salvo que actives *Mostrar en el mapa*, más abajo).
 - Tu **ID DMR**.
 - **Nombres ni contraseñas de redes Wi-Fi.**
-- La **dirección IP** no se guarda. El servidor guarda solo el país y la ciudad que la CDN deduce de
-  ella.
+- La **dirección IP** no se guarda. El servidor guarda solo el **país** que la CDN deduce de ella: ni ciudad,
+  ni coordenadas.
 
 ## El mapa de la comunidad
 
-Todo hotspot con la telemetría activada cuenta en los totales del [mapa de la comunidad](map.md) y
-aparece ahí como un punto anónimo, sin indicativo: en la ciudad de su conexión a internet tal como la
-ve la CDN, redondeada a unos **100 km**, junto con los demás hotspots de la misma zona.
+Cada hotspot con la telemetría activada cuenta en los totales del [mapa de la comunidad](map.md) y aparece
+allí como parte de un punto por **país**, en el centro del país, sin indicativo y sin ciudad. Un país es
+demasiado grande para saber de quién es un hotspot, y por eso este nivel no necesita consentimiento.
 
-**Mostrar en el mapa** es una opción adicional, **desactivada de fábrica**. Activada, agrega tu
-indicativo, y el hotspot se ubica en la posición definida en la configuración del hotspot,
-redondeada a unos **10 km** (o en la ciudad de la conexión redondeada a 10 km si no hay posición
-definida).
+**Mostrar en el mapa** es una opción extra, **desactivada de fábrica**. Activada, agrega tu indicativo y el
+hotspot pasa a la ubicación definida en sus ajustes, redondeada a unos **10 km** (o a la ciudad de la
+conexión redondeada a 10 km si no hay ubicación definida).
+
+## Instalaciones y actualizaciones
+
+El servidor cuenta, solo como números:
+
+- **instalaciones**: la primera vez que aparece un ID de equipo;
+- **actualizaciones**: cuando un ID conocido vuelve con otra versión del firmware;
+- por **versión**, **país**, **placa** y **día**.
+
+Estos contadores no guardan el ID, así que siguen después de que un equipo es olvidado. Aparecen en el
+[mapa de la comunidad](map.md).
+
+## Por qué viene activada
+
+La comunidad del proyecto acordó dejar la telemetría **activada de fábrica**: solo cuenta números, no
+identifica a nadie y ayuda a decidir qué probar y corregir. Quien prefiera puede desactivarla en cualquier
+momento, como se explica abajo.
 
 ## Cuánto tiempo se guardan los datos
 

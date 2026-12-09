@@ -3,6 +3,13 @@
 Les numéros de version suivent la date du firmware d'origine (`YYYYMMDD`) ; les versions de cette édition sont
 étiquetées `vYYYY.MM.DD` sur GitHub.
 
+## Community Edition, v2026.12.09.7 (décembre 2026) : carte par pays, installations et mises à jour
+
+- **Amélioré :** sur la [carte de la communauté](map.md), un hotspot anonyme fait désormais partie d'un point par **pays**, en son centre. Le serveur ne garde plus la ville ni les coordonnées de la connexion ; seul le pays reste. Ceux qui activent *Afficher sur la carte* apparaissent toujours avec leur indicatif à environ 10 km.
+- **Nouveau :** la carte montre combien d'**installations** et de **mises à jour** le firmware a eues, par version, par pays et par jour. Ce ne sont que des compteurs, qui ne disent pas qui.
+- **Corrigé :** le rapport anonyme pouvait ne jamais partir sur un hotspot allumé depuis des heures, car il attendait 60 Ko de mémoire interne libre sans le dire. Il part maintenant environ une minute après le démarrage, quand la mémoire est encore libre, et la commande `telemetry` indique quand il attend de la mémoire.
+- La télémétrie reste **activée par défaut**, comme convenu avec la communauté. Détails dans [Télémétrie et vie privée](privacy.md).
+
 ## Community Edition, v2026.12.09.6 (décembre 2026) : CE Max, écran tactile de 4"
 
 - **Nouveau :** [CE Max](ce-max.md), un hotspot de bureau sans aucune carte à fabriquer : YD-ESP32-S3 N16R8, un écran SPI de 4" (480 x 320, ST7796S) tactile XPT2046 et le modem MMDVM_HS, reliés par des fils dupont dans un boîtier imprimé en 3D. L'interface s'affiche agrandie en haut, avec une barre tactile en bas : `<`, `OK`, `>` et `MENU`. Dans l'installateur : **CE Max (4" touch)**. C'est encore un projet : personne n'en a monté.
