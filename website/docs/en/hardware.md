@@ -120,7 +120,7 @@ A simple 98 x 74 mm board with through-hole parts only (a basic soldering iron i
 three ready-made modules: an ESP32-S3-DevKitC-1 N16R8, the same MMDVM_HS modem and an 8-pin 1.9" SPI
 screen with the same glass as the T-Display-S3. It costs about US$ 24 to 45 per hotspot, mostly the
 modem and the DevKit, and has no battery (USB powered). In the installer, pick **CE Lite**. Files, parts
-list and assembly: [hardware/ce-lite](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/tree/main/hardware/ce-lite). Still a design: no board has been made yet.
+list and assembly: [hardware/ce-lite](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/tree/main/hardware/ce-lite). Still a design: no board has been made yet. Full page, with pictures, case and video: [CE Lite](ce-lite.md).
 
 ## Other boards
 

@@ -162,6 +162,7 @@ nav:
   - Hardware:
       - hardware.md
       - pocket.md
+      - ce-lite.md
       - build.md
   - Reference:
       - console.md

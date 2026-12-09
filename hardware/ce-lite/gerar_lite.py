@@ -175,16 +175,16 @@ for i, (hx, hy) in enumerate(((3.5, 3.5), (61.5, 3.5), (3.5, 26.5), (61.5, 26.5)
 SMA = modem(11.04, 4.49)
 
 # ---- tela SPI 1,9" deitada embaixo do modem, conector de 8 pinos à esquerda (pino 1 = GND em cima)
-TX0, TY0 = 33.5, 41.1           # pino 1
+TX0, TY0 = 32.0, 41.1           # pino 1
 TELA = ("GND", "+3V3", "TFT_SCL", "TFT_SDA", "TFT_RES", "TFT_DC", "TFT_CS", "TFT_BLK")
 colocar("Connector_PinSocket_2.54mm", "PinSocket_1x08_P2.54mm_Vertical", "J4", "TFT 1.9in SPI",
         alvo={"1": (TX0, TY0), "2": (TX0, TY0 + 2.54)}, redes={i + 1: n for i, n in enumerate(TELA)})
 
 # ---- knob EC11 à direita da tela
-EIXO = (88.5, 47.0)
+EIXO = (90.0, 47.0)
 colocar("Rotary_Encoder", "RotaryEncoder_Alps_EC11E-Switch_Vertical_H20mm", "SW1", "EC11E (knob)",
-        alvo={"A": (EIXO[0] - 7.5, EIXO[1] - 2.5), "B": (EIXO[0] - 7.5, EIXO[1] + 2.5)},
-        redes={"A": "ENC_A", "B": "ENC_B", "C": "GND", "S1": "ENC_SW", "S2": "GND"})
+        alvo={"A": (EIXO[0] + 2.5, EIXO[1] - 7.5), "B": (EIXO[0] - 2.5, EIXO[1] - 7.5)},   # girado: pernas em cima/embaixo,
+        redes={"A": "ENC_A", "B": "ENC_B", "C": "GND", "S1": "ENC_SW", "S2": "GND"})       # botão longe da tela e da borda
 
 # ---- botão "próxima tela", LED de status e resistor
 bt = colocar("Button_Switch_THT", "SW_PUSH_6mm", "SW2", "NEXT", centro=(88.5, 61.0), rot=0,
@@ -278,7 +278,7 @@ ret_arred(TX0 - 1.8, TY0 - 4.0, TX0 + 50.5, TY0 + 21.8, 1.0, S, 0.15)
 texto("1.9in IPS 170x320 SPI", (TX0 + 25.0, TY0 + 7.0), 1.2, S, True)
 texto("ST7789  (screen up)", (TX0 + 25.0, TY0 + 9.4), 0.9, S)
 texto("GND VCC SCL SDA RES DC CS BLK", (TX0 + 25.0, TY0 + 12.4), 0.8, S)
-texto("KNOB", (EIXO[0], EIXO[1] - 8.2), 1.0, S, True)
+texto("KNOB", (EIXO[0] - 6.0, EIXO[1] - 10.6), 1.0, S, True)
 texto("NEXT", (88.5, 56.4), 0.9, S, True)
 texto("LED", (81.4, 67.4), 0.8, S)
 texto("+5V", (45.0, 72.6), 0.8, S)

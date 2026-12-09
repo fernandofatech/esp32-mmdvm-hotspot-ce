@@ -40,6 +40,20 @@ TEXTOS = {
         linhas=["Um hotspot DMR inteiro numa placa de 84 x 40 mm:",
                 "ESP32-S3, modem MMDVM, tela de 1,9\", bateria."],
         chips=["4 camadas", "USB-C", "Qwiic", "micro-SD"]),
+    "lite-en": dict(
+        foto="docs/assets/lite/hero.jpg",
+        sobre="A COMMUNITY HARDWARE PROJECT",
+        titulo=["CE Lite"],
+        linhas=["The lowest cost hotspot: three ready-made modules",
+                "on a simple board, in a case that stands on the desk."],
+        chips=["US$ 24-45", "through hole", "3D printed case"]),
+    "lite-pt": dict(
+        foto="docs/assets/lite/hero.jpg",
+        sobre="UM PROJETO DE HARDWARE DA COMUNIDADE",
+        titulo=["CE Lite"],
+        linhas=["O hotspot mais barato: três módulos prontos numa",
+                "placa simples, numa caixa que fica em pé na mesa."],
+        chips=["US$ 24-45", "peças de furo", "caixa 3D"]),
 }
 
 
@@ -47,12 +61,12 @@ def fonte(tam, peso=0):
     return ImageFont.truetype(FONTE, tam, index=peso)  # 0 Bold, 5 Medium, 7 Regular, 2 Demi
 
 
-def fundo():
+def fundo(foto_arq=FOTO):
     base = Image.new("RGB", (W, H), NAVY_ESCURO)
     g = Image.linear_gradient("L").rotate(90).resize((W, H))  # escuro à esquerda
     base = Image.composite(Image.new("RGB", (W, H), NAVY), base, g)
     # foto do aparelho à direita, com a borda esquerda dissolvida no azul
-    foto = Image.open(FOTO).convert("RGB")
+    foto = Image.open(foto_arq).convert("RGB")
     alt = 650
     foto = foto.resize((round(foto.width * alt / foto.height), alt), Image.LANCZOS)
     foto = foto.crop((250, 10, 250 + 600, 10 + H))
@@ -65,7 +79,7 @@ def fundo():
 
 
 def desenhar(nome, t):
-    im = fundo()
+    im = fundo(AQUI / t["foto"] if "foto" in t else FOTO)
     d = ImageDraw.Draw(im)
     x, y = 64, 70
     d.text((x, y), t["sobre"], font=fonte(22, 2), fill=LARANJA)

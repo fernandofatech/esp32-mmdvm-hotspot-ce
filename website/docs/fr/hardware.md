@@ -111,7 +111,7 @@ qui reçoit trois modules tout faits : un ESP32-S3-DevKitC-1 N16R8, le même mod
 1,9" à 8 broches avec la même dalle que la T-Display-S3. Comptez environ 24 à 45 US$ par hotspot,
 surtout le modem et le DevKit, sans batterie (alimentation USB). Dans l'installateur, choisissez
 **CE Lite**. Fichiers, liste des pièces et montage : [hardware/ce-lite](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/tree/main/hardware/ce-lite). C'est encore un
-projet : aucune carte n'a été fabriquée.
+projet : aucune carte n'a été fabriquée. Page complète, avec photos, boîtier et vidéo : [CE Lite](ce-lite.md).
 
 ## Autres cartes
 

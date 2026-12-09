@@ -108,7 +108,7 @@
 3 つを差し込みます: ESP32-S3-DevKitC-1 N16R8、同じ MMDVM_HS モデム、そして T-Display-S3 と同じパネルの
 8 ピン 1.9 インチ SPI 画面です。ホットスポット 1 台あたり約 24〜45 US$（ほとんどがモデムと DevKit）で、
 バッテリーはありません（USB 給電）。インストーラーでは **CE Lite** を選んでください。ファイル、部品表、
-組み立て: [hardware/ce-lite](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/tree/main/hardware/ce-lite)。まだ設計段階で、ボードは製造されていません。
+組み立て: [hardware/ce-lite](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/tree/main/hardware/ce-lite)。まだ設計段階で、ボードは製造されていません。写真、ケース、動画つきの詳しいページ: [CE Lite](ce-lite.md)。
 
 ## その他のボード
 
