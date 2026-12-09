@@ -73,6 +73,8 @@ inline constexpr BoardProfile BOARD_PROFILE_ETH_ELITE = {
   /* tftHeight      */ 0,
   /* tftColOffset   */ 0,
   /* tftRotation    */ 0,
+  /* tftSclkPin     */ -1,
+  /* tftMosiPin     */ -1,
 };
 
 #endif // BOARD_ETH_ELITE_H

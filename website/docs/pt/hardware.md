@@ -113,6 +113,14 @@ na página web em **Settings → Hardware Settings**.
 Uma placa aberta feita por esta comunidade, com tudo isso numa placa só de 84 x 40 mm, montada
 pela fábrica: veja [CE Pocket: monte a placa](pocket.md). Ainda é um protótipo.
 
+## A placa CE Lite (a mais barata)
+
+Uma placa simples de 98 x 74 mm, só com peças de furo (dá para soldar com ferro comum), que recebe três
+módulos prontos encaixados: um ESP32-S3-DevKitC-1 N16R8, o mesmo modem MMDVM_HS e uma tela SPI de 1,9"
+de 8 pinos, com o mesmo vidro da T-Display-S3. Sai por volta de US$ 24 a 45 por hotspot, quase tudo no
+modem e no DevKit, e não tem bateria (funciona no USB). No instalador, escolha **CE Lite**. Arquivos,
+lista de peças e montagem: [hardware/ce-lite](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/tree/main/hardware/ce-lite). Ainda é um projeto: nenhuma placa foi feita.
+
 ## Outras placas
 
 O firmware também roda na placa ETH-Elite ESP32-S3, com OLED e porta Ethernet opcional (versão

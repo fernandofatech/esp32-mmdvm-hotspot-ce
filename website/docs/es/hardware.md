@@ -103,6 +103,15 @@ otra forma, cámbialos en la página web en **Settings → Hardware Settings**.
     de voz digital. El firmware es gratuito para radioaficionados con licencia, solo para uso no comercial
     (ver [Créditos](credits.md)).
 
+## La placa CE Lite (la más barata)
+
+Una placa sencilla de 98 x 74 mm, solo con componentes de agujero pasante (basta un soldador común), que
+recibe tres módulos ya armados: un ESP32-S3-DevKitC-1 N16R8, el mismo módem MMDVM_HS y una pantalla SPI
+de 1,9" de 8 pines con el mismo panel que la T-Display-S3. Cuesta unos US$ 24 a 45 por hotspot, casi
+todo el módem y el DevKit, y no lleva batería (funciona por USB). En el instalador, elige **CE Lite**.
+Archivos, lista de piezas y montaje: [hardware/ce-lite](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/tree/main/hardware/ce-lite). Todavía es un diseño: aún no se ha
+fabricado ninguna placa.
+
 ## Otras placas
 
 El firmware también funciona en la placa ETH-Elite ESP32-S3, con OLED y puerto Ethernet opcional

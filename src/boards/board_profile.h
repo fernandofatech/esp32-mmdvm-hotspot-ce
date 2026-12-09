@@ -23,7 +23,8 @@
 enum class BoardDisplay {
   None,
   OledSsd1306I2c,     // SSD1306 128x64 OLED on I2C
-  TftSt7789Parallel   // ST7789 170x320 TFT on the 8-bit parallel (i80) bus
+  TftSt7789Parallel,  // ST7789 170x320 TFT on the 8-bit parallel (i80) bus
+  TftSt7789Spi        // the same 1.9" ST7789 170x320 panel as a cheap SPI module (CE Lite)
 };
 
 struct BoardProfile {
@@ -91,6 +92,10 @@ struct BoardProfile {
   int tftHeight;
   int tftColOffset;             // panel column offset
   int tftRotation;              // Arduino_GFX rotation (1 = landscape)
+
+  // TFT on SPI (TftSt7789Spi): clock and data out. CS, DC, RST and backlight are the fields above.
+  int tftSclkPin;
+  int tftMosiPin;
 };
 
 #endif // BOARD_PROFILE_H

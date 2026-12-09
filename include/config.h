@@ -457,7 +457,9 @@ const int MMDVM_TX_LEVEL = 128;   // TX level (0-255)
 // devices fetch those); TFT boards have their own files. The version files are shared: both builds are
 // made together by build-firmware.sh. Every build carries a board marker (src/system/fw_board_check.h),
 // so a file for another board is refused before it is activated.
-#if BOARD_HAS_TFT
+#if defined(BOARD_CE_LITE)
+  #define CE_BOARD_ASSET            "ce-lite-app.bin"
+#elif BOARD_HAS_TFT
   #define CE_BOARD_ASSET            "tdisplay-s3-app.bin"
 #else
   #define CE_BOARD_ASSET            "eth-elite-app.bin"
