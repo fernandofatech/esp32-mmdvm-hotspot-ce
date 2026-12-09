@@ -2,6 +2,12 @@
 
 Commentées par PU2TQF en français, avec sous-titres. Toutes les vidéos existent aussi en anglais, espagnol, portugais, italien et japonais : changez la langue du site en haut.
 
+## Le guide complet
+
+Tout ce que fait le hotspot en une seule vidéo : l'appareil dehors et dedans, les cartes compatibles, tous les réseaux DMR (BrandMeister, TGIF, FreeDMR, ADN, SystemX, DMR+, HAMNET et XLX), les cinq modes voix, comment rejoindre chacun depuis le bouton, la page web et la console, un vrai appel sur le TG 91, les services, le diagnostic et les idées d'extension par le port Qwiic. Narration en anglais.
+
+<video controls preload="none" poster="../../assets/video/guia-poster-en.jpg" style="width:100%;max-width:960px;border-radius:8px" src="../../assets/video/guia-en.mp4"></video>
+
 ## CE Pocket : la carte
 
 Pourquoi la carte existe, comment elle fonctionne à l'intérieur et pourquoi chaque pièce est à sa place, avec des rendus 3D des vrais fichiers du projet. En anglais, sous-titré en anglais.

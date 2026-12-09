@@ -2,6 +2,12 @@
 
 Narrati da PU2TQF in italiano, con sottotitoli. Tutti i video sono anche in inglese, spagnolo, portoghese, francese e giapponese: cambia la lingua del sito in alto.
 
+## La guida completa
+
+Tutto quello che fa l'hotspot in un solo video: il dispositivo fuori e dentro, le schede supportate, tutte le reti DMR (BrandMeister, TGIF, FreeDMR, ADN, SystemX, DMR+, HAMNET e XLX), i cinque modi voce, come entrare in ognuno dalla manopola, dalla pagina web e dalla console, una chiamata reale sul TG 91, i servizi, la diagnostica e le idee di espansione dalla porta Qwiic. Narrato in inglese.
+
+<video controls preload="none" poster="../../assets/video/guia-poster-en.jpg" style="width:100%;max-width:960px;border-radius:8px" src="../../assets/video/guia-en.mp4"></video>
+
 ## CE Pocket: la scheda
 
 Perché la scheda esiste, come funziona dentro e perché ogni componente è dove è, con render 3D dei veri file del progetto. In inglese, con sottotitoli in inglese.
