@@ -36,18 +36,19 @@ About **a minute after the hotspot starts** (right after you install or update t
 - Your **callsign** (unless you turn on *Show on the map*, below).
 - Your **DMR ID**.
 - **Wi-Fi network names or passwords.**
-- The **IP address** is not stored. The server keeps only the **country** that the CDN derives from it:
-  no city, no coordinates.
+- The **IP address** is not stored. The server keeps only what the CDN derives from it: **country, state, city**
+  (with the coordinates of the city centre) and the internet **provider**. None of it leads to a person.
 
 ## The community map
 
-Every hotspot with telemetry on counts in the totals of the [community map](map.md) and appears
-there as part of one dot per **country**, at the centre of the country, with no callsign and no city.
-A country is far too large to tell whose hotspot it is, which is why this level needs no consent.
+Every hotspot with telemetry on counts in the totals of the [community map](map.md) and appears there
+as an anonymous dot, with no callsign, at the centre of the **city** of its internet connection, grouped
+with the other hotspots of the same city. A city is far too large to tell whose hotspot it is, which is
+why this level needs no consent. The lists also show the most used **cities** and **providers**.
 
 **Show on the map** is an extra option, **off by default**. Turned on, it adds your callsign, and the
 hotspot is placed at the location set in the hotspot settings, rounded to about **10 km** (or at the
-city of the connection rounded to 10 km if no location is set).
+city of the connection if no location is set).
 
 ## Installs and updates
 
@@ -55,7 +56,7 @@ The server counts, as plain numbers:
 
 - **installs**: the first time a device ID shows up;
 - **updates**: when a known ID comes back with another firmware version;
-- per **version**, **country**, **board** and **day**.
+- per **version**, **country**, **provider**, **board** and **day**.
 
 These counters keep no ID, so they stay after a device is forgotten. They are shown on the
 [community map](map.md).

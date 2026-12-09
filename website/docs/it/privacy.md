@@ -37,18 +37,19 @@ Circa **un minuto dopo l'avvio dell'hotspot** (subito dopo aver installato o agg
 - Il tuo **nominativo** (a meno che tu non attivi *Mostra sulla mappa*, sotto).
 - Il tuo **ID DMR**.
 - **Nomi o password delle reti Wi-Fi.**
-- L'**indirizzo IP** non viene conservato. Il server tiene solo il **paese** che la CDN ne ricava: niente città,
-  niente coordinate.
+- L'**indirizzo IP** non viene conservato. Il server tiene solo ciò che la CDN ne ricava: **paese, regione, città**
+  (con le coordinate del centro città) e il **provider** internet. Niente di questo porta alla persona.
 
 ## La mappa della comunità
 
-Ogni hotspot con la telemetria attiva conta nei totali della [mappa della comunità](map.md) e vi compare
-come parte di un punto per **paese**, al centro del paese, senza nominativo e senza città. Un paese è troppo
-grande per capire di chi sia un hotspot, ed è per questo che a questo livello non serve il consenso.
+Ogni hotspot con la telemetria attiva conta nei totali della [mappa della comunità](map.md) e vi compare come
+un punto anonimo, senza nominativo, al centro della **città** della sua connessione internet, insieme agli altri
+hotspot della stessa città. Una città è troppo grande per capire di chi sia un hotspot, ed è per questo che a
+questo livello non serve il consenso. Le liste mostrano anche le **città** e i **provider** più usati.
 
 **Mostra sulla mappa** è un'opzione in più, **disattivata di fabbrica**. Attivandola si aggiunge il tuo
 nominativo e l'hotspot passa alla posizione impostata nelle sue impostazioni, arrotondata a circa **10 km**
-(o alla città della connessione arrotondata a 10 km se non c'è una posizione impostata).
+(o alla città della connessione se non c'è una posizione impostata).
 
 ## Installazioni e aggiornamenti
 
@@ -56,7 +57,7 @@ Il server conta, solo come numeri:
 
 - le **installazioni**: la prima volta che compare un ID di dispositivo;
 - gli **aggiornamenti**: quando un ID già noto ritorna con un'altra versione del firmware;
-- per **versione**, **paese**, **scheda** e **giorno**.
+- per **versione**, **paese**, **provider**, **scheda** e **giorno**.
 
 Questi contatori non conservano l'ID, quindi restano anche dopo che un dispositivo è stato dimenticato.
 Sono mostrati sulla [mappa della comunità](map.md).

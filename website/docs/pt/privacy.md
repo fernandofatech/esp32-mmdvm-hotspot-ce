@@ -36,19 +36,21 @@ Cerca de **um minuto depois que o hotspot liga** (logo depois de instalar ou atu
 - Seu **indicativo** (a não ser que você ligue *Mostrar no mapa*, abaixo).
 - Seu **ID DMR**.
 - **Nomes ou senhas de redes Wi-Fi.**
-- O **endereço IP** não é guardado. O servidor guarda só o **país** que a CDN deduz dele: nem cidade, nem
-  coordenadas.
+- O **endereço IP** não é guardado. O servidor guarda só o que a CDN deduz dele: **país, estado, cidade** (com as
+  coordenadas do centro da cidade) e a **operadora** de internet. Nada disso chega à pessoa.
 
 ## O mapa da comunidade
 
 Todo hotspot com a telemetria ligada entra nos totais do [mapa da comunidade](map.md) e aparece lá
-como parte de um ponto por **país**, no centro do país, sem indicativo e sem cidade. Um país é grande
-demais para dizer de quem é um hotspot, e é por isso que esse nível dispensa pedir consentimento.
+como um ponto anônimo, sem indicativo, no centro da **cidade** da conexão de internet, junto com os
+outros hotspots da mesma cidade. Uma cidade é grande demais para dizer de quem é um hotspot, e por
+isso esse nível dispensa pedir consentimento. As listas mostram também as **cidades** e as
+**operadoras** mais usadas.
 
 **Mostrar no mapa** é uma opção extra, **desligada de fábrica**. Ligada, ela acrescenta o seu
 indicativo, e o hotspot passa a ficar na localização definida nas configurações do hotspot,
-arredondada para cerca de **10 km** (ou na cidade da conexão arredondada para 10 km, se nenhuma
-localização estiver definida).
+arredondada para cerca de **10 km** (ou na cidade da conexão, se nenhuma localização estiver
+definida).
 
 ## Instalações e atualizações
 
@@ -56,7 +58,7 @@ O servidor conta, só como números:
 
 - **instalações**: a primeira vez que um ID de aparelho aparece;
 - **atualizações**: quando um ID já conhecido volta com outra versão do firmware;
-- por **versão**, **país**, **placa** e **dia**.
+- por **versão**, **país**, **operadora**, **placa** e **dia**.
 
 Esses contadores não guardam o ID, e por isso continuam depois que um aparelho é esquecido. Eles
 aparecem no [mapa da comunidade](map.md).

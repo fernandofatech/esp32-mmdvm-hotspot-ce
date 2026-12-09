@@ -3,9 +3,9 @@
 Version numbers follow the original firmware date (`YYYYMMDD`); this edition's releases are tagged
 `vYYYY.MM.DD` on GitHub.
 
-## Community Edition, v2026.12.09.7 (December 2026): map by country, installs and updates
+## Community Edition, v2026.12.09.7 (December 2026): map by city, installs and updates
 
-- **Improved:** on the [community map](map.md) an anonymous hotspot is now part of one dot per **country**, at its centre. The server no longer keeps the city or the coordinates of the connection; only the country stays. Owners who turn on *Show on the map* still appear with their callsign at about 10 km.
+- **Improved:** on the [community map](map.md) an anonymous hotspot appears at the centre of the city of its internet connection, and the lists show the most used cities and internet providers. The IP address is still never stored. Owners who turn on *Show on the map* still appear with their callsign at about 10 km.
 - **New:** the map shows how many **installs** and **updates** the firmware has had, by version, by country and by day. These are only counters and say nothing about who.
 - **Fixed:** the anonymous report could never go out on a hotspot that had been on for hours, because it waited for 60 KB of free internal memory without saying so. It now goes out about a minute after the hotspot starts, while memory is still free, and the `telemetry` command shows when it is waiting for memory.
 - Telemetry stays **on by default**, as agreed with the community. Details in [Telemetry and privacy](privacy.md).

@@ -18,20 +18,23 @@ hide:
 <div class="ce-stat"><span class="ce-stat__value" data-stat="updates">…</span><span class="ce-stat__label">アップデート</span></div>
 </div>
 <div id="ce-map" class="ce-map" role="region" aria-label="使用中のホットスポットの世界地図"></div>
-<p class="ce-legend"><span class="ce-legend__anon">匿名: 国ごとに 1 点（国の中心）</span><span class="ce-legend__calls">コールサイン付き（所有者が有効化）: 約 10 km 単位</span></p>
+<p class="ce-legend"><span class="ce-legend__anon">匿名: インターネット接続の都市ごとに 1 点</span><span class="ce-legend__calls">コールサイン付き（所有者が有効化）: 約 10 km 単位</span></p>
 <p class="ce-map-status" aria-live="polite">読み込み中…</p>
 <div class="ce-bars">
 <div class="ce-bars__box"><p class="ce-bars__title">ファームウェアのバージョン</p><div data-list="versions"></div></div>
 <div class="ce-bars__box"><p class="ce-bars__title">国</p><div data-list="countries"></div></div>
+<div class="ce-bars__box"><p class="ce-bars__title">都市</p><div data-list="cities"></div></div>
+<div class="ce-bars__box"><p class="ce-bars__title">プロバイダー</p><div data-list="isps"></div></div>
 <div class="ce-bars__box"><p class="ce-bars__title">ボード</p><div data-list="boards"></div></div>
 <div class="ce-bars__box"><p class="ce-bars__title">音声モード</p><div data-list="modes"></div></div>
 <div class="ce-bars__box"><p class="ce-bars__title">ネットワーク</p><div data-list="networks"></div></div>
 <div class="ce-bars__box"><p class="ce-bars__title">バージョン別インストール</p><div data-list="installs_by_version"></div></div>
 <div class="ce-bars__box"><p class="ce-bars__title">バージョン別アップデート</p><div data-list="updates_by_version"></div></div>
 <div class="ce-bars__box"><p class="ce-bars__title">国別インストール</p><div data-list="installs_by_country"></div></div>
+<div class="ce-bars__box"><p class="ce-bars__title">プロバイダー別インストール</p><div data-list="installs_by_isp"></div></div>
 <div class="ce-bars__box ce-daily-box"><p class="ce-bars__title">1 日ごとのインストール（オレンジ）とアップデート（緑）、過去 60 日</p><div data-daily></div></div>
 </div>
 </div>
 
 !!! info "プライバシー"
-    匿名のホットスポットは、インターネット接続の**国**の合計に数えられるだけです。国ごとに 1 点、国の中心に表示し、都市は記録しません。サーバーは IP アドレス、都市、DMR ID、Wi-Fi 名を保存しません。*地図に表示* を有効にした所有者だけが、コールサイン付きで約 10 km 単位の位置に表示されます。新しいインストールとファームウェアのアップデートはすべてカウンターに入りますが、ただの数字で、誰のものかはわかりません。詳細とオフにする方法: [テレメトリーとプライバシー](privacy.md)。
+    匿名のホットスポットは、インターネット接続の**都市**の中心に、コールサインなしで同じ都市のものとまとめて表示されます。サーバーは CDN が IP アドレスから推定した国、州・地域、都市、プロバイダーを保存しますが、IP アドレス自体、DMR ID、Wi-Fi 名は保存しません。*地図に表示* を有効にした所有者だけが、コールサイン付きで約 10 km 単位の位置に表示されます。新しいインストールとファームウェアのアップデートはすべてカウンターに入りますが、ただの数字で、誰のものかはわかりません。詳細とオフにする方法: [テレメトリーとプライバシー](privacy.md)。

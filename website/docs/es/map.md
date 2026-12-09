@@ -18,20 +18,23 @@ Hotspots con esta edición que se reportaron en los últimos días. Los números
 <div class="ce-stat"><span class="ce-stat__value" data-stat="updates">…</span><span class="ce-stat__label">Actualizaciones</span></div>
 </div>
 <div id="ce-map" class="ce-map" role="region" aria-label="Mapa del mundo con los hotspots en uso"></div>
-<p class="ce-legend"><span class="ce-legend__anon">Anónimo: un punto por país, en su centro</span><span class="ce-legend__calls">Con indicativo (activado por el dueño): unos 10 km</span></p>
+<p class="ce-legend"><span class="ce-legend__anon">Anónimo: un punto por ciudad de la conexión a internet</span><span class="ce-legend__calls">Con indicativo (activado por el dueño): unos 10 km</span></p>
 <p class="ce-map-status" aria-live="polite">Cargando…</p>
 <div class="ce-bars">
 <div class="ce-bars__box"><p class="ce-bars__title">Versiones del firmware</p><div data-list="versions"></div></div>
 <div class="ce-bars__box"><p class="ce-bars__title">Países</p><div data-list="countries"></div></div>
+<div class="ce-bars__box"><p class="ce-bars__title">Ciudades</p><div data-list="cities"></div></div>
+<div class="ce-bars__box"><p class="ce-bars__title">Proveedores de internet</p><div data-list="isps"></div></div>
 <div class="ce-bars__box"><p class="ce-bars__title">Placas</p><div data-list="boards"></div></div>
 <div class="ce-bars__box"><p class="ce-bars__title">Modos de voz</p><div data-list="modes"></div></div>
 <div class="ce-bars__box"><p class="ce-bars__title">Redes</p><div data-list="networks"></div></div>
 <div class="ce-bars__box"><p class="ce-bars__title">Instalaciones por versión</p><div data-list="installs_by_version"></div></div>
 <div class="ce-bars__box"><p class="ce-bars__title">Actualizaciones por versión</p><div data-list="updates_by_version"></div></div>
 <div class="ce-bars__box"><p class="ce-bars__title">Instalaciones por país</p><div data-list="installs_by_country"></div></div>
+<div class="ce-bars__box"><p class="ce-bars__title">Instalaciones por proveedor</p><div data-list="installs_by_isp"></div></div>
 <div class="ce-bars__box ce-daily-box"><p class="ce-bars__title">Instalaciones (naranja) y actualizaciones (verde) por día, últimos 60 días</p><div data-daily></div></div>
 </div>
 </div>
 
 !!! info "Privacidad"
-    Un hotspot anónimo solo cuenta en el total del **país** de su conexión a internet: un punto por país, en su centro, sin ciudad. El servidor no guarda dirección IP, ciudad, ID DMR ni nombre de Wi-Fi. Solo los dueños que activan *Mostrar en el mapa* aparecen con su indicativo, redondeado a unos 10 km. Cada instalación nueva y cada actualización de firmware entran en los contadores, que son solo números y no dicen de quién. Detalles y cómo desactivarlo: [Telemetría y privacidad](privacy.md).
+    Un hotspot anónimo aparece en el centro de la **ciudad** de su conexión a internet, sin indicativo, junto con los demás de la misma ciudad. El servidor guarda el país, el estado, la ciudad y el proveedor que la CDN deduce de la dirección IP, pero no guarda la IP, el ID DMR ni el nombre del Wi-Fi. Solo los dueños que activan *Mostrar en el mapa* aparecen con su indicativo, redondeado a unos 10 km. Cada instalación nueva y cada actualización de firmware entran en los contadores, que son solo números y no dicen de quién. Detalles y cómo desactivarlo: [Telemetría y privacidad](privacy.md).
