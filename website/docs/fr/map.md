@@ -14,8 +14,8 @@ Les hotspots avec cette édition qui se sont manifestés ces derniers jours. Les
 <div class="ce-stat"><span class="ce-stat__value" data-stat="active_7d">…</span><span class="ce-stat__label">Actifs ces 7 derniers jours</span></div>
 <div class="ce-stat"><span class="ce-stat__value" data-stat="countries">…</span><span class="ce-stat__label">Pays</span></div>
 <div class="ce-stat"><span class="ce-stat__value" data-stat="on_map">…</span><span class="ce-stat__label">Sur la carte</span></div>
-<div class="ce-stat"><span class="ce-stat__value" data-stat="installs">…</span><span class="ce-stat__label">Installations (depuis le début)</span></div>
-<div class="ce-stat"><span class="ce-stat__value" data-stat="updates">…</span><span class="ce-stat__label">Mises à jour</span></div>
+<div class="ce-stat"><span class="ce-stat__value" data-stat="installs">…</span><span class="ce-stat__label">Installations depuis le 09/12/2026</span></div>
+<div class="ce-stat"><span class="ce-stat__value" data-stat="updates">…</span><span class="ce-stat__label">Mises à jour depuis le 09/12/2026</span></div>
 </div>
 <div id="ce-map" class="ce-map" role="region" aria-label="Carte du monde des hotspots en service"></div>
 <p class="ce-legend"><span class="ce-legend__anon">Anonyme : un point par ville de la connexion internet</span><span class="ce-legend__calls">Avec indicatif (activé par le propriétaire) : environ 10 km</span></p>
