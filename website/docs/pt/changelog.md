@@ -3,6 +3,10 @@
 Os números de versão seguem a data do firmware original (`YYYYMMDD`); as versões desta edição são
 marcadas como `vYYYY.MM.DD` no GitHub.
 
+## Community Edition, v2026.12.10.2 (dezembro de 2026): bateria segurada em qualquer transmissão
+
+- **Melhorado:** a leitura da bateria agora fica parada enquanto o modem está no ar em qualquer modo, inclusive páginas POCSAG e o CW ID, e por 3 s depois. Antes só as chamadas de voz vindas da rede ficavam de fora. A calibração junta 30 leituras fora das transmissões. Mesma regra do firmware original, então os dois leem a bateria do mesmo jeito.
+
 ## Community Edition, v2026.12.10.1 (dezembro de 2026): uma calibração de bateria só, junto com o firmware original
 
 - **Melhorado:** a calibração da bateria agora usa o mesmo modelo e o mesmo lugar do firmware original (um fator de correção na NVS `hwcal`), então o aparelho não perde a calibração ao trocar entre os dois. Três jeitos de obter: sozinho depois de uma carga longa, **Bateria cheia** (menu do knob, página *System* da web, `set batcal full`) ou a leitura de um multímetro (`set batcal 4.07`), que a automática nunca sobrescreve. A página web, o console e o `status` mostram de onde veio.

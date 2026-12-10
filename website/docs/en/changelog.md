@@ -3,6 +3,10 @@
 Version numbers follow the original firmware date (`YYYYMMDD`); this edition's releases are tagged
 `vYYYY.MM.DD` on GitHub.
 
+## Community Edition, v2026.12.10.2 (December 2026): battery held during any transmission
+
+- **Improved:** the battery reading is now held while the modem is on the air in any mode, including POCSAG pages and the CW ID, and for 3 s after. Before, only voice calls coming from the network were left out. The calibration takes 30 readings outside transmissions. Same rule as the original firmware, so both read the battery the same way.
+
 ## Community Edition, v2026.12.10.1 (December 2026): one battery calibration, together with the original firmware
 
 - **Improved:** the battery calibration now uses the same model and storage as the original firmware (one correction factor in NVS `hwcal`), so a unit keeps it when it moves between the two. Three ways to get it: by itself after a long charge, **Battery is full** (knob menu, web *System* page, `set batcal full`), or a multimeter reading (`set batcal 4.07`), which the automatic one never overrides. The web page, the console and `status` show where it came from.

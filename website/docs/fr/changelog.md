@@ -3,6 +3,10 @@
 Les numéros de version suivent la date du firmware d'origine (`YYYYMMDD`) ; les versions de cette édition sont
 étiquetées `vYYYY.MM.DD` sur GitHub.
 
+## Community Edition, v2026.12.10.2 (décembre 2026) : batterie figée pendant toute émission
+
+- **Amélioré :** la mesure de la batterie est maintenant figée pendant que le modem émet, dans tous les modes, y compris les pages POCSAG et le CW ID, et 3 s après. Avant, seuls les appels vocaux venant du réseau étaient écartés. La calibration prend 30 mesures hors émission. Même règle que le firmware d'origine, les deux lisent donc la batterie de la même façon.
+
 ## Community Edition, v2026.12.10.1 (décembre 2026) : une seule calibration de batterie, avec le firmware d'origine
 
 - **Amélioré :** la calibration de la batterie utilise maintenant le même modèle et le même stockage que le firmware d'origine (un facteur de correction dans la NVS `hwcal`), donc un appareil la garde en passant de l'un à l'autre. Trois façons de l'obtenir : toute seule après une charge longue, **Batterie pleine** (menu de la molette, page *System* du web, `set batcal full`) ou la mesure d'un multimètre (`set batcal 4.07`), que l'automatique ne remplace jamais. La page web, la console et `status` montrent son origine.

@@ -365,20 +365,21 @@ static void applyBacklight() {
 }
 static int batteryRemainingMin = -1;    // estimate on battery, -1 = not known yet
 
-// Transmitting draws several times the idle current and the cell voltage sags with it: the charge
-// shown dropped a few % on every call. Readings lower than the average while transmitting (and 5 s
-// after) are skipped, so the charge is the one at rest.
-static void currentAirState(bool &live, bool &fromRf);
-static unsigned long batteryTxMs = 0;
-static bool batteryAtRest() {
-  bool live = false, fromRf = false;
-  currentAirState(live, fromRf);
-  if (live && !fromRf) batteryTxMs = millis();
-  return !batteryTxMs || millis() - batteryTxMs > 5000;
+// RF transmit draws extra current and the cell sags for the duration (and a moment after), so the %
+// would dip on every call and a calibration running during calls would average the sag in. Readings
+// are skipped while the modem is on the air (dmrTxActive: every voice mode, set by the mode core;
+// pocsagTxInProgress: POCSAG pages and CW ID) and for BAT_TX_RECOVER_MS after. Same rule as the
+// original firmware (javastraat/esp32_mmdvm_hotspot ff582af), so both read the battery the same way.
+extern volatile bool pocsagTxInProgress;
+static const unsigned long BAT_TX_RECOVER_MS = 3000;
+static bool batteryTxBusy() {
+  static unsigned long lastTxMs = 0;
+  if (dmrTxActive || pocsagTxInProgress) { lastTxMs = millis(); return true; }
+  return lastTxMs && millis() - lastTxMs < BAT_TX_RECOVER_MS;
 }
 static float batterySmoothed() {
   float v = batteryVolts();
-  if (batteryAvg > 0 && v < batteryAvg && !batteryAtRest()) return batteryAvg;
+  if (batteryAvg > 0 && batteryTxBusy()) return batteryAvg;   // transmitting: keep the last value
   batteryAvg = (batteryAvg <= 0) ? v : batteryAvg + (v - batteryAvg) * 0.1f;   // ~10 readings
   if (!onUsb && batteryAvg > USB_ON_V) onUsb = true;
   else if (onUsb && batteryAvg < USB_OFF_V) onUsb = false;
@@ -3466,9 +3467,11 @@ static void drawPage() {
 
 // ---- Battery calibration ------------------------------------------------------------------------
 // "Battery is full" (menu, web, console) and the automatic one after a long charge: after 2 min to
-// settle (as the original firmware), a minute of raw readings at rest is averaged and factor = 4.15 V / average (ce_logic.h).
+// settle (as the original firmware), 30 raw readings outside TX (a minute when quiet) are averaged
+// and factor = 4.15 V / average (ce_logic.h).
 // Plugging USB in during it cancels. "set batcal <volts>" with a multimeter is immediate.
 static const unsigned long BATCAL_SETTLE_MS = 120000, BATCAL_SAMPLE_MS = 60000;
+static const int BATCAL_SAMPLES = BATCAL_SAMPLE_MS / 2000;   // one per 2 s report; not counted while transmitting
 static volatile uint8_t batCalRequest = 0;               // from other tasks: 1 = full, 2 = reset
 static volatile uint8_t batCalState = TFT_BATCAL_IDLE;
 static volatile float   batCalLastRaw = 0;               // raw average of the last attempt
@@ -3521,11 +3524,11 @@ static void batteryCalibrationStep() {
   }
   unsigned long t = millis() - batCalSince;
   if (t < BATCAL_SETTLE_MS) return;
-  if (t < BATCAL_SETTLE_MS + BATCAL_SAMPLE_MS) {
-    if (batteryAtRest()) { batCalSum += batteryVoltsRaw(); batCalN++; }
+  if (batCalN < BATCAL_SAMPLES) {                        // a minute of readings, calls on the air skipped
+    if (!batteryTxBusy()) { batCalSum += batteryVoltsRaw(); batCalN++; }
     return;
   }
-  float avg = batCalN >= 10 ? batCalSum / batCalN : 0;   // a minute of calls only: try again later
+  float avg = batCalSum / batCalN;
   batCalLastRaw = avg;
   float f = batCalFromFull(avg), merged = 0;
   const char *how = batCalRunSrc == BATCAL_SRC_AUTO ? "learned" : "by hand";
@@ -3548,9 +3551,9 @@ int  tftBatteryCalState(float &factor, float &lastRaw, int &secondsLeft) {
   factor = batteryCalFactor;
   lastRaw = batCalLastRaw;
   secondsLeft = 0;
-  if (batCalState == TFT_BATCAL_RUNNING) {
-    long left = (long)(BATCAL_SETTLE_MS + BATCAL_SAMPLE_MS) - (long)(millis() - batCalSince);
-    secondsLeft = left > 0 ? (int)(left / 1000) + 2 : 2;
+  if (batCalState == TFT_BATCAL_RUNNING) {                // settle left + samples still to take (2 s each)
+    long settle = (long)BATCAL_SETTLE_MS - (long)(millis() - batCalSince);
+    secondsLeft = (settle > 0 ? (int)(settle / 1000) : 0) + (BATCAL_SAMPLES - batCalN) * 2 + 2;
   }
   return batCalRequest == 1 ? TFT_BATCAL_RUNNING : batCalState;
 }
