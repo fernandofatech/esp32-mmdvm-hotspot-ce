@@ -138,22 +138,32 @@ static String jsonValue(const String &b, const char *key, int from, int to) {
 // The newest releases from the GitHub API, newest first, only those that carry this board's file.
 // The answer (tens of KB) lands in PSRAM; HTTPS itself needs internal RAM, so after hours on the air
 // this can fail like the old check did: the install path then checks again right after a restart.
-static bool fetchReleases() {
+static bool getReleaseList(const char *url, bool github, String &b, int &code) {
   HTTPClient http;
   http.setConnectTimeout(6000);
   http.setTimeout(15000);
   http.setFollowRedirects(HTTPC_STRICT_FOLLOW_REDIRECTS);
-  http.begin(CE_RELEASES_API_URL);
+  http.begin(url);
   http.setUserAgent("esp32-mmdvm-hotspot-ce");
-  http.addHeader("Accept", "application/vnd.github+json");
-  int code = http.GET();
-  if (code != 200) {
-    lastError = "GitHub answered " + String(code);
-    http.end();
-    return false;
-  }
-  String b = http.getString();
+  if (github) http.addHeader("Accept", "application/vnd.github+json");
+  code = http.GET();
+  if (code == 200) b = http.getString();
   http.end();
+  return code == 200 && b.indexOf("\"tag_name\"") >= 0;
+}
+
+static bool fetchReleases() {
+  // The project site first (no rate limit), the GitHub API if the site is down or stale
+  String b;
+  int siteCode = 0, ghCode = 0;
+  if (!getReleaseList(CE_RELEASES_SITE_URL, false, b, siteCode)) {
+    b = "";
+    if (!getReleaseList(CE_RELEASES_API_URL, true, b, ghCode)) {
+      lastError = "Release list unavailable (site " + String(siteCode) + ", GitHub " + String(ghCode) +
+                  (ghCode == 403 ? ": hourly limit of this IP, try later" : "") + ")";
+      return false;
+    }
+  }
   CeRelease found[CE_MAX_RELEASES];
   int n = 0, k = 0;
   while (n < CE_MAX_RELEASES) {
