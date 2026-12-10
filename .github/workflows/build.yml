@@ -146,6 +146,13 @@ jobs:
         run: |
           mkdir -p rel
           gh release list -R ${{ github.repository }} --limit 8 --json tagName,isPrerelease,isDraft,publishedAt > rel/list.json
+          # What the hotspots read for "check for updates": the GitHub API format, trimmed to what the
+          # firmware parses. The API itself allows only 60 requests an hour per IP without a login.
+          # jq, not gh --jq: gh sorts the keys, and the firmware needs tag_name first in each release
+          gh api "repos/${{ github.repository }}/releases?per_page=12" \
+            | jq -c '[.[] | select(.draft | not) | {tag_name, draft, prerelease, published_at, assets: [.assets[] | {name}]}]' \
+            > website/docs/releases.json
+          jq -e 'length > 0' website/docs/releases.json > /dev/null
           for t in $(jq -r '.[] | select(.isDraft | not) | .tagName' rel/list.json); do
             mkdir -p "rel/$t"
             gh release download "$t" -R ${{ github.repository }} -p '*-factory.bin' -D "rel/$t" || true

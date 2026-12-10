@@ -430,6 +430,10 @@ const int MMDVM_TX_LEVEL = 128;   // TX level (0-255)
 #define CE_RELEASE_DOWNLOAD "https://github.com/" CE_REPO "/releases/latest/download/"
 // Channels and rollback: the newest releases (stable and beta pre-releases), and the file of one tag
 #define CE_RELEASES_API_URL "https://api.github.com/repos/" CE_REPO "/releases?per_page=12"
+// The same list, trimmed, published by the CI on the project site. Checked first: the GitHub API allows only
+// 60 requests an hour per public IP without a login, and a home or CGNAT IP shared with other devices runs
+// out (the check then fails with "GitHub answered 403"). GitHub stays as the fallback.
+#define CE_RELEASES_SITE_URL "https://hotspot.moretes.com/releases.json"
 #define CE_RELEASE_TAG_DOWNLOAD "https://github.com/" CE_REPO "/releases/download/"
 
 // Original firmware (PD2EMC & PD8JO) update files, kept for reference and the ETH-Elite factory setup

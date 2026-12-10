@@ -46,7 +46,9 @@ static const unsigned long FIRST_DELAY_MS = 45UL * 1000;
 static const unsigned long DEFAULT_EVERY_MS = 6UL * 3600 * 1000;
 static const unsigned long RETRY_MS = 30UL * 60 * 1000;          // failed: try again in 30 min
 static const unsigned long LOWMEM_RETRY_MS = 5UL * 60 * 1000;    // not enough internal RAM: look again in 5 min
-static const size_t MIN_HEAP = 48 * 1024;                         // one HTTPS request needs ~45 KB of internal RAM
+// Measured on the T-Display S3 on the air: ~30 KB of internal RAM free (largest block ~21 KB), and HTTPS to
+// GitHub works there. The old 48 KB gate was never met, so no ping ever left. TLS with PSRAM needs ~20 KB.
+static const size_t MIN_HEAP = 24 * 1024;
 static const int CODE_LOWMEM = -200;
 
 static unsigned long onlineSinceMs = 0;
