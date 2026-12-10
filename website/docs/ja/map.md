@@ -14,8 +14,8 @@ hide:
 <div class="ce-stat"><span class="ce-stat__value" data-stat="active_7d">…</span><span class="ce-stat__label">過去 7 日間に稼働</span></div>
 <div class="ce-stat"><span class="ce-stat__value" data-stat="countries">…</span><span class="ce-stat__label">国</span></div>
 <div class="ce-stat"><span class="ce-stat__value" data-stat="on_map">…</span><span class="ce-stat__label">地図上</span></div>
-<div class="ce-stat"><span class="ce-stat__value" data-stat="installs">…</span><span class="ce-stat__label">インストール（累計）</span></div>
-<div class="ce-stat"><span class="ce-stat__value" data-stat="updates">…</span><span class="ce-stat__label">アップデート</span></div>
+<div class="ce-stat"><span class="ce-stat__value" data-stat="installs">…</span><span class="ce-stat__label">インストール（2026/12/09 から累計）</span></div>
+<div class="ce-stat"><span class="ce-stat__value" data-stat="updates">…</span><span class="ce-stat__label">アップデート（2026/12/09 から累計）</span></div>
 </div>
 <div id="ce-map" class="ce-map" role="region" aria-label="使用中のホットスポットの世界地図"></div>
 <p class="ce-legend"><span class="ce-legend__anon">匿名: インターネット接続の都市ごとに 1 点</span><span class="ce-legend__calls">コールサイン付き（所有者が有効化）: 約 10 km 単位</span></p>
