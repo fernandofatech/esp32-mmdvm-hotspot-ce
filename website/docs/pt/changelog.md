@@ -3,6 +3,10 @@
 Os números de versão seguem a data do firmware original (`YYYYMMDD`); as versões desta edição são
 marcadas como `vYYYY.MM.DD` no GitHub.
 
+## Community Edition, v2026.12.10 (dezembro de 2026): calibração da bateria
+
+- **Corrigido:** um hotspot com a bateria cheia podia mostrar *86 %*. Agora cada aparelho aprende o próprio 100 % depois de uma carga longa (3 h ou mais no USB, medido 2 minutos depois de tirar o cabo), e `set batcal <volts>` no console corrige o ADC com a leitura de um multímetro. Detalhes em [Energia e bateria](power.md).
+
 ## Community Edition, v2026.12.09.7 (dezembro de 2026): mapa por cidade, instalações e atualizações
 
 - **Melhorado:** no [mapa da comunidade](map.md) o hotspot anônimo aparece no centro da cidade da conexão de internet, e as listas mostram as cidades e as operadoras mais usadas. O endereço IP continua sem ser guardado. Quem liga *Mostrar no mapa* continua com o indicativo a cerca de 10 km.

@@ -64,7 +64,7 @@ python3 tools/console.py status diag
 ### Chiavi per `get` e `set`
 
 `callsign`, `id`, `essid`, `rx`, `tx`, `cc`, `power` (potenza RF 0–255), `server`, `server2`, `port`,
-`password` (solo scrittura), `options`, `single` (0/1), `flip` (0/1), `lang` (en, es, pt, it, fr, ja), `lat`, `lon`, `location`,
+`password` (solo scrittura), `options`, `single` (0/1), `flip` (0/1), `batcal` ([calibrazione della batteria](power.md)), `lang` (en, es, pt, it, fr, ja), `lat`, `lon`, `location`,
 `description`, `url` e `privacy` (0/1: lo schermo mostra un nominativo, un nome Wi-Fi e degli
 indirizzi di esempio, e solo le chiamate di `demo`, fino al prossimo riavvio). Usa le virgolette per i valori con spazi:
 `set location "My Town"`.

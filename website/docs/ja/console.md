@@ -64,7 +64,7 @@ python3 tools/console.py status diag
 ### `get` と `set` のキー
 
 `callsign`、`id`、`essid`、`rx`、`tx`、`cc`、`power`（RF 出力 0〜255）、`server`、`server2`、`port`、
-`password`（書き込み専用）、`options`、`single`（0/1）、`flip`（0/1）、`lang`（en、es、pt、it、fr、ja）、`lat`、`lon`、`location`、
+`password`（書き込み専用）、`options`、`single`（0/1）、`flip`（0/1）、`batcal` ([バッテリーのキャリブレーション](power.md))、`lang`（en、es、pt、it、fr、ja）、`lat`、`lon`、`location`、
 `description`、`url`、そして `privacy`（0/1: 次の再起動まで、画面にはサンプルのコールサイン、Wi-Fi 名、
 アドレスだけが表示され、コールは `demo` のものだけになります）。空白を含む値は引用符で囲みます:
 `set location "My Town"`。

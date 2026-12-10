@@ -64,6 +64,29 @@ inline bool ceTagNewer(const char *latest, const char *current) {
   return ceTagCompare(latest, current) > 0;
 }
 
+// LiPo state of charge from the voltage under load (hotspot ~150 mA). A LiPo is not linear: flat in
+// the middle, steep at both ends. Approximate discharge curve, interpolated between the points.
+// fullV = the voltage this unit reads when full, on battery (learned after a long charge, see
+// tft_display.cpp); the curve is stretched so that this voltage is 100 %. 0 = not learned: 4.15 V.
+// A full cell reads less than 4.2 V right after unplugging (load sag, charger cut-off, ADC and divider
+// tolerance), so a fixed 100 % point showed "86 %" on a freshly charged unit.
+static const float BAT_EMPTY_V = 3.30f, BAT_FULL_V = 4.15f;
+static const float BAT_FULL_MIN = 3.95f, BAT_FULL_MAX = 4.25f;     // plausible learned full voltages
+inline int batteryPercentCurve(float volts, float fullV) {
+  static const float V[]   = {3.30f, 3.45f, 3.55f, 3.65f, 3.73f, 3.80f, 3.87f, 3.95f, 4.05f, 4.15f};
+  static const int   PCT[] = {0,     4,     10,    22,    38,    52,    65,    78,    90,    100};
+  const int N = sizeof(PCT) / sizeof(PCT[0]);
+  if (fullV >= BAT_FULL_MIN && fullV <= BAT_FULL_MAX && volts > BAT_EMPTY_V)
+    volts = BAT_EMPTY_V + (volts - BAT_EMPTY_V) * (BAT_FULL_V - BAT_EMPTY_V) / (fullV - BAT_EMPTY_V);
+  if (volts <= V[0]) return 0;
+  if (volts >= V[N - 1]) return 100;
+  for (int i = 1; i < N; i++) {
+    if (volts < V[i])
+      return PCT[i - 1] + (int)((volts - V[i - 1]) / (V[i] - V[i - 1]) * (PCT[i] - PCT[i - 1]));
+  }
+  return 100;
+}
+
 // Battery runtime estimate in minutes from the drain since USB was unplugged; -1 = not enough data
 // yet (at least 10 minutes and 2 % used).
 inline int batteryEstimateMin(float pctNow, float pctAtUnplug, float minutesOnBattery) {

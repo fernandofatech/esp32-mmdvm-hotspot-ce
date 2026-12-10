@@ -24,6 +24,20 @@ estimativa do tempo restante (*~3h20 left*). O console também tem: `status` →
 - **Avisos** em 15 % e 5 %: uma mensagem na tela, uma linha no log e, com o MQTT ligado, um
   evento.
 
+### Calibração
+
+A carga é calculada pela tensão da célula, e cada aparelho lê essa tensão de um jeito um pouco
+diferente: o ADC e o divisor de tensão têm tolerância, e uma célula cheia cai abaixo de 4,2 V assim
+que o hotspot puxa corrente dela. Por isso um aparelho recém-carregado podia mostrar *86 %*.
+
+- **Sozinho:** depois de 3 horas ou mais no USB a carga terminou. Quando você tira o cabo, o hotspot
+  espera 2 minutos e usa a tensão em que ela se estabiliza como o 100 % dele. Ele aprende de novo a
+  cada carga longa, então acompanha o envelhecimento da célula. O log mostra *[Battery] Full charge learned*.
+- **Com multímetro (opcional):** na bateria, meça a célula e digite `set batcal 4.07` (a sua leitura)
+  no [console](console.md). Isso corrige o ADC desta placa.
+- `get batcal` mostra os dois; `status` → `battery.full_v` é o ponto de 100 % em uso; `set batcal default`
+  apaga a calibração.
+
 ## Mais bateria
 
 - Tela: menu do knob → *Brightness* (alto, médio, baixo; fica salvo), *Battery saver*, *Screen off* (gire ou aperte o knob para acordar) ou *Screen timeout* (também no painel web).

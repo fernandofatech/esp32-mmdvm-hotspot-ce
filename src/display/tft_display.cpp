@@ -313,28 +313,41 @@ static void centerText(const String &text, int16_t y, uint8_t size, uint16_t col
   g->print(text);
 }
 
-// LiPo state of charge from the voltage under load (hotspot ~150 mA). A LiPo is not linear: flat in
-// the middle, steep at both ends, so a straight line (3.0/3.3 V - 4.2 V) shows far too much at the
-// low end. Approximate discharge curve, interpolated between the points.
-static int batteryPercent(float volts) {
-  static const float V[]   = {3.30f, 3.45f, 3.55f, 3.65f, 3.73f, 3.80f, 3.87f, 3.95f, 4.05f, 4.15f};
-  static const int   PCT[] = {0,     4,     10,    22,    38,    52,    65,    78,    90,    100};
-  const int N = sizeof(PCT) / sizeof(PCT[0]);
-  if (volts <= V[0]) return 0;
-  if (volts >= V[N - 1]) return 100;
-  for (int i = 1; i < N; i++) {
-    if (volts < V[i])
-      return PCT[i - 1] + (int)((volts - V[i - 1]) / (V[i] - V[i - 1]) * (PCT[i] - PCT[i - 1]));
-  }
-  return 100;
+// Battery calibration, own NVS namespace "battery":
+//   gain  ADC correction (multimeter / reading), set with "set batcal <volts>"; 1 = none
+//   full  voltage this unit reads when full on battery, learned after each long charge; 0 = not yet
+static float batteryGain = 1.0f, batteryFullV = 0;
+static bool  batteryCalLoaded = false;
+static void batteryCalLoad() {
+  if (batteryCalLoaded) return;
+  batteryCalLoaded = true;
+  Preferences p;
+  if (!p.begin("battery", true)) return;
+  batteryGain = p.getFloat("gain", 1.0f);
+  batteryFullV = p.getFloat("full", 0);
+  p.end();
+  if (batteryGain < 0.8f || batteryGain > 1.2f) batteryGain = 1.0f;
+}
+static void batteryCalSave() {
+  Preferences p;
+  if (!p.begin("battery", false)) return;
+  p.putFloat("gain", batteryGain);
+  p.putFloat("full", batteryFullV);
+  p.end();
 }
 
+static int batteryPercent(float volts) { return batteryPercentCurve(volts, batteryFullV); }
+
 // Battery voltage: 16 ADC readings averaged (removes ADC noise), 1:2 divider on the board
-static float batteryVolts() {
+static float batteryVoltsRaw() {
   if (BOARD.batteryPin < 0) return 0;
   uint32_t sum = 0;
   for (int i = 0; i < 16; i++) sum += analogReadMilliVolts(BOARD.batteryPin);
   return sum / 16.0f * 2 / 1000.0f;
+}
+static float batteryVolts() {
+  batteryCalLoad();
+  return batteryVoltsRaw() * batteryGain;
 }
 
 // Battery or USB indicator, right-aligned at (rightX, y), text size 1
@@ -3445,11 +3458,31 @@ static void batteryReport() {
   static unsigned long unplugMs = 0;
   static float unplugPct = 0, smoothPct = -1;
   smoothPct = smoothPct < 0 ? pct : smoothPct + (pct - smoothPct) * 0.05f;
+  static unsigned long usbSinceMs = 0;
+  static bool learnFull = false;
+  if (onUsb && !usbSinceMs) usbSinceMs = millis();       // booted on USB: counts from boot
   if (onUsb != lastUsb) {
     lastUsb = onUsb;
     applyBacklight();
+    // Unplugged after 3 h or more on USB: the cell is full (the charger has finished), so the voltage
+    // it settles at under load becomes this unit's 100 % point (learned again after each long charge)
+    learnFull = !onUsb && usbSinceMs && millis() - usbSinceMs >= 3UL * 3600000UL;
+    usbSinceMs = onUsb ? millis() : 0;
     unplugMs = millis(); unplugPct = smoothPct; batteryRemainingMin = -1;
     addLogMessage(onUsb ? "[Battery] USB connected" : "[Battery] On battery (" + String(pct) + " %)");
+  }
+  if (learnFull && !onUsb && millis() - unplugMs >= 120000UL) {   // 2 min: the average has settled
+    learnFull = false;
+    if (v >= BAT_FULL_MIN && v <= BAT_FULL_MAX) {
+      float before = batteryFullV;
+      batteryFullV = before > 0 ? (before + v) / 2 : v;            // follows the cell slowly as it ages
+      batteryCalSave();
+      unplugPct = smoothPct = batteryPercent(v);
+      addLogMessage("[Battery] Full charge learned: " + String(v, 2) + " V, 100 % now at " +
+                    String(batteryFullV, 2) + " V");
+    } else {
+      addLogMessage("[Battery] Full charge not learned: " + String(v, 2) + " V is out of range");
+    }
   }
   // Runtime estimate: after 10 min and 2 % on battery, the drain so far tells the rest
   if (!onUsb && unplugMs) {
@@ -3474,6 +3507,33 @@ static void batteryReport() {
                                               (onUsb ? "true" : "false") + "}").c_str());
   }
 }
+
+// Calibration for the console: "set batcal <volts>" = what a multimeter reads on the cell right now
+// (on battery); "set batcal default" forgets the gain and the learned full voltage
+String tftBatteryCalString() {
+  batteryCalLoad();
+  return "gain " + String(batteryGain, 3) + ", full " +
+         (batteryFullV > 0 ? String(batteryFullV, 2) + " V (learned)" : String(BAT_FULL_V, 2) + " V (default, not learned yet)");
+}
+bool tftBatterySetCal(const String &val, String &err) {
+  if (!BOARD.hasBattery) { err = "this board has no battery input"; return false; }
+  batteryCalLoad();
+  if (val == "default") { batteryGain = 1.0f; batteryFullV = 0; batteryCalSave(); batteryAvg = 0; return true; }
+  float meter = val.toFloat();
+  if (meter < 3.0f || meter > 4.3f) { err = "batcal: the cell voltage from a multimeter, 3.0-4.3 (V), or 'default'"; return false; }
+  if (onUsb) { err = "batcal: unplug USB first (on USB the reading is the charger, not the cell)"; return false; }
+  float raw = batteryVoltsRaw();
+  if (raw < 2.5f) { err = "batcal: no battery reading"; return false; }
+  float g = meter / raw;
+  if (g < 0.8f || g > 1.2f) { err = "batcal: " + String(meter, 2) + " V vs " + String(raw, 2) + " V read, more than 20 % apart"; return false; }
+  // The learned full voltage was in the old scale: carry it over
+  if (batteryFullV > 0) batteryFullV = batteryFullV / batteryGain * g;
+  batteryGain = g;
+  batteryCalSave();
+  batteryAvg = 0;                                        // restart the average in the new scale
+  return true;
+}
+float tftBatteryFullV() { batteryCalLoad(); return batteryFullV > 0 ? batteryFullV : BAT_FULL_V; }
 
 int tftBatteryRemainingMin() { return onUsb ? -1 : batteryRemainingMin; }
 

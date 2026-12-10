@@ -41,7 +41,10 @@ void tftSetPower(bool on);
 // Battery (boards with a battery ADC): smoothed voltage, LiPo percentage, USB guess. false = no battery
 // or not measured yet. Also published over MQTT (sensor topic) every minute + "battery_low" at 10 %.
 bool tftBatteryStatus(float &volts, int &percent, bool &usb);
-int  tftBatteryRemainingMin();              // estimate on battery, -1 = unknown / on USB
+int  tftBatteryRemainingMin();
+String tftBatteryCalString();                // "gain 1.000, full 4.08 V (learned)"
+bool tftBatterySetCal(const String &val, String &err);   // multimeter volts or "default"
+float tftBatteryFullV();                     // the 100 % voltage in use              // estimate on battery, -1 = unknown / on USB
 // Input from the web interface, same as the encoder / buttons: "left", "right", "push"
 void tftInputEvent(const char *key);
 // Short notice over the current screen (any task), e.g. "TALKGROUPS / Disconnected". The texts are

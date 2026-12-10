@@ -24,6 +24,20 @@ tempo rimanente (*~3h20 left*). Anche la console la ha: `status` → `battery.re
 - **Avvisi** al 15 % e al 5 %: un messaggio sullo schermo, una riga nel log e, con MQTT attivo,
   un evento.
 
+### Calibrazione
+
+La carica si calcola dalla tensione della cella, e ogni apparecchio la legge un po' diversamente: l'ADC
+e il partitore hanno tolleranze, e una cella piena scende sotto 4,2 V appena l'hotspot assorbe
+corrente. Per questo un apparecchio appena caricato poteva mostrare *86 %*.
+
+- **Da solo:** dopo 3 ore o più su USB la carica è completa. Quando scolleghi, l'hotspot aspetta 2
+  minuti e prende la tensione a cui si stabilizza come il proprio 100 %. Reimpara dopo ogni carica
+  lunga, così segue l'invecchiamento della cella. Il log mostra *[Battery] Full charge learned*.
+- **Con un multimetro (facoltativo):** a batteria, misura la cella e scrivi `set batcal 4.07` (la tua
+  lettura) nella [console](console.md). Così si corregge l'ADC di questa scheda.
+- `get batcal` mostra entrambi; `status` → `battery.full_v` è il punto del 100 % in uso;
+  `set batcal default` cancella la calibrazione.
+
 ## Più autonomia
 
 - Schermo: menu della manopola → *Brightness* (alto, medio, basso; viene salvato), *Battery saver*, *Screen off* (ruota o premi la manopola per riaccenderlo) oppure *Screen timeout* (anche nella dashboard web).

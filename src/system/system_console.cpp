@@ -190,6 +190,7 @@ void consoleFillStatus(JsonDocument &doc)
     b["pct"] = pct;
     b["usb"] = usb;
     if (tftBatteryRemainingMin() >= 0) b["remaining_min"] = tftBatteryRemainingMin();
+    b["full_v"] = serialized(String(tftBatteryFullV(), 2));
   }
 #endif
 }
@@ -250,6 +251,8 @@ static void cmdHelp()
       "                          lat lon location description url privacy lang\n"
       "                          rxoffset txoffset (Hz, applied live) caltx rfcmd webauth\n"
       "                          telemetry (anonymous ping, 0 = off) map (callsign on the public map)\n"
+      "                          batcal: 'set batcal 4.07' = multimeter reading of the cell, on battery;\n"
+      "                          100 % is learned by itself after a full charge; 'set batcal default' resets\n"
       "  set <key> <value>       same keys, plus password; saved at once\n"
       "  calib                   frequency offsets and the BER of the last RF call\n"
       "  reconnect               log in to the DMR network again\n"
@@ -764,6 +767,7 @@ static bool keyValue(const String &key, String &out)
   else if (key == "webauth") out = webEnabled ? "1" : "0";
 #if BOARD_HAS_TFT
   else if (key == "lang") out = tftLangCode(tftLang);
+  else if (key == "batcal") out = tftBatteryCalString();
 #endif
 #if defined(BOARD_CE_MAX)
   else if (key == "touchcal") out = touchCalString() + "   (xmin xmax ymin ymax swap invx invy)";
@@ -809,6 +813,12 @@ static void cmdSet(const String &key, const String &val)
     if (i < 0) { Serial.println(F("lang: en, es, pt, it, fr or ja")); return; }
     tftLang = i;
     tftLangChosen = true;
+  }
+  else if (key == "batcal") {                          // battery calibration, own NVS namespace, applied at once
+    String err;
+    if (!tftBatterySetCal(val, err)) { Serial.println(err); return; }
+    Serial.println("saved: " + tftBatteryCalString());
+    return;
   }
 #endif
 #if defined(BOARD_CE_MAX)

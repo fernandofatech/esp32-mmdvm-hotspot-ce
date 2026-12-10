@@ -40,6 +40,12 @@ static void testBattery() {
   CHECK(batteryEstimateMin(90, 100, 30) == 270);              // 10 % in 30 min: 90 % lasts 270 min
   CHECK(batteryEstimateMin(50, 60, 60) == 300);
   CHECK(batteryEstimateMin(0, 40, 60) == 0);                  // empty
+  CHECK(batteryPercentCurve(4.15f, 0) == 100);                // default curve
+  CHECK(batteryPercentCurve(4.02f, 0) == 86);                 // the reported "full but 86 %"
+  CHECK(batteryPercentCurve(4.02f, 4.02f) == 100);            // learned: that unit's full is 100 %
+  CHECK(batteryPercentCurve(3.30f, 4.02f) == 0);              // empty stays empty
+  CHECK(batteryPercentCurve(3.80f, 4.02f) > batteryPercentCurve(3.80f, 0));
+  CHECK(batteryPercentCurve(4.02f, 3.50f) == 86);             // implausible learned value is ignored
 }
 
 int main() {
