@@ -190,7 +190,10 @@ void consoleFillStatus(JsonDocument &doc)
     b["pct"] = pct;
     b["usb"] = usb;
     if (tftBatteryRemainingMin() >= 0) b["remaining_min"] = tftBatteryRemainingMin();
-    b["full_v"] = serialized(String(tftBatteryFullV(), 2));
+    float cf, craw; int cleft;
+    tftBatteryCalState(cf, craw, cleft);
+    b["cal"] = serialized(String(cf, 4));
+    b["cal_src"] = tftBatteryCalSource();
   }
 #endif
 }
@@ -252,7 +255,8 @@ static void cmdHelp()
       "                          rxoffset txoffset (Hz, applied live) caltx rfcmd webauth\n"
       "                          telemetry (anonymous ping, 0 = off) map (callsign on the public map)\n"
       "                          batcal: 'set batcal 4.07' = multimeter reading of the cell, on battery;\n"
-      "                          100 % is learned by itself after a full charge; 'set batcal default' resets\n"
+      "                          'set batcal full' = the battery is full now (USB out, ~3 min); also done by\n"
+      "                          itself after a long charge; 'set batcal default' resets\n"
       "  set <key> <value>       same keys, plus password; saved at once\n"
       "  calib                   frequency offsets and the BER of the last RF call\n"
       "  reconnect               log in to the DMR network again\n"
@@ -817,7 +821,7 @@ static void cmdSet(const String &key, const String &val)
   else if (key == "batcal") {                          // battery calibration, own NVS namespace, applied at once
     String err;
     if (!tftBatterySetCal(val, err)) { Serial.println(err); return; }
-    Serial.println("saved: " + tftBatteryCalString());
+    Serial.println(err.length() ? err : "saved: " + tftBatteryCalString());
     return;
   }
 #endif

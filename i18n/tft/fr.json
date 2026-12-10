@@ -371,5 +371,10 @@
  "Show on map: %s": "Sur la carte : %s",
  "STATISTICS": "STATISTIQUES",
  "Anonymous usage ping is on": "Ping anonyme d'usage actif",
- "Turn it off in the menu: Statistics": "À couper dans le menu : Statistiques"
+ "Turn it off in the menu: Statistics": "À couper dans le menu : Statistiques",
+ "Battery is full (calibrate)": "Batterie pleine (calibrer)",
+ "Calibrating battery: %s s": "Calibrage batterie : %s s",
+ "Battery calibrated": "Batterie calibrée",
+ "Not full? Charge, try again": "Pas pleine ? Rechargez",
+ "Unplug USB, then push": "Débranchez l'USB, appuyez"
 }

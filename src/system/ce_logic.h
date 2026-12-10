@@ -66,18 +66,11 @@ inline bool ceTagNewer(const char *latest, const char *current) {
 
 // LiPo state of charge from the voltage under load (hotspot ~150 mA). A LiPo is not linear: flat in
 // the middle, steep at both ends. Approximate discharge curve, interpolated between the points.
-// fullV = the voltage this unit reads when full, on battery (learned after a long charge, see
-// tft_display.cpp); the curve is stretched so that this voltage is 100 %. 0 = not learned: 4.15 V.
-// A full cell reads less than 4.2 V right after unplugging (load sag, charger cut-off, ADC and divider
-// tolerance), so a fixed 100 % point showed "86 %" on a freshly charged unit.
-static const float BAT_EMPTY_V = 3.30f, BAT_FULL_V = 4.15f;
-static const float BAT_FULL_MIN = 3.95f, BAT_FULL_MAX = 4.25f;     // plausible learned full voltages
-inline int batteryPercentCurve(float volts, float fullV) {
+static const float BAT_FULL_V = 4.15f;                    // the curve's 100 % point
+inline int batteryPercentCurve(float volts) {
   static const float V[]   = {3.30f, 3.45f, 3.55f, 3.65f, 3.73f, 3.80f, 3.87f, 3.95f, 4.05f, 4.15f};
   static const int   PCT[] = {0,     4,     10,    22,    38,    52,    65,    78,    90,    100};
   const int N = sizeof(PCT) / sizeof(PCT[0]);
-  if (fullV >= BAT_FULL_MIN && fullV <= BAT_FULL_MAX && volts > BAT_EMPTY_V)
-    volts = BAT_EMPTY_V + (volts - BAT_EMPTY_V) * (BAT_FULL_V - BAT_EMPTY_V) / (fullV - BAT_EMPTY_V);
   if (volts <= V[0]) return 0;
   if (volts >= V[N - 1]) return 100;
   for (int i = 1; i < N; i++) {
@@ -85,6 +78,44 @@ inline int batteryPercentCurve(float volts, float fullV) {
       return PCT[i - 1] + (int)((volts - V[i - 1]) / (V[i] - V[i - 1]) * (PCT[i] - PCT[i - 1]));
   }
   return 100;
+}
+
+// Battery calibration: one factor per unit, volts = ADC reading x factor (the ESP32 ADC and the 1:2
+// divider read a few % off, so a full cell read 85-86 %). Same storage as the original firmware
+// (NVS "hwcal"/"bat_cal"), so a unit keeps its calibration when it moves between the two. Three ways
+// to get it, and where it came from is kept ("bat_src"):
+//   FULL   "Battery is full" (menu, web, console): the reading of a full cell becomes 4.15 V
+//   AUTO   the same measurement, done by itself after a long charge; refined at each one (average)
+//   METER  a multimeter reading of the cell: exact, so the automatic one never overrides it
+// Numbers and names as in the original firmware (hwcal/bat_src: 1 by hand, 2 learned, 3 measured).
+enum { BATCAL_SRC_NONE = 0, BATCAL_SRC_FULL = 1, BATCAL_SRC_AUTO = 2, BATCAL_SRC_METER = 3 };
+static const float BATCAL_FULL_MIN = 0.97f, BATCAL_FULL_MAX = 1.06f;      // a full cell: else not full
+static const float BATCAL_METER_MIN = 0.90f, BATCAL_METER_MAX = 1.10f;    // multimeter: wider
+inline const char *batCalSrcName(int src) {
+  static const char *const N[] = {"none", "by hand", "learned", "measured"};
+  return src >= 0 && src <= 3 ? N[src] : N[0];
+}
+// Factor from the average raw reading of a full cell on battery; 0 = refused (not full, or USB in)
+inline float batCalFromFull(float rawAvg) {
+  if (rawAvg <= 0) return 0;
+  float f = BAT_FULL_V / rawAvg;
+  return f >= BATCAL_FULL_MIN && f <= BATCAL_FULL_MAX ? f : 0;
+}
+// Factor from a multimeter reading and the raw reading at the same moment; 0 = refused
+inline float batCalFromMeter(float meterV, float rawV) {
+  if (meterV < 3.0f || meterV > 4.35f || rawV <= 0) return 0;
+  float f = meterV / rawV;
+  return f >= BATCAL_METER_MIN && f <= BATCAL_METER_MAX ? f : 0;
+}
+// New measurement (newF from source newSrc) on top of the stored one. false = keep the stored one.
+inline bool batCalMerge(float oldF, int oldSrc, float newF, int newSrc, float &out) {
+  if (newF <= 0) return false;
+  if (newSrc == BATCAL_SRC_AUTO) {
+    if (oldSrc == BATCAL_SRC_METER) return false;                       // the multimeter wins
+    if (oldSrc == BATCAL_SRC_AUTO || oldSrc == BATCAL_SRC_FULL) { out = (oldF + newF) / 2; return true; }
+  }
+  out = newF;                                                           // first one, button or meter
+  return true;
 }
 
 // Battery runtime estimate in minutes from the drain since USB was unplugged; -1 = not enough data

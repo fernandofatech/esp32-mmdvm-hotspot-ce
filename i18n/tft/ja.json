@@ -371,5 +371,10 @@
  "Show on map: %s": "地図に表示: %s",
  "STATISTICS": "統計",
  "Anonymous usage ping is on": "匿名の利用統計がオン",
- "Turn it off in the menu: Statistics": "メニューの「統計」でオフ"
+ "Turn it off in the menu: Statistics": "メニューの「統計」でオフ",
+ "Battery is full (calibrate)": "満充電 (校正)",
+ "Calibrating battery: %s s": "バッテリー校正中: %s 秒",
+ "Battery calibrated": "バッテリー校正済み",
+ "Not full? Charge, try again": "満充電でない? 充電して再試行",
+ "Unplug USB, then push": "USBを抜いて押す"
 }

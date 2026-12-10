@@ -3,6 +3,12 @@
 Los números de versión siguen la fecha del firmware original (`YYYYMMDD`); las versiones de esta edición se etiquetan
 como `vYYYY.MM.DD` en GitHub.
 
+## Community Edition, v2026.12.10.1 (diciembre de 2026): una sola calibración de batería, junto con el firmware original
+
+- **Mejorado:** la calibración de la batería usa ahora el mismo modelo y el mismo almacenamiento que el firmware original (un factor de corrección en NVS `hwcal`), así un equipo la conserva al pasar de uno a otro. Tres formas de obtenerla: sola tras una carga larga, **Batería llena** (menú de la perilla, página *System* de la web, `set batcal full`) o la lectura de un multímetro (`set batcal 4.07`), que la automática nunca sustituye. La web, la consola y `status` muestran su origen.
+- **Mejorado:** las lecturas tomadas al transmitir se descartan, así la carga ya no baja unos % en cada llamada.
+- `/api/battery-cal` funciona como en el firmware original, más `action=measured&volts=`. Detalles en [Energía y batería](power.md).
+
 ## Community Edition, v2026.12.10 (diciembre de 2026): calibración de la batería
 
 - **Corregido:** un hotspot con la batería llena podía mostrar *86 %*. Ahora cada equipo aprende su propio 100 % tras una carga larga (3 h o más en USB, medido 2 minutos después de desconectar), y `set batcal <voltios>` en la consola corrige el ADC con la lectura de un multímetro. Detalles en [Energía y batería](power.md).

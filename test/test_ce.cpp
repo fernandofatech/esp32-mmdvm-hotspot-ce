@@ -40,12 +40,22 @@ static void testBattery() {
   CHECK(batteryEstimateMin(90, 100, 30) == 270);              // 10 % in 30 min: 90 % lasts 270 min
   CHECK(batteryEstimateMin(50, 60, 60) == 300);
   CHECK(batteryEstimateMin(0, 40, 60) == 0);                  // empty
-  CHECK(batteryPercentCurve(4.15f, 0) == 100);                // default curve
-  CHECK(batteryPercentCurve(4.02f, 0) == 86);                 // the reported "full but 86 %"
-  CHECK(batteryPercentCurve(4.02f, 4.02f) == 100);            // learned: that unit's full is 100 %
-  CHECK(batteryPercentCurve(3.30f, 4.02f) == 0);              // empty stays empty
-  CHECK(batteryPercentCurve(3.80f, 4.02f) > batteryPercentCurve(3.80f, 0));
-  CHECK(batteryPercentCurve(4.02f, 3.50f) == 86);             // implausible learned value is ignored
+  CHECK(batteryPercentCurve(4.15f) == 100);
+  CHECK(batteryPercentCurve(4.02f) == 86);                    // the reported "full but 86 %"
+  CHECK(batteryPercentCurve(3.30f) == 0);
+  float f = batCalFromFull(4.02f);                            // full cell read as 4.02 V
+  CHECK(f > 1.03f && f < 1.033f);
+  CHECK(batteryPercentCurve(4.02f * f) == 100);               // calibrated: full is 100 %
+  CHECK(batCalFromFull(3.80f) == 0);                          // not full: refused
+  CHECK(batCalFromFull(4.40f) == 0);                          // USB still in: refused
+  CHECK(batCalFromMeter(4.10f, 4.00f) > 1.02f);
+  CHECK(batCalFromMeter(4.10f, 3.00f) == 0);                  // 37 % apart: refused
+  float out = 0;
+  CHECK(batCalMerge(1.0f, BATCAL_SRC_NONE, 1.03f, BATCAL_SRC_AUTO, out) && out == 1.03f);
+  CHECK(batCalMerge(1.02f, BATCAL_SRC_AUTO, 1.04f, BATCAL_SRC_AUTO, out) && out > 1.029f && out < 1.031f);
+  CHECK(!batCalMerge(1.01f, BATCAL_SRC_METER, 1.04f, BATCAL_SRC_AUTO, out));   // meter is kept
+  CHECK(batCalMerge(1.01f, BATCAL_SRC_METER, 1.04f, BATCAL_SRC_FULL, out) && out == 1.04f);  // the user asked
+  CHECK(!batCalMerge(1.0f, BATCAL_SRC_NONE, 0, BATCAL_SRC_FULL, out));
 }
 
 int main() {

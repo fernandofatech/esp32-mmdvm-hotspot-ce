@@ -70,6 +70,32 @@ String getSystemInfoPageHTML()
               String(bv, 2) + " V, " + (usb ? String("USB power / charging") : String(bp) + " %" +
               (tftBatteryRemainingMin() >= 0 ? ", about " + String(tftBatteryRemainingMin() / 60) + " h " +
                String(tftBatteryRemainingMin() % 60) + " min left" : String(""))) + "</span></div>";
+      // Calibration: one factor per unit (ADC + divider tolerance made a full battery read ~86 %).
+      // Learned by itself after a long charge; "Battery is full" does it now; the console takes a multimeter reading.
+      float cf, craw; int cleft;
+      tftBatteryCalState(cf, craw, cleft);
+      html += "<div class='metric'><span class='metric-label'>Calibration:</span><span class='metric-value' id='batcal-factor'>" +
+              String(cf, 4) + " (" + tftBatteryCalSource() + ")</span></div>";
+      html += "<div style='margin:6px 0 10px 0;'>";
+      html += "<div style='font-size:0.85em;color:var(--text-secondary);margin-bottom:6px;'>The hotspot calibrates itself when you unplug it after 3 h or more on USB. "
+              "To do it now: charge it full, unplug USB, press <b>Battery is full</b> (~3 min, keep USB out). "
+              "With a multimeter: <code>set batcal 4.07</code> in the serial console.</div>";
+      html += "<button class='btn btn-success' onclick=\"batCal('full')\">Battery is full</button> ";
+      html += "<button class='btn btn-danger' onclick=\"batCal('reset')\">Reset to default</button>";
+      html += "<div id='batcal-status' style='margin-top:6px;font-size:0.9em;'></div>";
+      html += "</div>";
+      html += "<script>";
+      html += "function batCalShow(d){var s=document.getElementById('batcal-status'),f=document.getElementById('batcal-factor');";
+      html += " f.textContent=d.factor.toFixed(4)+' ('+d.source+')';";
+      html += " var m={running:['Calibrating... '+d.secondsLeft+' s left (keep USB out)','#fd7e14'],done:['Calibrated: a full battery now reads 100 %','#28a745'],";
+      html += "  refused:['Refused: read '+d.lastRaw.toFixed(2)+' V at rest - was the battery really full?','#dc3545'],usb:['Unplug USB first, then try again','#dc3545'],idle:['','']}[d.state]||['',''];";
+      html += " s.textContent=m[0]; s.style.color=m[1]; if(d.state==='running') setTimeout(batCalPoll,2000);}";
+      html += "function batCalPoll(){fetch('/api/battery-cal').then(function(r){return r.json();}).then(batCalShow).catch(function(){});}";
+      html += "function batCal(a){if(a==='reset'&&!confirm('Reset the battery calibration to default?'))return;";
+      html += " fetch('/api/battery-cal',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'action='+a})";
+      html += " .then(function(){setTimeout(batCalPoll,2500);}).catch(function(){});}";
+      html += "batCalPoll();";
+      html += "</script>";
     }
   }
 #endif

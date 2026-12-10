@@ -45,6 +45,7 @@
 #include "src/mmdvm/mmdvm_mode.h"      // multi-mode core: active mode, mode switch
 #include "src/mmdvm/mmdvm_ysf.h"       // ysfLinked()
 #include "src/mmdvm/mmdvm_dstar.h"     // dstarLinked()
+#include "src/display/tft_display.h"     // battery calibration (TFT boards)
 
 // Forward declaration only — the page headers define functions in the header body,
 // so including them in multiple .cpp files causes duplicate symbol errors at link time.
@@ -224,6 +225,37 @@ void registerAdminRoutes()
     server.send(200, "application/json", getDmrActivityJson()); });
 
   // Service status: system services enabled + runtime state
+#if BOARD_HAS_TFT
+  // Battery calibration (System Info page; same as the knob menu and "set batcal" in the console).
+  // GET = status; POST action=full (battery full now, USB out), reset, or measured&volts=4.07 (multimeter).
+  // Same endpoint and fields as the original firmware, plus "source".
+  server.on("/api/battery-cal", HTTP_ANY, []()
+            {
+    if (server.method() == HTTP_POST) {
+      String a = server.arg("action"), err;
+      if (a == "full") tftBatteryCalStart();
+      else if (a == "reset") tftBatteryCalReset();
+      else if (a == "measured" || a == "meter") {        // multimeter; "measured" as the original firmware
+        if (!tftBatterySetCal(server.arg("volts"), err)) {
+          server.send(400, "application/json", "{\"error\":\"" + err + "\"}");
+          return;
+        }
+      }
+      else { server.send(400, "application/json", "{\"error\":\"action must be full, reset or measured\"}"); return; }
+      addLogMessage("[Battery] Calibration " + a + " requested via web interface");
+    }
+    float v = 0, factor = 1, lastRaw = 0; int pct = 0, left = 0; bool usb = false;
+    bool have = tftBatteryStatus(v, pct, usb);
+    int st = tftBatteryCalState(factor, lastRaw, left);
+    static const char *const NAMES[] = {"idle", "running", "done", "refused", "usb"};
+    String json = "{\"battery\":" + String(have ? "true" : "false");
+    json += ",\"volts\":" + String(v, 3) + ",\"percent\":" + String(pct) + ",\"usb\":" + String(usb ? "true" : "false");
+    json += ",\"factor\":" + String(factor, 4) + ",\"source\":\"" + tftBatteryCalSource() + "\",\"lastRaw\":" + String(lastRaw, 3);
+    json += ",\"state\":\"" + String(NAMES[st < 5 ? st : 0]) + "\",\"secondsLeft\":" + String(left) + "}";
+    server.sendHeader("Cache-Control", "no-store");
+    server.send(200, "application/json", json); });
+#endif
+
   server.on("/api/service-status", HTTP_GET, []()
             {
     bool wifiStaConn = (WiFi.status() == WL_CONNECTED);

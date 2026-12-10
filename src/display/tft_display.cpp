@@ -313,32 +313,29 @@ static void centerText(const String &text, int16_t y, uint8_t size, uint16_t col
   g->print(text);
 }
 
-// Battery calibration, own NVS namespace "battery":
-//   gain  ADC correction (multimeter / reading), set with "set batcal <volts>"; 1 = none
-//   full  voltage this unit reads when full on battery, learned after each long charge; 0 = not yet
-static float batteryGain = 1.0f, batteryFullV = 0;
-static bool  batteryCalLoaded = false;
+// Battery calibration factor (see ce_logic.h): NVS "hwcal", the same as the original firmware, so a
+// factory reset (which clears "mmdvm") keeps it: it belongs to the hardware.
+static float   batteryCalFactor = 1.0f;
+static uint8_t batteryCalSrc = BATCAL_SRC_NONE;
+static bool    batteryCalLoaded = false;
 static void batteryCalLoad() {
   if (batteryCalLoaded) return;
   batteryCalLoaded = true;
   Preferences p;
-  if (!p.begin("battery", true)) return;
-  batteryGain = p.getFloat("gain", 1.0f);
-  batteryFullV = p.getFloat("full", 0);
+  if (!p.begin("hwcal", true)) return;
+  float f = p.getFloat("bat_cal", 1.0f);
+  uint8_t src = p.getUChar("bat_src", BATCAL_SRC_FULL);   // none stored (first original version): by hand
   p.end();
-  if (batteryGain < 0.8f || batteryGain > 1.2f) batteryGain = 1.0f;
-}
-static void batteryCalSave() {
-  Preferences p;
-  if (!p.begin("battery", false)) return;
-  p.putFloat("gain", batteryGain);
-  p.putFloat("full", batteryFullV);
-  p.end();
+  if (f >= BATCAL_METER_MIN && f <= BATCAL_METER_MAX && fabsf(f - 1.0f) >= 0.0005f) {
+    batteryCalFactor = f;
+    batteryCalSrc = src <= BATCAL_SRC_METER ? src : BATCAL_SRC_FULL;
+  }
 }
 
-static int batteryPercent(float volts) { return batteryPercentCurve(volts, batteryFullV); }
+static int batteryPercent(float volts) { return batteryPercentCurve(volts); }
 
-// Battery voltage: 16 ADC readings averaged (removes ADC noise), 1:2 divider on the board
+// Battery voltage: 16 ADC readings averaged (removes ADC noise), 1:2 divider on the board.
+// Raw = as the ADC sees it; batteryVolts() = with this unit's calibration factor applied.
 static float batteryVoltsRaw() {
   if (BOARD.batteryPin < 0) return 0;
   uint32_t sum = 0;
@@ -347,7 +344,7 @@ static float batteryVoltsRaw() {
 }
 static float batteryVolts() {
   batteryCalLoad();
-  return batteryVoltsRaw() * batteryGain;
+  return batteryVoltsRaw() * batteryCalFactor;
 }
 
 // Battery or USB indicator, right-aligned at (rightX, y), text size 1
@@ -368,8 +365,20 @@ static void applyBacklight() {
 }
 static int batteryRemainingMin = -1;    // estimate on battery, -1 = not known yet
 
+// Transmitting draws several times the idle current and the cell voltage sags with it: the charge
+// shown dropped a few % on every call. Readings lower than the average while transmitting (and 5 s
+// after) are skipped, so the charge is the one at rest.
+static void currentAirState(bool &live, bool &fromRf);
+static unsigned long batteryTxMs = 0;
+static bool batteryAtRest() {
+  bool live = false, fromRf = false;
+  currentAirState(live, fromRf);
+  if (live && !fromRf) batteryTxMs = millis();
+  return !batteryTxMs || millis() - batteryTxMs > 5000;
+}
 static float batterySmoothed() {
   float v = batteryVolts();
+  if (batteryAvg > 0 && v < batteryAvg && !batteryAtRest()) return batteryAvg;
   batteryAvg = (batteryAvg <= 0) ? v : batteryAvg + (v - batteryAvg) * 0.1f;   // ~10 readings
   if (!onUsb && batteryAvg > USB_ON_V) onUsb = true;
   else if (onUsb && batteryAvg < USB_OFF_V) onUsb = false;
@@ -1523,7 +1532,7 @@ static bool drawVoiceActivityScreen(int pulse) {
 // everything is reachable from here: push opens the menu, turn moves, push confirms, hold goes back.
 // The list is built each time: "Link TG <heard>" only shows when there is a talkgroup to link.
 enum MenuItem : uint8_t { MI_LINK_HEARD, MI_TALKGROUPS, MI_PRIV_CANCEL, MI_UNLINK, MI_WIFI, MI_QR, MI_TODAY, MI_RADIO, MI_CALIB,
-                          MI_PROFILES, MI_BRIGHTNESS, MI_SCREEN_OFF, MI_TIMEOUT, MI_BATSAVER, MI_ROTATE, MI_LANG, MI_CWID,
+                          MI_PROFILES, MI_BRIGHTNESS, MI_SCREEN_OFF, MI_TIMEOUT, MI_BATSAVER, MI_BATCAL, MI_ROTATE, MI_LANG, MI_CWID,
                           MI_TELEMETRY, MI_TELMAP, MI_UPDATE, MI_CREDITS, MI_RESTART, MI_MODE, MI_YSF, MI_DSTAR, MI_TGREFL, MI_X2D, MI_BACK, MI_COUNT };
 enum SubPage : uint8_t { SUB_NONE, SUB_QR, SUB_WIFI, SUB_TODAY, SUB_RADIO, SUB_UPDATE, SUB_CREDITS, SUB_TG, SUB_PROFILES, SUB_CALIB, SUB_MODE, SUB_YSF, SUB_DSTAR, SUB_TGREFL, SUB_X2D };
 static bool menuMode = false;
@@ -1563,7 +1572,7 @@ static void menuBuild() {
     if (i == MI_DSTAR || i == MI_X2D) continue;
     if (!dmrActive && (i == MI_LINK_HEARD || i == MI_TALKGROUPS || i == MI_PRIV_CANCEL || i == MI_UNLINK)) continue;
     if (i == MI_LINK_HEARD && !heardTg) continue;
-    if (i == MI_BATSAVER && !BOARD.hasBattery) continue;
+    if ((i == MI_BATSAVER || i == MI_BATCAL) && !BOARD.hasBattery) continue;
     if (i == MI_TELMAP && !telemetryEnabled) continue;
     if (i == MI_PRIV_CANCEL && !dmrPrivateTarget) continue;
     menuItems[menuCount++] = i;
@@ -1597,6 +1606,16 @@ static String menuLabel(uint8_t item) {
     case MI_TIMEOUT:    return tftScreenTimeoutMin ? TRF("Screen timeout: %s min", String(tftScreenTimeoutMin))
                                                    : String(TR("Screen timeout: never"));
     case MI_BATSAVER:   return TRF("Battery saver: %s", TR(tftBatterySaver ? TFT_N("on") : TFT_N("off")));
+    case MI_BATCAL: {                                  // "Battery is full": calibrate to it (~3 min, USB out)
+      float f, raw; int left;
+      switch (tftBatteryCalState(f, raw, left)) {
+        case TFT_BATCAL_RUNNING: return TRF("Calibrating battery: %s s", String(left));
+        case TFT_BATCAL_DONE:    return TR("Battery calibrated");
+        case TFT_BATCAL_REFUSED: return TR("Not full? Charge, try again");
+        case TFT_BATCAL_USB:     return TR("Unplug USB, then push");
+        default:                 return TR("Battery is full (calibrate)");
+      }
+    }
     case MI_TELEMETRY:  return TRF("Statistics: %s", TR(telemetryEnabled ? TFT_N("on") : TFT_N("off")));
     case MI_TELMAP:     return TRF("Show on map: %s", TR(telemetryMap ? TFT_N("on") : TFT_N("off")));
     case MI_ROTATE:     return TRF("Rotate screen: %s", tftFlip ? String("180\xC2\xB0") : String(TR("normal")));
@@ -3445,6 +3464,126 @@ static void drawPage() {
   }
 }
 
+// ---- Battery calibration ------------------------------------------------------------------------
+// "Battery is full" (menu, web, console) and the automatic one after a long charge: after 2 min to
+// settle (as the original firmware), a minute of raw readings at rest is averaged and factor = 4.15 V / average (ce_logic.h).
+// Plugging USB in during it cancels. "set batcal <volts>" with a multimeter is immediate.
+static const unsigned long BATCAL_SETTLE_MS = 120000, BATCAL_SAMPLE_MS = 60000;
+static volatile uint8_t batCalRequest = 0;               // from other tasks: 1 = full, 2 = reset
+static volatile uint8_t batCalState = TFT_BATCAL_IDLE;
+static volatile float   batCalLastRaw = 0;               // raw average of the last attempt
+static uint8_t batCalRunSrc = BATCAL_SRC_FULL;
+static unsigned long batCalSince = 0;
+static float batCalSum = 0;
+static int   batCalN = 0;
+
+static void batteryCalStore(float f, uint8_t src) {
+  Preferences p;
+  if (p.begin("hwcal", false)) { p.putFloat("bat_cal", f); p.putUChar("bat_src", src); p.end(); }
+  batteryCalFactor = f;
+  batteryCalSrc = src;
+  batteryAvg = 0;                                        // restart the average at the new scale
+}
+
+static void batteryCalBegin(uint8_t src) {
+  if (!BOARD.hasBattery) return;
+  batteryCalLoad();
+  if (src == BATCAL_SRC_AUTO && batteryCalSrc == BATCAL_SRC_METER) {
+    addLogMessage("[Battery] Long charge done; calibration kept (multimeter)");
+    return;
+  }
+  if (onUsb) { batCalState = TFT_BATCAL_USB; return; }
+  batCalRunSrc = src;
+  batCalState = TFT_BATCAL_RUNNING;
+  batCalSince = millis(); batCalSum = 0; batCalN = 0;
+  addLogMessage(src == BATCAL_SRC_AUTO ? "[Battery] Unplugged after a full charge: learning this unit's 100 % (3 min)"
+                                       : "[Battery] Calibration started (battery full, on battery power)");
+}
+
+static void batteryCalibrationStep() {
+  batteryCalLoad();
+  uint8_t req = batCalRequest;
+  if (req) {
+    batCalRequest = 0;
+    if (req == 2) {
+      batteryCalStore(1.0f, BATCAL_SRC_NONE);
+      batCalState = TFT_BATCAL_IDLE;
+      addLogMessage("[Battery] Calibration reset to default");
+    } else {
+      batteryCalBegin(BATCAL_SRC_FULL);
+    }
+  }
+  if (batCalState != TFT_BATCAL_RUNNING) return;
+  if (onUsb) {
+    batCalState = TFT_BATCAL_USB;
+    addLogMessage("[Battery] Calibration stopped: USB power detected");
+    return;
+  }
+  unsigned long t = millis() - batCalSince;
+  if (t < BATCAL_SETTLE_MS) return;
+  if (t < BATCAL_SETTLE_MS + BATCAL_SAMPLE_MS) {
+    if (batteryAtRest()) { batCalSum += batteryVoltsRaw(); batCalN++; }
+    return;
+  }
+  float avg = batCalN >= 10 ? batCalSum / batCalN : 0;   // a minute of calls only: try again later
+  batCalLastRaw = avg;
+  float f = batCalFromFull(avg), merged = 0;
+  const char *how = batCalRunSrc == BATCAL_SRC_AUTO ? "learned" : "by hand";
+  if (f > 0 && batCalMerge(batteryCalFactor, batteryCalSrc, f, batCalRunSrc, merged)) {
+    batteryCalStore(merged, batCalRunSrc);
+    batCalState = TFT_BATCAL_DONE;
+    addLogMessage(String("[Battery] Calibrated (") + how + "): full read " + String(avg, 3) + " V, factor " +
+                  String(merged, 4));
+  } else {
+    batCalState = TFT_BATCAL_REFUSED;
+    addLogMessage(String("[Battery] Calibration refused (") + how + "): read " + String(avg, 3) +
+                  " V at rest - battery not full?");
+  }
+}
+
+void tftBatteryCalStart() { batCalRequest = 1; }
+void tftBatteryCalReset() { batCalRequest = 2; }
+int  tftBatteryCalState(float &factor, float &lastRaw, int &secondsLeft) {
+  batteryCalLoad();
+  factor = batteryCalFactor;
+  lastRaw = batCalLastRaw;
+  secondsLeft = 0;
+  if (batCalState == TFT_BATCAL_RUNNING) {
+    long left = (long)(BATCAL_SETTLE_MS + BATCAL_SAMPLE_MS) - (long)(millis() - batCalSince);
+    secondsLeft = left > 0 ? (int)(left / 1000) + 2 : 2;
+  }
+  return batCalRequest == 1 ? TFT_BATCAL_RUNNING : batCalState;
+}
+const char *tftBatteryCalSource() { batteryCalLoad(); return batCalSrcName(batteryCalSrc); }
+String tftBatteryCalString() {
+  batteryCalLoad();
+  return "factor " + String(batteryCalFactor, 4) + " (" + batCalSrcName(batteryCalSrc) + ")";
+}
+// Console: "full" = the same as the button; "default"; or the cell voltage from a multimeter
+bool tftBatterySetCal(const String &val, String &err) {
+  if (!BOARD.hasBattery) { err = "this board has no battery input"; return false; }
+  batteryCalLoad();
+  if (val == "default") { tftBatteryCalReset(); return true; }
+  if (val == "full") {
+    if (onUsb) { err = "batcal full: unplug USB first (on USB the reading is the charger, not the cell)"; return false; }
+    tftBatteryCalStart();
+    err = "measuring for ~3 min, keep USB out; 'get batcal' or the log shows the result";
+    return true;
+  }
+  float meter = val.toFloat();
+  if (onUsb) { err = "batcal: unplug USB first (on USB the reading is the charger, not the cell)"; return false; }
+  float raw = batteryVoltsRaw();
+  float f = batCalFromMeter(meter, raw);
+  if (f <= 0) {
+    err = meter < 3.0f || meter > 4.35f ? "batcal: the cell voltage from a multimeter (3.00-4.35), 'full' or 'default'"
+                                        : "batcal: " + String(meter, 2) + " V vs " + String(raw, 2) + " V read, too far apart";
+    return false;
+  }
+  batteryCalStore(f, BATCAL_SRC_METER);
+  addLogMessage("[Battery] Calibrated (measured): " + String(meter, 3) + " V, factor " + String(f, 4));
+  return true;
+}
+
 // ---- Battery reporting (web + MQTT) ------------------------------------------------------------
 extern String mqttSensorTaskTopic;
 static void batteryReport() {
@@ -3459,31 +3598,18 @@ static void batteryReport() {
   static float unplugPct = 0, smoothPct = -1;
   smoothPct = smoothPct < 0 ? pct : smoothPct + (pct - smoothPct) * 0.05f;
   static unsigned long usbSinceMs = 0;
-  static bool learnFull = false;
   if (onUsb && !usbSinceMs) usbSinceMs = millis();       // booted on USB: counts from boot
   if (onUsb != lastUsb) {
     lastUsb = onUsb;
     applyBacklight();
-    // Unplugged after 3 h or more on USB: the cell is full (the charger has finished), so the voltage
-    // it settles at under load becomes this unit's 100 % point (learned again after each long charge)
-    learnFull = !onUsb && usbSinceMs && millis() - usbSinceMs >= 3UL * 3600000UL;
+    // Unplugged after 3 h or more on USB: the charger has finished, the cell is full. The same
+    // measurement as "Battery is full" runs by itself (it refines the factor, never over a multimeter one)
+    if (!onUsb && usbSinceMs && millis() - usbSinceMs >= 3UL * 3600000UL) batteryCalBegin(BATCAL_SRC_AUTO);
     usbSinceMs = onUsb ? millis() : 0;
     unplugMs = millis(); unplugPct = smoothPct; batteryRemainingMin = -1;
     addLogMessage(onUsb ? "[Battery] USB connected" : "[Battery] On battery (" + String(pct) + " %)");
   }
-  if (learnFull && !onUsb && millis() - unplugMs >= 120000UL) {   // 2 min: the average has settled
-    learnFull = false;
-    if (v >= BAT_FULL_MIN && v <= BAT_FULL_MAX) {
-      float before = batteryFullV;
-      batteryFullV = before > 0 ? (before + v) / 2 : v;            // follows the cell slowly as it ages
-      batteryCalSave();
-      unplugPct = smoothPct = batteryPercent(v);
-      addLogMessage("[Battery] Full charge learned: " + String(v, 2) + " V, 100 % now at " +
-                    String(batteryFullV, 2) + " V");
-    } else {
-      addLogMessage("[Battery] Full charge not learned: " + String(v, 2) + " V is out of range");
-    }
-  }
+  batteryCalibrationStep();
   // Runtime estimate: after 10 min and 2 % on battery, the drain so far tells the rest
   if (!onUsb && unplugMs) {
     batteryRemainingMin = batteryEstimateMin(smoothPct, unplugPct, (millis() - unplugMs) / 60000.0f);
@@ -3507,33 +3633,6 @@ static void batteryReport() {
                                               (onUsb ? "true" : "false") + "}").c_str());
   }
 }
-
-// Calibration for the console: "set batcal <volts>" = what a multimeter reads on the cell right now
-// (on battery); "set batcal default" forgets the gain and the learned full voltage
-String tftBatteryCalString() {
-  batteryCalLoad();
-  return "gain " + String(batteryGain, 3) + ", full " +
-         (batteryFullV > 0 ? String(batteryFullV, 2) + " V (learned)" : String(BAT_FULL_V, 2) + " V (default, not learned yet)");
-}
-bool tftBatterySetCal(const String &val, String &err) {
-  if (!BOARD.hasBattery) { err = "this board has no battery input"; return false; }
-  batteryCalLoad();
-  if (val == "default") { batteryGain = 1.0f; batteryFullV = 0; batteryCalSave(); batteryAvg = 0; return true; }
-  float meter = val.toFloat();
-  if (meter < 3.0f || meter > 4.3f) { err = "batcal: the cell voltage from a multimeter, 3.0-4.3 (V), or 'default'"; return false; }
-  if (onUsb) { err = "batcal: unplug USB first (on USB the reading is the charger, not the cell)"; return false; }
-  float raw = batteryVoltsRaw();
-  if (raw < 2.5f) { err = "batcal: no battery reading"; return false; }
-  float g = meter / raw;
-  if (g < 0.8f || g > 1.2f) { err = "batcal: " + String(meter, 2) + " V vs " + String(raw, 2) + " V read, more than 20 % apart"; return false; }
-  // The learned full voltage was in the old scale: carry it over
-  if (batteryFullV > 0) batteryFullV = batteryFullV / batteryGain * g;
-  batteryGain = g;
-  batteryCalSave();
-  batteryAvg = 0;                                        // restart the average in the new scale
-  return true;
-}
-float tftBatteryFullV() { batteryCalLoad(); return batteryFullV > 0 ? batteryFullV : BAT_FULL_V; }
 
 int tftBatteryRemainingMin() { return onUsb ? -1 : batteryRemainingMin; }
 
@@ -4676,6 +4775,11 @@ static void tftTask(void *) {
               { extern void saveSettings(); saveSettings(); }
               break;
             }
+            case MI_BATCAL: {
+              float f, raw; int left;
+              if (tftBatteryCalState(f, raw, left) != TFT_BATCAL_RUNNING) tftBatteryCalStart();
+              break;
+            }
             case MI_BATSAVER:
               tftBatterySaver = !tftBatterySaver;
               applyBacklight();
@@ -4813,6 +4917,7 @@ static void tftTask(void *) {
                   (subPage == SUB_YSF && (ysfView == YV_TYPE || ysfView == YV_FCS_TYPE)) || (subPage == SUB_DSTAR && dsView == DV_TYPE) ||
                   (subPage == SUB_TGREFL && tgrView == TRV_TYPE) || (subPage == SUB_X2D && x2dView == X2V_TYPE);
     unsigned long idleLimit = !subPage ? 15000UL : typing || subPage == SUB_CALIB ? 180000UL : 60000UL;
+    if (menuMode && batCalState == TFT_BATCAL_RUNNING) menuMs = millis();   // the countdown stays on screen
     if ((menuMode || subPage) && !busyUpdate && millis() - menuMs > idleLimit) {
       if (subPage == SUB_CALIB) calibClose(false);              // left alone: nothing changes
       menuMode = false; subPage = SUB_NONE; restartArmed = updateArmed = false; menuSel = 0; lastDraw = 0;

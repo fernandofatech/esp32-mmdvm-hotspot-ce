@@ -26,17 +26,24 @@ tiempo restante (*~3h20 left*). La consola también la tiene: `status` → `batt
 
 ### Calibración
 
-La carga se calcula a partir del voltaje de la celda, y cada equipo lo lee un poco distinto: el ADC y
-el divisor de voltaje tienen tolerancias, y una celda llena baja de 4,2 V en cuanto el hotspot consume
-de ella. Por eso un equipo recién cargado podía mostrar *86 %*.
+La carga se calcula a partir del voltaje de la celda, y cada equipo lo lee un poco distinto: el ADC
+del ESP32 y el divisor de voltaje tienen tolerancias. Un equipo recién cargado podía mostrar *86 %*.
+Por eso cada equipo guarda un factor de corrección, y hay tres formas de obtenerlo:
 
-- **Solo:** tras 3 horas o más en USB la carga está completa. Al desconectar, el hotspot espera 2
-  minutos y toma el voltaje en el que se estabiliza como su propio 100 %. Vuelve a aprender tras cada
-  carga larga, así sigue el envejecimiento de la celda. El registro muestra *[Battery] Full charge learned*.
-- **Con un multímetro (opcional):** con batería, mide la celda y escribe `set batcal 4.07` (tu lectura)
-  en la [consola](console.md). Eso corrige el ADC de esta placa.
-- `get batcal` muestra ambos; `status` → `battery.full_v` es el punto de 100 % en uso; `set batcal default`
-  borra la calibración.
+- **Solo:** tras 3 horas o más en USB la carga está completa. Al desconectar, el hotspot espera 2 minutos,
+  promedia un minuto de lecturas y las toma como llena. Lo hace tras cada carga larga y promedia con
+  el valor anterior, así sigue el envejecimiento de la celda.
+- **Batería llena:** para hacerlo ahora, carga del todo, quita el USB y elige *Batería llena
+  (calibrar)* en el menú de la perilla, el botón de la página *System* de la web o `set batcal full`
+  en la [consola](console.md). Tarda unos 3 minutos; deja el USB fuera.
+- **Con un multímetro (lo más exacto):** con batería, mide la celda y escribe `set batcal 4.07` (tu
+  lectura) en la consola. La calibración automática nunca la sustituye.
+
+Las lecturas tomadas mientras el hotspot transmite se descartan: el voltaje baja con la corriente
+mayor, y la carga caía unos % en cada llamada. `get batcal`, la página *System* y `status` →
+`battery.cal` / `battery.cal_src` muestran el factor y su origen. `set batcal default` (o *Reset to
+default* en la web) vuelve a no corregir. El factor se guarda con los ajustes de hardware (NVS
+`hwcal`, igual que el firmware original), así que un reset de fábrica lo conserva.
 
 ## Más batería
 

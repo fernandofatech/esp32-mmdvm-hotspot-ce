@@ -3,6 +3,12 @@
 Version numbers follow the original firmware date (`YYYYMMDD`); this edition's releases are tagged
 `vYYYY.MM.DD` on GitHub.
 
+## Community Edition, v2026.12.10.1 (December 2026): one battery calibration, together with the original firmware
+
+- **Improved:** the battery calibration now uses the same model and storage as the original firmware (one correction factor in NVS `hwcal`), so a unit keeps it when it moves between the two. Three ways to get it: by itself after a long charge, **Battery is full** (knob menu, web *System* page, `set batcal full`), or a multimeter reading (`set batcal 4.07`), which the automatic one never overrides. The web page, the console and `status` show where it came from.
+- **Improved:** readings taken while transmitting are left out, so the charge no longer drops a few % on every call.
+- `/api/battery-cal` works as in the original firmware, plus `action=measured&volts=`. Details in [Power and battery](power.md).
+
 ## Community Edition, v2026.12.10 (December 2026): battery calibration
 
 - **Fixed:** a fully charged hotspot could show *86 %*. Each unit now learns its own 100 % after a long charge (3 h or more on USB, measured 2 minutes after unplugging), and `set batcal <volts>` in the console corrects the ADC with a multimeter reading. Details in [Power and battery](power.md).

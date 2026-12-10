@@ -1501,5 +1501,10 @@
 "min à l'antenne",
 "⛶ En direct",
 "Distance",
-"Qui parle maintenant, sur la carte du monde"
+"Qui parle maintenant, sur la carte du monde",
+"Calibration :",
+"Batterie pleine",
+"set batcal 4.07",
+"dans la console série.",
+"Réinitialiser"
 ]

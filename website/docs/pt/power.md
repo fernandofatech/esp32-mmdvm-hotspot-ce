@@ -27,16 +27,23 @@ estimativa do tempo restante (*~3h20 left*). O console também tem: `status` →
 ### Calibração
 
 A carga é calculada pela tensão da célula, e cada aparelho lê essa tensão de um jeito um pouco
-diferente: o ADC e o divisor de tensão têm tolerância, e uma célula cheia cai abaixo de 4,2 V assim
-que o hotspot puxa corrente dela. Por isso um aparelho recém-carregado podia mostrar *86 %*.
+diferente: o ADC do ESP32 e o divisor de tensão têm tolerância. Um aparelho recém-carregado podia
+mostrar *86 %*. Por isso cada aparelho guarda um fator de correção, e há três jeitos de obtê-lo:
 
 - **Sozinho:** depois de 3 horas ou mais no USB a carga terminou. Quando você tira o cabo, o hotspot
-  espera 2 minutos e usa a tensão em que ela se estabiliza como o 100 % dele. Ele aprende de novo a
-  cada carga longa, então acompanha o envelhecimento da célula. O log mostra *[Battery] Full charge learned*.
-- **Com multímetro (opcional):** na bateria, meça a célula e digite `set batcal 4.07` (a sua leitura)
-  no [console](console.md). Isso corrige o ADC desta placa.
-- `get batcal` mostra os dois; `status` → `battery.full_v` é o ponto de 100 % em uso; `set batcal default`
-  apaga a calibração.
+  espera 2 minutos, tira a média de um minuto de leituras e usa como cheio. Ele faz isso a cada carga
+  longa e tira a média com o valor anterior, então acompanha o envelhecimento da célula.
+- **Bateria cheia:** para fazer agora, carregue até o fim, tire o USB e escolha *Bateria cheia
+  (calibrar)* no menu do knob, o botão na página *System* da web ou `set batcal full` no
+  [console](console.md). Leva uns 3 minutos; deixe o USB fora.
+- **Com multímetro (o mais exato):** na bateria, meça a célula e digite `set batcal 4.07` (a sua
+  leitura) no console. A calibração automática nunca passa por cima dela.
+
+As leituras feitas enquanto o hotspot transmite ficam de fora: a tensão cai com a corrente maior, e a
+carga caía alguns % a cada chamada. `get batcal`, a página *System* e `status` → `battery.cal` /
+`battery.cal_src` mostram o fator e de onde ele veio. `set batcal default` (ou *Reset to default* na
+página web) volta a não corrigir nada. O fator fica junto dos ajustes de hardware (NVS `hwcal`, o
+mesmo do firmware original), então o reset de fábrica não apaga.
 
 ## Mais bateria
 

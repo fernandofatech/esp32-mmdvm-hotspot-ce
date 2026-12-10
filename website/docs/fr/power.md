@@ -27,17 +27,26 @@ du temps restant (*~3h20 left*). La console l'a aussi : `status` → `battery.re
 ### Calibration
 
 La charge est calculée à partir de la tension de la cellule, et chaque appareil la lit un peu
-différemment : l'ADC et le diviseur de tension ont des tolérances, et une cellule pleine descend sous
-4,2 V dès que le hotspot consomme. Un appareil fraîchement chargé pouvait donc afficher *86 %*.
+différemment : l'ADC de l'ESP32 et le diviseur de tension ont des tolérances. Un appareil
+fraîchement chargé pouvait afficher *86 %*. Chaque appareil garde donc un facteur de correction,
+obtenu de trois façons :
 
 - **Tout seul :** après 3 heures ou plus sur USB, la charge est terminée. Quand vous débranchez, le
-  hotspot attend 2 minutes et prend la tension où il se stabilise comme son propre 100 %. Il réapprend
-  après chaque charge longue et suit ainsi le vieillissement de la cellule. Le journal affiche
-  *[Battery] Full charge learned*.
-- **Avec un multimètre (facultatif) :** sur batterie, mesurez la cellule et tapez `set batcal 4.07`
-  (votre mesure) dans la [console](console.md). Cela corrige l'ADC de cette carte.
-- `get batcal` affiche les deux ; `status` → `battery.full_v` est le point 100 % utilisé ;
-  `set batcal default` efface la calibration.
+  hotspot attend 2 minutes, fait la moyenne d'une minute de mesures et la prend comme pleine. Il le refait
+  après chaque charge longue et fait la moyenne avec la valeur précédente, ce qui suit le
+  vieillissement de la cellule.
+- **Batterie pleine :** pour le faire tout de suite, chargez complètement, débranchez l'USB et
+  choisissez *Batterie pleine (calibrer)* dans le menu de la molette, le bouton de la page *System*
+  du web ou `set batcal full` dans la [console](console.md). Cela prend environ 3 minutes ; gardez l'USB
+  débranché.
+- **Avec un multimètre (le plus exact) :** sur batterie, mesurez la cellule et tapez
+  `set batcal 4.07` (votre mesure) dans la console. La calibration automatique ne la remplace jamais.
+
+Les mesures prises pendant que le hotspot émet sont écartées : la tension baisse avec le courant plus
+fort, et la charge perdait quelques % à chaque appel. `get batcal`, la page *System* et `status` →
+`battery.cal` / `battery.cal_src` montrent le facteur et son origine. `set batcal default` (ou
+*Reset to default* sur la page web) supprime la correction. Le facteur est rangé avec les réglages
+matériels (NVS `hwcal`, comme le firmware d'origine), donc une remise à zéro le conserve.
 
 ## Plus d'autonomie
 

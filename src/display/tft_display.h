@@ -42,9 +42,16 @@ void tftSetPower(bool on);
 // or not measured yet. Also published over MQTT (sensor topic) every minute + "battery_low" at 10 %.
 bool tftBatteryStatus(float &volts, int &percent, bool &usb);
 int  tftBatteryRemainingMin();
-String tftBatteryCalString();                // "gain 1.000, full 4.08 V (learned)"
-bool tftBatterySetCal(const String &val, String &err);   // multimeter volts or "default"
-float tftBatteryFullV();                     // the 100 % voltage in use              // estimate on battery, -1 = unknown / on USB
+// Battery calibration (ce_logic.h): "Battery is full" with a full cell and USB out takes ~3 min and
+// stores factor = 4.15 V / reading in NVS "hwcal" (same as the original firmware); also automatic
+// after a long charge, and from a multimeter in the console. State: one of TFT_BATCAL_*.
+enum { TFT_BATCAL_IDLE = 0, TFT_BATCAL_RUNNING, TFT_BATCAL_DONE, TFT_BATCAL_REFUSED, TFT_BATCAL_USB };
+void tftBatteryCalStart();
+void tftBatteryCalReset();
+int  tftBatteryCalState(float &factor, float &lastRaw, int &secondsLeft);
+const char *tftBatteryCalSource();           // "none", "by hand", "learned", "measured" (as the original)
+String tftBatteryCalString();                // "factor 1.0312 (learned)"
+bool tftBatterySetCal(const String &val, String &err);   // multimeter volts, "full" or "default"
 // Input from the web interface, same as the encoder / buttons: "left", "right", "push"
 void tftInputEvent(const char *key);
 // Short notice over the current screen (any task), e.g. "TALKGROUPS / Disconnected". The texts are

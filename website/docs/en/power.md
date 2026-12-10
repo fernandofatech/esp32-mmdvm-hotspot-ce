@@ -26,17 +26,24 @@ of the time left (*~3h20 left*). The console has it too: `status` → `battery.r
 
 ### Calibration
 
-The charge is read from the cell voltage, and every unit reads it a little differently: the ADC and
-the voltage divider have tolerances, and a full cell drops below 4.2 V as soon as the hotspot draws
-current from it. So a freshly charged unit could show *86 %*.
+The charge is read from the cell voltage, and every unit reads it a little differently: the ESP32 ADC
+and the voltage divider have tolerances. A freshly charged unit could show *86 %*. Each unit therefore
+keeps one correction factor, and there are three ways to get it:
 
 - **By itself:** after 3 hours or more on USB the charge is complete. When you unplug, the hotspot
-  waits 2 minutes and takes the voltage it settles at as its own 100 %. It learns again after each
-  long charge, so it follows the cell as it ages. The log shows *[Battery] Full charge learned*.
-- **With a multimeter (optional):** on battery, measure the cell and type `set batcal 4.07` (your
-  reading) in the [console](console.md). That corrects the ADC of this board.
-- `get batcal` shows both; `status` → `battery.full_v` is the 100 % point in use; `set batcal default`
-  forgets the calibration.
+  waits 2 minutes, averages a minute of readings and takes them as full. It does this after every long
+  charge and averages with the previous value, so it follows the cell as it ages.
+- **Battery is full:** to do it now, charge it full, unplug USB and choose *Battery is full
+  (calibrate)* in the knob menu, the button on the web *System* page, or `set batcal full` in the
+  [console](console.md). It takes about 3 minutes; keep USB out.
+- **With a multimeter (most exact):** on battery, measure the cell and type `set batcal 4.07` (your
+  reading) in the console. The automatic calibration never overrides it.
+
+Readings taken while the hotspot transmits are left out: the voltage drops under the higher current,
+and the charge used to fall a few % on every call. `get batcal`, the *System* page and `status` →
+`battery.cal` / `battery.cal_src` show the factor and where it came from. `set batcal default` (or
+*Reset to default* on the web page) goes back to no correction. The factor is stored with the
+hardware settings (NVS `hwcal`, the same as the original firmware), so a factory reset keeps it.
 
 ## More battery
 
