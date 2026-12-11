@@ -65,8 +65,8 @@ bool mmdvmModeImplemented(uint8_t mode) {
   return o && o->implemented && o->implemented();
 }
 
-uint8_t mmdvmImplementedMask() {
-  uint8_t m = 0;
+uint16_t mmdvmImplementedMask() {
+  uint16_t m = 0;
   for (uint8_t i = 1; i < MMDVM_MODE_COUNT; i++) if (mmdvmModeImplemented(i)) m |= mmdvmModeBit(i);
   return m;
 }
@@ -319,7 +319,7 @@ static bool applyModemConfig(uint8_t mode, bool verify) {
   bool ok = true;
   if (verify && modemPresent && mode != MMDVM_MODE_NONE) {
     int modes = readStatusModes(500);
-    if (modes >= 0 && !(modes & mmdvmModeBit(mmdvmModemMode(mode)))) {
+    if (modes >= 0 && !(modes & mmdvmStatusModeBit(mmdvmModemMode(mode)))) {
       snprintf(mmdvmCoreStats.lastSwitchError, sizeof(mmdvmCoreStats.lastSwitchError), "the modem firmware has no %s", mmdvmModeName(mode));
       ok = false;
     }

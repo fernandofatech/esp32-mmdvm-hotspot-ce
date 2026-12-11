@@ -229,9 +229,36 @@ static void testModeLogic() {
   mmdvmBuildConfig(in, c);
   CHECK(c[1] == 0x04 && c[3] == MMDVM_MODE_YSF);
   // Boot: kept when implemented
-  uint8_t impl = mmdvmModeBit(MMDVM_MODE_DMR) | mmdvmModeBit(MMDVM_MODE_YSF) | mmdvmModeBit(MMDVM_MODE_YSF2DMR);
+  uint16_t impl = mmdvmModeBit(MMDVM_MODE_DMR) | mmdvmModeBit(MMDVM_MODE_YSF) | mmdvmModeBit(MMDVM_MODE_YSF2DMR);
   CHECK(mmdvmChooseBootMode(MMDVM_MODE_YSF2DMR, true, impl) == MMDVM_MODE_YSF2DMR);
-  CHECK(mmdvmChooseBootMode(MMDVM_MODE_YSF2DMR, true, impl & ~0x40) == MMDVM_MODE_DMR);
+  CHECK(mmdvmChooseBootMode(MMDVM_MODE_YSF2DMR, true, impl & ~mmdvmModeBit(MMDVM_MODE_YSF2DMR)) == MMDVM_MODE_DMR);
+  // The cross mode's own bit is outside the SET_CONFIG byte and never collides with a modem bit:
+  // 0x40 is M17 in MMDVM_HS (C4FM > DMR used it before, so choosing it switched M17 on in the modem)
+  CHECK((mmdvmModeBit(MMDVM_MODE_YSF2DMR) & 0xFF) == 0);
+  for (uint8_t m = 1; m < MMDVM_MODE_COUNT; m++)
+    for (uint8_t o = m + 1; o < MMDVM_MODE_COUNT; o++) CHECK(!(mmdvmModeBit(m) & mmdvmModeBit(o)));
+  for (uint8_t m = 1; m < MMDVM_MODE_COUNT; m++) CHECK(!(mmdvmModeBit(m) & MMDVM_POCSAG_BIT));
+  in.pocsag = true;
+  mmdvmBuildConfig(in, c);
+  CHECK(c[1] == (0x04 | 0x20) && !(c[1] & 0x40));
+  // M17: SET_CONFIG bit 0x40, state 7, level in byte 21; the status reply reports it as 0x80
+  MmdvmConfigInput m;
+  m.mode = MMDVM_MODE_M17;
+  m.globalLevel = 100;
+  m.m17Level = 77;
+  mmdvmBuildConfig(m, c);
+  CHECK(c[1] == 0x40 && c[3] == 7 && c[21] == 77);
+  m.m17Level = 0;
+  mmdvmBuildConfig(m, c);
+  CHECK(c[21] == 100);
+  CHECK(mmdvmModeBit(MMDVM_MODE_M17) == 0x40 && mmdvmStatusModeBit(MMDVM_MODE_M17) == 0x80);
+  CHECK(mmdvmStatusModeBit(MMDVM_MODE_YSF) == 0x04 && mmdvmStatusModeBit(mmdvmModemMode(MMDVM_MODE_YSF2DMR)) == 0x04);
+  CHECK(mmdvmModeFromName("M17") == MMDVM_MODE_M17 && strcmp(mmdvmModeKey(MMDVM_MODE_M17), "m17") == 0);
+  CHECK(mmdvmModemMode(MMDVM_MODE_M17) == MMDVM_MODE_M17);
+  impl |= mmdvmModeBit(MMDVM_MODE_M17);
+  CHECK(mmdvmChooseBootMode(MMDVM_MODE_M17, true, impl) == MMDVM_MODE_M17);
+  CHECK(mmdvmChooseBootMode(MMDVM_MODE_M17, true, impl & ~0x40) == MMDVM_MODE_DMR);
+  CHECK(mmdvmChooseBootMode(MMDVM_MODE_YSF2DMR, true, impl & ~0x40) == MMDVM_MODE_YSF2DMR);
   CHECK(ysf2dmrValidTg(91) && ysf2dmrValidTg(72401) && !ysf2dmrValidTg(0) && !ysf2dmrValidTg(4000) &&
         !ysf2dmrValidTg(9990) && !ysf2dmrValidTg(16776416));
 }

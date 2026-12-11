@@ -17,40 +17,49 @@
 #include <string.h>
 #include <ctype.h>
 
-// Mode numbers = the MMDVM modem's own mode numbers (SET_MODE, status byte "state"), 1-5.
-// Cross modes come after them: the modem runs one of the modes above (mmdvmModemMode) and the network
-// side is another one. YSF2DMR: a C4FM radio in DN on a DMR talkgroup (modem in YSF, DMR network).
+// Mode numbers = the MMDVM modem's own mode numbers (SET_MODE, status byte "state"): 1-5 and M17 = 7.
+// Cross modes use the free numbers: the modem runs one of the real modes (mmdvmModemMode) and the
+// network side is another one. YSF2DMR (6): a C4FM radio in DN on a DMR talkgroup (modem in YSF, DMR
+// network). 6 is POCSAG's state in the modem, which is never a voice mode here.
 enum : uint8_t {
   MMDVM_MODE_NONE = 0, MMDVM_MODE_DSTAR = 1, MMDVM_MODE_DMR = 2, MMDVM_MODE_YSF = 3,
-  MMDVM_MODE_P25 = 4, MMDVM_MODE_NXDN = 5, MMDVM_MODE_YSF2DMR = 6, MMDVM_MODE_COUNT = 7
+  MMDVM_MODE_P25 = 4, MMDVM_MODE_NXDN = 5, MMDVM_MODE_YSF2DMR = 6, MMDVM_MODE_M17 = 7, MMDVM_MODE_COUNT = 8
 };
 
 // The mode the modem itself runs for a (cross) mode: SET_CONFIG enable bit and SET_MODE
 inline uint8_t mmdvmModemMode(uint8_t mode) { return mode == MMDVM_MODE_YSF2DMR ? MMDVM_MODE_YSF : mode; }
 
-// Enable bit of a mode in SET_CONFIG byte 1 (and in the "modes" byte of the status reply).
-// A cross mode has its own bit here (0x40) only for the masks of implemented modes: it is never sent
-// to the modem, SET_CONFIG uses mmdvmModeBit(mmdvmModemMode(mode)).
-inline uint8_t mmdvmModeBit(uint8_t mode) {
+// Enable bit of a mode in SET_CONFIG byte 1 (MMDVM_HS: D-Star 0x01 ... NXDN 0x10, POCSAG 0x20, M17
+// 0x40). A cross mode has its own bit above the byte (0x100) only for the masks of implemented modes:
+// it is never sent to the modem, SET_CONFIG uses mmdvmModeBit(mmdvmModemMode(mode)). It used to be
+// 0x40, which is the modem's real M17 bit.
+inline uint16_t mmdvmModeBit(uint8_t mode) {
   switch (mode) {
     case MMDVM_MODE_DSTAR: return 0x01;
     case MMDVM_MODE_DMR:   return 0x02;
     case MMDVM_MODE_YSF:   return 0x04;
     case MMDVM_MODE_P25:   return 0x08;
     case MMDVM_MODE_NXDN:  return 0x10;
-    case MMDVM_MODE_YSF2DMR: return 0x40;
+    case MMDVM_MODE_M17:   return 0x40;
+    case MMDVM_MODE_YSF2DMR: return 0x100;
     default:               return 0x00;
   }
 }
 static const uint8_t MMDVM_POCSAG_BIT = 0x20;
 
+// Bit of a modem mode in the "enabled modes" byte (3) of the GET_STATUS reply. Same as SET_CONFIG
+// except M17, which MMDVM_HS reports as 0x80 (0x40 is not used there).
+inline uint8_t mmdvmStatusModeBit(uint8_t modemMode) {
+  return modemMode == MMDVM_MODE_M17 ? 0x80 : (uint8_t)(mmdvmModeBit(modemMode) & 0xFF);
+}
+
 inline const char *mmdvmModeName(uint8_t mode) {    // shown to the user
-  static const char *const N[] = {"OFF", "D-STAR", "DMR", "YSF", "P25", "NXDN", "C4FM > DMR"};
+  static const char *const N[] = {"OFF", "D-STAR", "DMR", "YSF", "P25", "NXDN", "C4FM > DMR", "M17"};
   return mode < MMDVM_MODE_COUNT ? N[mode] : "?";
 }
 
 inline const char *mmdvmModeKey(uint8_t mode) {     // console, web and JSON
-  static const char *const K[] = {"off", "dstar", "dmr", "ysf", "p25", "nxdn", "ysf2dmr"};
+  static const char *const K[] = {"off", "dstar", "dmr", "ysf", "p25", "nxdn", "ysf2dmr", "m17"};
   return mode < MMDVM_MODE_COUNT ? K[mode] : "?";
 }
 
@@ -67,12 +76,13 @@ inline uint8_t mmdvmModeFromName(const char *s) {
   if (!strcmp(k, "p25")) return MMDVM_MODE_P25;
   if (!strcmp(k, "nxdn")) return MMDVM_MODE_NXDN;
   if (!strcmp(k, "ysf2dmr") || !strcmp(k, "c4fmdmr") || !strcmp(k, "c4fm2dmr")) return MMDVM_MODE_YSF2DMR;
+  if (!strcmp(k, "m17")) return MMDVM_MODE_M17;
   return MMDVM_MODE_NONE;
 }
 
 // Mode at boot. saved = value from NVS (0xFF = never saved), dmrEnabled = the old "DMR on" setting,
 // implementedMask = mmdvmModeBit() of every mode this build can run.
-inline uint8_t mmdvmChooseBootMode(uint8_t saved, bool dmrEnabled, uint8_t implementedMask) {
+inline uint8_t mmdvmChooseBootMode(uint8_t saved, bool dmrEnabled, uint16_t implementedMask) {
   if (saved == MMDVM_MODE_NONE) return MMDVM_MODE_NONE;
   if (saved < MMDVM_MODE_COUNT && (implementedMask & mmdvmModeBit(saved))) return saved;
   return dmrEnabled && (implementedMask & mmdvmModeBit(MMDVM_MODE_DMR)) ? MMDVM_MODE_DMR : MMDVM_MODE_NONE;
@@ -85,7 +95,7 @@ struct MmdvmConfigInput {
   uint8_t txDelay = 10;
   uint8_t colorCode = 1;
   uint8_t globalLevel = 128;
-  uint8_t dstarLevel = 0, dmrLevel = 0, ysfLevel = 0, p25Level = 0, nxdnLevel = 0, pocsagLevel = 0;
+  uint8_t dstarLevel = 0, dmrLevel = 0, ysfLevel = 0, p25Level = 0, nxdnLevel = 0, m17Level = 0, pocsagLevel = 0;
   uint8_t ysfHang = 4, p25Hang = 5, nxdnHang = 5;
   bool ysfLowDev = false;
   uint8_t state = 0xFF;            // modem state to request; 0xFF = the active mode
@@ -96,7 +106,7 @@ inline int mmdvmBuildConfig(const MmdvmConfigInput &in, uint8_t c[23]) {
   memset(c, 0, 23);
   uint8_t g = in.globalLevel;
   c[0] = 0x80 | (in.ysfLowDev ? 0x08 : 0);         // simplex, YSF low deviation
-  c[1] = mmdvmModeBit(mmdvmModemMode(in.mode)) | (in.pocsag ? MMDVM_POCSAG_BIT : 0);
+  c[1] = (uint8_t)(mmdvmModeBit(mmdvmModemMode(in.mode)) & 0xFF) | (in.pocsag ? MMDVM_POCSAG_BIT : 0);
   c[2] = in.txDelay;
   c[3] = in.state == 0xFF ? mmdvmModemMode(in.mode) : in.state;
   c[4] = 0xFF;                                     // RX level
@@ -113,7 +123,7 @@ inline int mmdvmBuildConfig(const MmdvmConfigInput &in, uint8_t c[23]) {
   c[17] = in.pocsagLevel ? in.pocsagLevel : g;
   c[19] = in.p25Hang;
   c[20] = in.nxdnHang;
-  c[21] = g;                                       // M17 (not used)
+  c[21] = in.m17Level ? in.m17Level : g;
   return 23;
 }
 

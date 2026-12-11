@@ -51,7 +51,7 @@ void mmdvmRegisterMode(const MmdvmModeOps *ops);  // call from the mode's regist
 const MmdvmModeOps *mmdvmModeOps(uint8_t mode);   // nullptr for DMR / unknown
 
 bool    mmdvmModeImplemented(uint8_t mode);       // DMR always; others from ops.implemented()
-uint8_t mmdvmImplementedMask();                   // mmdvmModeBit() of every implemented mode
+uint16_t mmdvmImplementedMask();                  // mmdvmModeBit() of every implemented mode
 
 // Boot: call right after loadSettings(). Reads the saved mode, picks the one to start and sets the
 // old modeXxxEnabled flags to match (so setupMMDVM(), CW ID and POCSAG keep the right enable bits).
