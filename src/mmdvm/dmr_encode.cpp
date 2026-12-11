@@ -65,6 +65,10 @@ void dmrBuildDataBurst(uint8_t dataType, uint8_t colorCode, const uint8_t lc12[1
   dmrSetSlotType(burst, colorCode, dataType);
 }
 
+void dmrSetMsSync(uint8_t burst[33], bool voice) {
+  putBits(burst, 108, voice ? SYNC_MS_VOICE : SYNC_MS_DATA, 48);
+}
+
 void dmrSetSlotType(uint8_t burst[33], uint8_t colorCode, uint8_t dataType) {
   uint8_t st8 = (uint8_t)((colorCode & 0x0F) << 4) | (dataType & 0x0F);
   uint32_t st20 = ((uint32_t)st8 << 12) | dmrGolay2008Parity(st8);

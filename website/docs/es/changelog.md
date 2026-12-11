@@ -3,6 +3,12 @@
 Los números de versión siguen la fecha del firmware original (`YYYYMMDD`); las versiones de esta edición se etiquetan
 como `vYYYY.MM.DD` en GitHub.
 
+## Community Edition, v2026.12.11.7 (diciembre de 2026): audio de la red en radios exigentes
+
+- **Corregido:** las ráfagas de voz que llegan de la red ahora van a la radio con sincronismo de estación móvil (MS), como en MMDVMHost. Radios exigentes como la TYT MD380 ignoraban el sincronismo de repetidor (BS) en un canal símplex y no reproducían el audio de la red.
+- **Corregido:** el hotspot lee todos los paquetes de la red en espera en cada pasada, no uno solo, así la cola UDP no se desborda cuando la tarea tarda un instante.
+- Correcciones del firmware original de PD2EMC (Einstein), a partir del informe de BI7JTA (issue #22 del upstream).
+
 ## Community Edition, v2026.12.11.6 (diciembre de 2026): SMS y GPS por DMR, límite de tiempo de transmisión
 
 - **Nuevo:** [SMS y GPS desde una radio DMR](talkgroups.md#sms-gps) pasan por el hotspot: preámbulos de datos, cabeceras y bloques de datos van a la red y vuelven a la radio, como en Pi-Star. Los SMS de BrandMeister (prueba `help` a 262993) y el GPS a APRS (aprs.fi) ya funcionan a través del hotspot. La pantalla muestra *SMS / datos*, `stats` y `diag` cuentan las llamadas de datos.

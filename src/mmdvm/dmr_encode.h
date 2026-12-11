@@ -34,6 +34,8 @@ void dmrBuildDataBurst(uint8_t dataType, uint8_t colorCode, const uint8_t lc12[1
 
 // Slot type (colour code + data type, Golay(20,8)) and MS data sync on a data burst; the info bits stay.
 void dmrSetSlotType(uint8_t burst[33], uint8_t colorCode, uint8_t dataType);
+// Overwrites the 48 sync bits (108..155) with the MS sourced voice or data sync pattern.
+void dmrSetMsSync(uint8_t burst[33], bool voice);
 
 // The 128 transmitted embedded-LC bits (4 fragments of 32, for voice frames B..E).
 void dmrBuildEmbeddedLc(uint32_t src, uint32_t dst, bool group, bool raw128[128]);

@@ -1505,7 +1505,13 @@ static void processDMRDPacket(const uint8_t* packet, int len)
     // The modem firmware's DMRTX state machine handles the protocol timing
     // and LC embedding on-air. Extra host-side injections add non-voice
     // frames that the radio hears as data bursts / audio glitches.
-    enqueue(burstOut);
+    // Network bursts keep whatever sync their source sent, often BS (repeater) sync. A simplex hotspot
+    // must send MS sync, as MMDVMHost does (CSync::addDMR*Sync): strict radios (TYT MD380) ignore BS
+    // sync on a simplex channel. Port of upstream 5940f1c (PD2EMC, issue #22).
+    uint8_t rfBurst[33];
+    memcpy(rfBurst, burstOut, 33);
+    if (ft == 1 || ft == 2) dmrSetMsSync(rfBurst, ft == 1);
+    enqueue(rfBurst);
   }
 }
 
@@ -1541,6 +1547,8 @@ static void forwardRelayUplink() {
 }
 #endif
 
+static void handleDMRUdpPacket(uint8_t *packet, int len);
+
 void handleDMRNetwork()
 {
 #if ESPNOW_SENDER
@@ -1562,14 +1570,21 @@ void handleDMRNetwork()
   }
 #endif
 
-  int packetSize = dmrUdp.parsePacket();
-  if (!packetSize)
-    return;
-
+  // Drain every waiting datagram, not one per DMR task pass: during a stall lwIP's small UDP receive
+  // queue overflowed and network audio lost single packets (upstream 5940f1c, issue #22). The cap
+  // keeps a flood from starving the rest of the task.
   uint8_t packet[512];
-  int len = dmrUdp.read(packet, sizeof(packet));
-  if (len <= 0)
-    return;
+  for (int n = 0; n < 32; n++) {
+    if (!dmrUdp.parsePacket()) break;
+    int len = dmrUdp.read(packet, sizeof(packet));
+    if (len <= 0) continue;
+    handleDMRUdpPacket(packet, len);
+  }
+}
+
+// One datagram from the master (login/auth answers, pings, DMRD audio)
+static void handleDMRUdpPacket(uint8_t *packet, int len)
+{
   // Only the master we logged in to may talk to us (anyone on the internet can send UDP to this port)
   if (dmrMasterIpOk && dmrUdp.remoteIP() != dmrMasterIp) {
     dmrNetStats.foreignPackets++;

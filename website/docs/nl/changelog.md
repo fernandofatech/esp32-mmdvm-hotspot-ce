@@ -3,6 +3,12 @@
 Versienummers volgen de datum van de oorspronkelijke firmware (`YYYYMMDD`); de releases van deze
 editie krijgen op GitHub de tag `vYYYY.MM.DD`.
 
+## Community Edition, v2026.12.11.7 (december 2026): netwerkaudio op strenge portofoons
+
+- **Opgelost:** spraakbursts van het netwerk gaan nu met mobiel-station (MS) sync naar de portofoon, zoals MMDVMHost doet. Strenge portofoons zoals de TYT MD380 negeerden repeater (BS) sync op een simplex kanaal en speelden geen netwerkaudio af.
+- **Opgelost:** de hotspot leest bij elke ronde alle wachtende netwerkpakketten in plaats van één, zodat de UDP-wachtrij niet overloopt als de taak even hapert.
+- Fixes uit de originele firmware van PD2EMC (Einstein), naar aanleiding van het rapport van BI7JTA (upstream issue #22).
+
 ## Community Edition, v2026.12.11.6 (december 2026): sms en GPS via DMR, zendtijdlimiet
 
 - **Nieuw:** [sms en GPS vanaf een DMR-portofoon](talkgroups.md#sms-gps) gaan door de hotspot: datapreambules, dataheaders en datablokken gaan naar het netwerk en terug naar de portofoon, zoals bij Pi-Star. Sms via BrandMeister (probeer `help` naar 262993) en GPS naar APRS (aprs.fi) werken nu via de hotspot. Het scherm toont *SMS / data*, `stats` en `diag` tellen de dataoproepen.

@@ -199,6 +199,22 @@ static void testSlotTypeRewrite() {
   CHECK(!dmrIsDataBlock(DMR_DT_DATA_HEADER) && !dmrIsDataBlock(DMR_DT_CSBK) && !dmrIsDataBlock(9));
 }
 
+static void testMsSyncRewrite() {
+  // Net -> RF: a BS-sourced voice sync burst leaves with MS voice sync, the rest of the burst intact
+  bool emb[128] = {false};
+  uint8_t ms[33], bs[33];
+  dmrBuildVoiceBurst(0, 1, emb, ms);                  // frame A, built with MS voice sync
+  memcpy(bs, ms, 33);
+  static const uint8_t BS_VOICE[6] = {0x75, 0x5F, 0xD7, 0xDF, 0x75, 0xF7};
+  for (int i = 0; i < 48; i++) {
+    int bit = 108 + i; bool v = (BS_VOICE[i / 8] >> (7 - i % 8)) & 1;
+    if (v) bs[bit / 8] |= 0x80 >> (bit % 8); else bs[bit / 8] &= ~(0x80 >> (bit % 8));
+  }
+  CHECK(memcmp(bs, ms, 33) != 0);
+  dmrSetMsSync(bs, true);
+  CHECK(memcmp(bs, ms, 33) == 0);
+}
+
 int main() {
   testRoundTrips();
   testDataTypeMask();
@@ -212,6 +228,7 @@ int main() {
   testDataHeaderBlocks();
   testCsbk();
   testSlotTypeRewrite();
+  testMsSyncRewrite();
   printf("%d checks, %d failed\n", checks, failures);
   return failures ? 1 : 0;
 }

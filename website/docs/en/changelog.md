@@ -3,6 +3,12 @@
 Version numbers follow the original firmware date (`YYYYMMDD`); this edition's releases are tagged
 `vYYYY.MM.DD` on GitHub.
 
+## Community Edition, v2026.12.11.7 (December 2026): network audio on strict radios
+
+- **Fixed:** voice bursts from the network now reach the radio with mobile station (MS) sync, as MMDVMHost does. Strict radios such as the TYT MD380 ignored repeater (BS) sync on a simplex channel and played no network audio.
+- **Fixed:** the hotspot reads every waiting network packet on each pass instead of one, so the UDP queue can't overflow when the task stalls for a moment.
+- Fixes from the original firmware by PD2EMC (Einstein), following the report by BI7JTA (upstream issue #22).
+
 ## Community Edition, v2026.12.11.6 (December 2026): SMS and GPS over DMR, transmit time limit
 
 - **New:** [SMS and GPS from a DMR radio](talkgroups.md#sms-gps) pass through the hotspot: data preambles, data headers and data blocks go to the network and come back to the radio, as on Pi-Star. BrandMeister SMS (try `help` to 262993) and GPS to APRS (aprs.fi) work through the hotspot now. The screen shows *SMS / data*, `stats` and `diag` count the data calls.
