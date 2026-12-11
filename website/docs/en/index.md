@@ -119,7 +119,11 @@ This is not a project on paper. The ready-made pocket hotspot sold out on AliExp
 | ![A pocket hotspot running the Community Edition on BrandMeister](assets/uso/uso-mao.jpg) | ![The same hotspot on its printed stand, transmitting a call](assets/uso/uso-mesa.jpg) |
 | A pocket hotspot running the Community Edition on BrandMeister | The same hotspot on its printed stand, transmitting a call (the caller's details are blurred) |
 
-On the road: Bahia K9 uses the pocket hotspot with this firmware in his car, with a mobile antenna. Watch his videos on Instagram: [on the road](https://www.instagram.com/reel/DgvMBGiK17c/), [video 2](https://www.instagram.com/reel/Dgu53ZMKkiJ/), [video 3](https://www.instagram.com/reel/Dgq2TM8OKRO/).
+Bahia K9 (PY6MCD) uses the pocket hotspot with this firmware every day. His videos:
+
+<div style="display:flex;gap:12px;flex-wrap:wrap"><figure style="margin:0;flex:1 1 180px;max-width:240px"><video controls playsinline preload="none" poster="assets/uso/bahia-DgvMBGiK17c.jpg" style="width:100%;border-radius:8px"><source src="assets/uso/bahia-DgvMBGiK17c.mp4" type="video/mp4"></video><figcaption style="font-size:.8em">On the motorcycle, on the road</figcaption></figure><figure style="margin:0;flex:1 1 180px;max-width:240px"><video controls playsinline preload="none" poster="assets/uso/bahia-Dgu53ZMKkiJ.jpg" style="width:100%;border-radius:8px"><source src="assets/uso/bahia-Dgu53ZMKkiJ.mp4" type="video/mp4"></video><figcaption style="font-size:.8em">At home, calls from around the world</figcaption></figure><figure style="margin:0;flex:1 1 180px;max-width:240px"><video controls playsinline preload="none" poster="assets/uso/bahia-Dgq2TM8OKRO.jpg" style="width:100%;border-radius:8px"><source src="assets/uso/bahia-Dgq2TM8OKRO.mp4" type="video/mp4"></video><figcaption style="font-size:.8em">Menu and echo test with the radio</figcaption></figure></div>
+
+<small>Videos by Bahia K9. More on his Instagram: [on the motorcycle, on the road](https://www.instagram.com/reel/DgvMBGiK17c/), [at home, calls from around the world](https://www.instagram.com/reel/Dgu53ZMKkiJ/), [menu and echo test with the radio](https://www.instagram.com/reel/Dgq2TM8OKRO/).</small>
 
 ## How it works
 

@@ -119,7 +119,11 @@ Dit is geen project op papier. De kant-en-klare pocket-hotspot is uitverkocht op
 | ![Een pocket-hotspot met de Community Edition op BrandMeister](assets/uso/uso-mao.jpg) | ![Dezelfde hotspot op zijn geprinte standaard, tijdens het zenden](assets/uso/uso-mesa.jpg) |
 | Een pocket-hotspot met de Community Edition op BrandMeister | Dezelfde hotspot op zijn geprinte standaard, tijdens het zenden (de gegevens van de beller zijn vervaagd) |
 
-Onderweg: Bahia K9 gebruikt de pocket-hotspot met deze firmware in de auto, met een mobiele antenne. Bekijk zijn video's op Instagram: [onderweg](https://www.instagram.com/reel/DgvMBGiK17c/), [video 2](https://www.instagram.com/reel/Dgu53ZMKkiJ/), [video 3](https://www.instagram.com/reel/Dgq2TM8OKRO/).
+Bahia K9 (PY6MCD) gebruikt de pocket-hotspot met deze firmware elke dag. Zijn video's:
+
+<div style="display:flex;gap:12px;flex-wrap:wrap"><figure style="margin:0;flex:1 1 180px;max-width:240px"><video controls playsinline preload="none" poster="../assets/uso/bahia-DgvMBGiK17c.jpg" style="width:100%;border-radius:8px"><source src="../assets/uso/bahia-DgvMBGiK17c.mp4" type="video/mp4"></video><figcaption style="font-size:.8em">Op de motor, onderweg</figcaption></figure><figure style="margin:0;flex:1 1 180px;max-width:240px"><video controls playsinline preload="none" poster="../assets/uso/bahia-Dgu53ZMKkiJ.jpg" style="width:100%;border-radius:8px"><source src="../assets/uso/bahia-Dgu53ZMKkiJ.mp4" type="video/mp4"></video><figcaption style="font-size:.8em">Thuis, oproepen uit de hele wereld</figcaption></figure><figure style="margin:0;flex:1 1 180px;max-width:240px"><video controls playsinline preload="none" poster="../assets/uso/bahia-Dgq2TM8OKRO.jpg" style="width:100%;border-radius:8px"><source src="../assets/uso/bahia-Dgq2TM8OKRO.mp4" type="video/mp4"></video><figcaption style="font-size:.8em">Menu en echotest met de portofoon</figcaption></figure></div>
+
+<small>Video's van Bahia K9. Meer op zijn Instagram: [op de motor, onderweg](https://www.instagram.com/reel/DgvMBGiK17c/), [thuis, oproepen uit de hele wereld](https://www.instagram.com/reel/Dgu53ZMKkiJ/), [menu en echotest met de portofoon](https://www.instagram.com/reel/Dgq2TM8OKRO/).</small>
 
 ## Hoe het werkt
 

@@ -119,7 +119,11 @@ No es un proyecto en papel. El hotspot de bolsillo ya armado se agotó en AliExp
 | ![Un hotspot de bolsillo con la Community Edition en BrandMeister](assets/uso/uso-mao.jpg) | ![El mismo hotspot en su soporte impreso, transmitiendo una llamada](assets/uso/uso-mesa.jpg) |
 | Un hotspot de bolsillo con la Community Edition en BrandMeister | El mismo hotspot en su soporte impreso, transmitiendo una llamada (los datos de quien llamó están difuminados) |
 
-En la carretera: Bahia K9 usa el hotspot de bolsillo con este firmware en el coche, con una antena móvil. Mira sus videos en Instagram: [en la carretera](https://www.instagram.com/reel/DgvMBGiK17c/), [video 2](https://www.instagram.com/reel/Dgu53ZMKkiJ/), [video 3](https://www.instagram.com/reel/Dgq2TM8OKRO/).
+Bahia K9 (PY6MCD) usa el hotspot de bolsillo con este firmware a diario. Sus videos:
+
+<div style="display:flex;gap:12px;flex-wrap:wrap"><figure style="margin:0;flex:1 1 180px;max-width:240px"><video controls playsinline preload="none" poster="../assets/uso/bahia-DgvMBGiK17c.jpg" style="width:100%;border-radius:8px"><source src="../assets/uso/bahia-DgvMBGiK17c.mp4" type="video/mp4"></video><figcaption style="font-size:.8em">En la moto, en la carretera</figcaption></figure><figure style="margin:0;flex:1 1 180px;max-width:240px"><video controls playsinline preload="none" poster="../assets/uso/bahia-Dgu53ZMKkiJ.jpg" style="width:100%;border-radius:8px"><source src="../assets/uso/bahia-Dgu53ZMKkiJ.mp4" type="video/mp4"></video><figcaption style="font-size:.8em">En casa, llamadas de todo el mundo</figcaption></figure><figure style="margin:0;flex:1 1 180px;max-width:240px"><video controls playsinline preload="none" poster="../assets/uso/bahia-Dgq2TM8OKRO.jpg" style="width:100%;border-radius:8px"><source src="../assets/uso/bahia-Dgq2TM8OKRO.mp4" type="video/mp4"></video><figcaption style="font-size:.8em">Menú y prueba de eco con la radio</figcaption></figure></div>
+
+<small>Videos de Bahia K9. Más en su Instagram: [en la moto, en la carretera](https://www.instagram.com/reel/DgvMBGiK17c/), [en casa, llamadas de todo el mundo](https://www.instagram.com/reel/Dgu53ZMKkiJ/), [menú y prueba de eco con la radio](https://www.instagram.com/reel/Dgq2TM8OKRO/).</small>
 
 ## Cómo funciona
 

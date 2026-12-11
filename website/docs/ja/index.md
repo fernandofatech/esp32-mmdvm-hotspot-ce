@@ -119,7 +119,11 @@ hide:
 | ![BrandMeister で Community Edition を動かすポケットホットスポット](assets/uso/uso-mao.jpg) | ![印刷したスタンドに置いた同じホットスポット (送信中)](assets/uso/uso-mesa.jpg) |
 | BrandMeister で Community Edition を動かすポケットホットスポット | 印刷したスタンドに置いた同じホットスポット (送信中) (相手局の情報はぼかしています) |
 
-移動運用: Bahia K9 さんは、このファームウェアのポケットホットスポットをモービルアンテナと一緒に車で使っています。Instagram の動画: [移動運用](https://www.instagram.com/reel/DgvMBGiK17c/)、[動画 2](https://www.instagram.com/reel/Dgu53ZMKkiJ/)、[動画 3](https://www.instagram.com/reel/Dgq2TM8OKRO/)
+Bahia K9 さん (PY6MCD) は、このファームウェアのポケットホットスポットを毎日使っています。動画:
+
+<div style="display:flex;gap:12px;flex-wrap:wrap"><figure style="margin:0;flex:1 1 180px;max-width:240px"><video controls playsinline preload="none" poster="../assets/uso/bahia-DgvMBGiK17c.jpg" style="width:100%;border-radius:8px"><source src="../assets/uso/bahia-DgvMBGiK17c.mp4" type="video/mp4"></video><figcaption style="font-size:.8em">バイクで移動運用</figcaption></figure><figure style="margin:0;flex:1 1 180px;max-width:240px"><video controls playsinline preload="none" poster="../assets/uso/bahia-Dgu53ZMKkiJ.jpg" style="width:100%;border-radius:8px"><source src="../assets/uso/bahia-Dgu53ZMKkiJ.mp4" type="video/mp4"></video><figcaption style="font-size:.8em">自宅で世界中の交信を受信</figcaption></figure><figure style="margin:0;flex:1 1 180px;max-width:240px"><video controls playsinline preload="none" poster="../assets/uso/bahia-Dgq2TM8OKRO.jpg" style="width:100%;border-radius:8px"><source src="../assets/uso/bahia-Dgq2TM8OKRO.mp4" type="video/mp4"></video><figcaption style="font-size:.8em">メニューと無線機でのエコーテスト</figcaption></figure></div>
+
+<small>Bahia K9 さんの動画。Instagram でもっと見る: [バイクで移動運用](https://www.instagram.com/reel/DgvMBGiK17c/), [自宅で世界中の交信を受信](https://www.instagram.com/reel/Dgu53ZMKkiJ/), [メニューと無線機でのエコーテスト](https://www.instagram.com/reel/Dgq2TM8OKRO/).</small>
 
 ## 使い方の流れ
 

@@ -119,7 +119,11 @@ Ce n'est pas un projet sur le papier. Le hotspot de poche tout prêt est épuis�
 | ![Un hotspot de poche avec la Community Edition sur BrandMeister](assets/uso/uso-mao.jpg) | ![Le même hotspot sur son support imprimé, en train d'émettre un appel](assets/uso/uso-mesa.jpg) |
 | Un hotspot de poche avec la Community Edition sur BrandMeister | Le même hotspot sur son support imprimé, en train d'émettre un appel (les informations de l'appelant sont floutées) |
 
-Sur la route : Bahia K9 utilise le hotspot de poche avec ce firmware dans sa voiture, avec une antenne mobile. Voir ses vidéos sur Instagram : [sur la route](https://www.instagram.com/reel/DgvMBGiK17c/), [vidéo 2](https://www.instagram.com/reel/Dgu53ZMKkiJ/), [vidéo 3](https://www.instagram.com/reel/Dgq2TM8OKRO/).
+Bahia K9 (PY6MCD) utilise le hotspot de poche avec ce firmware au quotidien. Ses vidéos :
+
+<div style="display:flex;gap:12px;flex-wrap:wrap"><figure style="margin:0;flex:1 1 180px;max-width:240px"><video controls playsinline preload="none" poster="../assets/uso/bahia-DgvMBGiK17c.jpg" style="width:100%;border-radius:8px"><source src="../assets/uso/bahia-DgvMBGiK17c.mp4" type="video/mp4"></video><figcaption style="font-size:.8em">À moto, sur la route</figcaption></figure><figure style="margin:0;flex:1 1 180px;max-width:240px"><video controls playsinline preload="none" poster="../assets/uso/bahia-Dgu53ZMKkiJ.jpg" style="width:100%;border-radius:8px"><source src="../assets/uso/bahia-Dgu53ZMKkiJ.mp4" type="video/mp4"></video><figcaption style="font-size:.8em">À la maison, des appels du monde entier</figcaption></figure><figure style="margin:0;flex:1 1 180px;max-width:240px"><video controls playsinline preload="none" poster="../assets/uso/bahia-Dgq2TM8OKRO.jpg" style="width:100%;border-radius:8px"><source src="../assets/uso/bahia-Dgq2TM8OKRO.mp4" type="video/mp4"></video><figcaption style="font-size:.8em">Menu et test d'écho avec la radio</figcaption></figure></div>
+
+<small>Vidéos de Bahia K9. Plus sur son Instagram : [à moto, sur la route](https://www.instagram.com/reel/DgvMBGiK17c/), [à la maison, des appels du monde entier](https://www.instagram.com/reel/Dgu53ZMKkiJ/), [menu et test d'écho avec la radio](https://www.instagram.com/reel/Dgq2TM8OKRO/).</small>
 
 ## Comment ça marche
 
