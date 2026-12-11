@@ -39,10 +39,6 @@ Een pocket-hotspot met een kleurenscherm van 1,9", een draaiknop en een accu wor
 met de pinout van de LilyGO T-Display-S3 (gemarkeerd "JumboSPOT ESP32 V1.0") en een MMDVM_HS-simplexmodem.
 Deze firmware draait erop: installeer hem via de pagina [Installeren](install.md).
 
-!!! warning
-    Die apparaten worden door derden verkocht met een aangepaste kopie van de firmware van PD2EMC en PD8JO,
-    zonder toestemming van de auteurs (zie [Credits](credits.md)). Dit project verkoopt
-    niets en heeft geen band met die verkopers. Bouw hem als het kan zelf.
 
 
 !!! info "Uitverkocht (december 2026)"

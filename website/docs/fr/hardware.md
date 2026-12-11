@@ -35,10 +35,6 @@ nom « ESP32 MMDVM hotspot 1.9 inch LCD ». À l'intérieur, c'est la même conc
 module ESP32-S3 avec le brochage de la LilyGO T-Display-S3 (marqué « JumboSPOT ESP32 V1.0 ») et un modem
 MMDVM_HS simplex. Ce firmware fonctionne dessus : installez-le depuis la page [Installation](install.md).
 
-!!! warning
-    Ces appareils sont vendus par des tiers avec une copie modifiée du firmware de PD2EMC et PD8JO, sans
-    l'autorisation des auteurs (voir [Crédits](credits.md)). Ce projet ne vend rien et n'a aucun lien
-    avec ces vendeurs. Si vous le pouvez, construisez le vôtre.
 
 !!! info "Épuisé (décembre 2026)"
     L'annonce habituelle de ce modèle sur AliExpress est épuisée : les liens que vous trouverez peuvent ne plus fonctionner. Beaucoup d'appareils tournent déjà avec ce firmware, et la communauté a demandé au vendeur de le remettre en vente. En attendant, construisez le vôtre (option 2) ou utilisez les cartes ouvertes de ce projet ([CE Pocket](pocket.md), [CE Lite](ce-lite.md)).
