@@ -1213,7 +1213,8 @@ void sendDMRConfig()
            '4',                        // Slots ('4' = simplex)
            hotspotUrl.c_str(),         // URL (124 chars)
            firmwareVersion.c_str(),    // Version (40 chars)
-           "MMDVM_MMDVM_HS");          // Software (40 chars)
+           "MMDVM_ESP32_Hotspot");     // Software (40 chars). BrandMeister strips "MMDVM_" and shows
+                                       // "ESP32_Hotspot (MMDVM)" as Hardware (upstream c180a46, PD2EMC)
 
   // RPTC packet: "RPTC" (4) + ID (4 big-endian) + config (294) = 302 bytes
   uint8_t configPacket[302];
@@ -1320,6 +1321,123 @@ static bool netDataFrame(uint8_t dt, const uint8_t *burst, uint32_t src, uint32_
     if (!d.blocks) { netDataOn = false; return true; }
   }
   return false;
+}
+
+// ===== Talker Alias towards the radio (port of upstream 1be5c94, PD2EMC) =====
+// A radio without the caller in its contacts only shows the DMR ID. With "dmr_ta_on" and a lookup
+// result, the hotspot sends "CALLSIGN Name" as Talker Alias, the way MMDVMHost does
+// (DMRSlot::nextNetTalkerAlias): every second superframe carries one piece in frames B-E, the others go
+// out as they came, and once the caller's own Talker Alias shows up ours stops for the rest of the call.
+// Off by default, as MMDVMHost (TalkerAlias=0).
+bool dmrTalkerAlias = false;
+static bool netCallerTaSeen = false;
+
+// UTF-8 (database text) -> ISO-8859-1 for the alias; characters outside Latin-1 become '?'.
+static String utf8ToLatin1(const String &in) {
+  String out;
+  for (size_t i = 0; i < in.length(); i++) {
+    uint8_t c = (uint8_t)in[i];
+    if (c < 0x80) out += (char)c;
+    else if ((c & 0xE0) == 0xC0 && i + 1 < in.length()) {
+      uint16_t u = (uint16_t)(((c & 0x1F) << 6) | ((uint8_t)in[i + 1] & 0x3F));
+      out += u < 0x100 ? (char)u : '?';
+      i++;
+    } else {
+      out += '?';
+      while (i + 1 < in.length() && ((uint8_t)in[i + 1] & 0xC0) == 0x80) i++;
+    }
+  }
+  return out;
+}
+
+static void talkerAliasRewrite(uint8_t flags, bool isNewTx, const String &callsign, const String &name,
+                               uint8_t burst[33]) {
+  static uint8_t pieces = 0, next = 0;
+  static bool turn = true, aliasNow = false;
+  static uint8_t taLc[4][9];
+  static bool emb[128];
+  if (isNewTx) { pieces = 0; next = 0; turn = true; aliasNow = false; }
+  uint8_t frameType = (flags >> 4) & 0x03, low = flags & 0x0F;
+  if (frameType == 1) {                        // voice sync = frame A: a new superframe starts
+    aliasNow = false;
+    if (!dmrTalkerAlias || netCallerTaSeen) return;
+    if (!pieces && callsign.length()) {        // the lookup result can come a little after the start
+      String text = callsign;
+      if (name.length()) text += " " + name;
+      String latin1 = utf8ToLatin1(text);
+      latin1.trim();
+      if (latin1.length() > 27) latin1 = latin1.substring(0, 27);
+      pieces = (uint8_t)dmrBuildTalkerAlias(latin1.c_str(), taLc);
+      if (pieces && mmdvmDebug) addLogMessage("[DMR-TA] Sending Talker Alias: " + latin1);
+    }
+    if (!pieces) return;
+    turn = !turn;
+    if (!turn) return;                         // this superframe goes out as it came
+    dmrBuildEmbeddedLcRaw(taLc[next], emb);
+    next = (uint8_t)((next + 1) % pieces);
+    aliasNow = true;
+    return;
+  }
+  if (!aliasNow || frameType != 0 || low < 1 || low > 4) return;
+  uint8_t built[33];
+  dmrBuildVoiceBurst(low, dmrColorCode, emb, built);
+  for (int b = 108; b < 156; b++) putBurstBit(burst, b, (built[b >> 3] >> (7 - (b & 7))) & 1);
+}
+
+// ===== Net->RF jitter handling, as MMDVMHost DMRSlot ([DMR Network] Jitter=360) =====
+// Port of upstream c0ac58b (PD2EMC). MMDVM_HS switches its transmitter off the moment its TX buffer
+// runs empty; it does NOT send idle frames. Network packets come at the rate they are spoken, so one
+// late Wi-Fi/network packet empties the modem and the carrier drops: the radio loses the call and only
+// picks it up again at the next sync (audio, gap, audio...). As MMDVMHost:
+//   1. a new network voice call starts with 360 ms (6 voice LC headers of the call) in front of it;
+//   2. lost packets (voice position jumps) are filled with silent voice bursts, duplicates dropped;
+//   3. no packet for 360 ms in the middle of a call: 6 silent bursts, at most 4 times in a row (1.4 s),
+//      so a call that ended without terminator does not hang on.
+static const uint8_t       NET_JITTER_BURSTS = 6;      // 360 ms
+static const unsigned long NET_JITTER_MS = 360;
+static bool     netVoiceOn = false;                    // voice bursts of a network call are going out
+static uint8_t  netLastN = 0;                          // voice position of the last burst (0 = A .. 5 = F)
+static uint32_t netVoiceSrc = 0, netVoiceDst = 0;
+static bool     netVoiceGroup = true;
+static uint8_t  netVoiceSlot = 2;
+static unsigned long netLastFillMs = 0;
+static uint8_t  netStallFills = 0;
+uint32_t dmrNetFilledBursts = 0;                       // silent bursts put in since boot (lost / late)
+
+static void netEnqueueSilence(uint8_t count) {
+  uint8_t cmd = netVoiceSlot == 1 ? CMD_DMR_DATA1 : CMD_DMR_DATA2;
+  bool emb[128];
+  dmrBuildEmbeddedLc(netVoiceSrc, netVoiceDst, netVoiceGroup, emb);
+  uint8_t burst[33];
+  for (uint8_t i = 0; i < count; i++) {
+    uint8_t n = (uint8_t)((netLastN + 1) % 6);
+    dmrBuildVoiceBurst(n, dmrColorCode, emb, burst);
+    if (!enqueueTxFrame(cmd, 0x00, burst)) return;
+    netLastN = n;
+    dmrNetFilledBursts++;
+  }
+}
+
+static void netJitterPrefill(uint8_t slot, uint32_t src, uint32_t dst, bool group) {
+  uint8_t cmd = slot == 1 ? CMD_DMR_DATA1 : CMD_DMR_DATA2;
+  uint8_t lc[12], burst[33];
+  dmrBuildFullLc(DMR_DT_VOICE_LC_HEADER, src, dst, group, lc);
+  dmrBuildDataBurst(DMR_DT_VOICE_LC_HEADER, dmrColorCode, lc, burst);
+  dmrSetMsSync(burst, false);
+  for (uint8_t i = 0; i < NET_JITTER_BURSTS; i++) enqueueTxFrame(cmd, 0x00, burst);
+}
+
+// Called by the DMR task every pass: a network call went quiet without its terminator
+static void netStallCheck() {
+  if (!netVoiceOn || !netRxActive || netStallFills >= 4 || !mmdvmReady) return;
+  if (mmdvmActiveMode != MMDVM_MODE_DMR) return;
+  unsigned long now = millis();
+  unsigned long since = netLastFillMs > netRxLastPktTime ? netLastFillMs : netRxLastPktTime;
+  if (now - since < NET_JITTER_MS) return;
+  netEnqueueSilence(NET_JITTER_BURSTS);                 // a whole superframe: netLastN stays the same
+  netLastFillMs = now;
+  netStallFills++;
+  if (mmdvmDebug) addLogMessage("[DMR] Net→RF: no packet for " + String(now - netRxLastPktTime) + " ms, filling in");
 }
 
 // ===== DMR Network: Process a validated DMRD packet =====
@@ -1508,9 +1626,35 @@ static void processDMRDPacket(const uint8_t* packet, int len)
     // Network bursts keep whatever sync their source sent, often BS (repeater) sync. A simplex hotspot
     // must send MS sync, as MMDVMHost does (CSync::addDMR*Sync): strict radios (TYT MD380) ignore BS
     // sync on a simplex channel. Port of upstream 5940f1c (PD2EMC, issue #22).
+    // Jitter handling (see netJitterPrefill): cushion in front of a new voice call, lost bursts filled in
+    if (!data) {
+      if (isNewTx) {
+        netVoiceOn = false;
+        netJitterPrefill(slotNo, srcId, dstId, isGroup);
+      }
+      netStallFills = 0;
+      if (ft == 0 || ft == 1) {
+        uint8_t n = ft == 1 ? 0 : dt;                        // voice position A..F
+        if (n > 5) return;
+        if (netVoiceOn) {
+          if (n == netLastN) return;                         // duplicate (MMDVMHost drops it too)
+          uint8_t missing = (uint8_t)((n - (netLastN + 1) + 12) % 6);
+          if (missing) netEnqueueSilence(missing);
+        }
+        netVoiceOn = true;
+        netLastN = n;
+        netVoiceSrc = srcId;
+        netVoiceDst = dstId;
+        netVoiceGroup = isGroup;
+        netVoiceSlot = slotNo;
+      } else if (ft == 2 && dt == DMR_DT_TERMINATOR_WITH_LC) {
+        netVoiceOn = false;
+      }
+    }
     uint8_t rfBurst[33];
     memcpy(rfBurst, burstOut, 33);
     if (ft == 1 || ft == 2) dmrSetMsSync(rfBurst, ft == 1);
+    if (!data) talkerAliasRewrite(slotBits, isNewTx, callsign, name, rfBurst);
     enqueue(rfBurst);
   }
 }
@@ -2016,13 +2160,16 @@ void dmrTask(void *parameter)
       rfCallSrc[1] = rfCallSrc[2] = 0;
       rfEmbeddedLcReset();                            // late entry: start fresh next time
     }
+    // Network call quiet without terminator: keep the transmitter up for a while (netStallCheck)
+    if (!netOnly) netStallCheck();
     // Network layer: end session after 3s silence — stop modem TX here (once per call),
-    // NOT on a per-frame timer. The modem fills mid-call gaps with idle frames
-    // automatically via its own DMRTX state machine; calling writeDMRStart(false/true)
-    // mid-call resets m_frameCount and causes a 1.2s startup silence every time.
+    // NOT on a per-frame timer. Calling writeDMRStart(false/true) mid-call resets the modem's
+    // m_frameCount and causes a 1.2s startup silence every time. MMDVM_HS does NOT fill gaps by
+    // itself: an empty TX buffer switches its transmitter off, hence the jitter handling above.
     if (netRxActive && (millis() - netRxLastPktTime > NET_RX_IDLE_MS))
     {
       netRxActive = false;
+      netVoiceOn = false;
       netDataOn = false;
       netDataLeft = 0;
       if (dmrTxActive && !netOnly) {
@@ -2827,7 +2974,7 @@ static String taDecodeText() {
 // isNewTx: true for the first frame of a new transmission (resets state).
 // Returns TA text when newly decoded, empty string while accumulating or on error.
 static String tryExtractTA(const uint8_t* frame33, bool isNewTx) {
-    if (isNewTx) taReset();
+    if (isNewTx) { taReset(); netCallerTaSeen = false; }
 
     uint8_t lcss = taGetLCSS(frame33);
     uint8_t lcBytes[9] = {};
@@ -2836,6 +2983,7 @@ static String tryExtractTA(const uint8_t* frame33, bool isNewTx) {
 
     // FLCO 4 = TA header, 5/6/7 = TA blocks 1..3
     if (flco < 4 || flco > 7) return "";
+    netCallerTaSeen = true;                    // the caller has their own: ours stops (talkerAliasRewrite)
 
     uint32_t block = flco - 4;
     if (!taHaveBlock[block]) {

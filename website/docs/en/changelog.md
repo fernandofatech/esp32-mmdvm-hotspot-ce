@@ -3,6 +3,12 @@
 Version numbers follow the original firmware date (`YYYYMMDD`); this edition's releases are tagged
 `vYYYY.MM.DD` on GitHub.
 
+## Community Edition, v2026.12.11.10 (December 2026): network audio without dropouts, and Talker Alias
+
+- **Fixed:** in network calls the audio could drop out and come back while the call stayed up on the radio. The modem switches its transmitter off when its queue runs empty, so one late packet dropped the carrier. Now, as in MMDVMHost, every call starts with a 360 ms cushion, lost packets become silence and a pause without packets keeps the transmitter up for up to 1.4 s. Port from upstream (PD2EMC).
+- **New:** *Send name as Talker Alias* (DMR mode, talkgroups card, or `set ta 1` on the console) sends the caller's callsign and name to radios that show Talker Alias, such as AnyTone. Off by default, as in MMDVMHost, and it stops by itself when the caller sends their own alias. Port from upstream (PD2EMC).
+- On BrandMeister the hotspot shows as *ESP32_Hotspot (MMDVM)* in the Hardware column. Port from upstream (PD2EMC).
+
 ## Community Edition, v2026.12.11.9 (December 2026): easier way back to the complete firmware
 
 - **Improved:** on the BrandMeister Edition, the web page (*System → Firmware*) says this is the DMR-on-BrandMeister-only version and has the button *Install the Community Edition (complete)*, which installs the newest complete version in one go, settings kept. Before, it showed "Community Edition" on the version line even on the BrandMeister Edition.

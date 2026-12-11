@@ -199,6 +199,25 @@ static void testSlotTypeRewrite() {
   CHECK(!dmrIsDataBlock(DMR_DT_DATA_HEADER) && !dmrIsDataBlock(DMR_DT_CSBK) && !dmrIsDataBlock(9));
 }
 
+// Talker Alias (port of upstream 1be5c94): header + blocks, and the raw embedded LC builder
+static void testTalkerAlias() {
+  uint8_t lc[4][9];
+  CHECK(dmrBuildTalkerAlias("", lc) == 0);
+  CHECK(dmrBuildTalkerAlias("PU2TQF", lc) == 1);
+  CHECK(lc[0][0] == 4 && lc[0][1] == 0 && lc[0][2] == ((1 << 6) | (6 << 1)) && memcmp(&lc[0][3], "PU2TQF", 6) == 0);
+  CHECK(dmrBuildTalkerAlias("PU2TQF Fernando", lc) == 3);   // 15 chars: 6 + 7 + 2
+  CHECK(lc[1][0] == 5 && memcmp(&lc[1][2], " Fernan", 7) == 0);
+  CHECK(lc[2][0] == 6 && lc[2][2] == 'd' && lc[2][3] == 'o' && lc[2][4] == 0);
+  CHECK(dmrBuildTalkerAlias("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123", lc) == 4);   // cut at 27
+  CHECK(lc[3][0] == 7 && lc[0][2] == ((1 << 6) | (27 << 1)));
+  // the normal embedded LC is the raw builder on the group-call LC
+  bool a[128], b[128];
+  dmrBuildEmbeddedLc(7240001, 91, true, a);
+  uint8_t g[9] = {0, 0, 0, 0, 0, 91, (uint8_t)(7240001 >> 16), (uint8_t)(7240001 >> 8), (uint8_t)7240001};
+  dmrBuildEmbeddedLcRaw(g, b);
+  CHECK(memcmp(a, b, sizeof(a)) == 0);
+}
+
 static void testMsSyncRewrite() {
   // Net -> RF: a BS-sourced voice sync burst leaves with MS voice sync, the rest of the burst intact
   bool emb[128] = {false};
@@ -229,6 +248,7 @@ int main() {
   testCsbk();
   testSlotTypeRewrite();
   testMsSyncRewrite();
+  testTalkerAlias();
   printf("%d checks, %d failed\n", checks, failures);
   return failures ? 1 : 0;
 }

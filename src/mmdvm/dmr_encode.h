@@ -39,6 +39,11 @@ void dmrSetMsSync(uint8_t burst[33], bool voice);
 
 // The 128 transmitted embedded-LC bits (4 fragments of 32, for voice frames B..E).
 void dmrBuildEmbeddedLc(uint32_t src, uint32_t dst, bool group, bool raw128[128]);
+// Same for any 9-byte LC (Talker Alias pieces)
+void dmrBuildEmbeddedLcRaw(const uint8_t lc9[9], bool raw128[128]);
+// Talker Alias "CALLSIGN Name" (ISO-8859-1, up to 27 chars) as LC pieces: header + up to 3 blocks.
+// Returns the number of pieces (0 = empty text).
+int dmrBuildTalkerAlias(const char *latin1, uint8_t lc[4][9]);
 
 // Silent voice burst n of a superframe (0 = A with MS voice sync, 1..5 = B..F with EMB;
 // B..E carry fragment n-1 of the embedded LC, F a null fragment).

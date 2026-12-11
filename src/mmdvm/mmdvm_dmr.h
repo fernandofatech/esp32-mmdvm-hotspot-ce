@@ -109,6 +109,8 @@ extern volatile bool dmrRfRxActive;
 extern volatile bool dmrTestTxRequested;
 extern volatile bool dmrUnlinkRequested;     // send a 4000 (drop dynamic talkgroups) from the DMR task
 extern bool dmrSingleTg;                     // unlink automatically before the radio opens another TG
+extern bool dmrTalkerAlias;                  // NVS "dmr_ta_on": looked-up callsign + name as Talker Alias (default off)
+extern uint32_t dmrNetFilledBursts;          // silent bursts put in for lost/late network packets since boot
 extern uint32_t dmrLinkedTg[3];              // last group called from the radio per slot (0 = none)
 extern volatile uint32_t dmrLinkTgRequested; // link this TG from the hotspot (a short key-up), 0 = none
 // Configuration profiles (system_profiles.cpp): log out of the master (RPTCL) and log in again with the

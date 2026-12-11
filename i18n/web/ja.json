@@ -1545,5 +1545,7 @@
 "このホットスポットは BrandMeister Edition です",
 "BrandMeister の DMR だけです。Community Edition は完全版のファームウェアで、YSF、FCS、D-Star、P25、NXDN、M17、C4FM から DMR、すべての DMR ネットワークに対応します。",
 "Community Edition (完全版) をインストール",
-"アップデートと同じように最新版を入れます。設定はそのまま残ります。"
+"アップデートと同じように最新版を入れます。設定はそのまま残ります。",
+"名前を Talker Alias で送る:",
+"ネットワークからの通話に、検索で得たコールサインと名前を Talker Alias として付けます。連絡先にない相手でも、無線機に誰が話しているか表示されます。Talker Alias を表示できる無線機 (AnyTone など) が必要です。MMDVMHost と同じく初期設定はオフです。"
 ]

@@ -3,6 +3,12 @@
 バージョン番号は元のファームウェアの日付（`YYYYMMDD`）に従います。このエディションのリリースは GitHub 上で
 `vYYYY.MM.DD` のタグが付きます。
 
+## Community Edition, v2026.12.11.10 (2026年12月): ネットワーク音声の途切れ対策と Talker Alias
+
+- **修正:** ネットワークからの通話で、無線機では通話が続いたまま音声が途切れて戻ることがありました。モデムは送信キューが空になると送信を止めるため、遅れたパケット 1 つでキャリアが落ちていました。MMDVMHost と同じく、通話の頭に 360 ms の余裕を入れ、失われたパケットは無音で埋め、パケットが来ない間も最大 1.4 秒送信を保ちます。upstream (PD2EMC) からの移植です。
+- **新機能:** *名前を Talker Alias で送る* (DMR モードのトークグループ欄、またはコンソールの `set ta 1`) で、話者のコールサインと名前を AnyTone など Talker Alias を表示できる無線機に送ります。MMDVMHost と同じく初期設定はオフで、話者が自分の alias を送ってきたら自動で止まります。upstream (PD2EMC) からの移植です。
+- BrandMeister の Hardware 欄に *ESP32_Hotspot (MMDVM)* と表示されます。upstream (PD2EMC) からの移植です。
+
 ## Community Edition, v2026.12.11.9 (2026年12月): 完全版に戻すのが簡単に
 
 - **改善:** BrandMeister Edition の Web ページ (*System → Firmware*) に、これは BrandMeister の DMR だけの版だという案内と *Install the Community Edition (complete)* ボタンを追加しました。押すと設定を残したまま最新の完全版を一度でインストールします。これまでは BrandMeister Edition でもバージョン行に "Community Edition" と表示されていました。

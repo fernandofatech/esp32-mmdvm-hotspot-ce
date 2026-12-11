@@ -63,6 +63,7 @@ extern volatile bool dmrTestTxRequested;
 extern volatile bool dmrUnlinkRequested;
 #include "src/mmdvm/mmdvm_dmr.h"
 extern bool dmrSingleTg;
+extern bool dmrTalkerAlias;
 extern String qrzLookupUrl;
 extern void saveSettings();
 
@@ -311,7 +312,7 @@ void registerDmrSettingsRoutes()
   // Favourite talkgroups: GET = list + linked TG, POST favs=91=World-wide;724=Brazil
   server.on("/api/tg-favs", HTTP_GET, []() {
     String j = "{\"linked\":" + String(dmrLinkedTg[2]) + ",\"single\":" + (dmrSingleTg ? "true" : "false") +
-               ",\"rfcmd\":" + (rfCmdEnabled ? "true" : "false") +
+               ",\"rfcmd\":" + (rfCmdEnabled ? "true" : "false") + ",\"ta\":" + (dmrTalkerAlias ? "true" : "false") +
                ",\"xlx\":\"" + (dmrXlxActive() ? dmrXlxLabel() : String("")) + "\",\"favs\":[";
     for (int i = 0; i < dmrFavoriteCount; i++) {
       if (i) j += ',';
@@ -325,6 +326,14 @@ void registerDmrSettingsRoutes()
     dmrFavoritesFromString(server.arg("favs"));
     saveSettings();
     server.send(200, "text/plain", "Saved " + String(dmrFavoriteCount) + " favourites");
+  });
+
+  // Talker Alias: send the looked-up callsign + name to the radio (off by default, as MMDVMHost)
+  server.on("/api/dmr-ta", HTTP_POST, []() {
+    dmrTalkerAlias = server.arg("on") == "1";
+    saveSettings();
+    addLogMessage(String("[Settings] Talker Alias to radio: ") + (dmrTalkerAlias ? "on" : "off"));
+    server.send(200, "application/json", String("{\"on\":") + (dmrTalkerAlias ? "true" : "false") + "}");
   });
 
   // One talkgroup at a time: unlink automatically before the radio opens another one

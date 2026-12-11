@@ -178,6 +178,10 @@ On the hotspot: push the knob for the menu (Talkgroups, Disconnect TG, or Link T
 <p style='font-size:0.85em;opacity:0.8'>A private call from your own DMR ID runs a command on the hotspot and is not sent to the network:
 999001 restart, 999003 reconnect to the network, 999004 send the IP address in CW, 999005 one talkgroup at a time on/off.
 Calls from other radios are ignored.</p>
+<div class='metric' style='margin-top:12px'><span class='metric-label'>Send name as Talker Alias:</span>
+<label class='switch'><input type='checkbox' id='dmr-ta' onchange='dmrTa(this.checked)'><span class='slider'></span></label></div>
+<p style='font-size:0.85em;opacity:0.8'>Network calls carry the caller's callsign and name from the lookup as Talker Alias, so a radio without the caller in its contacts shows who is talking.
+Needs a radio that shows Talker Alias (AnyTone, for example). Off by default, as in MMDVMHost.</p>
 </div>
 <script>
 var tgFavs = [], tgCat = null;
@@ -196,6 +200,7 @@ function tgLoad() {
     document.getElementById('tg-linked').textContent = d.xlx ? d.xlx : d.linked ? 'TG ' + d.linked : 'none';
     document.getElementById('dmr-single').checked = d.single;
     document.getElementById('dmr-rfcmd').checked = d.rfcmd;
+    document.getElementById('dmr-ta').checked = d.ta;
     var box = document.getElementById('tg-favs'); box.innerHTML = '';
     tgFavs.forEach(function(f, i) {
       box.appendChild(tgRow(f.tg, f.name, f.tg == d.linked, [
@@ -347,6 +352,7 @@ if (location.hash == '#browse') { document.getElementById('tg-browse').open = tr
 
   html += "function dmrUnlink() { fetch('/api/dmr-unlink', {method:'POST'}).then(function(r){return r.text();}).then(showAlert); }\n"
           "function dmrSingle(on) { fetch('/api/dmr-single?on=' + (on ? 1 : 0), {method:'POST'}); }\n"
+          "function dmrTa(on) { fetch('/api/dmr-ta?on=' + (on ? 1 : 0), {method:'POST'}); }\n"
           "function dmrRfcmd(on) { fetch('/api/dmr-rfcmd?on=' + (on ? 1 : 0), {method:'POST'}); }\n";
   // XLX reflector list (datalist) and the name / startup module of the one typed
   html += "var xlxList = null;\n"

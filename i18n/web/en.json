@@ -1545,5 +1545,7 @@
 "This hotspot runs the BrandMeister Edition",
 "It has DMR on BrandMeister only. The Community Edition is the complete firmware, with YSF, FCS, D-Star, P25, NXDN, M17, C4FM to DMR and every DMR network.",
 "Install the Community Edition (complete)",
-"It installs like an update, the newest version. Your settings stay."
+"It installs like an update, the newest version. Your settings stay.",
+"Send name as Talker Alias:",
+"Network calls carry the caller's callsign and name from the lookup as Talker Alias, so a radio without the caller in its contacts shows who is talking. Needs a radio that shows Talker Alias (AnyTone, for example). Off by default, as in MMDVMHost."
 ]
