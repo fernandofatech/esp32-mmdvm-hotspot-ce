@@ -130,6 +130,10 @@ si chiude da solo dopo 15 secondi senza uso (le pagine qui sotto dopo 60 secondi
 |---|---|---|
 | ![it](../assets/screens/tft-lang-it.png) | ![fr](../assets/screens/tft-lang-fr.png) | ![ja](../assets/screens/tft-lang-ja.png) |
 
+| Nederlands |
+|---|
+| ![nl](../assets/screens/tft-lang-nl.png) |
+
 Finché non scegli una lingua, lo schermo segue la lingua del browser usato per la prima configurazione (la pagina web la comunica all'hotspot una volta); dopo qualsiasi scelta con la manopola o la console, resta come l'hai impostata.
 
 ## Schermata di avvio personalizzata

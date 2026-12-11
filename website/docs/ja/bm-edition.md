@@ -14,7 +14,19 @@ title: BrandMeister Edition
 | ほかの DMR ネットワーク (TGIF、FreeDMR、ADN、DMR+、SystemX) と XLX | あり | なし |
 | D-Star、C4FM/YSF、P25、NXDN、C4FM→DMR | あり | なし |
 | Wi-Fi、Web ページ、オンライン更新、トークグループ、BrandMeister ライブ、地図、MQTT、Telegram、APRS、POCSAG、バッテリー | あり | あり |
-| ファームウェアのサイズ (TFT 付きポケットホットスポット) | 3.07 MB | 2.93 MB |
+| ファームウェアのサイズ (TFT 付きポケットホットスポット) | 3.09 MB | 2.96 MB |
+
+## 記念オープニング
+
+起動すると、BrandMeister Edition はネットワークへの小さなトリビュートを流します。2014 年に BrandMeister が始まってからの年数 (ビルド日から数えるので、リリースごとに自動で増えます)、マスターサーバーと世界中で稼働中のレピーター・ホットスポット、そして BrandMeister の豆知識です。ボタン 3 回でリカバリーに入れるのは、いつもの起動と同じです。コミュニティによる非公式のトリビュートです。
+
+| | | |
+|---|---|---|
+| ![1](../assets/screens/tft-bm-intro-1.png) | ![2](../assets/screens/tft-bm-intro-2.png) | ![3](../assets/screens/tft-bm-intro-3.png) |
+
+## 同じコード、すべての更新
+
+BrandMeister Edition は毎回のリリースで Community Edition と同じコードからビルドされます。修正も新機能も同じ日に両方に入り、BrandMeister 以外の部分だけが外れます。
 
 ## インストール
 

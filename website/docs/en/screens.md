@@ -128,6 +128,10 @@ closes by itself after 15 seconds without use (the pages below after 60 seconds)
 |---|---|---|
 | ![it](../assets/screens/tft-lang-it.png) | ![fr](../assets/screens/tft-lang-fr.png) | ![ja](../assets/screens/tft-lang-ja.png) |
 
+| Nederlands |
+|---|
+| ![nl](../assets/screens/tft-lang-nl.png) |
+
 Until you choose a language, the screen follows the language of the browser used for the first setup (the web page tells the hotspot once); after any choice on the knob or the console, it stays as you set it.
 
 ## Custom boot screen

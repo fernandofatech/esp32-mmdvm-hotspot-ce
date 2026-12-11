@@ -327,8 +327,8 @@ static String tftSkip(const String &s, int cols) {   // the text after its first
   return String(p);
 }
 static void bigRow(const String &text, int16_t x, int16_t y, int maxCols, uint16_t colour, bool sel) {
-  struct Scroll { int16_t y; String text; unsigned long since; };
-  static Scroll sc[3] = {{-1, "", 0}, {-1, "", 0}, {-1, "", 0}};   // one per row that may scroll
+  struct Scroll { int16_t y; String text; unsigned long since, seen; };
+  static Scroll sc[3] = {{-1, "", 0, 0}, {-1, "", 0, 0}, {-1, "", 0, 0}};   // one per row that may scroll
   g->setTextSize(2);
   g->setTextColor(colour);
   g->setCursor(x, y);
@@ -338,11 +338,13 @@ static void bigRow(const String &text, int16_t x, int16_t y, int maxCols, uint16
   Scroll *k = nullptr;
   for (auto &e : sc) if (e.y == y) k = &e;
   if (!k) { k = &sc[0]; for (auto &e : sc) if (e.since < k->since) k = &e; k->y = y; k->text = ""; }
-  if (text != k->text) { k->text = text; k->since = millis(); }
+  // a new text, or the selection came back to this row: start again from the beginning
+  if (text != k->text || millis() - k->seen > 700) { k->text = text; k->since = millis(); }
+  k->seen = millis();
   bigScrolling = true;
-  long t = (long)(millis() - k->since) - 1200;              // a pause to read the start, then 4 cells/s
+  long t = (long)(millis() - k->since) - 2000;              // 2 s to read the start, then 3 cells/s
   int loop = cols + 4;
-  int off = t > 0 ? (int)((t / 250) % loop) : 0;
+  int off = t > 0 ? (int)((t / 330) % loop) : 0;
   g->print(tftFit(tftSkip(text + "    " + text, off), maxCols));
 }
 
@@ -666,6 +668,142 @@ static void drawBootScreen(const char *line) {
   flush();
 }
 
+#ifdef CE_EDITION_BM
+// ---- BrandMeister Edition: anniversary intro (about 7 s, the recovery presses still count) ------
+// A community tribute: BrandMeister started in June 2014 (Artem Prilutskiy, R3ABM) and its first
+// master servers went on the air at the end of 2015. Figures rounded down from public counts of
+// late 2026 (about 48 masters, 7,000 repeaters and 19,000 hotspots online), so they stay true.
+// The years come from the build date, so every release counts on its own.
+static const int BM_FOUNDED = 2014;
+static int bmBuildYear() { return atoi(__DATE__ + 7); }          // "Dec 11 2026" -> 2026
+static uint32_t bmFactSeed = 0;
+static const char *const BM_FACTS[] = {
+  "TG 91: the whole world in one talkgroup",
+  "TG 9990: Parrot, hear your own signal",
+  "Private call 4000: unlink everything",
+  "Started in 2014 by Artem R3ABM",
+  "Brandmeister: German for fire chief",
+  "Brand new master, since 2014",
+};
+struct BmSite { int16_t lat, lon; };                               // a few master countries
+static const BmSite BM_SITES[] = {
+  {52, 5}, {51, 10}, {52, -1}, {42, 12}, {40, -4}, {56, 38}, {39, -77}, {34, -118}, {45, -75},
+  {-23, -46}, {-33, -70}, {-34, 18}, {14, 121}, {35, 139}, {-34, 151}, {1, 104}, {19, -99}, {38, 23},
+};
+static const int BM_NSITES = sizeof(BM_SITES) / sizeof(BM_SITES[0]);
+
+static uint16_t bmMix(uint16_t a, uint16_t b, int k) {             // k 0..255 from a to b
+  int r = (((a >> 11) & 31) * (255 - k) + ((b >> 11) & 31) * k) / 255;
+  int gg = (((a >> 5) & 63) * (255 - k) + ((b >> 5) & 63) * k) / 255;
+  int bb = ((a & 31) * (255 - k) + (b & 31) * k) / 255;
+  return (r << 11) | (gg << 5) | bb;
+}
+static void bmSky() {                                              // night gradient
+  const uint16_t top = RGB565(4, 10, 24), bot = RGB565(16, 30, 48);
+  for (int y = 0; y < g->height(); y++) g->drawFastHLine(0, y, g->width(), bmMix(top, bot, y * 255 / g->height()));
+}
+static void bmConfetti(unsigned long t, int n) {
+  static const uint16_t COL[] = {RGB565(255, 140, 40), RGB565(255, 200, 70), RGB565(110, 230, 150), RGB565(240, 240, 255)};
+  for (int i = 0; i < n; i++) {
+    uint32_t h = (i + 1) * 2654435761u;
+    int x = (h >> 8) % g->width();
+    int speed = 30 + (h >> 20) % 50;                               // px per second
+    int y = (int)(((t * speed) / 1000 + (h >> 4) % 200) % (g->height() + 20)) - 10;
+    int sway = (int)(4 * sinf((t / 300.0f) + i));
+    uint16_t c = COL[(h >> 12) & 3];
+    if ((h >> 3) & 1) g->fillRect(x + sway, y, 3, 2, c); else g->fillRect(x + sway, y, 2, 3, c);
+  }
+}
+static void bmProject(float lat, float lon, int &x, int &y) {     // the big dotted map: 300 x 121
+  x = 10 + (int)((lon + 180.0f) / 360.0f * 300.0f);
+  y = 6 + (int)((WORLDMAP_LAT_TOP - lat) / (WORLDMAP_LAT_TOP - WORLDMAP_LAT_BOTTOM) * 121.0f);
+}
+static void bmDots(int reveal) {                                    // land as a dot matrix, left to right
+  const uint16_t c = RGB565(55, 100, 120);
+  for (int y = 0; y < WORLDMAP_H; y += 2)
+    for (int x = 0; x < WORLDMAP_W && x * 300 / WORLDMAP_W < reveal; x += 2)
+      if (WORLDMAP_BITS[y * WORLDMAP_ROW_BYTES + (x >> 3)] & (0x80 >> (x & 7)))
+        g->fillRect(10 + x * 300 / WORLDMAP_W, 6 + y * 121 / WORLDMAP_H, 2, 2, c);
+}
+
+static unsigned long bmIntroFrom = 0;          // console preview: start time, 0 = off
+static long bmIntroAt = -1;                    // frozen at this time (ms) for screenshots, -1 = play
+void tftBmIntro(long atMs) { bmFactSeed = esp_random(); bmIntroAt = atMs; bmIntroFrom = millis() ? millis() : 1; }
+static void drawBmIntro(unsigned long t, const char *hint) {
+  const int years = bmBuildYear() - BM_FOUNDED;
+  const uint16_t ORANGE = RGB565(255, 140, 40), GOLD = RGB565(255, 200, 70);
+  bmSky();
+  if (t < 2400) {                                                  // 1. the anniversary
+    bmConfetti(t, 40);
+    int slide = t < 500 ? (int)(500 - t) / 5 : 0;
+    String n = String(years);
+    int16_t nx = 20 - slide, nw = n.length() * 48;
+    g->setTextSize(8);
+    g->setTextColor(RGB565(90, 40, 10)); g->setCursor(nx + 4, 44); g->print(n);   // shadow
+    g->setTextColor(GOLD); g->setCursor(nx, 40); g->print(n);
+    int16_t tx = max(nx + nw + 14, 132) + slide;
+    g->setTextSize(2);
+    g->setTextColor(RGB565_WHITE); g->setCursor(tx, 42); g->print("YEARS OF");
+    g->setTextColor(ORANGE); g->setCursor(tx, 64); g->print("BRANDMEISTER");
+    g->setTextColor(C_MUTED); g->setCursor(tx, 88); g->print(String(BM_FOUNDED) + " - " + String(bmBuildYear()));
+    if (t > 900) centerText("Thank you, sysops and hams worldwide", 130, 1, C_GREEN);
+    g->drawFastHLine(20, 120, g->width() - 40, bmMix(C_BG, ORANGE, min(255, (int)t / 4)));
+  } else if (t < 4800) {                                           // 2. one network around the world
+    unsigned long u = t - 2400;
+    bmDots(min(300, (int)u / 3));
+    int shown = min(BM_NSITES, (int)(u / 90));
+    static int order[BM_NSITES];                                   // west to east, so the arcs chain
+    for (int i = 0; i < BM_NSITES; i++) order[i] = i;
+    for (int i = 1; i < BM_NSITES; i++)
+      for (int j = i; j > 0 && BM_SITES[order[j]].lon < BM_SITES[order[j - 1]].lon; j--) std::swap(order[j], order[j - 1]);
+    for (int i = 0; i + 1 < shown; i++) {                          // arcs between neighbours, a packet on each
+      int x1, y1, x2, y2;
+      bmProject(BM_SITES[order[i]].lat, BM_SITES[order[i]].lon, x1, y1);
+      bmProject(BM_SITES[order[i + 1]].lat, BM_SITES[order[i + 1]].lon, x2, y2);
+      float cx = (x1 + x2) / 2.0f, cy = min(y1, y2) - 6 - abs(x2 - x1) * 0.25f;
+      int px = x1, py = y1;
+      float pk = fmodf(u / 700.0f + i * 0.37f, 1.0f);
+      for (int k = 1; k <= 12; k++) {
+        float q = k / 12.0f, a1 = (1 - q) * (1 - q), b1 = 2 * (1 - q) * q, c1 = q * q;
+        int qx = (int)(a1 * x1 + b1 * cx + c1 * x2), qy = (int)(a1 * y1 + b1 * cy + c1 * y2);
+        g->drawLine(px, py, qx, qy, RGB565(110, 65, 30));
+        px = qx; py = qy;
+      }
+      float a1 = (1 - pk) * (1 - pk), b1 = 2 * (1 - pk) * pk, c1 = pk * pk;
+      g->fillCircle((int)(a1 * x1 + b1 * cx + c1 * x2), (int)(a1 * y1 + b1 * cy + c1 * y2), 1, RGB565_WHITE);
+    }
+    for (int i = 0; i < shown; i++) {
+      int x, y; bmProject(BM_SITES[order[i]].lat, BM_SITES[order[i]].lon, x, y);
+      int r = 2 + (int)((u / 120 + i) % 4);
+      g->drawCircle(x, y, r + 2, RGB565(120, 70, 30));
+      g->fillCircle(x, y, 2, GOLD);
+    }
+    g->fillRect(0, 128, g->width(), 42, RGB565(6, 14, 28));
+    long count = min(25000L, (long)u * 25000L / 1600L);
+    String cs = String(count / 1000) + "," + (count % 1000 < 100 ? (count % 1000 < 10 ? "00" : "0") : "") + String(count % 1000) + "+";
+    g->setTextSize(3); g->setTextColor(GOLD); g->setCursor(10, 133); g->print(cs);
+    g->setTextSize(1); g->setTextColor(C_MUTED); g->setCursor(12, 159); g->print("repeaters + hotspots online");
+    g->setTextSize(2); g->setTextColor(C_GREEN); g->setCursor(204, 134); g->print("48");
+    g->setTextSize(1); g->setCursor(232, 140); g->print("masters");
+    g->setTextColor(RGB565_WHITE); g->setCursor(204, 157); g->print("1 network");
+  } else {                                                         // 3. the edition
+    bmConfetti(t, 14);
+    unsigned long u = t - 4800;
+    int drop = u < 400 ? (int)(400 - u) / 10 : 0;
+    centerText("BRANDMEISTER", 16 - drop, 3, ORANGE);
+    centerText("E D I T I O N", 46, 2, RGB565_WHITE);
+    g->drawFastHLine(60, 68, g->width() - 120, ORANGE);
+    String y = String(years) + " years connecting hams worldwide";
+    centerText(y, 76, 1, GOLD);
+    centerText(BM_FACTS[bmFactSeed % (sizeof(BM_FACTS) / sizeof(BM_FACTS[0]))], 92, 1, C_MUTED);
+    centerText(String(ceVersion()), 108, 2, RGB565_WHITE);
+    centerText("PD2EMC & PD8JO, PU2TQF  -  unofficial tribute", 132, 1, C_DIM);
+    if (hint && hint[0]) centerText(hint, 150, 1, C_DIM);
+  }
+  flush();
+}
+#endif
+
 static void drawRecoveryScreen(const char *l1, const char *l2, const char *l3) {
   g->fillScreen(RGB565(60, 0, 0));
   centerText(TR("=== RECOVERY ==="), 20, 2, RGB565_WHITE);
@@ -680,10 +818,20 @@ static void drawRecoveryScreen(const char *l1, const char *l2, const char *l3) {
 static void bootScreenWithRecovery() {
   const int PRESSES = 3;
   const unsigned long SHOW_MS = 4000, CONFIRM_MS = 5000;
+#ifdef CE_EDITION_BM
+  const unsigned long INTRO_MS = 7200;
+  bmFactSeed = esp_random();
+  unsigned long showMs = INTRO_MS, lastFrame = 0;
+#else
+  const unsigned long showMs = SHOW_MS;
+#endif
   drawBootScreen(TR("Press 3x for recovery"));
   int presses = 0;
   unsigned long start = millis();
-  while (millis() - start < SHOW_MS) {
+  while (millis() - start < showMs) {
+#ifdef CE_EDITION_BM
+    if (millis() - lastFrame >= 40) { lastFrame = millis(); drawBmIntro(millis() - start, TR("Press 3x for recovery")); }
+#endif
     if (pollButton(button1) == 1 && ++presses >= PRESSES) {
       addLogMessage("[TFT] Recovery: triple-press detected, asking for confirm");
       drawRecoveryScreen(TR("Reset all settings?"), TR("Press 3x to confirm"), TR("Wait to cancel"));
@@ -878,7 +1026,7 @@ static void drawStatusPage() {
   drawModeChip(x, 76, "DMR", modeDmrEnabled);
   drawModeChip(x, 76, "POCSAG", modePocsagEnabled);
   drawModeChip(x, 76, "DAPNET", dapnetEnabled);
-  drawModeChip(x, 76, "YSF", modeYsfEnabled);
+  if (mmdvmModeImplemented(MMDVM_MODE_YSF)) drawModeChip(x, 76, "YSF", modeYsfEnabled);
   if (mmdvmModeImplemented(MMDVM_MODE_DSTAR)) drawModeChip(x, 76, "D-STAR", modeDstarEnabled);
   drawModeChip(x, 76, "MQTT", mqttEnabled);
 
@@ -1538,6 +1686,13 @@ static bool drawSystemMessageScreen() {
     drawMessageScreen(TR("FIRMWARE"), TR("Firmware ready"), TR("Reboot to install"));
     return true;
   }
+#ifdef CE_EDITION_BM
+  if (bmIntroFrom) {                           // console "screen intro": play the anniversary intro
+    unsigned long e = millis() - bmIntroFrom;
+    if (e < 7200) { drawBmIntro(bmIntroAt >= 0 ? (unsigned long)bmIntroAt : e, ""); return true; }
+    bmIntroFrom = 0;
+  }
+#endif
   if (bootPreviewUntil) {                      // new boot screen from the web interface: show it
     if ((long)(bootPreviewUntil - millis()) > 0) {
       drawBootScreen("");

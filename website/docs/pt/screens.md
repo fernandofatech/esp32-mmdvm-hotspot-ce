@@ -129,6 +129,10 @@ fecha sozinho depois de 15 segundos sem uso (as páginas abaixo, depois de 60 se
 |---|---|---|
 | ![it](../assets/screens/tft-lang-it.png) | ![fr](../assets/screens/tft-lang-fr.png) | ![ja](../assets/screens/tft-lang-ja.png) |
 
+| Nederlands |
+|---|
+| ![nl](../assets/screens/tft-lang-nl.png) |
+
 Enquanto você não escolher um idioma, a tela segue o idioma do navegador usado na primeira configuração (a página web avisa o hotspot uma vez); depois de qualquer escolha no botão giratório ou no console, fica como você deixou.
 
 ## Tela de inicialização personalizada

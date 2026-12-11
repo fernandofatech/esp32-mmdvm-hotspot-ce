@@ -123,6 +123,10 @@
 |---|---|---|
 | ![it](../assets/screens/tft-lang-it.png) | ![fr](../assets/screens/tft-lang-fr.png) | ![ja](../assets/screens/tft-lang-ja.png) |
 
+| Nederlands |
+|---|
+| ![nl](../assets/screens/tft-lang-nl.png) |
+
 言語を選ぶまでは、画面は最初のセットアップに使ったブラウザの言語に従います（Web ページが一度だけホットスポットに伝えます）。ノブかコンソールで選んだ後は、設定したままになります。
 
 ## カスタム起動画面

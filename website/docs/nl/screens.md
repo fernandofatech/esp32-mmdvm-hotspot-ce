@@ -128,6 +128,10 @@ sluit vanzelf na 15 seconden zonder gebruik (de pagina's hieronder na 60 seconde
 |---|---|---|
 | ![it](../assets/screens/tft-lang-it.png) | ![fr](../assets/screens/tft-lang-fr.png) | ![ja](../assets/screens/tft-lang-ja.png) |
 
+| Nederlands |
+|---|
+| ![nl](../assets/screens/tft-lang-nl.png) |
+
 Zolang je geen taal kiest, volgt het scherm de taal van de browser die je bij de eerste configuratie gebruikte (de webpagina geeft die eenmalig door aan de hotspot); na elke keuze via de knop of de console blijft het zoals jij het instelde.
 
 ## Eigen opstartscherm { #custom-boot-screen }

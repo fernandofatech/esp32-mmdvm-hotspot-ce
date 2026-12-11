@@ -1117,6 +1117,9 @@ static void runLine(char *line)
 #if BOARD_HAS_TFT
   else if (cmd == "screen" && argc > 1) {
     String k = argv[1];
+#ifdef CE_EDITION_BM
+    if (k == "intro") { tftBmIntro(argc > 2 ? atol(argv[2]) : -1); Serial.println(F("ok")); return; }
+#endif
     tftInputEvent(k == "prev" ? "left" : k == "push" ? "push" : k == "hold" ? "hold" : "right");
     Serial.println(F("ok"));
   }

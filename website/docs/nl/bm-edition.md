@@ -14,7 +14,19 @@ Het is dezelfde firmware met minder keuzes: niets wat je in de menu's verkeerd k
 | Andere DMR-netwerken (TGIF, FreeDMR, ADN, DMR+, SystemX) en XLX | ja | nee |
 | D-Star, C4FM/YSF, P25, NXDN, C4FM naar DMR | ja | nee |
 | Wi-Fi, webpagina, online update, talkgroups, BrandMeister live, kaart, MQTT, Telegram, APRS, POCSAG, accu | ja | ja |
-| Grootte van de firmware (TFT-zakhotspot) | 3,07 MB | 2,93 MB |
+| Grootte van de firmware (TFT-zakhotspot) | 3,09 MB | 2,96 MB |
+
+## De jubileum-intro
+
+Bij het opstarten speelt de BrandMeister Edition een kort eerbetoon aan het netwerk: de jaren sinds BrandMeister in 2014 begon (geteld vanaf de builddatum, dus elke release telt vanzelf mee), de masters en de repeaters en hotspots die wereldwijd online zijn, en een weetje over BrandMeister. Drie keer op de knop drukken opent nog steeds het herstel, zoals bij elke start. Het is een onofficieel eerbetoon van de gemeenschap.
+
+| | | |
+|---|---|---|
+| ![1](../assets/screens/tft-bm-intro-1.png) | ![2](../assets/screens/tft-bm-intro-2.png) | ![3](../assets/screens/tft-bm-intro-3.png) |
+
+## Dezelfde code, elke update
+
+De BrandMeister Edition wordt bij elke release uit dezelfde code gebouwd als de Community Edition: elke correctie en elke nieuwe functie komt op dezelfde dag in beide; alleen wat niet BrandMeister is blijft weg.
 
 ## Installeren
 

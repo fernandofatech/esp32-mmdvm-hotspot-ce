@@ -14,7 +14,19 @@ el mismo firmware con menos opciones: nada que equivocar en los menús.
 | Otras redes DMR (TGIF, FreeDMR, ADN, DMR+, SystemX) y XLX | sí | no |
 | D-Star, C4FM/YSF, P25, NXDN, C4FM a DMR | sí | no |
 | Wi-Fi, página web, actualización en línea, talkgroups, BrandMeister en vivo, mapa, MQTT, Telegram, APRS, POCSAG, batería | sí | sí |
-| Tamaño del firmware (hotspot de bolsillo con TFT) | 3,07 MB | 2,93 MB |
+| Tamaño del firmware (hotspot de bolsillo con TFT) | 3,09 MB | 2,96 MB |
+
+## La apertura de aniversario
+
+Al encender, la BrandMeister Edition muestra un pequeño homenaje a la red: los años desde que BrandMeister empezó, en 2014 (contados por la fecha de la versión, así cada versión cuenta sola), los masters y los repetidores y hotspots en el aire por el mundo, y una curiosidad de BrandMeister. Tres pulsaciones del botón siguen abriendo la recuperación, como en cada arranque. Es un homenaje no oficial de la comunidad.
+
+| | | |
+|---|---|---|
+| ![1](../assets/screens/tft-bm-intro-1.png) | ![2](../assets/screens/tft-bm-intro-2.png) | ![3](../assets/screens/tft-bm-intro-3.png) |
+
+## Mismo código, cada actualización
+
+La BrandMeister Edition sale del mismo código que la Community Edition, en cada versión: cada corrección y cada novedad llegan a las dos el mismo día; solo queda fuera lo que no es BrandMeister.
 
 ## Instalación
 

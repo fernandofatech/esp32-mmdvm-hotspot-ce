@@ -68,4 +68,8 @@ int tftLangIndex(const char *code);            // -1 = unknown
 const char *tftTr(const char *english);        // the text in the screen language (English if none)
 #endif
 
+#ifdef CE_EDITION_BM
+void tftBmIntro(long atMs);                     // replay the anniversary intro (-1 = animate)
+#endif
+
 #endif // TFT_DISPLAY_H

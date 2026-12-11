@@ -3,6 +3,13 @@
 I numeri di versione seguono la data del firmware originale (`YYYYMMDD`); le release di questa edizione sono
 taggate `vYYYY.MM.DD` su GitHub.
 
+## Community Edition, v2026.12.11.2 (dicembre 2026): olandese, l'apertura per l'anniversario di BrandMeister
+
+- **Nuovo:** l'olandese (Nederlands) sullo schermo, sulla pagina web e su questo sito: ora le lingue sono sette.
+- **Nuovo:** la [BrandMeister Edition](bm-edition.md) si avvia con un'apertura per l'anniversario: 12 anni di BrandMeister, la rete nel mondo e una curiosità su BrandMeister. Omaggio non ufficiale della comunità.
+- **Migliorato:** un testo lungo del menu aspetta 2 s prima di scorrere, scorre un po' più piano e ricomincia dall'inizio quando ci torni.
+- **Corretto:** la BrandMeister Edition non mostra più l'etichetta YSF nella schermata di stato.
+
 ## Community Edition, v2026.12.11.1 (dicembre 2026): lettere più grandi nel menu, BrandMeister Edition
 
 - **Migliorato:** il menu, le pagine Wi-Fi e la pagina di aggiornamento usano il carattere grande, leggibile al sole e senza occhiali. Quattro righe per pagina; un testo lungo è tagliato con ".." e scorre piano quando lo selezioni, così non si perde nulla.

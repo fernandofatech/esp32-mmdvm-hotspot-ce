@@ -131,6 +131,10 @@ se ferme tout seul après 15 secondes sans utilisation (les pages ci-dessous apr
 |---|---|---|
 | ![it](../assets/screens/tft-lang-it.png) | ![fr](../assets/screens/tft-lang-fr.png) | ![ja](../assets/screens/tft-lang-ja.png) |
 
+| Nederlands |
+|---|
+| ![nl](../assets/screens/tft-lang-nl.png) |
+
 Tant que vous n'avez pas choisi de langue, l'écran suit la langue du navigateur utilisé pour la première configuration (la page web l'indique une fois au hotspot) ; après tout choix au bouton ou à la console, il reste comme vous l'avez réglé.
 
 ## Écran de démarrage personnalisé
