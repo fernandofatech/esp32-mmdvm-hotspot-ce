@@ -28,6 +28,8 @@
 #include "src/system/system_fcsdir.h"
 #include "src/mmdvm/mmdvm_dstar.h"
 #include "src/system/system_dstardir.h"
+#include "src/mmdvm/mmdvm_m17.h"
+#include "src/system/system_m17dir.h"
 #include "src/system/system_xlxdir.h"
 #include "src/system/system_telemetry.h"
 #include "src/boards/board.h"
@@ -291,7 +293,7 @@ static void cmdHelp()
       "  bootlogo reset          TFT: back to the default boot screen\n"
       "  demo [n]                show sample call n (0-3) on the screen, for photos and docs\n"
       "  today                   calls, airtime and busiest talkgroups of the day (JSON)\n"
-      "  mode [dmr|ysf|dstar|p25|nxdn|ysf2dmr|off]  show or switch the active mode (no reboot)\n"
+      "  mode [dmr|ysf|dstar|p25|nxdn|m17|ysf2dmr|off]  show or switch the active mode (no reboot)\n"
       "  xmode                   C4FM > DMR cross mode: talkgroup, state, counters\n"
       "  xmode tg <number>       talkgroup for C4FM > DMR (saved; linked at once when active)\n"
       "  xmode on                switch to C4FM > DMR (same as mode ysf2dmr)\n"
@@ -322,6 +324,17 @@ static void cmdHelp()
       "  update install [<version>]    install the newest, or any listed version (rollback)\n"
       "  reboot\n"
       "  about                   project, authors and license"));
+#ifdef CE_HAS_M17
+  Serial.println(F(
+      "  m17                     M17: reflector, link state, packets, last callers\n"
+      "  m17 link <refl> <mod>   link a reflector + module from the list (m17 link M17-XOR C)\n"
+      "  m17 host <refl> <host> [port] <mod>  link a reflector that is not in the list\n"
+      "  m17 unlink              unlink and forget the reflector\n"
+      "  m17 parrot              3 s test to #PARROT and back (reflector round trip)\n"
+      "  m17 find <text>         search the M17 reflector list\n"
+      "  m17 suffix <A-Z|0-9>    last letter of the hotspot's name on the reflector (H)\n"
+      "  m17 txl <0-255>         M17 TX level (0 = global)"));
+#endif
 #if defined(BOARD_CE_MAX)
   Serial.println(F(
       "  touch                   raw touch readings for 5 s (to calibrate)\n"
@@ -362,7 +375,7 @@ static void cmdMode(int argc, char *argv[])
     String m = argv[1];
     m.toLowerCase();
     uint8_t mode = (m == "off" || m == "none") ? (uint8_t)MMDVM_MODE_NONE : mmdvmModeFromName(m.c_str());
-    if (mode == MMDVM_MODE_NONE && m != "off" && m != "none") { Serial.println(F("mode dmr|ysf|dstar|p25|nxdn|ysf2dmr|off")); return; }
+    if (mode == MMDVM_MODE_NONE && m != "off" && m != "none") { Serial.println(F("mode dmr|ysf|dstar|p25|nxdn|m17|ysf2dmr|off")); return; }
     if (!mmdvmRequestMode(mode, "console")) { Serial.printf("%s is not available in this firmware yet\n", mmdvmModeName(mode)); return; }
     Serial.printf("switching to %s\n", mmdvmModeName(mode));
     return;
@@ -676,6 +689,101 @@ static void cmdDstar(int argc, char *argv[])
     Serial.printf("  %-8s%s%-4s %s  %lu s ago, %u s  %s\n", c[i].call, c[i].suffix[0] ? "/" : " ", c[i].suffix,
                   c[i].rf ? "RF " : "NET", (unsigned long)(now > (time_t)c[i].epoch ? now - c[i].epoch : 0), c[i].secs, c[i].text);
 }
+
+#ifdef CE_HAS_M17
+// m17 [status|link <refl> <mod>|host <refl> <host> [port] <mod>|unlink|parrot|find <text>|suffix X|txl N]
+static void cmdM17(int argc, char *argv[])
+{
+  String sub = argc > 1 ? String(argv[1]) : String("");
+  sub.toLowerCase();
+  auto modArg = [&](int i) -> char {
+    if (i >= argc || argv[i][1]) return 0;
+    char m = (char)toupper((unsigned char)argv[i][0]);
+    return (m >= 'A' && m <= 'Z') ? m : 0;
+  };
+  const char *later = mmdvmActiveMode == MMDVM_MODE_M17 ? "" : " (when M17 is the active mode: mode m17)";
+  if (sub == "link") {
+    char m = modArg(3);
+    if (argc != 4 || !m || !m17RequestLink(argv[2], m)) { Serial.println(F("m17 link <reflector> <module>, e.g. m17 link M17-XOR C")); return; }
+    Serial.printf("linking to %s%s\n", m17LinkedName().c_str(), later);
+    return;
+  }
+  if (sub == "host") {
+    char m = modArg(argc - 1);
+    uint16_t port = argc == 6 ? (uint16_t)atoi(argv[4]) : 0;
+    if ((argc != 5 && argc != 6) || !m || (argc == 6 && !port) || !m17RequestLink(argv[2], m, argv[3], port)) {
+      Serial.println(F("m17 host <reflector> <host> [port] <module>, e.g. m17 host M17-XXX ref.example.org 17000 A"));
+      return;
+    }
+    Serial.printf("linking to %s at %s%s\n", m17LinkedName().c_str(), m17Settings.host, later);
+    return;
+  }
+  if (sub == "unlink") { m17RequestUnlink(); Serial.println(F("unlink requested")); return; }
+  if (sub == "parrot") {
+    Serial.println(m17RequestParrot() ? F("parrot test started: 3 s to #PARROT, see the logs for the answer")
+                                      : F("not linked: link a reflector first"));
+    return;
+  }
+  if (sub == "find") {
+    m17DirRequest();
+    if (m17DirState() != M7D_READY) { Serial.println(F("reflector list not loaded yet, try again in a moment")); return; }
+    String t = argc > 2 ? String(argv[2]) : String("");
+    t.toLowerCase();
+    const M17DirData *d = m17DirData();
+    int n = 0;
+    for (int i = 0; d && i < d->count && n < 30; i++) {
+      String h = String(d->entries[i].name) + " " + d->entries[i].host;
+      h.toLowerCase();
+      if (t.length() && h.indexOf(t) < 0) continue;
+      Serial.printf("  %-8s %s:%u\n", d->entries[i].name, d->entries[i].host, d->entries[i].port);
+      n++;
+    }
+    Serial.printf("%d found%s\n", n, n == 30 ? " (first 30)" : "");
+    return;
+  }
+  if (sub == "suffix") {
+    char c = argc > 2 && !argv[2][1] ? (char)toupper((unsigned char)argv[2][0]) : 0;
+    if (!isalnum((unsigned char)c)) { Serial.printf("suffix %c (m17 suffix <A-Z|0-9>)\n", m17Settings.suffix); return; }
+    m17Settings.suffix = c;
+    m17SaveSettings();
+    if (m17Settings.reflName[0] && mmdvmActiveMode == MMDVM_MODE_M17)
+      m17RequestLink(m17Settings.reflName, m17Settings.reflModule, m17Settings.host, m17Settings.port);
+    Serial.printf("suffix %c\n", c);
+    return;
+  }
+  if (sub == "txl") {
+    if (argc < 3) { Serial.printf("txl %u (0 = global)\n", m17Settings.txLevel); return; }
+    m17Settings.txLevel = (uint8_t)constrain(atoi(argv[2]), 0, 255);
+    m17SaveSettings();
+    if (mmdvmActiveMode == MMDVM_MODE_M17) mmdvmReapplyConfig();
+    Serial.printf("txl %u\n", m17Settings.txLevel);
+    return;
+  }
+  if (sub.length() && sub != "status") {
+    Serial.println(F("m17 [status|link <refl> <mod>|host <refl> <host> [port] <mod>|unlink|parrot|find <text>|suffix X|txl N]"));
+    return;
+  }
+  Serial.printf("active mode %s; reflector %s%s, %s\n", mmdvmModeName(mmdvmActiveMode),
+                m17Settings.reflName[0] ? m17LinkedName().c_str() : "none", m17Settings.host[0] ? " (host typed by hand)" : "",
+                m17LinkStateName(m17LinkState()));
+  const M17Stats &s = m17Stats;
+  Serial.printf("packets in %lu out %lu, pings %lu, LSF from the radio %lu (bad %lu, late entry %lu), frames RF %lu NET %lu, "
+                "bit errors %lu, CRC errors %lu, reconnects %lu\n",
+                (unsigned long)s.pktIn, (unsigned long)s.pktOut, (unsigned long)s.pings, (unsigned long)s.lsfRf,
+                (unsigned long)s.lsfBad, (unsigned long)s.lateEntry, (unsigned long)s.framesRf, (unsigned long)s.framesNet,
+                (unsigned long)s.bitErrors, (unsigned long)s.crcErrors, (unsigned long)s.reconnects);
+  Serial.printf("calls: %lu from the radio, %lu from the reflector, %lu commands, parrot %lu sent %lu back; suffix %c, TX level %s, auto-link %s\n",
+                (unsigned long)s.rfCalls, (unsigned long)s.netCalls, (unsigned long)s.commands, (unsigned long)s.parrotSent,
+                (unsigned long)s.parrotBack, m17Settings.suffix,
+                m17Settings.txLevel ? String(m17Settings.txLevel).c_str() : "global", m17Settings.autoLink ? "on" : "off");
+  M17Caller c[8];
+  int n = m17LastCallers(c, 8);
+  time_t now = time(nullptr);
+  for (int i = 0; i < n; i++)
+    Serial.printf("  %-9s > %-9s %s  %lu s ago, %u s\n", c[i].call, c[i].dst, c[i].rf ? "RF " : "NET",
+                  (unsigned long)(now > (time_t)c[i].epoch ? now - c[i].epoch : 0), c[i].secs);
+}
+#endif
 
 // LittleFS use: total / used / free, then every file (downloaded lists, caches, logos) with its size
 static void fsList(File dir, const String &path, int depth, size_t &files)
@@ -1262,6 +1370,9 @@ static void runLine(char *line)
   else if (cmd == "ysf") cmdYsf(argc, argv);
   else if (cmd == "xmode") cmdXmode(argc, argv);
   else if (cmd == "dstar" || cmd == "d-star") cmdDstar(argc, argv);
+#ifdef CE_HAS_M17
+  else if (cmd == "m17") cmdM17(argc, argv);
+#endif
   else if (cmd == "xlx") cmdXlx(argc, argv);
   else if (cmd == "p25") cmdP25Nxdn(true, argc, argv);
   else if (cmd == "nxdn") cmdP25Nxdn(false, argc, argv);
