@@ -8,6 +8,14 @@ description: "ESP32 MMDVM Hotspot CE の DMR: モードの歴史、対応する�
 <video controls preload="none" poster="../../../assets/video/modos/dmr-ja.jpg" style="width:100%;max-width:960px;border-radius:8px" src="../../../assets/video/modos/dmr-ja.mp4"></video>
 <!-- /video-modo -->
 
+<div class="ce-quick" role="note">
+<p class="ce-quick__title">クイック設定</p>
+<div class="ce-quick__item"><span>周波数</span><strong>434.000 MHz</strong><small>シンプレックス、ホットスポットの初期値</small></div>
+<div class="ce-quick__item"><span>無線のアクセス</span><strong>CC 1 · TS2</strong><small>カラーコード 1、タイムスロット 2</small></div>
+<div class="ce-quick__item"><span>あなたの ID</span><strong>DMR ID</strong><small>RadioID で取得</small></div>
+<div class="ce-quick__item"><span>話す先</span><strong>TG 91</strong><small>ワールドワイド。テストは Parrot 9990</small></div>
+</div>
+
 ## DMR とは { #what-it-is }
 
 DMR（Digital Mobile Radio）は、ETSI（欧州電気通信標準化機構）のオープンなデジタル無線規格です。12.5 kHz の

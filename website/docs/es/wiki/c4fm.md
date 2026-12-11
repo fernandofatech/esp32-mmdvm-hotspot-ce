@@ -8,6 +8,14 @@ description: "Yaesu System Fusion (C4FM) en el ESP32 MMDVM Hotspot CE: historia,
 <video controls preload="none" poster="../../../assets/video/modos/c4fm-es.jpg" style="width:100%;max-width:960px;border-radius:8px" src="../../../assets/video/modos/c4fm-es.mp4"></video>
 <!-- /video-modo -->
 
+<div class="ce-quick" role="note">
+<p class="ce-quick__title">Ajustes rápidos</p>
+<div class="ce-quick__item"><span>Frecuencia</span><strong>434.000 MHz</strong><small>simplex, valor de fábrica del hotspot</small></div>
+<div class="ce-quick__item"><span>Acceso de la radio</span><strong>DG-ID 00</strong><small>modo DN (VW también funciona en YSF)</small></div>
+<div class="ce-quick__item"><span>Tu identidad</span><strong>Indicativo</strong><small>configurado en la radio</small></div>
+<div class="ce-quick__item"><span>Dónde hablar</span><strong>YSF · FCS</strong><small>reflectores y salas</small></div>
+</div>
+
 ## Qué es { #what-it-is }
 
 System Fusion es el modo digital de Yaesu. Usa modulación **C4FM** en un canal de 12,5 kHz y tiene

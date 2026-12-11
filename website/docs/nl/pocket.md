@@ -27,7 +27,7 @@ firmware vanaf deze site.
 
 Ongeveer vijf minuten, ingesproken door PU2TQF (in het Engels): waarom de print bestaat, hoe hij van binnen werkt en waarom elk onderdeel zit waar het zit.
 
-<video controls preload="none" poster="../assets/video/pocket-poster-en.jpg" style="width:100%;max-width:960px;border-radius:8px" src="../assets/video/pocket-en.mp4"></video>
+<video controls preload="none" poster="../../assets/video/pocket-poster-en.jpg" style="width:100%;max-width:960px;border-radius:8px" src="../../assets/video/pocket-en.mp4"></video>
 
 ## Wat je krijgt
 
@@ -162,9 +162,9 @@ expander zet de versterker alleen aan als er geluid is, om de accu te sparen.
 
 Hoe de onderdelen in elkaar passen, en een volledige draai:
 
-<video src="../assets/pocket/montagem.mp4" controls muted loop playsinline width="100%"></video>
+<video src="../../assets/pocket/montagem.mp4" controls muted loop playsinline width="100%"></video>
 
-<video src="../assets/pocket/giro.mp4" controls muted loop playsinline width="100%"></video>
+<video src="../../assets/pocket/giro.mp4" controls muted loop playsinline width="100%"></video>
 
 ## Wat je nodig hebt
 

@@ -8,6 +8,14 @@ description: "ESP32 MMDVM Hotspot CE の Yaesu System Fusion（C4FM）: 歴史�
 <video controls preload="none" poster="../../../assets/video/modos/c4fm-ja.jpg" style="width:100%;max-width:960px;border-radius:8px" src="../../../assets/video/modos/c4fm-ja.mp4"></video>
 <!-- /video-modo -->
 
+<div class="ce-quick" role="note">
+<p class="ce-quick__title">クイック設定</p>
+<div class="ce-quick__item"><span>周波数</span><strong>434.000 MHz</strong><small>シンプレックス、ホットスポットの初期値</small></div>
+<div class="ce-quick__item"><span>無線のアクセス</span><strong>DG-ID 00</strong><small>DN モード (YSF なら VW も可)</small></div>
+<div class="ce-quick__item"><span>あなたの ID</span><strong>コールサイン</strong><small>無線機に設定</small></div>
+<div class="ce-quick__item"><span>話す先</span><strong>YSF · FCS</strong><small>リフレクターとルーム</small></div>
+</div>
+
 ## C4FM とは { #what-it-is }
 
 System Fusion は Yaesu のデジタルモードです。12.5 kHz のチャンネルで **C4FM** 変調を使い、いくつかの伝送モードが

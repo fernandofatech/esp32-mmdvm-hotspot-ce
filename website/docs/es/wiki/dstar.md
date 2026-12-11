@@ -8,6 +8,14 @@ description: "D-STAR en el ESP32 MMDVM Hotspot CE: historia, radios Icom y Kenwo
 <video controls preload="none" poster="../../../assets/video/modos/dstar-es.jpg" style="width:100%;max-width:960px;border-radius:8px" src="../../../assets/video/modos/dstar-es.mp4"></video>
 <!-- /video-modo -->
 
+<div class="ce-quick" role="note">
+<p class="ce-quick__title">Ajustes rápidos</p>
+<div class="ce-quick__item"><span>Frecuencia</span><strong>434.000 MHz</strong><small>simplex, valor de fábrica del hotspot</small></div>
+<div class="ce-quick__item"><span>Acceso de la radio</span><strong>RPT1 · RPT2</strong><small>tu indicativo + B, tu indicativo + G</small></div>
+<div class="ce-quick__item"><span>Tu identidad</span><strong>Indicativo</strong><small>el de Hotspot Config</small></div>
+<div class="ce-quick__item"><span>Dónde hablar</span><strong>XLX · DCS · XRF</strong><small>UR = CQCQCQ para hablar</small></div>
+</div>
+
 ## Qué es { #what-it-is }
 
 D-STAR (Digital Smart Technologies for Amateur Radio) es un estándar de voz y datos digitales hecho para

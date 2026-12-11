@@ -76,6 +76,7 @@ plugins:
           default: true
           build: true
           extra:
+            fab: "Install"
             announce: "Latest release {v}: see what changed"
             announce_link: changelog/
             seo_title: "ESP32 MMDVM Hotspot CE: DMR, YSF, D-Star, P25 and NXDN hotspot on ESP32"
@@ -87,6 +88,7 @@ plugins:
           build: true
           nav_translations: {Home: Inicio, Get started: Empezar, Use it: Uso, Modes wiki: Wiki de modos, Hardware: Hardware, Reference: Referencia, Community: Comunidad}
           extra:
+            fab: "Instalar"
             announce: "Última versión {v}: mira qué cambió"
             announce_link: es/changelog/
             seo_title: "ESP32 MMDVM Hotspot CE: hotspot DMR, YSF, D-Star, P25 y NXDN con ESP32"
@@ -98,6 +100,7 @@ plugins:
           build: true
           nav_translations: {Home: Início, Get started: Começar, Use it: Uso, Modes wiki: Wiki dos modos, Hardware: Hardware, Reference: Referência, Community: Comunidade}
           extra:
+            fab: "Instalar"
             announce: "Versão mais recente {v}: veja o que mudou"
             announce_link: pt/changelog/
             seo_title: "ESP32 MMDVM Hotspot CE: hotspot DMR, YSF, D-Star, P25 e NXDN com ESP32"
@@ -109,6 +112,7 @@ plugins:
           build: true
           nav_translations: {Home: Home, Get started: Per iniziare, Use it: Uso, Modes wiki: Wiki dei modi, Hardware: Hardware, Reference: Riferimento, Community: Comunità}
           extra:
+            fab: "Installa"
             announce: "Ultima versione {v}: guarda cosa è cambiato"
             announce_link: it/changelog/
             seo_title: "ESP32 MMDVM Hotspot CE: hotspot DMR, YSF, D-Star, P25 e NXDN su ESP32"
@@ -120,6 +124,7 @@ plugins:
           build: true
           nav_translations: {Home: Accueil, Get started: Démarrer, Use it: Utilisation, Modes wiki: Wiki des modes, Hardware: Matériel, Reference: Référence, Community: Communauté}
           extra:
+            fab: "Installer"
             announce: "Dernière version {v} : voir ce qui a changé"
             announce_link: fr/changelog/
             seo_title: "ESP32 MMDVM Hotspot CE : hotspot DMR, YSF, D-Star, P25 et NXDN sur ESP32"
@@ -131,6 +136,7 @@ plugins:
           build: true
           nav_translations: {Home: ホーム, Get started: はじめに, Use it: 使い方, Modes wiki: モード Wiki, Hardware: ハードウェア, Reference: リファレンス, Community: コミュニティ}
           extra:
+            fab: "インストール"
             announce: "最新リリース {v}: 変更点を見る"
             announce_link: ja/changelog/
             seo_title: "ESP32 MMDVM Hotspot CE: ESP32 で動く DMR・YSF・D-Star・P25・NXDN ホットスポット"
@@ -142,6 +148,7 @@ plugins:
           build: true
           nav_translations: {Home: Home, Get started: Aan de slag, Use it: Gebruik, Modes wiki: Modi-wiki, Hardware: Hardware, Reference: Naslag, Community: Gemeenschap}
           extra:
+            fab: "Installeren"
             announce: "Nieuwste versie {v}: bekijk wat er veranderd is"
             announce_link: nl/changelog/
             seo_title: "ESP32 MMDVM Hotspot CE: DMR-, YSF-, D-Star-, P25- en NXDN-hotspot op ESP32"
@@ -151,9 +158,12 @@ plugins:
 
 extra_css:
   - assets/css/extra.css
+  - assets/css/site.css
 extra_javascript:
   - assets/js/web-installer.js
   - assets/js/map.js
+  - assets/js/home.js
+  - assets/js/site.js
 
 nav:
   - Home: index.md
@@ -163,6 +173,7 @@ nav:
       - bm-edition.md
       - install.md
       - setup.md
+      - videos.md
   - Use it:
       - screens.md
       - talkgroups.md
@@ -198,7 +209,6 @@ nav:
       - privacy.md
       - contributing.md
       - changelog.md
-      - videos.md
       - credits.md
       - in-memory.md
 

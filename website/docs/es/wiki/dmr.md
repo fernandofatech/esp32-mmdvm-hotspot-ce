@@ -8,6 +8,14 @@ description: "DMR en el ESP32 MMDVM Hotspot CE: historia del modo, radios y rede
 <video controls preload="none" poster="../../../assets/video/modos/dmr-es.jpg" style="width:100%;max-width:960px;border-radius:8px" src="../../../assets/video/modos/dmr-es.mp4"></video>
 <!-- /video-modo -->
 
+<div class="ce-quick" role="note">
+<p class="ce-quick__title">Ajustes rápidos</p>
+<div class="ce-quick__item"><span>Frecuencia</span><strong>434.000 MHz</strong><small>simplex, valor de fábrica del hotspot</small></div>
+<div class="ce-quick__item"><span>Acceso de la radio</span><strong>CC 1 · TS2</strong><small>código de color 1, time slot 2</small></div>
+<div class="ce-quick__item"><span>Tu identidad</span><strong>DMR ID</strong><small>de RadioID</small></div>
+<div class="ce-quick__item"><span>Dónde hablar</span><strong>TG 91</strong><small>Mundial; Parrot 9990 para probar</small></div>
+</div>
+
 ## Qué es { #what-it-is }
 
 DMR (Digital Mobile Radio) es un estándar abierto de radio digital de ETSI, el Instituto Europeo de

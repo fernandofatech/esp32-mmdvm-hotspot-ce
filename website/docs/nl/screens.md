@@ -347,7 +347,7 @@ browser). ⛶ schakelt naar volledig scherm, en het scherm blijft aan zolang de 
 browser dat toestaat. Staand staat de kaart in een band bovenaan en de lijst eronder. Hij gebruikt
 dezelfde login als de andere pagina's.
 
-<img src="../assets/screens/web/live-phone.png" alt="Live op een telefoon" width="260">
+<img src="../../assets/screens/web/live-phone.png" alt="Live op een telefoon" width="260">
 
 !!! tip "In een livestream met OBS"
     Voeg een *Browser Source* toe met `http://<hotspot>/live?view=card&bg=clear`, breedte 1280 en hoogte

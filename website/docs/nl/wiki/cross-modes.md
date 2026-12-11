@@ -8,6 +8,14 @@ description: "Crossmodes op de ESP32 MMDVM Hotspot CE: een Yaesu C4FM-portofoon 
 <video controls preload="none" poster="../../../assets/video/modos/xmode-nl.jpg" style="width:100%;max-width:960px;border-radius:8px" src="../../../assets/video/modos/xmode-nl.mp4"></video>
 <!-- /video-modo -->
 
+<div class="ce-quick" role="note">
+<p class="ce-quick__title">Snelle instellingen</p>
+<div class="ce-quick__item"><span>Frequentie</span><strong>434,000 MHz</strong><small>simplex, standaard van de hotspot</small></div>
+<div class="ce-quick__item"><span>Radiotoegang</span><strong>DN · DG-ID 00</strong><small>alleen modus DN, geen VW</small></div>
+<div class="ce-quick__item"><span>Je identiteit</span><strong>DMR ID</strong><small>die van de hotspot, uit DMR Mode</small></div>
+<div class="ce-quick__item"><span>Praten op</span><strong>DMR TG</strong><small>één DMR-talkgroup, bijv. TG 91</small></div>
+</div>
+
 Met een crossmode praat een portofoon van de ene modus op het netwerk van een andere. Deze hotspot heeft
 er één: **C4FM > DMR**, een Yaesu System Fusion-portofoon op een DMR-talkgroup. De volledige
 handleiding, met problemen oplossen en tellers, is [C4FM-portofoon op DMR-talkgroups](../crossmode.md);

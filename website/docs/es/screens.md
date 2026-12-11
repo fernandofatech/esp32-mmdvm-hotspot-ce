@@ -342,7 +342,7 @@ en el navegador). ⛶ pasa a pantalla completa, y la pantalla no se apaga con la
 el navegador lo permite. En vertical, el mapa queda en una franja arriba y la lista abajo. Usa el
 mismo login que las demás páginas.
 
-<img src="../assets/screens/web/live-phone.png" alt="En vivo en el móvil" width="260">
+<img src="../../assets/screens/web/live-phone.png" alt="En vivo en el móvil" width="260">
 
 !!! tip "En una transmisión con OBS"
     Agregue una *Fuente de navegador* con `http://<hotspot>/live?view=card&bg=clear`, ancho 1280 y

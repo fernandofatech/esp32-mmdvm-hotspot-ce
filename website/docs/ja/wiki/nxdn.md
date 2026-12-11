@@ -8,6 +8,14 @@ description: "ESP32 MMDVM Hotspot CE の NXDN: 歴史、Kenwood NEXEDGE と Icom
 <video controls preload="none" poster="../../../assets/video/modos/nxdn-ja.jpg" style="width:100%;max-width:960px;border-radius:8px" src="../../../assets/video/modos/nxdn-ja.mp4"></video>
 <!-- /video-modo -->
 
+<div class="ce-quick" role="note">
+<p class="ce-quick__title">クイック設定</p>
+<div class="ce-quick__item"><span>周波数</span><strong>434.000 MHz</strong><small>シンプレックス、ホットスポットの初期値</small></div>
+<div class="ce-quick__item"><span>無線のアクセス</span><strong>RAN 1</strong><small>NXDN 4800、6.25 kHz</small></div>
+<div class="ce-quick__item"><span>あなたの ID</span><strong>NXDN ID</strong><small>RadioID で取得</small></div>
+<div class="ce-quick__item"><span>話す先</span><strong>TG 65000</strong><small>リフレクター番号 = トークグループ</small></div>
+</div>
+
 ## NXDN とは { #what-it-is }
 
 NXDN は、業務用無線のための狭帯域デジタル無線プロトコルです。**6.25 kHz** のチャンネル（4800 bit/s、

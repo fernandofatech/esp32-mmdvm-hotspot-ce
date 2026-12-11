@@ -348,7 +348,7 @@ O botão ♫ toca dois bips curtos quando começa uma chamada (vem desligado; a 
 navegador). ⛶ passa para tela cheia, e a tela não apaga com a página aberta, onde o navegador deixa.
 Na vertical, o mapa fica numa faixa em cima e a lista embaixo. Usa o mesmo login das outras páginas.
 
-<img src="../assets/screens/web/live-phone.png" alt="Ao vivo no celular" width="260">
+<img src="../../assets/screens/web/live-phone.png" alt="Ao vivo no celular" width="260">
 
 !!! tip "Numa live com o OBS"
     Adicione uma *Fonte de navegador* com `http://<hotspot>/live?view=card&bg=clear`, largura 1280 e

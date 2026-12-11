@@ -312,7 +312,7 @@ Web インターフェースは英語、スペイン語、ポルトガル語、�
 フルスクリーンになり、ブラウザが許す範囲でページを開いている間は画面が消えません。縦向きでは地図が
 上の帯に、リストがその下に並びます。ログインは他のページと同じです。
 
-<img src="../assets/screens/web/live-phone.png" alt="スマホのライブ画面" width="260">
+<img src="../../assets/screens/web/live-phone.png" alt="スマホのライブ画面" width="260">
 
 !!! tip "OBSでのライブ配信"
     *ブラウザソース* を `http://<hotspot>/live?view=card&bg=clear`、幅1280、高さ320で追加し、

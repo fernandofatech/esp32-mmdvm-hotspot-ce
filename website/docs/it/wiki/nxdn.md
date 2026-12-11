@@ -8,6 +8,14 @@ description: "NXDN sull'ESP32 MMDVM Hotspot CE: storia, radio Kenwood NEXEDGE e 
 <video controls preload="none" poster="../../../assets/video/modos/nxdn-it.jpg" style="width:100%;max-width:960px;border-radius:8px" src="../../../assets/video/modos/nxdn-it.mp4"></video>
 <!-- /video-modo -->
 
+<div class="ce-quick" role="note">
+<p class="ce-quick__title">Impostazioni rapide</p>
+<div class="ce-quick__item"><span>Frequenza</span><strong>434,000 MHz</strong><small>simplex, predefinita dell'hotspot</small></div>
+<div class="ce-quick__item"><span>Accesso radio</span><strong>RAN 1</strong><small>NXDN 4800, 6,25 kHz</small></div>
+<div class="ce-quick__item"><span>La tua identità</span><strong>NXDN ID</strong><small>da RadioID</small></div>
+<div class="ce-quick__item"><span>Dove parlare</span><strong>TG 65000</strong><small>numero del riflettore = talkgroup</small></div>
+</div>
+
 ## Cos'è { #what-it-is }
 
 NXDN è un protocollo radio digitale a banda stretta per la radio professionale. Usa FDMA con FSK a 4

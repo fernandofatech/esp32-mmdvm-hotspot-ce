@@ -8,6 +8,14 @@ description: "D-STAR op de ESP32 MMDVM Hotspot CE: geschiedenis, geschikte porto
 <video controls preload="none" poster="../../../assets/video/modos/dstar-nl.jpg" style="width:100%;max-width:960px;border-radius:8px" src="../../../assets/video/modos/dstar-nl.mp4"></video>
 <!-- /video-modo -->
 
+<div class="ce-quick" role="note">
+<p class="ce-quick__title">Snelle instellingen</p>
+<div class="ce-quick__item"><span>Frequentie</span><strong>434,000 MHz</strong><small>simplex, standaard van de hotspot</small></div>
+<div class="ce-quick__item"><span>Radiotoegang</span><strong>RPT1 · RPT2</strong><small>je roepnaam + B, je roepnaam + G</small></div>
+<div class="ce-quick__item"><span>Je identiteit</span><strong>Roepnaam</strong><small>die uit Hotspot Config</small></div>
+<div class="ce-quick__item"><span>Praten op</span><strong>XLX · DCS · XRF</strong><small>UR = CQCQCQ om te praten</small></div>
+</div>
+
 ## Wat het is { #what-it-is }
 
 D-STAR (Digital Smart Technologies for Amateur Radio) is een standaard voor digitale spraak en data,

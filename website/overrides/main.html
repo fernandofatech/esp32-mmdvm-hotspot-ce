@@ -128,3 +128,28 @@
     </a>
   {%- endif -%}
 {% endblock %}
+
+{#- Page marker: lets CSS give some pages their own layout (changelog timeline, hardware, help).
+    The class is the page path without the language prefix: "wiki-dmr", "changelog", "home". -#}
+{% block content %}
+  {%- set cur = config.theme.language or "en" -%}
+  {%- set rel = page.url -%}
+  {%- if cur != "en" and rel.startswith(cur ~ "/") -%}{%- set rel = rel[cur | length + 1:] -%}{%- endif -%}
+  {%- set slug = rel.strip("/").replace("/", "-") or "home" -%}
+  <i class="ce-pm ce-pm--{{ slug }}" hidden></i>
+  {{ super() }}
+{% endblock %}
+
+{#- Sticky "Install" button for phones: not on the home (the hero has it) nor on the install pages -#}
+{% block footer %}
+  {{ super() }}
+  {%- set cur = config.theme.language or "en" -%}
+  {%- set rel = page.url if page else "" -%}
+  {%- if cur != "en" and rel.startswith(cur ~ "/") -%}{%- set rel = rel[cur | length + 1:] -%}{%- endif -%}
+  {%- if page and rel not in ["", "web-installer/", "install/"] and config.extra.fab -%}
+    <a class="ce-fab" href="{{ (('' if cur == 'en' else cur ~ '/') ~ 'web-installer/') | url }}" data-ce-fab>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 7v4h1v2h-3V5h2l-3-4-3 4h2v8H8v-2.07c.7-.37 1.2-1.08 1.2-1.93A2.2 2.2 0 0 0 7 6.8 2.2 2.2 0 0 0 4.8 9c0 .85.5 1.56 1.2 1.93V13a2 2 0 0 0 2 2h3v3.05c-.71.37-1.2 1.1-1.2 1.95a2.2 2.2 0 0 0 2.2 2.2 2.2 2.2 0 0 0 2.2-2.2c0-.85-.49-1.58-1.2-1.95V15h3a2 2 0 0 0 2-2v-2h1V7h-4z"/></svg>
+      {{ config.extra.fab }}
+    </a>
+  {%- endif -%}
+{% endblock %}

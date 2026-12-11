@@ -8,6 +8,14 @@ description: "ESP32 MMDVM Hotspot CE の D-STAR: 歴史、対応する Icom と 
 <video controls preload="none" poster="../../../assets/video/modos/dstar-ja.jpg" style="width:100%;max-width:960px;border-radius:8px" src="../../../assets/video/modos/dstar-ja.mp4"></video>
 <!-- /video-modo -->
 
+<div class="ce-quick" role="note">
+<p class="ce-quick__title">クイック設定</p>
+<div class="ce-quick__item"><span>周波数</span><strong>434.000 MHz</strong><small>シンプレックス、ホットスポットの初期値</small></div>
+<div class="ce-quick__item"><span>無線のアクセス</span><strong>RPT1 · RPT2</strong><small>自局コール + B、自局コール + G</small></div>
+<div class="ce-quick__item"><span>あなたの ID</span><strong>コールサイン</strong><small>Hotspot Config の設定</small></div>
+<div class="ce-quick__item"><span>話す先</span><strong>XLX · DCS · XRF</strong><small>話すときは UR = CQCQCQ</small></div>
+</div>
+
 ## D-STAR とは { #what-it-is }
 
 D-STAR（Digital Smart Technologies for Amateur Radio）は、アマチュア無線のために作られたデジタル音声とデータの規格です。

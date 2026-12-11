@@ -342,7 +342,7 @@ browser). ⛶ passa a schermo intero, e lo schermo resta acceso con la pagina ap
 consente. In verticale la mappa sta in una fascia in alto e l'elenco sotto. Usa lo stesso login delle
 altre pagine.
 
-<img src="../assets/screens/web/live-phone.png" alt="In diretta sul telefono" width="260">
+<img src="../../assets/screens/web/live-phone.png" alt="In diretta sul telefono" width="260">
 
 !!! tip "In una diretta con OBS"
     Aggiungi una *Sorgente browser* con `http://<hotspot>/live?view=card&bg=clear`, larghezza 1280 e

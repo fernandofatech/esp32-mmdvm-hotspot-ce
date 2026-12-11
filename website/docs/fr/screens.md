@@ -345,7 +345,7 @@ le navigateur). ⛶ passe en plein écran, et l'écran reste allumé tant que la
 navigateur le permet. En portrait, la carte occupe une bande en haut et la liste est en dessous. Même
 identifiant que les autres pages.
 
-<img src="../assets/screens/web/live-phone.png" alt="En direct sur un téléphone" width="260">
+<img src="../../assets/screens/web/live-phone.png" alt="En direct sur un téléphone" width="260">
 
 !!! tip "Dans un direct avec OBS"
     Ajoutez une *Source navigateur* avec `http://<hotspot>/live?view=card&bg=clear`, largeur 1280 et
