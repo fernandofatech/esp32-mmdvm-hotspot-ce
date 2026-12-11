@@ -3,6 +3,10 @@
 バージョン番号は元のファームウェアの日付（`YYYYMMDD`）に従います。このエディションのリリースは GitHub 上で
 `vYYYY.MM.DD` のタグが付きます。
 
+## Community Edition, v2026.12.11.15 (2026年12月): BrandMeister で CE を識別
+
+- **新機能:** BrandMeister の機器一覧の *Hardware* 列に `ESP32_Hotspot_CE (MMDVM)` と表示され、元のファームウェアと区別できます。
+
 ## Community Edition, v2026.12.11.14 (2026年12月): BrandMeister に実際のバージョン
 
 - **修正:** BrandMeister の機器一覧 (*Firmware* 列) には、どの CE ホットスポットも upstream 由来の固定文字列 `20261206_ESP32_BETA` が表示されていました。インストール中のバージョンを表示するようにしました (例: `20261211_ESP32_CE_13`、BrandMeister Edition は `_CE_BM_`)。日付で始まらないと BrandMeister が設定を拒否します。

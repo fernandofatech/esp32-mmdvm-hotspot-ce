@@ -1247,10 +1247,11 @@ void sendDMRConfig()
            '4',                        // Slots ('4' = simplex)
            hotspotUrl.c_str(),         // URL (124 chars)
            firmwareVersion.c_str(),    // Version (40 chars)
-           "MMDVM_ESP32_Hotspot");     // Software (40 chars). BrandMeister strips "MMDVM_" and shows
-                                       // "ESP32_Hotspot (MMDVM)" as Hardware (upstream c180a46, PD2EMC).
-                                       // The Version field must start with a date (yyyymmdd): BrandMeister
-                                       // refuses the config (NAK) for "dev_..." (tested 11/12/2026)
+           "MMDVM_ESP32_Hotspot_CE");  // Software (40 chars). BrandMeister strips "MMDVM_" and shows
+                                       // "ESP32_Hotspot_CE (MMDVM)" as Hardware: the Community Edition
+                                       // apart in the device list (upstream c180a46 sends ESP32_Hotspot).
+                                       // Any name is accepted (MMDVM_MARNESPOT is listed); the Version
+                                       // field must start with a date: "dev_..." gets a NAK at CONFIG
 
   // RPTC packet: "RPTC" (4) + ID (4 big-endian) + config (294) = 302 bytes
   uint8_t configPacket[302];

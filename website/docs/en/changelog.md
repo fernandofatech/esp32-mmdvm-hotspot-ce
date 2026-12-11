@@ -3,6 +3,10 @@
 Version numbers follow the original firmware date (`YYYYMMDD`); this edition's releases are tagged
 `vYYYY.MM.DD` on GitHub.
 
+## Community Edition, v2026.12.11.15 (December 2026): CE recognisable on BrandMeister
+
+- **New:** in the BrandMeister device list the *Hardware* column shows `ESP32_Hotspot_CE (MMDVM)`, so the CE stands apart from the original firmware.
+
 ## Community Edition, v2026.12.11.14 (December 2026): real version on BrandMeister
 
 - **Fixed:** the BrandMeister device list (*Firmware* column) showed `20261206_ESP32_BETA` for every CE hotspot, a constant from upstream. It now shows the installed version, for example `20261211_ESP32_CE_13` (BrandMeister Edition: `_CE_BM_`), so you can see who has updated. The version has to start with the date, or BrandMeister refuses the configuration.

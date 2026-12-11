@@ -3,6 +3,10 @@
 Versienummers volgen de datum van de oorspronkelijke firmware (`YYYYMMDD`); de releases van deze
 editie krijgen op GitHub de tag `vYYYY.MM.DD`.
 
+## Community Edition, v2026.12.11.15 (december 2026): CE herkenbaar op BrandMeister
+
+- **Nieuw:** in de apparatenlijst van BrandMeister toont de kolom *Hardware* `ESP32_Hotspot_CE (MMDVM)`, zodat de CE zich onderscheidt van de originele firmware.
+
 ## Community Edition, v2026.12.11.14 (december 2026): echte versie op BrandMeister
 
 - **Opgelost:** de apparatenlijst van BrandMeister (kolom *Firmware*) toonde `20261206_ESP32_BETA` voor elke CE-hotspot, een constante uit upstream. Nu staat er de geïnstalleerde versie, bijvoorbeeld `20261211_ESP32_CE_13` (BrandMeister Edition: `_CE_BM_`). De versie moet met de datum beginnen, anders weigert BrandMeister de configuratie.
