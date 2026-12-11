@@ -253,9 +253,13 @@ Bahia K9 さん (PY6MCD) は、このファームウェアのポケットホッ�
 <figure><video controls playsinline preload="none" poster="../assets/uso/bahia-DgvMBGiK17c.jpg"><source src="../assets/uso/bahia-DgvMBGiK17c.mp4" type="video/mp4"></video><figcaption>バイクで移動運用</figcaption></figure>
 <figure><video controls playsinline preload="none" poster="../assets/uso/bahia-Dgu53ZMKkiJ.jpg"><source src="../assets/uso/bahia-Dgu53ZMKkiJ.mp4" type="video/mp4"></video><figcaption>自宅で世界中の交信を受信</figcaption></figure>
 <figure><video controls playsinline preload="none" poster="../assets/uso/bahia-Dgq2TM8OKRO.jpg"><source src="../assets/uso/bahia-Dgq2TM8OKRO.mp4" type="video/mp4"></video><figcaption>メニューと無線機でのエコーテスト</figcaption></figure>
+<figure><video controls playsinline preload="none" poster="../assets/uso/m0fxb-y2wPYk4XM8g.jpg"><source src="../assets/uso/m0fxb-y2wPYk4XM8g.mp4" type="video/mp4"></video><figcaption>M0FXB のポケットホットスポット (オリジナルファームウェア)</figcaption></figure>
 </div>
 
 Bahia K9 さんの動画。Instagram でもっと見る: [バイクで移動運用](https://www.instagram.com/reel/DgvMBGiK17c/), [自宅で世界中の交信を受信](https://www.instagram.com/reel/Dgu53ZMKkiJ/), [メニューと無線機でのエコーテスト](https://www.instagram.com/reel/Dgq2TM8OKRO/).
+{: .ce-use__credit }
+
+M0FXB (HamTech) の動画、[YouTube](https://youtube.com/shorts/y2wPYk4XM8g) より: 同じポケットホットスポットで PD2EMC & PD8JO のオリジナル ESP32 MMDVM Hotspot ファームウェアを動かしています。
 {: .ce-use__credit }
 
 </div>

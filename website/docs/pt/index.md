@@ -253,9 +253,13 @@ O Bahia K9 (PY6MCD) usa o hotspot de bolso com este firmware no dia a dia. Os v�
 <figure><video controls playsinline preload="none" poster="../assets/uso/bahia-DgvMBGiK17c.jpg"><source src="../assets/uso/bahia-DgvMBGiK17c.mp4" type="video/mp4"></video><figcaption>Na moto, na estrada</figcaption></figure>
 <figure><video controls playsinline preload="none" poster="../assets/uso/bahia-Dgu53ZMKkiJ.jpg"><source src="../assets/uso/bahia-Dgu53ZMKkiJ.mp4" type="video/mp4"></video><figcaption>Em casa, chamadas do mundo todo</figcaption></figure>
 <figure><video controls playsinline preload="none" poster="../assets/uso/bahia-Dgq2TM8OKRO.jpg"><source src="../assets/uso/bahia-Dgq2TM8OKRO.mp4" type="video/mp4"></video><figcaption>Menu e teste de eco com o rádio</figcaption></figure>
+<figure><video controls playsinline preload="none" poster="../assets/uso/m0fxb-y2wPYk4XM8g.jpg"><source src="../assets/uso/m0fxb-y2wPYk4XM8g.mp4" type="video/mp4"></video><figcaption>O hotspot de bolso do M0FXB, com o firmware original</figcaption></figure>
 </div>
 
 Vídeos do Bahia K9. Mais no Instagram dele: [na moto, na estrada](https://www.instagram.com/reel/DgvMBGiK17c/), [em casa, chamadas do mundo todo](https://www.instagram.com/reel/Dgu53ZMKkiJ/), [menu e teste de eco com o rádio](https://www.instagram.com/reel/Dgq2TM8OKRO/).
+{: .ce-use__credit }
+
+Vídeo do M0FXB (HamTech), no [YouTube](https://youtube.com/shorts/y2wPYk4XM8g): o mesmo hotspot de bolso com o firmware original ESP32 MMDVM Hotspot, de PD2EMC & PD8JO.
 {: .ce-use__credit }
 
 </div>

@@ -253,9 +253,13 @@ Bahia K9 (PY6MCD) gebruikt de pocket-hotspot met deze firmware elke dag. Zijn vi
 <figure><video controls playsinline preload="none" poster="../assets/uso/bahia-DgvMBGiK17c.jpg"><source src="../assets/uso/bahia-DgvMBGiK17c.mp4" type="video/mp4"></video><figcaption>Op de motor, onderweg</figcaption></figure>
 <figure><video controls playsinline preload="none" poster="../assets/uso/bahia-Dgu53ZMKkiJ.jpg"><source src="../assets/uso/bahia-Dgu53ZMKkiJ.mp4" type="video/mp4"></video><figcaption>Thuis, oproepen uit de hele wereld</figcaption></figure>
 <figure><video controls playsinline preload="none" poster="../assets/uso/bahia-Dgq2TM8OKRO.jpg"><source src="../assets/uso/bahia-Dgq2TM8OKRO.mp4" type="video/mp4"></video><figcaption>Menu en echotest met de portofoon</figcaption></figure>
+<figure><video controls playsinline preload="none" poster="../assets/uso/m0fxb-y2wPYk4XM8g.jpg"><source src="../assets/uso/m0fxb-y2wPYk4XM8g.mp4" type="video/mp4"></video><figcaption>De zakhotspot van M0FXB, met de originele firmware</figcaption></figure>
 </div>
 
 Video's van Bahia K9. Meer op zijn Instagram: [op de motor, onderweg](https://www.instagram.com/reel/DgvMBGiK17c/), [thuis, oproepen uit de hele wereld](https://www.instagram.com/reel/Dgu53ZMKkiJ/), [menu en echotest met de portofoon](https://www.instagram.com/reel/Dgq2TM8OKRO/).
+{: .ce-use__credit }
+
+Video van M0FXB (HamTech), op [YouTube](https://youtube.com/shorts/y2wPYk4XM8g): dezelfde zakhotspot met de originele ESP32 MMDVM Hotspot-firmware van PD2EMC & PD8JO.
 {: .ce-use__credit }
 
 </div>

@@ -253,9 +253,13 @@ Bahia K9 (PY6MCD) usa l'hotspot tascabile con questo firmware ogni giorno. I suo
 <figure><video controls playsinline preload="none" poster="../assets/uso/bahia-DgvMBGiK17c.jpg"><source src="../assets/uso/bahia-DgvMBGiK17c.mp4" type="video/mp4"></video><figcaption>In moto, su strada</figcaption></figure>
 <figure><video controls playsinline preload="none" poster="../assets/uso/bahia-Dgu53ZMKkiJ.jpg"><source src="../assets/uso/bahia-Dgu53ZMKkiJ.mp4" type="video/mp4"></video><figcaption>A casa, chiamate da tutto il mondo</figcaption></figure>
 <figure><video controls playsinline preload="none" poster="../assets/uso/bahia-Dgq2TM8OKRO.jpg"><source src="../assets/uso/bahia-Dgq2TM8OKRO.mp4" type="video/mp4"></video><figcaption>Menu e test eco con la radio</figcaption></figure>
+<figure><video controls playsinline preload="none" poster="../assets/uso/m0fxb-y2wPYk4XM8g.jpg"><source src="../assets/uso/m0fxb-y2wPYk4XM8g.mp4" type="video/mp4"></video><figcaption>L'hotspot tascabile di M0FXB, con il firmware originale</figcaption></figure>
 </div>
 
 Video di Bahia K9. Altro sul suo Instagram: [in moto, su strada](https://www.instagram.com/reel/DgvMBGiK17c/), [a casa, chiamate da tutto il mondo](https://www.instagram.com/reel/Dgu53ZMKkiJ/), [menu e test eco con la radio](https://www.instagram.com/reel/Dgq2TM8OKRO/).
+{: .ce-use__credit }
+
+Video di M0FXB (HamTech), su [YouTube](https://youtube.com/shorts/y2wPYk4XM8g): lo stesso hotspot tascabile con il firmware originale ESP32 MMDVM Hotspot, di PD2EMC & PD8JO.
 {: .ce-use__credit }
 
 </div>
