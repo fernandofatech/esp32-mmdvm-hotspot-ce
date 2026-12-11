@@ -119,7 +119,7 @@ No es un proyecto en papel. El hotspot de bolsillo ya armado se agotó en AliExp
 | ![Un hotspot de bolsillo con la Community Edition en BrandMeister](assets/uso/uso-mao.jpg) | ![El mismo hotspot en su soporte impreso, transmitiendo una llamada](assets/uso/uso-mesa.jpg) |
 | Un hotspot de bolsillo con la Community Edition en BrandMeister | El mismo hotspot en su soporte impreso, transmitiendo una llamada (los datos de quien llamó están difuminados) |
 
-En la carretera: Bahia K9 usa el hotspot de bolsillo con este firmware en el coche, con una antena móvil. [Mira su video en Instagram](https://www.instagram.com/reel/DgvMBGiK17c/).
+En la carretera: Bahia K9 usa el hotspot de bolsillo con este firmware en el coche, con una antena móvil. Mira sus videos en Instagram: [en la carretera](https://www.instagram.com/reel/DgvMBGiK17c/), [video 2](https://www.instagram.com/reel/Dgu53ZMKkiJ/), [video 3](https://www.instagram.com/reel/Dgq2TM8OKRO/).
 
 ## Cómo funciona
 

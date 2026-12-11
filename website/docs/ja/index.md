@@ -119,7 +119,7 @@ hide:
 | ![BrandMeister で Community Edition を動かすポケットホットスポット](assets/uso/uso-mao.jpg) | ![印刷したスタンドに置いた同じホットスポット (送信中)](assets/uso/uso-mesa.jpg) |
 | BrandMeister で Community Edition を動かすポケットホットスポット | 印刷したスタンドに置いた同じホットスポット (送信中) (相手局の情報はぼかしています) |
 
-移動運用: Bahia K9 さんは、このファームウェアのポケットホットスポットをモービルアンテナと一緒に車で使っています。[Instagram の動画を見る](https://www.instagram.com/reel/DgvMBGiK17c/)
+移動運用: Bahia K9 さんは、このファームウェアのポケットホットスポットをモービルアンテナと一緒に車で使っています。Instagram の動画: [移動運用](https://www.instagram.com/reel/DgvMBGiK17c/)、[動画 2](https://www.instagram.com/reel/Dgu53ZMKkiJ/)、[動画 3](https://www.instagram.com/reel/Dgq2TM8OKRO/)
 
 ## 使い方の流れ
 
