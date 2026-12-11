@@ -187,13 +187,32 @@ static bool getReleaseList(const char *url, bool github, String &b, int &code) {
   return code == 200 && b.indexOf("\"tag_name\"") >= 0;
 }
 
+// A negative code is no HTTP answer at all: the TLS handshake or the TCP connect failed. That is
+// mostly a moment without internal RAM (a DMR burst, a web page being built, Wi-Fi buffers), so it
+// is tried twice more after a pause instead of reporting "unavailable" at once.
+static bool getReleaseListRetry(const char *url, bool github, String &b, int &code) {
+  for (int attempt = 0; attempt < 3; attempt++) {
+    if (attempt) {
+      addLogMessage("[Update] No answer from " + String(github ? "GitHub" : "the site") + " (" + String(code) +
+                    "), internal RAM free " + String(heap_caps_get_free_size(MALLOC_CAP_INTERNAL)) +
+                    ", largest block " + String(heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL)) +
+                    ": trying again");
+      delay(1500);
+    }
+    b = "";
+    if (getReleaseList(url, github, b, code)) return true;
+    if (code >= 0) return false;            // a real HTTP answer (404, 403...): no use repeating it
+  }
+  return false;
+}
+
 static bool fetchReleases() {
   // The project site first (no rate limit), the GitHub API if the site is down or stale
   String b;
   int siteCode = 0, ghCode = 0;
-  if (!getReleaseList(CE_RELEASES_SITE_URL, false, b, siteCode)) {
+  if (!getReleaseListRetry(CE_RELEASES_SITE_URL, false, b, siteCode)) {
     b = "";
-    if (!getReleaseList(CE_RELEASES_API_URL, true, b, ghCode)) {
+    if (!getReleaseListRetry(CE_RELEASES_API_URL, true, b, ghCode)) {
       lastError = "Release list unavailable (site " + String(siteCode) + ", GitHub " + String(ghCode) +
                   (ghCode == 403 ? ": hourly limit of this IP, try later" : "") + ")";
       return false;

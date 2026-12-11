@@ -3,6 +3,12 @@
 Versienummers volgen de datum van de oorspronkelijke firmware (`YYYYMMDD`); de releases van deze
 editie krijgen op GitHub de tag `vYYYY.MM.DD`.
 
+## Community Edition, v2026.12.11.8 (december 2026): ruimte voor nieuwe functies, stabielere online update
+
+- **Opgelost:** na veel moduswissels of uren verkeer kon het zoeken naar updates mislukken met "Release list unavailable (site -1, GitHub -1)" tot een herstart. De gehoorde oproepen (roepnaam, naam, plaats, land) nemen geen kleine stukjes van het interne geheugen meer in dat HTTPS nodig heeft, en een controle zonder antwoord wordt opnieuw geprobeerd voordat hij opgeeft.
+- **Verbeterd:** de firmware is ongeveer 300 KB kleiner met dezelfde functies, zodat de T-Display-S3 ruimte heeft voor wat komt. Bestaande hotspots houden hun partities en updaten online zoals altijd.
+- **Nieuw:** consolecommando `heap` toont hoe het interne geheugen verdeeld is, voor foutmeldingen.
+
 ## Community Edition, v2026.12.11.7 (december 2026): netwerkaudio op strenge portofoons
 
 - **Opgelost:** spraakbursts van het netwerk gaan nu met mobiel-station (MS) sync naar de portofoon, zoals MMDVMHost doet. Strenge portofoons zoals de TYT MD380 negeerden repeater (BS) sync op een simplex kanaal en speelden geen netwerkaudio af.

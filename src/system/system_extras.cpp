@@ -29,6 +29,8 @@ extern "C" {
 #include <nvs_flash.h>
 #include <nvs.h>
 }
+#include <memory>
+#include <new>
 
 extern String userCallsign;
 extern String firmwareVersion;
@@ -435,8 +437,9 @@ static String liveJsonBuild()
     j += ",\"rf\":" + String(c.fromNetwork ? "false" : "true");
     j += ",\"alias\":\"" + jsonEsc(String(alias)) + "\"" + livePos(c.country) + "}";
   }
-  static DmrLastHeard list[10];
-  int n = getDmrCallHistoryList(list, 10);
+  // Not static: the copies' Strings would stay in internal RAM between page loads (see system_activity.cpp)
+  std::unique_ptr<DmrLastHeard[]> list(new (std::nothrow) DmrLastHeard[10]);
+  int n = list ? getDmrCallHistoryList(list.get(), 10) : 0;
   j += ",\"heard\":[";
   for (int i = 0; i < n; i++) {
     const DmrLastHeard &h = list[i];

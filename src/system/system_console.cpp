@@ -157,6 +157,7 @@ void consoleFillStatus(JsonDocument &doc)
   mem["heap_free"] = heap_caps_get_free_size(MALLOC_CAP_INTERNAL);
   mem["heap_min"] = heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL);
   mem["heap_largest"] = heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL);
+  mem["dma_largest"] = heap_caps_get_largest_free_block(MALLOC_CAP_DMA | MALLOC_CAP_INTERNAL);
   mem["psram_free"] = heap_caps_get_free_size(MALLOC_CAP_SPIRAM);
   doc["cpu_mhz"] = getCpuFrequencyMhz();
   doc["power"] = powerModeName(powerMode);
@@ -242,6 +243,49 @@ void consoleFillStats(JsonDocument &doc)
   doc["data_net_frames"] = s.dataNetFrames;
 }
 
+// "heap": every block of the internal RAM heaps, to see what splits the free space. The walk runs
+// under the heap lock, so it only copies into a PSRAM table; printing comes after.
+struct HeapBlk { uint32_t addr, size; bool used; char peek[13]; };
+struct HeapWalk { HeapBlk *b; int n, cap; };
+static bool heapWalkCb(walker_heap_into_t, walker_block_info_t blk, void *u)
+{
+  HeapWalk *w = (HeapWalk *)u;
+  if (w->n >= w->cap) return false;
+  HeapBlk &e = w->b[w->n++];
+  e.addr = (uint32_t)(uintptr_t)blk.ptr;
+  e.size = blk.size;
+  e.used = blk.used;
+  const uint8_t *p = (const uint8_t *)blk.ptr;
+  for (int i = 0; i < 12; i++) e.peek[i] = (blk.used && blk.size > (size_t)i && p[i] >= 32 && p[i] < 127) ? (char)p[i] : '.';
+  e.peek[12] = 0;
+  return true;
+}
+
+static void cmdHeap(bool all)
+{
+  HeapWalk w;
+  w.cap = 1500;
+  w.n = 0;
+  w.b = (HeapBlk *)heap_caps_malloc(w.cap * sizeof(HeapBlk), MALLOC_CAP_SPIRAM);
+  if (!w.b) { Serial.println(F("no PSRAM for the table")); return; }
+  heap_caps_walk(MALLOC_CAP_INTERNAL, heapWalkCb, &w);
+  Serial.printf("internal: free %u, largest %u, DMA largest %u, blocks %d\n",
+                (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL),
+                (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL),
+                (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_DMA | MALLOC_CAP_INTERNAL), w.n);
+  // Without "all": only the free blocks of 512 bytes or more and the used blocks between them
+  for (int i = 0; i < w.n; i++) {
+    const HeapBlk &e = w.b[i];
+    bool near = false;
+    for (int k = i - 2; k <= i + 2; k++)
+      if (k >= 0 && k < w.n && !w.b[k].used && w.b[k].size >= 512) near = true;
+    if (!all && !near) continue;
+    Serial.printf("%08lx %6lu %s %s\n", (unsigned long)e.addr, (unsigned long)e.size, e.used ? "U" : "-", e.used ? e.peek : "");
+    if ((i & 31) == 31) delay(5);
+  }
+  heap_caps_free(w.b);
+}
+
 static void cmdHelp()
 {
   Serial.println(F(
@@ -251,6 +295,7 @@ static void cmdHelp()
       "  stats                   network and audio counters (@stats)\n"
       "  telemetry [send]        what the anonymous ping sends (hotspot.moretes.com); send = now\n"
       "  diag                    readable diagnosis: Wi-Fi, DNS, master, latency, audio\n"
+      "  heap [all]              internal RAM blocks around the free space (fragmentation)\n"
       "  jitter [result]         30 s ping test to the DMR master: latency, jitter, lost pings\n"
       "  support                 support file for bug reports (secrets removed)\n"
       "  aprs [now]              APRS-IS position report: status, or send one now\n"
@@ -1181,6 +1226,7 @@ static void runLine(char *line)
     }
   }
   else if (cmd == "diag") consoleWriteDiag(Serial);
+  else if (cmd == "heap") cmdHeap(argc > 1 && String(argv[1]) == "all");
   else if (cmd == "log") { logSerialEcho = !(argc > 1 && String(argv[1]) == "off"); Serial.println(logSerialEcho ? "log on" : "log off"); }
   else if (cmd == "logs") {
     int n = argc > 1 ? atoi(argv[1]) : 40;

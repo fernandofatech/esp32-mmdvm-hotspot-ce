@@ -3,6 +3,12 @@
 Version numbers follow the original firmware date (`YYYYMMDD`); this edition's releases are tagged
 `vYYYY.MM.DD` on GitHub.
 
+## Community Edition, v2026.12.11.8 (December 2026): room for new features, steadier online update
+
+- **Fixed:** after many mode changes or hours of traffic, the update check could fail with "Release list unavailable (site -1, GitHub -1)" until a restart. The calls heard (callsign, name, city, country) no longer take small pieces of the internal memory that HTTPS needs, and a check without an answer is tried again before it gives up.
+- **Improved:** the firmware is about 300 KB smaller with the same features, so the T-Display-S3 has room for what comes next. Existing hotspots keep their partitions and update online as usual.
+- **New:** console command `heap` shows how the internal memory is split, for bug reports.
+
 ## Community Edition, v2026.12.11.7 (December 2026): network audio on strict radios
 
 - **Fixed:** voice bursts from the network now reach the radio with mobile station (MS) sync, as MMDVMHost does. Strict radios such as the TYT MD380 ignored repeater (BS) sync on a simplex channel and played no network audio.
