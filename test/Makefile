@@ -27,6 +27,9 @@ test_bmapi: test_bmapi.cpp ../src/system/bm_api_logic.h
 test_hose: test_hose.cpp ../src/system/hose_logic.h
 	$(CXX) $(CXXFLAGS) -o $@ test_hose.cpp
 
+test_dmrhosts: test_dmrhosts.cpp ../src/system/dmrhost_logic.h
+	$(CXX) $(CXXFLAGS) -o $@ test_dmrhosts.cpp
+
 test_ysf: test_ysf.cpp ../src/mmdvm/ysf_codec.cpp ../src/mmdvm/ysf_codec.h ../src/mmdvm/fcs_codec.cpp ../src/mmdvm/fcs_codec.h ../src/mmdvm/mmdvm_mode_logic.h
 	$(CXX) $(CXXFLAGS) -o $@ test_ysf.cpp ../src/mmdvm/ysf_codec.cpp ../src/mmdvm/fcs_codec.cpp
 
@@ -48,7 +51,7 @@ test_m17: test_m17.cpp ../src/mmdvm/m17_codec.cpp ../src/mmdvm/m17_codec.h ../sr
 test_tot: test_tot.cpp ../src/mmdvm/rf_tot.h
 	$(CXX) $(CXXFLAGS) -o $@ test_tot.cpp
 
-run: test_dmr test_ce test_profiles test_extras test_rfcmd test_bmapi test_hose test_ysf test_dstar test_p25nxdn test_xlx test_ysf2dmr test_m17 test_tot
+run: test_dmr test_ce test_profiles test_extras test_rfcmd test_bmapi test_hose test_ysf test_dstar test_p25nxdn test_xlx test_ysf2dmr test_m17 test_tot test_dmrhosts
 	./test_dmr
 	./test_ce
 	./test_profiles
@@ -63,8 +66,9 @@ run: test_dmr test_ce test_profiles test_extras test_rfcmd test_bmapi test_hose 
 	./test_ysf2dmr
 	./test_m17
 	./test_tot
+	./test_dmrhosts
 
 clean:
-	rm -f test_dmr test_ce test_profiles test_extras test_rfcmd test_bmapi test_hose test_ysf test_dstar test_p25nxdn test_xlx test_ysf2dmr test_m17 test_tot
+	rm -f test_dmr test_ce test_profiles test_extras test_rfcmd test_bmapi test_hose test_ysf test_dstar test_p25nxdn test_xlx test_ysf2dmr test_m17 test_tot test_dmrhosts
 
 .PHONY: all run clean

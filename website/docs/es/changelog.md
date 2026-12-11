@@ -3,6 +3,10 @@
 Los números de versión siguen la fecha del firmware original (`YYYYMMDD`); las versiones de esta edición se etiquetan
 como `vYYYY.MM.DD` en GitHub.
 
+## Community Edition, v2026.12.11.16 (diciembre de 2026): lista de servidores DMR siempre al día
+
+- **Nuevo:** la lista de servidores de la página DMR ahora viene del `DMR_Hosts.txt` de pistar.uk, unos 340 servidores: BrandMeister, TGIF, FreeDMR, ADN, SystemX, DMR+ y otros Homebrew, agrupados por red. Se guarda en el hotspot y se renueva cada 7 días, así los servidores nuevos aparecen sin firmware nuevo. Sin internet se usa la lista integrada de 58 servidores. El asistente inicial muestra solo BrandMeister y TGIF. Port del upstream (PD2EMC).
+
 ## Community Edition, v2026.12.11.15 (diciembre de 2026): la CE se reconoce en BrandMeister
 
 - **Nuevo:** en la lista de equipos de BrandMeister la columna *Hardware* muestra `ESP32_Hotspot_CE (MMDVM)`, y la CE se distingue del firmware original.

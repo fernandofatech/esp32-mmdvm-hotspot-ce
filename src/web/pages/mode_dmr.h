@@ -23,6 +23,7 @@
 #include "src/web/include/navigation.h"
 #include "src/web/include/utils.h"
 #include "src/web/include/bm_servers.h"
+#include "src/system/system_dmrhostdir.h"   // downloaded master list (built-in list as fallback)
 #include "src/mmdvm/mmdvm_dmr.h"
 #include "src/web/pages/dmr_profiles.h"
 #include "src/web/pages/mode_dmr_bm.h"
@@ -89,9 +90,12 @@ String getModeDmrPageHTML()
   html += "</label>"
           "</div>";
   bool xlxOn = dmrXlxActive();                // XLX reflector instead of the master (mmdvm_dmr.h)
+  dmrHostDirRequest();                        // loads pistar.uk DMR_Hosts.txt in the background (upstream 02c0fcd)
+  int srvCount;
+  const BMServer *srvList = dmrServerList(srvCount);
   bool isKnownServer = false;
-  for (int i = 0; i < bmServerCount; i++) {
-    if (dmrServer == String(bmServers[i].address)) { isKnownServer = true; break; }
+  for (int i = 0; i < srvCount; i++) {
+    if (dmrServer.equalsIgnoreCase(srvList[i].address)) { isKnownServer = true; break; }
   }
   // BrandMeister-only fields (hidden in ESP-NOW mode)
   html += "<div id='bm-fields'" + String(dmrServerEspNow ? " style='display:none;'" : "") + ">";
@@ -100,16 +104,16 @@ String getModeDmrPageHTML()
   html += "<option value='custom'" + String(!isKnownServer && !xlxOn ? " selected" : "") + ">Custom Server (enter below)</option>";
   // Grouped by network; data-port / data-pw let the page fill the port and the public password
   const char *group = "";
-  for (int i = 0; i < bmServerCount; i++) {
-    if (strcmp(group, bmServers[i].network) != 0) {
+  for (int i = 0; i < srvCount; i++) {
+    if (strcmp(group, srvList[i].network) != 0) {
       if (*group) html += "</optgroup>";
-      group = bmServers[i].network;
-      html += "<optgroup label='" + String(group) + "'>";
+      group = srvList[i].network;
+      html += "<optgroup label='" + htmlEscape(group) + "'>";
     }
-    html += "<option value='" + String(bmServers[i].address) + "' data-port='" + String(bmServers[i].port) + "'";
-    if (bmServers[i].password) html += " data-pw='" + String(bmServers[i].password) + "'";
-    if (!xlxOn && dmrServer == String(bmServers[i].address)) html += " selected";
-    html += ">" + String(bmServers[i].name) + "</option>";
+    html += "<option value='" + htmlEscape(srvList[i].address) + "' data-port='" + String(srvList[i].port) + "'";
+    if (srvList[i].password) html += " data-pw='" + htmlEscape(srvList[i].password) + "'";
+    if (!xlxOn && dmrServer.equalsIgnoreCase(srvList[i].address)) html += " selected";
+    html += ">" + htmlEscape(srvList[i].name) + "</option>";
   }
   if (*group) html += "</optgroup>";
 #ifndef CE_EDITION_BM

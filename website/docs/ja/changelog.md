@@ -3,6 +3,10 @@
 バージョン番号は元のファームウェアの日付（`YYYYMMDD`）に従います。このエディションのリリースは GitHub 上で
 `vYYYY.MM.DD` のタグが付きます。
 
+## Community Edition, v2026.12.11.16 (2026年12月): DMR サーバー一覧を常に最新に
+
+- **新機能:** DMR ページのサーバー一覧を pistar.uk の `DMR_Hosts.txt` から取得するようにしました。約 340 のサーバー (BrandMeister、TGIF、FreeDMR、ADN、SystemX、DMR+、その他の Homebrew) をネットワーク別に表示します。ホットスポットに保存され 7 日ごとに更新されるので、新しいサーバーはファームウェア更新なしで表示されます。インターネットがないときは内蔵の 58 サーバーを使います。初期設定ウィザードは BrandMeister と TGIF のみです。upstream (PD2EMC) からの移植です。
+
 ## Community Edition, v2026.12.11.15 (2026年12月): BrandMeister で CE を識別
 
 - **新機能:** BrandMeister の機器一覧の *Hardware* 列に `ESP32_Hotspot_CE (MMDVM)` と表示され、元のファームウェアと区別できます。

@@ -91,6 +91,7 @@
 #include "src/web/handlers/web_handlers_m17.h"
 #include "src/system/system_m17dir.h"
 #include "src/system/system_xlxdir.h"
+#include "src/system/system_dmrhostdir.h"
 #include "src/system/system_p25nxdndir.h"
 #include "src/web/handlers/web_handlers_p25nxdn.h"
 #include "src/web/handlers/web_handlers_mqtt_settings.h"
@@ -570,6 +571,7 @@ void webServerTask(void *parameter) {
     processDstarDirectory();       // D-Star reflector list (D-Star mode)
     processM17Directory();         // M17 reflector list (M17 mode)
     processXlxDirectory();         // XLX reflector list (DMR network XLX)
+    processDmrHostDirectory();     // DMR master list, pistar.uk DMR_Hosts.txt (DMR page, setup wizard)
     processP25NxdnDirectories();   // P25 / NXDN reflector lists, NXDN caller names
 
     // Process captive portal DNS queries while AP is active
