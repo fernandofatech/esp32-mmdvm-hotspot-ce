@@ -166,7 +166,9 @@ html { scroll-padding-top: 4.5rem; }
 @media screen and (max-width: 59.9375em) {
   .ce-fab { display: inline-flex; }
   /* keep the "back to top" button clear of it */
-  .md-top { bottom: calc(4.2rem + env(safe-area-inset-bottom)); }
+  /* Material pins it with top: 3.2rem; on phones it moves to the bottom instead, so top must go
+     (with both set it stretched into a tall pill over the page) */
+  .md-top { top: auto; bottom: calc(4.2rem + env(safe-area-inset-bottom)); }
 }
 
 /* ---- Numbered steps (quickstart, installer, any "1. ..." heading) ---- */
