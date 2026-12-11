@@ -4,6 +4,10 @@ description: "NXDN op de ESP32 MMDVM Hotspot CE: geschiedenis, Kenwood NEXEDGE- 
 
 # NXDN
 
+<!-- video-modo -->
+<video controls preload="none" poster="../../../assets/video/modos/nxdn-nl.jpg" style="width:100%;max-width:960px;border-radius:8px" src="../../../assets/video/modos/nxdn-nl.mp4"></video>
+<!-- /video-modo -->
+
 ## Wat het is { #what-it-is }
 
 NXDN is een smalbandig digitaal radioprotocol voor professionele portofoons. Het gebruikt FDMA met

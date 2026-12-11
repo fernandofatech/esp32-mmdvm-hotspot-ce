@@ -4,6 +4,10 @@ description: "Le D-STAR sur l'ESP32 MMDVM Hotspot CE : histoire, radios Icom et 
 
 # D-Star
 
+<!-- video-modo -->
+<video controls preload="none" poster="../../../assets/video/modos/dstar-fr.jpg" style="width:100%;max-width:960px;border-radius:8px" src="../../../assets/video/modos/dstar-fr.mp4"></video>
+<!-- /video-modo -->
+
 ## Ce que c'est { #what-it-is }
 
 Le D-STAR (Digital Smart Technologies for Amateur Radio) est une norme de voix et de données numériques

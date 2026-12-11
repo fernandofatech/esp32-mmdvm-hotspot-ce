@@ -4,6 +4,10 @@ description: "Modos cruzados no ESP32 MMDVM Hotspot CE: um rádio Yaesu C4FM em 
 
 # Modos cruzados
 
+<!-- video-modo -->
+<video controls preload="none" poster="../../../assets/video/modos/xmode-pt.jpg" style="width:100%;max-width:960px;border-radius:8px" src="../../../assets/video/modos/xmode-pt.mp4"></video>
+<!-- /video-modo -->
+
 Um modo cruzado deixa um rádio de um modo falar na rede de outro. Este hotspot tem um:
 **C4FM > DMR**, um rádio Yaesu System Fusion num talkgroup DMR. O guia completo, com solução de
 problemas e contadores, é [Rádio C4FM em talkgroups DMR](../crossmode.md); esta página é a visão geral.

@@ -4,6 +4,10 @@ description: "ESP32 MMDVM Hotspot CE の DMR: モードの歴史、対応する�
 
 # DMR
 
+<!-- video-modo -->
+<video controls preload="none" poster="../../../assets/video/modos/dmr-ja.jpg" style="width:100%;max-width:960px;border-radius:8px" src="../../../assets/video/modos/dmr-ja.mp4"></video>
+<!-- /video-modo -->
+
 ## DMR とは { #what-it-is }
 
 DMR（Digital Mobile Radio）は、ETSI（欧州電気通信標準化機構）のオープンなデジタル無線規格です。12.5 kHz の

@@ -4,6 +4,10 @@ description: "Modi incrociati sull'ESP32 MMDVM Hotspot CE: una radio Yaesu C4FM 
 
 # Modi incrociati
 
+<!-- video-modo -->
+<video controls preload="none" poster="../../../assets/video/modos/xmode-it.jpg" style="width:100%;max-width:960px;border-radius:8px" src="../../../assets/video/modos/xmode-it.mp4"></video>
+<!-- /video-modo -->
+
 Un modo incrociato permette a una radio di un modo di parlare sulla rete di un altro. Questo hotspot ne
 ha uno: **C4FM > DMR**, una radio Yaesu System Fusion su un talkgroup DMR. La guida completa, con i
 problemi e i contatori, è [Radio C4FM sui talkgroup DMR](../crossmode.md); questa pagina è la

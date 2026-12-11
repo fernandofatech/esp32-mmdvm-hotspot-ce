@@ -4,6 +4,10 @@ description: "NXDN en el ESP32 MMDVM Hotspot CE: historia, radios Kenwood NEXEDG
 
 # NXDN
 
+<!-- video-modo -->
+<video controls preload="none" poster="../../../assets/video/modos/nxdn-es.jpg" style="width:100%;max-width:960px;border-radius:8px" src="../../../assets/video/modos/nxdn-es.mp4"></video>
+<!-- /video-modo -->
+
 ## Qué es { #what-it-is }
 
 NXDN es un protocolo de radio digital de banda estrecha para la radio profesional. Usa FDMA con FSK de 4

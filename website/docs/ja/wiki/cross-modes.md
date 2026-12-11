@@ -4,6 +4,10 @@ description: "ESP32 MMDVM Hotspot CE のクロスモード: DN の Yaesu C4FM �
 
 # クロスモード
 
+<!-- video-modo -->
+<video controls preload="none" poster="../../../assets/video/modos/xmode-ja.jpg" style="width:100%;max-width:960px;border-radius:8px" src="../../../assets/video/modos/xmode-ja.mp4"></video>
+<!-- /video-modo -->
+
 クロスモードを使うと、あるモードの無線機で別のモードのネットワークで話せます。このホットスポットにあるのは 1 つです:
 **C4FM > DMR**、Yaesu System Fusion 無線機で DMR のトークグループに出るものです。トラブルシューティングと
 カウンターを含む完全なガイドは [C4FM 無線機で DMR のトークグループ](../crossmode.md)にあります。このページは概要です。

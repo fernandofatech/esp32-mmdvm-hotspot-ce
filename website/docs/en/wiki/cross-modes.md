@@ -4,6 +4,10 @@ description: "Cross-modes on the ESP32 MMDVM Hotspot CE: a Yaesu C4FM radio in D
 
 # Cross-modes
 
+<!-- video-modo -->
+<video controls preload="none" poster="../../assets/video/modos/xmode-en.jpg" style="width:100%;max-width:960px;border-radius:8px" src="../../assets/video/modos/xmode-en.mp4"></video>
+<!-- /video-modo -->
+
 A cross-mode lets a radio of one mode talk on the network of another. This hotspot has one:
 **C4FM > DMR**, a Yaesu System Fusion radio on a DMR talkgroup. The full guide, with troubleshooting
 and counters, is [C4FM radio on DMR talkgroups](../crossmode.md); this page is the overview.

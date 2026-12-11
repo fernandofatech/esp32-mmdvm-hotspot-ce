@@ -4,6 +4,10 @@ description: "Yaesu System Fusion (C4FM) sur l'ESP32 MMDVM Hotspot CE : histoire
 
 # C4FM / YSF
 
+<!-- video-modo -->
+<video controls preload="none" poster="../../../assets/video/modos/c4fm-fr.jpg" style="width:100%;max-width:960px;border-radius:8px" src="../../../assets/video/modos/c4fm-fr.mp4"></video>
+<!-- /video-modo -->
+
 ## Ce que c'est { #what-it-is }
 
 System Fusion est le mode numérique de Yaesu. Il utilise la modulation **C4FM** dans un canal de

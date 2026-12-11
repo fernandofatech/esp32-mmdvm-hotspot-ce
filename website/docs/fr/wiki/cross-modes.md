@@ -4,6 +4,10 @@ description: "Modes croisés sur l'ESP32 MMDVM Hotspot CE : une radio Yaesu C4FM
 
 # Modes croisés
 
+<!-- video-modo -->
+<video controls preload="none" poster="../../../assets/video/modos/xmode-fr.jpg" style="width:100%;max-width:960px;border-radius:8px" src="../../../assets/video/modos/xmode-fr.mp4"></video>
+<!-- /video-modo -->
+
 Un mode croisé permet à une radio d'un mode de parler sur le réseau d'un autre. Ce hotspot en a un :
 **C4FM > DMR**, une radio Yaesu System Fusion sur un talkgroup DMR. Le guide complet, avec le dépannage
 et les compteurs, est [Radio C4FM sur les talkgroups DMR](../crossmode.md) ; cette page en est la vue

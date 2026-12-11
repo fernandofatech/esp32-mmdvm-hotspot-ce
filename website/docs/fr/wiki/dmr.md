@@ -4,6 +4,10 @@ description: "Le DMR sur l'ESP32 MMDVM Hotspot CE : histoire du mode, radios et 
 
 # DMR
 
+<!-- video-modo -->
+<video controls preload="none" poster="../../../assets/video/modos/dmr-fr.jpg" style="width:100%;max-width:960px;border-radius:8px" src="../../../assets/video/modos/dmr-fr.mp4"></video>
+<!-- /video-modo -->
+
 ## Ce que c'est { #what-it-is }
 
 Le DMR (Digital Mobile Radio) est une norme ouverte de radio numérique de l'ETSI, l'Institut européen

@@ -4,6 +4,10 @@ description: "ESP32 MMDVM Hotspot CE の NXDN: 歴史、Kenwood NEXEDGE と Icom
 
 # NXDN
 
+<!-- video-modo -->
+<video controls preload="none" poster="../../../assets/video/modos/nxdn-ja.jpg" style="width:100%;max-width:960px;border-radius:8px" src="../../../assets/video/modos/nxdn-ja.mp4"></video>
+<!-- /video-modo -->
+
 ## NXDN とは { #what-it-is }
 
 NXDN は、業務用無線のための狭帯域デジタル無線プロトコルです。**6.25 kHz** のチャンネル（4800 bit/s、

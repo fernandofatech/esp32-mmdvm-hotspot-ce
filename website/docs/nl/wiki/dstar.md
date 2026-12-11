@@ -4,6 +4,10 @@ description: "D-STAR op de ESP32 MMDVM Hotspot CE: geschiedenis, geschikte porto
 
 # D-Star
 
+<!-- video-modo -->
+<video controls preload="none" poster="../../../assets/video/modos/dstar-nl.jpg" style="width:100%;max-width:960px;border-radius:8px" src="../../../assets/video/modos/dstar-nl.mp4"></video>
+<!-- /video-modo -->
+
 ## Wat het is { #what-it-is }
 
 D-STAR (Digital Smart Technologies for Amateur Radio) is een standaard voor digitale spraak en data,
