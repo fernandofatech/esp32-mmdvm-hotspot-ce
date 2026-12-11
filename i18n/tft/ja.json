@@ -394,5 +394,6 @@
  "TX time limit": "送信時間制限",
  "Not sent to the network": "ネットワークに送信しません",
  "SMS / data": "SMS / データ",
- "From the network": "ネットワークから"
+ "From the network": "ネットワークから",
+ "WRONG PASSWORD": "パスワードちがい"
 }

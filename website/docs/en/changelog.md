@@ -3,6 +3,11 @@
 Version numbers follow the original firmware date (`YYYYMMDD`); this edition's releases are tagged
 `vYYYY.MM.DD` on GitHub.
 
+## Community Edition, v2026.12.11.11 (December 2026): switching networks on the web page applies at once
+
+- **Fixed:** saving the DMR network on the web page only stored it, and the next reconnect went back to the old server. Switching from BrandMeister to TGIF kept you on BrandMeister. Saving now logs out of the old server and into the new one right away, without a restart. Same for `reconnect` on the console.
+- **Improved:** when the network refuses the hotspot password, the screen shows *WRONG PASSWORD* in red instead of *connecting...* forever. Most common case: the BrandMeister password on TGIF; each network has its own.
+
 ## Community Edition, v2026.12.11.10 (December 2026): network audio without dropouts, and Talker Alias
 
 - **Fixed:** in network calls the audio could drop out and come back while the call stayed up on the radio. The modem switches its transmitter off when its queue runs empty, so one late packet dropped the carrier. Now, as in MMDVMHost, every call starts with a 360 ms cushion, lost packets become silence and a pause without packets keeps the transmitter up for up to 1.4 s. Port from upstream (PD2EMC).

@@ -23,6 +23,7 @@
  *   /api/xlx-reflectors (GET), /api/xlx-link (POST num=&module=), /api/xlx-off (POST)
  */
 
+#include "src/system/system_modem.h"
 #include "src/web/handlers/web_handlers_dmr_settings.h"
 #include "src/system/system_webserver.h"
 #include "src/system/system_logger.h"
@@ -206,6 +207,7 @@ void registerDmrSettingsRoutes()
     }
     // source=espnow means ESP-NOW relay mode — BrandMeister fields are optional
     bool espnow = (server.arg("source") == "espnow");
+    bool wasEspnow = dmrServerEspNow;
     dmrServerEspNow = espnow;
 
     String xlxNum = server.arg("xlx");
@@ -235,7 +237,11 @@ void registerDmrSettingsRoutes()
       dmrRfPower  = server.arg("rfpower").toInt();
       saveSettings();
       addLogMessage("[Settings] DMR network updated: " + dmrXlxLabel() + " CC=" + String(dmrColorCode));
-      server.send(200, "text/plain", "DMR network saved (" + dmrXlxLabel() + ")");
+      // apply now: log out of the old master and in on the new one (it used to wait for a restart)
+      modemRadioReapplyRequested = true;
+      if (!wasEspnow) dmrRequestReconnect(0);
+      server.send(200, "text/plain", "DMR network saved (" + dmrXlxLabel() + ")" +
+                  (wasEspnow ? ": restart the hotspot to apply" : ": reconnecting"));
       return;
     }
     if (!espnow) dmrXlx.num[0] = 0;              // a master was chosen: XLX off
@@ -281,7 +287,13 @@ void registerDmrSettingsRoutes()
     saveSettings();
     String src = espnow ? "ESP-NOW Relay" : dmrServer;
     addLogMessage("[Settings] DMR network updated: " + src + " CC=" + String(dmrColorCode));
-    server.send(200, "text/plain", "DMR network saved (" + src + ")"); });
+    // apply now: log out of the old master and in on the new one (it used to wait for a restart, and a
+    // later reconnect still went to the old master)
+    modemRadioReapplyRequested = true;
+    bool now = !espnow && !wasEspnow;
+    if (now) dmrRequestReconnect(0);
+    server.send(200, "text/plain", "DMR network saved (" + src + ")" +
+                (now ? String(": reconnecting") : espnow != wasEspnow ? String(": restart the hotspot to apply") : String(""))); });
 
   server.on("/api/reset-dmr-network", HTTP_POST, []()
             {

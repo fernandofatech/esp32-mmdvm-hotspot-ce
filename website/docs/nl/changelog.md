@@ -3,6 +3,11 @@
 Versienummers volgen de datum van de oorspronkelijke firmware (`YYYYMMDD`); de releases van deze
 editie krijgen op GitHub de tag `vYYYY.MM.DD`.
 
+## Community Edition, v2026.12.11.11 (december 2026): netwerk wisselen op de webpagina werkt meteen
+
+- **Opgelost:** het DMR-netwerk opslaan op de webpagina bewaarde het alleen, en de volgende herverbinding ging terug naar de oude server. Wie van BrandMeister naar TGIF wisselde, bleef op BrandMeister. Opslaan meldt nu af bij de oude server en meteen aan bij de nieuwe, zonder herstart. Hetzelfde voor `reconnect` in de console.
+- **Verbeterd:** als het netwerk het hotspotwachtwoord weigert, toont het scherm *FOUT WACHTWOORD* in rood in plaats van eindeloos *verbinden...*. Meest voorkomend: het BrandMeister-wachtwoord op TGIF; elk netwerk heeft een eigen wachtwoord.
+
 ## Community Edition, v2026.12.11.10 (december 2026): netwerkaudio zonder onderbrekingen, en Talker Alias
 
 - **Opgelost:** bij netwerkgesprekken kon de audio wegvallen en terugkomen terwijl het gesprek op de radio bleef staan. Het modem zet de zender uit zodra de wachtrij leeg is, dus één laat pakket liet de draaggolf vallen. Nu begint elk gesprek, net als in MMDVMHost, met 360 ms buffer, worden verloren pakketten stilte en houdt een pauze zonder pakketten de zender tot 1,4 s in de lucht. Overgenomen van upstream (PD2EMC).

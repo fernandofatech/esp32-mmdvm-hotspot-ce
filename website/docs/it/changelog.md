@@ -3,6 +3,11 @@
 I numeri di versione seguono la data del firmware originale (`YYYYMMDD`); le release di questa edizione sono
 taggate `vYYYY.MM.DD` su GitHub.
 
+## Community Edition, v2026.12.11.11 (dicembre 2026): cambiare rete dalla pagina web vale subito
+
+- **Corretto:** salvare la rete DMR nella pagina web la memorizzava soltanto, e la riconnessione successiva tornava al server vecchio. Chi passava da BrandMeister a TGIF restava su BrandMeister. Ora salvare esce dal server vecchio ed entra nel nuovo subito, senza riavvio. Lo stesso per `reconnect` nella console.
+- **Migliorato:** quando la rete rifiuta la password dell'hotspot, lo schermo mostra *PASSWORD ERRATA* in rosso invece di restare su *connessione...*. Il caso più comune è la password di BrandMeister su TGIF: ogni rete ha la sua.
+
 ## Community Edition, v2026.12.11.10 (dicembre 2026): audio dalla rete senza interruzioni e Talker Alias
 
 - **Corretto:** nelle chiamate dalla rete l'audio poteva interrompersi e tornare mentre la chiamata restava aperta sulla radio. Il modem spegne il trasmettitore quando la coda si svuota, quindi un pacchetto in ritardo faceva cadere la portante. Ora, come in MMDVMHost, ogni chiamata parte con 360 ms di margine, i pacchetti persi diventano silenzio e una pausa senza pacchetti tiene su il trasmettitore fino a 1,4 s. Port dall'upstream (PD2EMC).

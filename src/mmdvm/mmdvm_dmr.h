@@ -70,6 +70,7 @@ void sendDMROptions();
 extern volatile DMR_STATE dmrState;
 extern volatile bool dmrLoggedIn;
 extern String dmrLoginStatus;
+bool dmrAuthRefused();                       // master refused the hotspot password in the last 90 s
 
 // Task handle
 extern TaskHandle_t dmrTaskHandle;

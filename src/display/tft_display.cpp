@@ -1359,8 +1359,9 @@ static void drawCallView(const CallView &v, int pulse) {
     printFit(!ysf2dmrTg ? TR("no talkgroup") : dmrLoggedIn ? TR("CONNECTED") : TR("connecting..."), 6, 126, 2, ready ? C_GREEN : C_ORANGE, 15);
   } else if (v.empty) {
     bool connected = modeDmrEnabled && dmrLoggedIn;
-    printFit(!modeDmrEnabled ? TR("DMR off") : (connected ? TR("CONNECTED") : TR("connecting...")),
-             6, 126, 2, connected ? C_GREEN : C_ORANGE, 15);
+    bool badPass = modeDmrEnabled && dmrAuthRefused();   // e.g. the BrandMeister password on TGIF
+    printFit(!modeDmrEnabled ? TR("DMR off") : connected ? TR("CONNECTED") : badPass ? TR("WRONG PASSWORD") : TR("connecting..."),
+             6, 126, 2, connected ? C_GREEN : badPass ? RGB565(255, 90, 80) : C_ORANGE, 15);
   } else {
     String route;
     if (v.mode != MMDVM_MODE_DMR) route = String(mmdvmModeName(v.mode)) + " " + v.dest;   // YSF: the reflector

@@ -1276,8 +1276,7 @@ static void runLine(char *line)
                        ber < 1 ? ", good" : ber < 3 ? ", fair: try calibrating" : ", high: calibrate (knob menu: Calibrate)");
   }
   else if (cmd == "reconnect") {
-    dmrLoggedIn = false;
-    dmrState = DMR_STATE::DISCONNECTED;
+    dmrRequestReconnect(0);                   // logs out (RPTCL) and starts again on the main master
     Serial.println(F("reconnecting"));
   }
   else if (cmd == "power") {

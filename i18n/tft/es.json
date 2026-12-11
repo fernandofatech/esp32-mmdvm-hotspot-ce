@@ -394,5 +394,6 @@
  "TX time limit": "Límite de TX",
  "Not sent to the network": "No enviado a la red",
  "SMS / data": "SMS / datos",
- "From the network": "Desde la red"
+ "From the network": "Desde la red",
+ "WRONG PASSWORD": "CLAVE ERRÓNEA"
 }

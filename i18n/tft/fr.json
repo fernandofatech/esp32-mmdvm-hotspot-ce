@@ -394,5 +394,6 @@
  "TX time limit": "Limite d'émission",
  "Not sent to the network": "Non envoyé au réseau",
  "SMS / data": "SMS / données",
- "From the network": "Du réseau"
+ "From the network": "Du réseau",
+ "WRONG PASSWORD": "MOT DE PASSE"
 }

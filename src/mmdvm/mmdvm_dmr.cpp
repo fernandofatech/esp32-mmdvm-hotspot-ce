@@ -230,6 +230,14 @@ String dmrNetworkName(const String &host)
   return host;
 }
 
+// The master refused the password in the last 90 s (and we are not logged in): screens say so instead
+// of "connecting..." forever. Usual cause: the BrandMeister password on TGIF or the other way round.
+bool dmrAuthRefused()
+{
+  return !dmrLoggedIn && dmrNetStats.lastNakMs && millis() - dmrNetStats.lastNakMs < 90000 &&
+         dmrNetStats.lastNakStage == "AUTH";
+}
+
 static bool dmrResolveMaster(const String &host)
 {
   IPAddress ip;
@@ -1083,7 +1091,7 @@ void initDmrTask()
 // ===== DMR Network: Send login packet (RPTL) =====
 void connectToDMRNetwork()
 {
-  dmrSetText(dmrLoginStatus, "Connecting...");
+  if (!dmrAuthRefused()) dmrSetText(dmrLoginStatus, "Connecting...");   // keep "wrong password" up
   dmrLoggedIn = false;
   dmrState = DMR_STATE::WAITING_LOGIN;
   lastLoginAttempt = millis();
@@ -1110,7 +1118,9 @@ void connectToDMRNetwork()
     dmrConnPort = XLX_PORT;
   } else {
     // Fallback master: after a full round of failed logins on one server, try the other one
-    if (dmrActiveServer.length() == 0) dmrActiveServer = dmrServer;
+    // a master from before a settings change (or empty): start on the main master
+    if (dmrActiveServer.length() == 0 || (dmrActiveServer != dmrServer && dmrActiveServer != dmrServer2))
+      dmrActiveServer = dmrServer;
     dmrConnPort = dmrPort;
   }
   dmrNetStats.loginAttempts++;
@@ -1766,6 +1776,7 @@ static void handleDMRUdpPacket(uint8_t *packet, int len)
     addLogMessage("[DMR] " + dmrNetworkName(dmrActiveServer) + " NAK at stage " + stage + (hint.length() ? " - " + hint : ""));
     publishMqtt(mqttDmrTaskTopic.c_str(), ("{\"event\":\"nak\",\"stage\":\"" + stage + "\"}").c_str());
 
+    if (stage == "AUTH") dmrSetText(dmrLoginStatus, "Wrong hotspot password");
     dmrState = DMR_STATE::DISCONNECTED;
     return;
   }
