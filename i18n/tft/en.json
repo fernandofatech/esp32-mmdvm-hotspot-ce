@@ -90,6 +90,7 @@
 "Screen timeout: never",
 "Battery saver: %s",
 "on",
+"Calibrating: waiting for TX to end",
 "Calibrating battery: %s s",
 "Battery calibrated",
 "Not full? Charge, try again",

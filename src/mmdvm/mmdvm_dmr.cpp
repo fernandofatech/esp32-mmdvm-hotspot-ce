@@ -332,6 +332,7 @@ static bool     rfCallGroup[3] = {true, true, true};
 // voice B-F: 15 EMB bits (QR code). No RSSI: the 2 extra bytes MMDVM_HS appends are a constant (0x002F).
 static int embErrors(const uint8_t *f);
 static bool rfEmbeddedLc(uint8_t slot, const uint8_t *frame33, uint32_t &src, uint32_t &dst, bool &group);
+volatile bool dmrNetHold = false;
 static bool dmrTestTxActive = false;   // DMR test transmission running (see startDmrTestTx)
 static void rfEmbeddedLcReset();
 static uint32_t rfQBits = 0, rfQErrs = 0, rfQBadHdr = 0;
@@ -1242,6 +1243,7 @@ static void processDMRDPacket(const uint8_t* packet, int len)
   // RF has priority: while the user's radio is transmitting, a simplex hotspot must not key up.
   // The network call is dropped meanwhile; after the user releases it is picked up as a new call.
   if (dmrTestTxActive) return;                 // test transmission owns the modem (a few seconds)
+  if (dmrNetHold && !dmrTxActive) return;      // battery calibration reading the cell at rest (a minute)
   static uint32_t heldSrc = 0;                 // log "held" once per call
   if (!rfCallBusy()) heldSrc = 0;
   if (rfCallBusy() && !bridge) {

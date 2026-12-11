@@ -1814,7 +1814,8 @@ static String menuLabel(uint8_t item) {
     case MI_BATCAL: {                                  // "Battery is full": calibrate to it (~3 min, USB out)
       float f, raw; int left;
       switch (tftBatteryCalState(f, raw, left)) {
-        case TFT_BATCAL_RUNNING: return TRF("Calibrating battery: %s s", String(left));
+        case TFT_BATCAL_RUNNING: return left < 0 ? String(TR("Calibrating: waiting for TX to end"))
+                                                 : TRF("Calibrating battery: %s s", String(left));
         case TFT_BATCAL_DONE:    return TR("Battery calibrated");
         case TFT_BATCAL_REFUSED: return TR("Not full? Charge, try again");
         case TFT_BATCAL_USB:     return TR("Unplug USB, then push");
@@ -3748,6 +3749,11 @@ static void batteryCalibrationStep() {
       batteryCalBegin(BATCAL_SRC_FULL);
     }
   }
+  // "Battery is full" by hand: no network call is keyed up while the readings are taken (a minute),
+  // else a busy talkgroup kept the transmitter on and the countdown never moved. The automatic one
+  // after a charge never interrupts the radio: it waits for quiet and gives up after 10 minutes.
+  dmrNetHold = batCalState == TFT_BATCAL_RUNNING && batCalRunSrc == BATCAL_SRC_FULL &&
+               millis() - batCalSince >= BATCAL_SETTLE_MS;
   if (batCalState != TFT_BATCAL_RUNNING) return;
   if (onUsb) {
     batCalState = TFT_BATCAL_USB;
@@ -3758,8 +3764,14 @@ static void batteryCalibrationStep() {
   if (t < BATCAL_SETTLE_MS) return;
   if (batCalN < BATCAL_SAMPLES) {                        // a minute of readings, calls on the air skipped
     if (!batteryTxBusy()) { batCalSum += batteryVoltsRaw(); batCalN++; }
+    else if (t > BATCAL_SETTLE_MS + 600000UL) {           // 10 min without a quiet minute: give up
+      batCalState = TFT_BATCAL_IDLE;
+      dmrNetHold = false;
+      addLogMessage("[Battery] Calibration stopped: the radio kept transmitting");
+    }
     return;
   }
+  dmrNetHold = false;
   float avg = batCalSum / batCalN;
   batCalLastRaw = avg;
   float f = batCalFromFull(avg), merged = 0;
@@ -3786,6 +3798,7 @@ int  tftBatteryCalState(float &factor, float &lastRaw, int &secondsLeft) {
   if (batCalState == TFT_BATCAL_RUNNING) {                // settle left + samples still to take (2 s each)
     long settle = (long)BATCAL_SETTLE_MS - (long)(millis() - batCalSince);
     secondsLeft = (settle > 0 ? (int)(settle / 1000) : 0) + (BATCAL_SAMPLES - batCalN) * 2 + 2;
+    if (settle <= 0 && batteryTxBusy()) secondsLeft = -1;   // the readings wait for the transmitter
   }
   return batCalRequest == 1 ? TFT_BATCAL_RUNNING : batCalState;
 }

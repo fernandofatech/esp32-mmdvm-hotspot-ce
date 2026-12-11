@@ -95,6 +95,8 @@ void writeDMRStart(bool tx);
 
 // DMR TX state (true when modem is actively transmitting DMR to RF)
 extern volatile bool dmrTxActive;
+// Battery calibration taking its readings (a minute): new network calls are not keyed up meanwhile
+extern volatile bool dmrNetHold;
 
 // DMR RF RX state (true while modem is receiving a DMR transmission from RF)
 extern volatile bool dmrRfRxActive;

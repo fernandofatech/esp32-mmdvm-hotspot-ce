@@ -381,5 +381,6 @@
  "Edition: %s": "Edizione: %s",
  "push: change edition   hold: back": "premi: cambia edizione   tieni: indietro",
  "push: install this edition": "premi: installa questa edizione",
- "Pick a version of it": "Scegline una versione"
+ "Pick a version of it": "Scegline una versione",
+ "Calibrating: waiting for TX to end": "Calibrazione: attendo il TX"
 }

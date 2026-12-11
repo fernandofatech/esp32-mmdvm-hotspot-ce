@@ -381,5 +381,6 @@
  "Edition: %s": "エディション: %s",
  "push: change edition   hold: back": "押す: エディション変更   長押し: 戻る",
  "push: install this edition": "押す: このエディションを入れる",
- "Pick a version of it": "バージョンを選んでください"
+ "Pick a version of it": "バージョンを選んでください",
+ "Calibrating: waiting for TX to end": "較正中: 送信の終了待ち"
 }

@@ -87,7 +87,7 @@ String getSystemInfoPageHTML()
       html += "<script>";
       html += "function batCalShow(d){var s=document.getElementById('batcal-status'),f=document.getElementById('batcal-factor');";
       html += " f.textContent=d.factor.toFixed(4)+' ('+d.source+')';";
-      html += " var m={running:['Calibrating... '+d.secondsLeft+' s left (keep USB out)','#fd7e14'],done:['Calibrated: a full battery now reads 100 %','#28a745'],";
+      html += " var m={running:[d.secondsLeft<0?'Calibrating: waiting for the transmitter to stop':'Calibrating... '+d.secondsLeft+' s left (keep USB out)','#fd7e14'],done:['Calibrated: a full battery now reads 100 %','#28a745'],";
       html += "  refused:['Refused: read '+d.lastRaw.toFixed(2)+' V at rest - was the battery really full?','#dc3545'],usb:['Unplug USB first, then try again','#dc3545'],idle:['','']}[d.state]||['',''];";
       html += " s.textContent=m[0]; s.style.color=m[1]; if(d.state==='running') setTimeout(batCalPoll,2000);}";
       html += "function batCalPoll(){fetch('/api/battery-cal').then(function(r){return r.json();}).then(batCalShow).catch(function(){});}";
