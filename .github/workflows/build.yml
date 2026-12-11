@@ -149,8 +149,11 @@ jobs:
           # What the hotspots read for "check for updates": the GitHub API format, trimmed to what the
           # firmware parses. The API itself allows only 60 requests an hour per IP without a login.
           # jq, not gh --jq: gh sorts the keys, and the firmware needs tag_name first in each release
-          gh api "repos/${{ github.repository }}/releases?per_page=12" \
-            | jq -c '[.[] | select(.draft | not) | {tag_name, draft, prerelease, published_at, assets: [.assets[] | {name}]}]' \
+          # per_page=100 + sort: the API orders tags as text, so v2026.12.11.9 came before .10 and .11
+          # and the newest versions fell off a 12-item page (11/12/2026)
+          gh api "repos/${{ github.repository }}/releases?per_page=100" \
+            | jq -c '[.[] | select(.draft | not)] | sort_by(.published_at) | reverse | .[:12]
+                     | [.[] | {tag_name, draft, prerelease, published_at, assets: [.assets[] | {name}]}]' \
             > website/docs/releases.json
           jq -e 'length > 0' website/docs/releases.json > /dev/null
           for t in $(jq -r '.[] | select(.isDraft | not) | .tagName' rel/list.json); do

@@ -47,6 +47,7 @@
 #include "src/system/system_heapdebug.h"
 #include "src/mmdvm/dmr_lc.h"
 #include "src/mmdvm/dmr_encode.h"
+#include "src/mmdvm/dmr_ambe.h"            // BER of the voice (DMRD byte 53, network call BER): upstream b2caa77
 #include "src/system/system_rfcmd.h"
 #include "src/web/include/bm_servers.h"
 #include "src/mmdvm/xlx_logic.h"
@@ -455,7 +456,7 @@ static void putBurstBit(uint8_t *buf, int bit, bool v) {
   if (v) buf[bit >> 3] |= mask; else buf[bit >> 3] &= (uint8_t)~mask;
 }
 
-static void sendRfToNet(uint8_t flags, const uint8_t *burst) {
+static void sendRfToNet(uint8_t flags, const uint8_t *burst, uint8_t ber = 0) {
   if (!rfTotPass(rfTot, "DMR")) return;
   uint8_t slot = rfNetSlot;
   uint32_t src = rfCallSrc[slot], dst = rfCallDst[slot], rpt = getDmrIdToSend();
@@ -494,7 +495,7 @@ static void sendRfToNet(uint8_t flags, const uint8_t *burst) {
   p[16] = rfNetStream >> 24; p[17] = rfNetStream >> 16; p[18] = rfNetStream >> 8; p[19] = rfNetStream;
   memcpy(&p[20], burst, 33);
   dmrLastNetTxMs = millis();               // TFT data arrow (also via the ESP-NOW relay)
-  p[53] = 0;     // BER (codec-level BER, as MMDVMHost sends it, is not computed)
+  p[53] = ber;   // BER: AMBE bit errors of a voice burst (0..141, as MMDVMHost), 0 for headers / data
   p[54] = 0;     // RSSI (MMDVM_HS sends no usable value)
 #if ESPNOW_SENDER
   if (dmrServerEspNow) {                     // relay node: back to the sender over ESP-NOW
@@ -773,6 +774,14 @@ static void endRfToNet(const char *reason) {
                (rfLastBer >= 0 ? ",\"ber\":" + String(rfLastBer, 1) : String("")) + "}").c_str());
 }
 
+// "Only my DMR ID" (self only), as MMDVMHost SelfOnly / DMRAccessControl::validateSrcId: only the own
+// ID (7 digits, or the 9-digit ID with the ESSID the hotspot logs in with) goes from RF to the network,
+// other radios stay local. Off by default. Port of upstream b2caa77 (PD2EMC).
+bool dmrSelfOnly = false;
+static bool rfSrcAllowed(uint32_t src) {
+  return !dmrSelfOnly || src == userDmrId || src == getDmrIdToSend();
+}
+
 static bool rfNetCanSend() {
 #if ESPNOW_SENDER
   if (dmrServerEspNow) return espnowUplinkReady();    // relay node: via the sender
@@ -823,7 +832,8 @@ static void handleRfData(uint8_t slot, uint8_t dt, const uint8_t *burst) {
     rfCallSrc[slot] = d.src;
     rfCallDst[slot] = d.dst;
     rfCallGroup[slot] = d.group;
-    if (!rfNetActive && !dmrCalibActive && rfNetCanSend()) {
+    bool allowed = rfSrcAllowed(d.src);
+    if (!rfNetActive && !dmrCalibActive && rfNetCanSend() && allowed) {
       rfNetActive = rfNetData = true;
       rfNetSlot = slot;
       rfNetSeq = 0;
@@ -835,7 +845,8 @@ static void handleRfData(uint8_t slot, uint8_t dt, const uint8_t *burst) {
       dmrNetStats.dataRfCalls++;
       if (getCachedDmrUserInfo(d.src).isEmpty() && dmrLookupQueue != nullptr) xQueueSend(dmrLookupQueue, &d.src, 0);
       showRfCall(slot);
-      showDataCall(d.src, d.dst, d.group, sending ? TFT_N("to the DMR network") : TFT_N("Not sent to the network"));
+      showDataCall(d.src, d.dst, d.group, sending ? TFT_N("to the DMR network")
+                                         : allowed ? TFT_N("Not sent to the network") : TFT_N("Rejected (self only)"));
     }
     if (sending) rfNetStream = esp_random();             // MMDVMHost: a new stream per CSBK / data header
     if (dt == DMR_DT_DATA_HEADER) {
@@ -903,7 +914,10 @@ static void handleRfFrame(uint8_t slot, const uint8_t *payload, uint8_t length) 
           addLogMessage("[DMR] Calibrating: RF call not sent to the network");
         }
         showRfCall(slot);
-        if (cmd == RFCMD_NONE && !dmrCalibActive && !rfNetActive && rfNetCanSend()) startRfToNet(slot);
+        bool allowed = rfSrcAllowed(lc.src);
+        if (newCall && cmd == RFCMD_NONE && !allowed)
+          addLogMessage("[DMR] RF user " + String(lc.src) + " rejected (self only), not sent to the network");
+        if (cmd == RFCMD_NONE && !dmrCalibActive && !rfNetActive && rfNetCanSend() && allowed) startRfToNet(slot);
       }
       // Forward headers and the terminator of a running stream (a later header copy may have bit
       // errors: the network side checks it again; the data type itself is protected by the slot type)
@@ -942,7 +956,7 @@ static void handleRfFrame(uint8_t slot, const uint8_t *payload, uint8_t length) 
       uint8_t flags;
       if (ctrl & 0x20) { rfNetVoiceN = 0; flags = 0x10; }                 // voice sync = frame A
       else             { rfNetVoiceN = (rfNetVoiceN + 1) % 6; flags = rfNetVoiceN; }   // B-F
-      sendRfToNet(flags, burst);
+      sendRfToNet(flags, burst, dmrVoiceBurstErrors(burst));
     }
   }
 }
@@ -955,6 +969,9 @@ static uint8_t netRxSlot = 0;            // Current slot being received
 // the Net→RF log/MQTT for every packet of an ongoing transmission.
 static bool netRxActive = false;
 static unsigned long netRxLastPktTime = 0;
+// Network call BER, as MMDVMHost DMRSlot (m_netErrs / m_netBits): AMBE bit errors of every voice burst
+// that arrived (141 bits each); filled-in bursts for lost packets are not counted. Upstream 634eee5.
+static uint32_t netQErrs = 0, netQBits = 0;
 static const unsigned long NET_RX_IDLE_MS = 3000; // 3s gap = new transmission
 static String netRxCallsign = "";
 
@@ -1643,6 +1660,7 @@ static void processDMRDPacket(const uint8_t* packet, int len)
         netJitterPrefill(slotNo, srcId, dstId, isGroup);
       }
       netStallFills = 0;
+      if (isNewTx) netQErrs = netQBits = 0;
       if (ft == 0 || ft == 1) {
         uint8_t n = ft == 1 ? 0 : dt;                        // voice position A..F
         if (n > 5) return;
@@ -1651,6 +1669,9 @@ static void processDMRDPacket(const uint8_t* packet, int len)
           uint8_t missing = (uint8_t)((n - (netLastN + 1) + 12) % 6);
           if (missing) netEnqueueSilence(missing);
         }
+        netQErrs += dmrVoiceBurstErrors(burstOut);
+        netQBits += 141;
+        if (n == 0) setDmrLastCallBer(String(srcId), 100.0f * netQErrs / netQBits);   // BER column, once a superframe
         netVoiceOn = true;
         netLastN = n;
         netVoiceSrc = srcId;
@@ -1902,6 +1923,10 @@ void writeDMRStart(bool tx)
   addLogMessage(tx ? "[DMR] Modem TX START" : "[DMR] Modem TX STOP");
 }
 
+// When the last GET_STATUS went to the modem: the TX pacing poll and the keepalive in dmrTask both set
+// it, so the keepalive only sends when nothing else asked in the last 250 ms (upstream 0b644d1).
+static unsigned long dmrLastStatusSentMs = 0;
+
 #if DMR_TX_FLOW_CONTROL
 // Modem-paced Net->RF: ask GET_STATUS (E0 03 01) and return the free space of the DMR slot 2 TX queue
 // (byte 8 of the MMDVM_HS protocol 1 status reply; in simplex this is dmrDMOTX.getSpace()), or -1 when
@@ -1912,6 +1937,7 @@ static int dmrModemTxSpace()
   while (MMDVM_SERIAL.available()) MMDVM_SERIAL.read();
   const uint8_t req[3] = {MMDVM_FRAME_START, 3, CMD_GET_STATUS};
   MMDVM_SERIAL.write(req, 3);
+  dmrLastStatusSentMs = millis();
   MMDVM_SERIAL.flush();
   uint8_t r[32];
   int n = 0;
@@ -2192,7 +2218,9 @@ void dmrTask(void *parameter)
       dmrTxHead = 0;
       dmrTxTail = 0;
 #endif
-      addLogMessage("[DMR] Net→RF ended: " + String(netRxSrcId) + "→" + String(netRxDstId));
+      addLogMessage("[DMR] Net→RF ended: " + String(netRxSrcId) + "→" + String(netRxDstId) +
+                    (netQBits ? ", BER " + String(100.0f * netQErrs / netQBits, 1) + "%" : String("")));
+      if (netQBits) setDmrLastCallBer(String(netRxSrcId), 100.0f * netQErrs / netQBits);
       String json = "{\"event\":\"ended\""
                     ",\"src\":" + String(netRxSrcId) +
                     ",\"dst\":" + String(netRxDstId) +
@@ -2359,6 +2387,19 @@ void dmrTask(void *parameter)
         dmrTxActive = false;
       }
       addLogMessage("[DMR] Test transmission done");
+    }
+
+    // ===== 5b. Modem watchdog keepalive (port of upstream 0b644d1, PD2EMC; reported by BI7JTA) =====
+    // MMDVM_HS drops from DMR to IDLE when it gets no GET_STATUS for 2 s (IO.cpp m_watchdog, reset only
+    // by getStatus). The pacing poll above runs only around network audio, so during a radio call
+    // longer than 2 s, and when idle, the modem fell out of DMR: DMR LED flickering, frames lost until
+    // the next sync. MMDVMHost asks every 250 ms all the time; do the same. Fire and forget: the parser
+    // below drops the status reply. Not while POCSAG owns the UART (the mode core case returned above).
+    if (!pocsagTxInProgress && millis() - dmrLastStatusSentMs >= 250)
+    {
+      const uint8_t req[3] = {MMDVM_FRAME_START, 3, CMD_GET_STATUS};
+      MMDVM_SERIAL.write(req, 3);
+      dmrLastStatusSentMs = millis();
     }
 
     // ===== 6. Process incoming modem serial frames =====

@@ -395,5 +395,6 @@
  "Not sent to the network": "ネットワークに送信しません",
  "SMS / data": "SMS / データ",
  "From the network": "ネットワークから",
- "WRONG PASSWORD": "パスワードちがい"
+ "WRONG PASSWORD": "パスワードちがい",
+ "Rejected (self only)": "拒否 (自局IDのみ)"
 }

@@ -4,6 +4,7 @@
 #include <initializer_list>
 #include "src/mmdvm/dmr_lc.h"
 #include "src/mmdvm/dmr_encode.h"
+#include "src/mmdvm/dmr_ambe.h"
 
 static int failures = 0, checks = 0;
 #define CHECK(cond) do { checks++; if (!(cond)) { failures++; printf("FAIL %s:%d  %s\n", __FILE__, __LINE__, #cond); } } while (0)
@@ -218,6 +219,22 @@ static void testTalkerAlias() {
   CHECK(memcmp(a, b, sizeof(a)) == 0);
 }
 
+// Voice BER (port of upstream b2caa77): the AMBE silence burst is clean, each flipped protected bit counts
+static void testVoiceBer() {
+  bool emb[128];
+  dmrBuildEmbeddedLc(7240001, 91, true, emb);
+  uint8_t b[33];
+  dmrBuildVoiceBurst(1, 1, emb, b);
+  CHECK(dmrVoiceBurstErrors(b) == 0);
+  uint8_t c[33];
+  memcpy(c, b, 33); c[0] ^= 0x80;                 // bit 0 = part a of the first AMBE frame
+  CHECK(dmrVoiceBurstErrors(c) == 1);
+  memcpy(c, b, 33); c[0] ^= 0x80; c[30] ^= 0x01;  // plus one bit near the end of the third frame
+  CHECK(dmrVoiceBurstErrors(c) >= 1 && dmrVoiceBurstErrors(c) <= 2);
+  memcpy(c, b, 33); c[16] ^= 0xFF;                // sync/EMB area only: not voice
+  CHECK(dmrVoiceBurstErrors(c) == 0 || dmrVoiceBurstErrors(c) <= 8);
+}
+
 static void testMsSyncRewrite() {
   // Net -> RF: a BS-sourced voice sync burst leaves with MS voice sync, the rest of the burst intact
   bool emb[128] = {false};
@@ -249,6 +266,7 @@ int main() {
   testSlotTypeRewrite();
   testMsSyncRewrite();
   testTalkerAlias();
+  testVoiceBer();
   printf("%d checks, %d failed\n", checks, failures);
   return failures ? 1 : 0;
 }

@@ -182,6 +182,9 @@ Calls from other radios are ignored.</p>
 <label class='switch'><input type='checkbox' id='dmr-ta' onchange='dmrTa(this.checked)'><span class='slider'></span></label></div>
 <p style='font-size:0.85em;opacity:0.8'>Network calls carry the caller's callsign and name from the lookup as Talker Alias, so a radio without the caller in its contacts shows who is talking.
 Needs a radio that shows Talker Alias (AnyTone, for example). Off by default, as in MMDVMHost.</p>
+<div class='metric' style='margin-top:12px'><span class='metric-label'>Only my DMR ID (self only):</span>
+<label class='switch'><input type='checkbox' id='dmr-self' onchange='dmrSelf(this.checked)'><span class='slider'></span></label></div>
+<p style='font-size:0.85em;opacity:0.8'>Only calls from your own DMR ID go from the radio to the network; other radios near the hotspot stay local and show as rejected (SelfOnly in MMDVMHost). Off by default.</p>
 </div>
 <script>
 var tgFavs = [], tgCat = null;
@@ -201,6 +204,7 @@ function tgLoad() {
     document.getElementById('dmr-single').checked = d.single;
     document.getElementById('dmr-rfcmd').checked = d.rfcmd;
     document.getElementById('dmr-ta').checked = d.ta;
+    document.getElementById('dmr-self').checked = d.self;
     var box = document.getElementById('tg-favs'); box.innerHTML = '';
     tgFavs.forEach(function(f, i) {
       box.appendChild(tgRow(f.tg, f.name, f.tg == d.linked, [
@@ -353,6 +357,7 @@ if (location.hash == '#browse') { document.getElementById('tg-browse').open = tr
   html += "function dmrUnlink() { fetch('/api/dmr-unlink', {method:'POST'}).then(function(r){return r.text();}).then(showAlert); }\n"
           "function dmrSingle(on) { fetch('/api/dmr-single?on=' + (on ? 1 : 0), {method:'POST'}); }\n"
           "function dmrTa(on) { fetch('/api/dmr-ta?on=' + (on ? 1 : 0), {method:'POST'}); }\n"
+          "function dmrSelf(on) { fetch('/api/dmr-self?on=' + (on ? 1 : 0), {method:'POST'}); }\n"
           "function dmrRfcmd(on) { fetch('/api/dmr-rfcmd?on=' + (on ? 1 : 0), {method:'POST'}); }\n";
   // XLX reflector list (datalist) and the name / startup module of the one typed
   html += "var xlxList = null;\n"

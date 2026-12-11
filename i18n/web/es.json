@@ -1550,5 +1550,6 @@
 "Las llamadas de la red llevan el indicativo y el nombre de quien habla, de la consulta, como Talker Alias, para que la radio muestre quién habla aunque no esté en sus contactos. Necesita una radio que muestre Talker Alias (AnyTone, por ejemplo). Viene apagado, como en MMDVMHost.",
 "Guardar almacena la configuración en uso ahora:",
 "El nombre no elige la red. Para crear un perfil de otra red: configura esa red (servidor y su contraseña) en la tarjeta de la red DMR y guárdala, espera a que conecte y luego guárdala aquí en un número nuevo.",
-"La red en uso ahora es"
+"La red en uso ahora es",
+"Solo mi ID DMR (self only):"
 ]

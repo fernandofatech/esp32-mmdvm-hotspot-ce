@@ -395,5 +395,6 @@
  "Not sent to the network": "Niet naar het netwerk",
  "SMS / data": "SMS / data",
  "From the network": "Van het netwerk",
- "WRONG PASSWORD": "FOUT WACHTWOORD"
+ "WRONG PASSWORD": "FOUT WACHTWOORD",
+ "Rejected (self only)": "Geweigerd (alleen eigen ID)"
 }

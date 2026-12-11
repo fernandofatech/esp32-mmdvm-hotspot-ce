@@ -3,6 +3,13 @@
 Version numbers follow the original firmware date (`YYYYMMDD`); this edition's releases are tagged
 `vYYYY.MM.DD` on GitHub.
 
+## Community Edition, v2026.12.11.12 (December 2026): modem steady on long calls, self only and BER
+
+- **Fixed:** the MMDVM_HS modem leaves DMR mode after 2 s without a GET_STATUS. The CE only asked during network audio, so long radio calls and idle time hit the watchdog: DMR LED flickering and frames lost mid-call. The hotspot now asks every 250 ms, as MMDVMHost. Port from upstream (PD2EMC), reported by BI7JTA.
+- **Fixed:** v2026.12.11.10 and v2026.12.11.11 did not show in *Update firmware*. The version list was the first 12 from GitHub, which orders tags as text, so .9 came before .10. The list is now ordered by publication date.
+- **New:** *Only my DMR ID (self only)* on the DMR page (or `set self 1` on the console), as MMDVMHost SelfOnly: only calls from your own ID go from the radio to the network; other radios stay local and show as rejected. Off by default. Port from upstream (PD2EMC).
+- **New:** the BER of your voice goes to the network (DMRD byte 53, AMBE bit errors of each burst, as MMDVMHost), and network calls show a BER too, in the call list and the log. Port from upstream (PD2EMC), which uses the CE's AMBE layout.
+
 ## Community Edition, v2026.12.11.11 (December 2026): switching networks on the web page applies at once
 
 - **Fixed:** saving the DMR network on the web page only stored it, and the next reconnect went back to the old server. Switching from BrandMeister to TGIF kept you on BrandMeister. Saving now logs out of the old server and into the new one right away, without a restart. Same for `reconnect` on the console.

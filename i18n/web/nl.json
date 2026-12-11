@@ -1550,5 +1550,6 @@
 "Netwerkgesprekken krijgen de roepnaam en naam van de beller uit de opzoeking mee als Talker Alias, zodat een radio zonder de beller in de contacten toont wie er praat. Vereist een radio die Talker Alias toont (bijvoorbeeld AnyTone). Standaard uit, net als in MMDVMHost.",
 "Opslaan bewaart de instellingen die nu in gebruik zijn:",
 "De naam kiest het netwerk niet. Voor een profiel van een ander netwerk: stel dat netwerk in (server en het wachtwoord ervan) in de kaart DMR-netwerk en sla op, wacht tot hij verbindt en sla het dan hier op onder een nieuw nummer.",
-"Het netwerk dat nu in gebruik is, is"
+"Het netwerk dat nu in gebruik is, is",
+"Alleen mijn DMR-ID (self only):"
 ]

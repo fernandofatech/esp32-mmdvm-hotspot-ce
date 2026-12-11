@@ -1550,5 +1550,6 @@
 "Le chiamate dalla rete portano nominativo e nome di chi parla, dalla ricerca, come Talker Alias, così la radio mostra chi parla anche se non è nei contatti. Serve una radio che mostri il Talker Alias (AnyTone, per esempio). Spento di default, come in MMDVMHost.",
 "Salvare memorizza le impostazioni in uso ora:",
 "Il nome non sceglie la rete. Per creare un profilo di un'altra rete: imposta quella rete (server e la sua password) nella scheda della rete DMR e salva, aspetta che si colleghi, poi salvalo qui con un numero nuovo.",
-"La rete in uso ora è"
+"La rete in uso ora è",
+"Solo il mio ID DMR (self only):"
 ]

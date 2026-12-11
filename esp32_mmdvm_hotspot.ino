@@ -453,6 +453,7 @@ void loadSettings()
     powerMode = preferences.getUChar("pwr_mode", 1);
     dmrSingleTg = preferences.getBool("dmr_single", false);
     dmrTalkerAlias = preferences.getBool("dmr_ta_on", false);   // off by default, as MMDVMHost
+    dmrSelfOnly = preferences.getBool("dmr_self", false);       // MMDVMHost SelfOnly=0
     rfCmdEnabled = preferences.getBool("dmr_rfcmd", false);           // remote commands from the radio
     rfTotSeconds = preferences.getUShort("rf_tot", 180);              // TX time limit, every mode (0 = off)
     calibTxFollowEnabled = preferences.getBool("cal_txfollow", true);  // calibration: TX moves with RX
@@ -907,6 +908,7 @@ void saveSettings()
   nvsCheck(preferences.putUChar("pwr_mode", powerMode), "pwr_mode");
   nvsCheck(preferences.putBool("dmr_single", dmrSingleTg), "dmr_single");
   nvsCheck(preferences.putBool("dmr_ta_on", dmrTalkerAlias), "dmr_ta_on");
+  nvsCheck(preferences.putBool("dmr_self", dmrSelfOnly), "dmr_self");
   nvsCheck(preferences.putBool("dmr_rfcmd", rfCmdEnabled), "dmr_rfcmd");
   nvsCheck(preferences.putUShort("rf_tot", rfTotSeconds), "rf_tot");
   nvsCheck(preferences.putBool("cal_txfollow", calibTxFollowEnabled), "cal_txfollow");

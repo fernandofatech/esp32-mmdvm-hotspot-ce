@@ -3,6 +3,13 @@
 Versienummers volgen de datum van de oorspronkelijke firmware (`YYYYMMDD`); de releases van deze
 editie krijgen op GitHub de tag `vYYYY.MM.DD`.
 
+## Community Edition, v2026.12.11.12 (december 2026): modem stabiel bij lange gesprekken, alleen eigen ID en BER
+
+- **Opgelost:** het MMDVM_HS-modem verlaat de DMR-modus na 2 s zonder GET_STATUS. De CE vroeg dat alleen tijdens netwerkaudio, dus lange gesprekken vanaf de radio en stille tijd liepen tegen de watchdog aan: knipperende DMR-led en verloren frames midden in het gesprek. De hotspot vraagt het nu elke 250 ms, net als MMDVMHost. Overgenomen van upstream (PD2EMC), gemeld door BI7JTA.
+- **Opgelost:** v2026.12.11.10 en v2026.12.11.11 verschenen niet in *Firmware bijwerken*. De versielijst bestond uit de eerste 12 van GitHub, dat tags als tekst sorteert, waardoor .9 vóór .10 kwam. De lijst wordt nu op publicatiedatum gesorteerd.
+- **Nieuw:** *Alleen mijn DMR-ID (self only)* op de DMR-pagina (of `set self 1` in de console), zoals SelfOnly in MMDVMHost: alleen gesprekken van je eigen ID gaan van de radio naar het netwerk; andere radio's blijven lokaal en staan als geweigerd. Standaard uit. Overgenomen van upstream (PD2EMC).
+- **Nieuw:** de BER van je stem gaat naar het netwerk (DMRD-byte 53, AMBE-bitfouten per burst, zoals MMDVMHost), en netwerkgesprekken tonen ook een BER in de gesprekslijst en het logboek. Overgenomen van upstream (PD2EMC), dat de AMBE-indeling van de CE gebruikt.
+
 ## Community Edition, v2026.12.11.11 (december 2026): netwerk wisselen op de webpagina werkt meteen
 
 - **Opgelost:** het DMR-netwerk opslaan op de webpagina bewaarde het alleen, en de volgende herverbinding ging terug naar de oude server. Wie van BrandMeister naar TGIF wisselde, bleef op BrandMeister. Opslaan meldt nu af bij de oude server en meteen aan bij de nieuwe, zonder herstart. Hetzelfde voor `reconnect` in de console.

@@ -2,11 +2,12 @@
 CXX ?= g++
 CXXFLAGS ?= -std=c++17 -O1 -Wall -Wextra -I..
 SRC = ../src/mmdvm/dmr_lc.cpp ../src/mmdvm/dmr_encode.cpp
+AMBE = ../src/mmdvm/dmr_ambe.cpp ../src/mmdvm/ysf_codec.cpp
 
 all: run
 
-test_dmr: test_dmr.cpp $(SRC)
-	$(CXX) $(CXXFLAGS) -o $@ test_dmr.cpp $(SRC)
+test_dmr: test_dmr.cpp $(SRC) $(AMBE)
+	$(CXX) $(CXXFLAGS) -o $@ test_dmr.cpp $(SRC) $(AMBE)
 
 test_ce: test_ce.cpp ../src/system/ce_logic.h
 	$(CXX) $(CXXFLAGS) -o $@ test_ce.cpp

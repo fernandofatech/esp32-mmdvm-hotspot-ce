@@ -189,6 +189,7 @@ void consoleFillStatus(JsonDocument &doc)
   d["linked_tg"] = dmrLinkedTg[2];
   d["single_tg"] = dmrSingleTg;
   d["talker_alias"] = dmrTalkerAlias;
+  d["self_only"] = dmrSelfOnly;
   d["net_filled_bursts"] = dmrNetFilledBursts;
   doc["tot_s"] = rfTotSeconds;                    // TX time limit for calls from the radio, 0 = off
   doc["tot_hits"] = rfTotHits;
@@ -309,7 +310,7 @@ static void cmdHelp()
       "  wifi add <ssid> [pass]  store in the first free slot (quote names with spaces)\n"
       "  wifi use <slot>         connect to that saved network now\n"
       "  wifi del <slot>         clear a slot (0-5)\n"
-      "  get <key>               callsign id essid rx tx cc power server server2 port options single ta flip\n"
+      "  get <key>               callsign id essid rx tx cc power server server2 port options single ta self flip\n"
       "                          lat lon location description url privacy lang\n"
       "                          rxoffset txoffset (Hz, applied live) caltx rfcmd webauth\n"
       "                          tot (TX time limit in s for calls from the radio, 0 = off, default 180)\n"
@@ -932,6 +933,7 @@ static bool keyValue(const String &key, String &out)
   else if (key == "password") out = dmrPassword.length() ? "(set)" : "(empty)";
   else if (key == "single") out = dmrSingleTg ? "1" : "0";
   else if (key == "ta") out = dmrTalkerAlias ? "1" : "0";
+  else if (key == "self") out = dmrSelfOnly ? "1" : "0";
   else if (key == "lat") out = hotspotLatitude;
   else if (key == "lon") out = hotspotLongitude;
   else if (key == "location") out = hotspotLocation;
@@ -976,6 +978,7 @@ static void cmdSet(const String &key, const String &val)
   else if (key == "password") dmrPassword = val;
   else if (key == "single") dmrSingleTg = n != 0;
   else if (key == "ta") dmrTalkerAlias = n != 0;
+  else if (key == "self") dmrSelfOnly = n != 0;
   else if (key == "lat") hotspotLatitude = val;
   else if (key == "lon") hotspotLongitude = val;
   else if (key == "location") hotspotLocation = val;

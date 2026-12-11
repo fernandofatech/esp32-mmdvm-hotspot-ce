@@ -3,6 +3,13 @@
 Los números de versión siguen la fecha del firmware original (`YYYYMMDD`); las versiones de esta edición se etiquetan
 como `vYYYY.MM.DD` en GitHub.
 
+## Community Edition, v2026.12.11.12 (diciembre de 2026): módem estable en llamadas largas, solo mi ID y BER
+
+- **Corregido:** el módem MMDVM_HS sale del modo DMR tras 2 s sin GET_STATUS. La CE solo preguntaba durante el audio de la red, así que las llamadas largas de la radio y el tiempo en reposo caían en el watchdog: LED DMR parpadeando y tramas perdidas a mitad de llamada. Ahora el hotspot pregunta cada 250 ms, como MMDVMHost. Port del upstream (PD2EMC), reportado por BI7JTA.
+- **Corregido:** las versiones v2026.12.11.10 y v2026.12.11.11 no aparecían en *Actualizar firmware*. La lista se armaba con las 12 primeras de GitHub, que ordena las etiquetas como texto, y la .9 venía antes de la .10. Ahora se ordena por fecha de publicación.
+- **Nuevo:** *Solo mi ID DMR (self only)* en la página DMR (o `set self 1` en la consola), como SelfOnly de MMDVMHost: solo las llamadas de tu propio ID van de la radio a la red; las otras radios quedan locales y aparecen como rechazadas. Apagado por defecto. Port del upstream (PD2EMC).
+- **Nuevo:** el BER de tu voz va a la red (byte 53 del DMRD, errores de bit AMBE de cada burst, como MMDVMHost), y las llamadas de la red también muestran BER en la lista de llamadas y en el log. Port del upstream (PD2EMC), que usa el formato AMBE de la CE.
+
 ## Community Edition, v2026.12.11.11 (diciembre de 2026): cambiar de red en la web se aplica al momento
 
 - **Corregido:** guardar la red DMR en la página web solo la almacenaba, y la siguiente reconexión volvía al servidor anterior. Quien cambiaba de BrandMeister a TGIF seguía en BrandMeister. Ahora guardar sale del servidor anterior y entra en el nuevo al momento, sin reiniciar. Lo mismo con `reconnect` en la consola.

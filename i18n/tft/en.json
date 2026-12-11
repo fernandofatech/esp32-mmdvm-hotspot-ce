@@ -369,6 +369,7 @@
 "SMS / data",
 "to the DMR network",
 "Not sent to the network",
+"Rejected (self only)",
 "From the network",
 "Disconnected (4000)",
 "waiting for network",

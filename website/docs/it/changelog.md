@@ -3,6 +3,13 @@
 I numeri di versione seguono la data del firmware originale (`YYYYMMDD`); le release di questa edizione sono
 taggate `vYYYY.MM.DD` su GitHub.
 
+## Community Edition, v2026.12.11.12 (dicembre 2026): modem stabile nelle chiamate lunghe, solo il mio ID e BER
+
+- **Corretto:** il modem MMDVM_HS esce dal modo DMR dopo 2 s senza GET_STATUS. La CE lo chiedeva solo durante l'audio dalla rete, quindi le chiamate lunghe dalla radio e i periodi di inattività facevano scattare il watchdog: LED DMR lampeggiante e frame persi a metà chiamata. Ora l'hotspot lo chiede ogni 250 ms, come MMDVMHost. Port dall'upstream (PD2EMC), segnalato da BI7JTA.
+- **Corretto:** le versioni v2026.12.11.10 e v2026.12.11.11 non comparivano in *Aggiorna firmware*. La lista prendeva le prime 12 da GitHub, che ordina i tag come testo, e la .9 veniva prima della .10. Ora è ordinata per data di pubblicazione.
+- **Nuovo:** *Solo il mio ID DMR (self only)* nella pagina DMR (o `set self 1` nella console), come SelfOnly di MMDVMHost: solo le chiamate del tuo ID passano dalla radio alla rete; le altre radio restano locali e risultano rifiutate. Spento di default. Port dall'upstream (PD2EMC).
+- **Nuovo:** il BER della tua voce va alla rete (byte 53 del DMRD, errori di bit AMBE di ogni burst, come MMDVMHost), e anche le chiamate dalla rete mostrano il BER nella lista chiamate e nel log. Port dall'upstream (PD2EMC), che usa il formato AMBE della CE.
+
 ## Community Edition, v2026.12.11.11 (dicembre 2026): cambiare rete dalla pagina web vale subito
 
 - **Corretto:** salvare la rete DMR nella pagina web la memorizzava soltanto, e la riconnessione successiva tornava al server vecchio. Chi passava da BrandMeister a TGIF restava su BrandMeister. Ora salvare esce dal server vecchio ed entra nel nuovo subito, senza riavvio. Lo stesso per `reconnect` nella console.

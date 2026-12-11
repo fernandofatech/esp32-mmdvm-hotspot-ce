@@ -395,5 +395,6 @@
  "Not sent to the network": "Non inviato alla rete",
  "SMS / data": "SMS / dati",
  "From the network": "Dalla rete",
- "WRONG PASSWORD": "PASSWORD ERRATA"
+ "WRONG PASSWORD": "PASSWORD ERRATA",
+ "Rejected (self only)": "Rifiutato (solo mio ID)"
 }
