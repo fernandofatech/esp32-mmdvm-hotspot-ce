@@ -8,6 +8,7 @@ Version numbers follow the original firmware date (`YYYYMMDD`); this edition's r
 - **Fixed:** in network calls the audio could drop out and come back while the call stayed up on the radio. The modem switches its transmitter off when its queue runs empty, so one late packet dropped the carrier. Now, as in MMDVMHost, every call starts with a 360 ms cushion, lost packets become silence and a pause without packets keeps the transmitter up for up to 1.4 s. Port from upstream (PD2EMC).
 - **New:** *Send name as Talker Alias* (DMR mode, talkgroups card, or `set ta 1` on the console) sends the caller's callsign and name to radios that show Talker Alias, such as AnyTone. Off by default, as in MMDVMHost, and it stops by itself when the caller sends their own alias. Port from upstream (PD2EMC).
 - On BrandMeister the hotspot shows as *ESP32_Hotspot (MMDVM)* in the Hardware column. Port from upstream (PD2EMC).
+- **Improved:** the *Profiles* card shows the network that will be saved and says that the name does not choose the network. If the name mentions another network (say "TGIF" while BrandMeister is in use), it asks before saving. That was why some profiles "did not switch".
 
 ## Community Edition, v2026.12.11.9 (December 2026): easier way back to the complete firmware
 

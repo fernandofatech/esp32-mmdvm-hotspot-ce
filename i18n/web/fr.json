@@ -1547,5 +1547,8 @@
 "Installer la Community Edition (complète)",
 "Elle s'installe comme une mise à jour, la version la plus récente. Vos réglages sont conservés.",
 "Envoyer le nom en Talker Alias :",
-"Les appels du réseau portent l'indicatif et le nom de l'appelant, issus de la recherche, en Talker Alias, pour que la radio affiche qui parle même sans contact enregistré. Nécessite une radio qui affiche le Talker Alias (AnyTone, par exemple). Désactivé par défaut, comme dans MMDVMHost."
+"Les appels du réseau portent l'indicatif et le nom de l'appelant, issus de la recherche, en Talker Alias, pour que la radio affiche qui parle même sans contact enregistré. Nécessite une radio qui affiche le Talker Alias (AnyTone, par exemple). Désactivé par défaut, comme dans MMDVMHost.",
+"L'enregistrement garde les réglages utilisés maintenant :",
+"Le nom ne choisit pas le réseau. Pour créer un profil d'un autre réseau : réglez ce réseau (serveur et son mot de passe) dans la carte du réseau DMR et enregistrez, attendez la connexion, puis enregistrez-le ici sous un nouveau numéro.",
+"Le réseau utilisé maintenant est"
 ]

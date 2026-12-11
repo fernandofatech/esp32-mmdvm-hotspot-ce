@@ -8,6 +8,7 @@ taggate `vYYYY.MM.DD` su GitHub.
 - **Corretto:** nelle chiamate dalla rete l'audio poteva interrompersi e tornare mentre la chiamata restava aperta sulla radio. Il modem spegne il trasmettitore quando la coda si svuota, quindi un pacchetto in ritardo faceva cadere la portante. Ora, come in MMDVMHost, ogni chiamata parte con 360 ms di margine, i pacchetti persi diventano silenzio e una pausa senza pacchetti tiene su il trasmettitore fino a 1,4 s. Port dall'upstream (PD2EMC).
 - **Nuovo:** *Invia il nome come Talker Alias* (modo DMR, scheda talkgroup, o `set ta 1` nella console) manda nominativo e nome di chi parla alle radio che mostrano il Talker Alias, come AnyTone. Spento di default, come in MMDVMHost, e si ferma da solo quando chi parla manda il proprio alias. Port dall'upstream (PD2EMC).
 - Su BrandMeister l'hotspot appare come *ESP32_Hotspot (MMDVM)* nella colonna Hardware. Port dall'upstream (PD2EMC).
+- **Migliorato:** la scheda *Profili* mostra la rete che verrà salvata e spiega che il nome non sceglie la rete. Se il nome cita un'altra rete (per esempio "TGIF" con BrandMeister in uso), chiede prima di salvare. Era il motivo dei profili che "non cambiavano".
 
 ## Community Edition, v2026.12.11.9 (dicembre 2026): tornare al firmware completo è più facile
 

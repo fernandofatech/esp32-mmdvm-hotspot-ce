@@ -7,6 +7,11 @@
 #include "src/web/handlers/web_handlers_profiles.h"
 #include "src/system/system_webserver.h"
 #include "src/system/system_profiles.h"
+#include "src/mmdvm/mmdvm_dmr.h"
+
+extern String dmrServer;
+extern bool dmrServerEspNow;
+extern uint32_t dmrTxFreq;
 
 static String jsonText(const String &s) {
   String o;
@@ -29,7 +34,11 @@ void registerProfileRoutes()
 {
   server.on("/api/profiles", HTTP_GET, []() {
     String j = "{\"max\":" + String(PROFILE_MAX) + ",\"active\":" + String(profileActive()) +
-               ",\"free\":" + String(profileFirstFree()) + ",\"profiles\":[";
+               ",\"free\":" + String(profileFirstFree()) +
+               // what "save" stores now: the page shows it, so nobody saves BrandMeister under the name "TGIF"
+               ",\"cur_network\":\"" + jsonText(dmrServerEspNow ? String("ESP-NOW") : dmrNetworkName(dmrServer)) +
+               "\",\"cur_server\":\"" + jsonText(dmrServerEspNow ? String("") : dmrServer) +
+               "\",\"cur_tx\":" + String(dmrTxFreq) + ",\"profiles\":[";
     bool first = true;
     for (int n = 1; n <= PROFILE_MAX; n++) {
       ProfileSummary p;

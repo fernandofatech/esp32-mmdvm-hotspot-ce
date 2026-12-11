@@ -22,8 +22,10 @@ inline String getDmrProfilesCardHTML()
 <div id='prof-list'></div>
 <div class='metric'><select id='prof-slot' style='width:32%'></select>
 <input id='prof-name' type='text' maxlength='16' placeholder='Profile name' style='width:62%'></div>
+<p style='font-size:0.9em'><span>Saving stores the settings in use now:</span> <b id='prof-cur' data-noi18n='1'></b></p>
 <div class='action-buttons-vertical'>
 <button class='btn btn-success' type='button' onclick='profSave()'>Save current settings as this profile</button></div>
+<p style='font-size:0.85em;opacity:0.8'>The name does not choose the network. To make a profile for another network: set that network (server and its password) in the DMR network card and save it, wait for it to connect, then save it here under a new number.</p>
 <p style='font-size:0.85em;opacity:0.8'>Loading a profile saves its settings as the current ones and logs in to its network again, without a restart (a restart only when it switches between a network and the ESP-NOW relay).
 On the hotspot: push the knob, Profiles. Console: <code>profile list</code>, <code>profile load 2</code>.</p>
 </div>
@@ -37,6 +39,7 @@ function profMhz(hz) { return (hz / 1000000).toFixed(4) + ' MHz'; }
 function profLoad() {
   fetch('/api/profiles').then(function(r) { return r.json(); }).then(function(d) {
     profData = d;
+    document.getElementById('prof-cur').textContent = d.cur_network + (d.cur_server && d.cur_server != d.cur_network ? ' (' + d.cur_server + ')' : '') + ' · ' + profMhz(d.cur_tx);
     var box = document.getElementById('prof-list'); box.innerHTML = '';
     if (!d.profiles.length) {
       var e = document.createElement('p'); e.style.opacity = '0.8';
@@ -86,7 +89,13 @@ function profSave() {
       document.getElementById('prof-name').value = '';
     });
   };
-  if (used) showConfirm('Replace this profile with the current settings?', go); else go();
+  // a name that names another network than the one in use: almost always a mistake
+  var nets = ['brandmeister', 'tgif', 'freedmr', 'adn', 'systemx', 'freestar', 'xlx', 'dmr+', 'quadnet', 'phoenix'];
+  var cur = ((profData && profData.cur_network) || '').toLowerCase().replace(/\s/g, '');
+  var other = nets.filter(function(x) { return nm.toLowerCase().replace(/\s/g, '').indexOf(x) >= 0 && cur.indexOf(x) < 0; })[0];
+  var ask = function() { if (used) showConfirm('Replace this profile with the current settings?', go); else go(); };
+  if (other) showConfirm('The network in use now is ' + profData.cur_network + ', not ' + nm + '. This profile would connect to ' + profData.cur_network + '. Save it anyway?', ask);
+  else ask();
 }
 profLoad();
 </script>
