@@ -728,7 +728,7 @@ static void bmDots(int reveal) {                                    // land as a
 
 static unsigned long bmIntroFrom = 0;          // console preview: start time, 0 = off
 static long bmIntroAt = -1;                    // frozen at this time (ms) for screenshots, -1 = play
-void tftBmIntro(long atMs) { bmFactSeed = esp_random(); bmIntroAt = atMs; bmIntroFrom = millis() ? millis() : 1; }
+void tftBmIntro(long atMs) { if (atMs < 0) bmFactSeed = esp_random(); bmIntroAt = atMs; bmIntroFrom = millis() ? millis() : 1; }
 static void drawBmIntro(unsigned long t, const char *hint) {
   const int years = bmBuildYear() - BM_FOUNDED;
   const uint16_t ORANGE = RGB565(255, 140, 40), GOLD = RGB565(255, 200, 70);
