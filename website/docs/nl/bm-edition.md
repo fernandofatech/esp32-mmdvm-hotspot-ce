@@ -44,3 +44,5 @@ Online updates blijven in dezelfde editie: een hotspot met de BrandMeister Editi
 ## Terug naar de volledige editie
 
 Op de hotspot: **Firmware bijwerken › Editie: Community**, kies een versie en druk twee keer. Of installeer de *Community Edition* met de webinstaller. Instellingen blijven, tenzij je het apparaat wist.
+
+Via de webpagina van de hotspot: **System › Firmware**. Op de BrandMeister Edition staat daar een melding met de knop **Install the Community Edition (complete)**, die in één keer de nieuwste complete versie installeert.

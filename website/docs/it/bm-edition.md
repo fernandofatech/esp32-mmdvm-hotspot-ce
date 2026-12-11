@@ -44,3 +44,5 @@ L'aggiornamento online resta nella stessa edizione: un hotspot BrandMeister Edit
 ## Tornare all'edizione completa
 
 Sull'hotspot: **Aggiorna firmware › Edizione: Community**, scegli una versione e premi due volte. Oppure installa la *Community Edition* con l'installer web. Le impostazioni restano, a meno che tu non cancelli il dispositivo.
+
+Dalla pagina web dell'hotspot: **System › Firmware**. Nella BrandMeister Edition mostra un avviso con il pulsante **Install the Community Edition (complete)**, che installa in una volta la versione completa più recente.

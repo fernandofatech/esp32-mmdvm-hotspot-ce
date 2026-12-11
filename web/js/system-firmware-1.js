@@ -99,6 +99,11 @@ function ceEd(e){
     setTimeout(cePoll,800);
   });
 }
+function ceFull(){
+  cePost('action=edition&edition=ce').then(function(){
+    ceInstall('');
+  });
+}
 function ceInstall(tag){
   showConfirm('Install this version now? The hotspot restarts, downloads it and restarts again (about a minute). Your settings stay.',function(){
     cePost('action=install'+(tag?'&tag='+encodeURIComponent(tag):'')).then(function(){

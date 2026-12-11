@@ -3,6 +3,12 @@
 Versienummers volgen de datum van de oorspronkelijke firmware (`YYYYMMDD`); de releases van deze
 editie krijgen op GitHub de tag `vYYYY.MM.DD`.
 
+## Community Edition, v2026.12.11.9 (december 2026): makkelijker terug naar de complete firmware
+
+- **Verbeterd:** op de BrandMeister Edition meldt de webpagina (*System → Firmware*) dat dit de versie met alleen DMR op BrandMeister is, met de knop *Install the Community Edition (complete)*, die in één keer de nieuwste complete versie installeert, instellingen blijven. Eerder stond er "Community Edition" op de versieregel, ook op de BrandMeister Edition.
+- **Verbeterd:** in de [webinstaller](web-installer.md) staat de Community Edition als de complete, aanbevolen firmware en de BrandMeister Edition als de beperkte, zodat niemand per ongeluk de verkeerde kiest.
+- De anonieme ping vermeldt nu de editie (compleet of BrandMeister), zodat we weten hoeveel apparaten elk draaien.
+
 ## Community Edition, v2026.12.11.8 (december 2026): ruimte voor nieuwe functies, stabielere online update
 
 - **Opgelost:** na veel moduswissels of uren verkeer kon het zoeken naar updates mislukken met "Release list unavailable (site -1, GitHub -1)" tot een herstart. De gehoorde oproepen (roepnaam, naam, plaats, land) nemen geen kleine stukjes van het interne geheugen meer in dat HTTPS nodig heeft, en een controle zonder antwoord wordt opnieuw geprobeerd voordat hij opgeeft.

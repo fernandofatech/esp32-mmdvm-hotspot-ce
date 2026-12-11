@@ -44,3 +44,5 @@ Community Edition で動いているホットスポットなら、**ファーム
 ## 全機能のエディションに戻す
 
 ホットスポットで **ファームウェア更新 › エディション: Community** を選び、バージョンを選んで 2 回押します。Web インストーラーで *Community Edition* を入れても戻せます。本体を消去しない限り設定は残ります。
+
+ホットスポットの Web ページからも: **System › Firmware**。BrandMeister Edition では **Install the Community Edition (complete)** ボタン付きのお知らせが出て、押すと最新の完全版を一度でインストールします。

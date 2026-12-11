@@ -3,6 +3,12 @@
 Les numéros de version suivent la date du firmware d'origine (`YYYYMMDD`) ; les versions de cette édition sont
 étiquetées `vYYYY.MM.DD` sur GitHub.
 
+## Community Edition, v2026.12.11.9 (décembre 2026) : retour plus simple au firmware complet
+
+- **Amélioré :** sur la BrandMeister Edition, la page web (*System → Firmware*) indique qu'il s'agit de la version uniquement DMR sur BrandMeister et propose le bouton *Install the Community Edition (complete)*, qui installe d'un coup la version complète la plus récente, réglages conservés. Avant, elle affichait "Community Edition" sur la ligne de version même sur la BrandMeister Edition.
+- **Amélioré :** dans l'[installateur web](web-installer.md), la Community Edition apparaît comme le firmware complet et recommandé, et la BrandMeister Edition comme la version réduite, pour que personne ne choisisse la mauvaise par erreur.
+- Le ping anonyme indique maintenant l'édition (complète ou BrandMeister), pour savoir combien d'appareils utilisent chacune.
+
 ## Community Edition, v2026.12.11.8 (décembre 2026) : de la place pour la suite, mise à jour en ligne plus fiable
 
 - **Corrigé :** après de nombreux changements de mode ou des heures de trafic, la recherche de mises à jour pouvait échouer avec « Release list unavailable (site -1, GitHub -1) » jusqu'au redémarrage. Les appels entendus (indicatif, nom, ville, pays) n'occupent plus de petits morceaux de la mémoire interne dont HTTPS a besoin, et une vérification sans réponse est relancée avant d'abandonner.

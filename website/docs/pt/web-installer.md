@@ -17,8 +17,8 @@ em um computador e um cabo USB **de dados**.
 ## 1. Escolha o firmware
 
 <div class="wi-choice">
-<label><input type="radio" name="wi-fw" value="ce" checked> <b>Community Edition</b> (este projeto, recomendado)</label>
-<label><input type="radio" name="wi-fw" value="bm"> <b>BrandMeister Edition</b>: o mesmo projeto só com DMR na BrandMeister, o mais simples e leve (hotspot de bolso com TFT)</label>
+<label><input type="radio" name="wi-fw" value="ce" checked> <b>Community Edition</b>: a versão completa, com todos os modos e redes (recomendada)</label>
+<label><input type="radio" name="wi-fw" value="bm"> <b>BrandMeister Edition</b>: versão reduzida, só DMR na BrandMeister, sem os outros modos. Escolha só se é isso mesmo que você quer</label>
 <label><input type="radio" name="wi-fw" value="original"> <b>Original</b> ESP32 MMDVM Hotspot de PD2EMC &amp; PD8JO, compilado a partir do código mais recente deles</label>
 <label><input type="radio" name="wi-fw" value="stock"> <b>Firmware de fábrica</b>: o hotspot de bolso comercial com TFT exatamente como saiu da loja (restauração completa)</label>
 </div>

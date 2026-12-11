@@ -17,8 +17,8 @@ op een computer en een USB-kabel **voor data**.
 ## 1. Kies de firmware
 
 <div class="wi-choice">
-<label><input type="radio" name="wi-fw" value="ce" checked> <b>Community Edition</b> (dit project, aanbevolen)</label>
-<label><input type="radio" name="wi-fw" value="bm"> <b>BrandMeister Edition</b>: hetzelfde project met DMR alleen op BrandMeister, de eenvoudigste en lichtste (zakhotspot met TFT)</label>
+<label><input type="radio" name="wi-fw" value="ce" checked> <b>Community Edition</b>: de complete firmware, alle modes en netwerken (aanbevolen)</label>
+<label><input type="radio" name="wi-fw" value="bm"> <b>BrandMeister Edition</b>: een beperkte versie, alleen DMR op BrandMeister, zonder de andere modes. Kies deze alleen als je echt alleen dat wilt</label>
 <label><input type="radio" name="wi-fw" value="original"> <b>Originele</b> ESP32 MMDVM Hotspot van PD2EMC &amp; PD8JO, gebouwd uit hun nieuwste broncode</label>
 <label><input type="radio" name="wi-fw" value="stock"> <b>Fabrieksfirmware</b>: de commerciële zakhotspot met TFT precies zoals geleverd (volledig herstel)</label>
 </div>

@@ -3,6 +3,12 @@
 Version numbers follow the original firmware date (`YYYYMMDD`); this edition's releases are tagged
 `vYYYY.MM.DD` on GitHub.
 
+## Community Edition, v2026.12.11.9 (December 2026): easier way back to the complete firmware
+
+- **Improved:** on the BrandMeister Edition, the web page (*System → Firmware*) says this is the DMR-on-BrandMeister-only version and has the button *Install the Community Edition (complete)*, which installs the newest complete version in one go, settings kept. Before, it showed "Community Edition" on the version line even on the BrandMeister Edition.
+- **Improved:** in the [web installer](web-installer.md), the Community Edition is shown as the complete, recommended firmware and the BrandMeister Edition as the reduced one, so nobody picks the wrong one by accident.
+- The anonymous ping now carries the edition (complete or BrandMeister), so we know how many devices run each.
+
 ## Community Edition, v2026.12.11.8 (December 2026): room for new features, steadier online update
 
 - **Fixed:** after many mode changes or hours of traffic, the update check could fail with "Release list unavailable (site -1, GitHub -1)" until a restart. The calls heard (callsign, name, city, country) no longer take small pieces of the internal memory that HTTPS needs, and a check without an answer is tried again before it gives up.

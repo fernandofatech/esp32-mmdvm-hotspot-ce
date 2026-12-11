@@ -67,7 +67,16 @@ String getSystemFirmwarePageHTML()
   // page works the same over the LAN, the access point or a phone without internet.
   html += "<div class='metric'><span class='metric-label'>Chip Model:</span><span class='metric-value'>" + String(ESP.getChipModel()) + "</span></div>";
   html += "<div class='metric'><span class='metric-label'>Partition Size:</span><span class='metric-value'>" + String(running_size) + " bytes</span></div>";
-  html += "<div class='metric'><span class='metric-label'>Version:</span><span class='metric-value'>Community Edition " + String(ceVersion()) + " (" + firmwareVersion + ")</span></div>";
+#ifdef CE_EDITION_BM
+  // People install this edition by mistake and then look for the way back: say what it is and offer
+  // the complete one in one press (settings stay).
+  html += "<div style='border:2px solid #f08c00;border-radius:8px;padding:10px 12px;margin:0 0 12px;'>"
+          "<b>This hotspot runs the BrandMeister Edition</b>"
+          "<div style='margin-top:4px;'>It has DMR on BrandMeister only. The Community Edition is the complete firmware, with YSF, FCS, D-Star, P25, NXDN, M17, C4FM to DMR and every DMR network.</div>"
+          "<div style='margin-top:8px;'><a href='javascript:void(0)' onclick='ceFull()' class='btn btn-success'>Install the Community Edition (complete)</a></div>"
+          "<div style='font-size:0.85em;opacity:0.8;margin-top:4px;'>It installs like an update, the newest version. Your settings stay.</div></div>";
+#endif
+  html += "<div class='metric'><span class='metric-label'>Version:</span><span class='metric-value'>" CE_EDITION_NAME " " + String(ceVersion()) + " (" + firmwareVersion + ")</span></div>";
   html += "<div class='metric'><span class='metric-label'>Build Date:</span><span class='metric-value'>" + String(__DATE__) + " " + String(__TIME__) + "</span></div>";
   html += "<div class='metric'><span class='metric-label'>Firmware Size:</span><span class='metric-value'>" + String(sketch_size) + " bytes</span></div>";
   html += "<div class='metric'><span class='metric-label'>Update channel:</span><span class='metric-value'>"

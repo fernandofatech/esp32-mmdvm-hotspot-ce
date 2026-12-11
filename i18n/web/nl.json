@@ -1541,5 +1541,9 @@
 "M17-mode",
 "Zendtijdlimiet (s):",
 "De zendtijdlimiet moet 0-3600 s zijn",
-"Zendtijdlimiet: een uitzending van je portofoon die langer duurt gaat niet meer naar het netwerk tot je de PTT loslaat, in elke modus, zodat een vastzittende PTT de talkgroup niet blokkeert. 0 zet het uit, standaard 180."
+"Zendtijdlimiet: een uitzending van je portofoon die langer duurt gaat niet meer naar het netwerk tot je de PTT loslaat, in elke modus, zodat een vastzittende PTT de talkgroup niet blokkeert. 0 zet het uit, standaard 180.",
+"Deze hotspot draait de BrandMeister Edition",
+"Die heeft alleen DMR op BrandMeister. De Community Edition is de complete firmware, met YSF, FCS, D-Star, P25, NXDN, M17, C4FM naar DMR en alle DMR-netwerken.",
+"Installeer de Community Edition (compleet)",
+"Wordt geïnstalleerd als een update, de nieuwste versie. Je instellingen blijven."
 ]

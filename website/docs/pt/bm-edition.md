@@ -44,3 +44,5 @@ console diz `"edition":"BrandMeister Edition"`.
 ## Voltar para a edição completa
 
 No hotspot: **Atualizar firmware › Edição: Community**, escolha uma versão e aperte duas vezes. Ou instale a *Community Edition* pelo instalador online. As configurações ficam, a não ser que você apague o aparelho.
+
+Pela página web do hotspot: **System › Firmware**. Na BrandMeister Edition ela mostra um aviso com o botão **Install the Community Edition (complete)**, que instala a versão completa mais nova numa vez só.

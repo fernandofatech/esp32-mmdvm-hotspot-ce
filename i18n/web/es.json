@@ -1541,5 +1541,9 @@
 "Modo M17",
 "Límite de tiempo de TX (s):",
 "El límite de tiempo de TX debe ser 0-3600 s",
-"Límite de tiempo de TX: una transmisión de su radio más larga que esto deja de ir a la red hasta que suelte el PTT, en todos los modos, así un PTT trabado no bloquea el grupo de conversación. 0 lo desactiva, 180 por defecto."
+"Límite de tiempo de TX: una transmisión de su radio más larga que esto deja de ir a la red hasta que suelte el PTT, en todos los modos, así un PTT trabado no bloquea el grupo de conversación. 0 lo desactiva, 180 por defecto.",
+"Este hotspot tiene la BrandMeister Edition",
+"Solo tiene DMR en BrandMeister. La Community Edition es el firmware completo, con YSF, FCS, D-Star, P25, NXDN, M17, C4FM a DMR y todas las redes DMR.",
+"Instalar la Community Edition (completa)",
+"Se instala como una actualización, la versión más nueva. Tu configuración se mantiene."
 ]

@@ -91,6 +91,11 @@ String telemetryPayload()
   d["id"] = telemetryId;
   d["v"] = ceVersion();
   d["board"] = BOARD.id;
+#ifdef CE_EDITION_BM
+  d["ed"] = "bm";
+#else
+  d["ed"] = "ce";
+#endif
   d["up"] = (uint32_t)(millis() / 1000);
   d["reset"] = resetName(esp_reset_reason());
   d["heap"] = heap_caps_get_free_size(MALLOC_CAP_INTERNAL);

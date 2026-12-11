@@ -3,6 +3,12 @@
 バージョン番号は元のファームウェアの日付（`YYYYMMDD`）に従います。このエディションのリリースは GitHub 上で
 `vYYYY.MM.DD` のタグが付きます。
 
+## Community Edition, v2026.12.11.9 (2026年12月): 完全版に戻すのが簡単に
+
+- **改善:** BrandMeister Edition の Web ページ (*System → Firmware*) に、これは BrandMeister の DMR だけの版だという案内と *Install the Community Edition (complete)* ボタンを追加しました。押すと設定を残したまま最新の完全版を一度でインストールします。これまでは BrandMeister Edition でもバージョン行に "Community Edition" と表示されていました。
+- **改善:** [Web インストーラー](web-installer.md) で Community Edition を完全版・おすすめ、BrandMeister Edition を縮小版と表示し、間違って選ばないようにしました。
+- 匿名の ping にエディション (完全版か BrandMeister か) を追加し、それぞれの台数がわかるようにしました。
+
 ## Community Edition, v2026.12.11.8 (2026年12月): 新機能のための空き容量、より安定したオンライン更新
 
 - **修正:** モード切り替えを何度も行ったり、長時間交信を受けたりすると、更新の確認が "Release list unavailable (site -1, GitHub -1)" で失敗し、再起動するまで直らないことがありました。受信した局の情報 (コールサイン、名前、都市、国) が HTTPS に必要な内部メモリを細かく分断しなくなり、応答のない確認はあきらめる前にもう一度試します。

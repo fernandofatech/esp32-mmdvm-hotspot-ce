@@ -1541,5 +1541,9 @@
 "Mode M17",
 "Durée max. d'émission (s):",
 "La durée max. d'émission doit être entre 0 et 3600 s",
-"Durée max. d'émission : une émission de votre radio plus longue que cela n'est plus envoyée au réseau jusqu'à ce que vous relâchiez le PTT, dans tous les modes, ainsi un PTT bloqué n'occupe pas le talkgroup. 0 la désactive, 180 par défaut."
+"Durée max. d'émission : une émission de votre radio plus longue que cela n'est plus envoyée au réseau jusqu'à ce que vous relâchiez le PTT, dans tous les modes, ainsi un PTT bloqué n'occupe pas le talkgroup. 0 la désactive, 180 par défaut.",
+"Ce hotspot utilise la BrandMeister Edition",
+"Elle n'a que le DMR sur BrandMeister. La Community Edition est le firmware complet, avec YSF, FCS, D-Star, P25, NXDN, M17, C4FM vers DMR et tous les réseaux DMR.",
+"Installer la Community Edition (complète)",
+"Elle s'installe comme une mise à jour, la version la plus récente. Vos réglages sont conservés."
 ]
