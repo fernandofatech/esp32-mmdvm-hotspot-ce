@@ -119,6 +119,8 @@ Dit is geen project op papier. De kant-en-klare pocket-hotspot is uitverkocht op
 | ![Een pocket-hotspot met de Community Edition op BrandMeister](assets/uso/uso-mao.jpg) | ![Dezelfde hotspot op zijn geprinte standaard, tijdens het zenden](assets/uso/uso-mesa.jpg) |
 | Een pocket-hotspot met de Community Edition op BrandMeister | Dezelfde hotspot op zijn geprinte standaard, tijdens het zenden (de gegevens van de beller zijn vervaagd) |
 
+Onderweg: Bahia K9 gebruikt de pocket-hotspot met deze firmware in de auto, met een mobiele antenne. [Bekijk zijn video op Instagram](https://www.instagram.com/reel/DgvMBGiK17c/).
+
 ## Hoe het werkt
 
 <div class="ce-steps" markdown>

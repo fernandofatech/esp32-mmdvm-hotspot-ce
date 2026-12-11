@@ -119,6 +119,8 @@ Non è un progetto sulla carta. L'hotspot tascabile già pronto è esaurito su A
 | ![Un hotspot tascabile con la Community Edition su BrandMeister](assets/uso/uso-mao.jpg) | ![Lo stesso hotspot sul suo supporto stampato, mentre trasmette una chiamata](assets/uso/uso-mesa.jpg) |
 | Un hotspot tascabile con la Community Edition su BrandMeister | Lo stesso hotspot sul suo supporto stampato, mentre trasmette una chiamata (i dati di chi chiama sono sfocati) |
 
+In strada: Bahia K9 usa l'hotspot tascabile con questo firmware in auto, con un'antenna veicolare. [Guarda il suo video su Instagram](https://www.instagram.com/reel/DgvMBGiK17c/).
+
 ## Come funziona
 
 <div class="ce-steps" markdown>

@@ -119,6 +119,8 @@ Ce n'est pas un projet sur le papier. Le hotspot de poche tout prêt est épuis�
 | ![Un hotspot de poche avec la Community Edition sur BrandMeister](assets/uso/uso-mao.jpg) | ![Le même hotspot sur son support imprimé, en train d'émettre un appel](assets/uso/uso-mesa.jpg) |
 | Un hotspot de poche avec la Community Edition sur BrandMeister | Le même hotspot sur son support imprimé, en train d'émettre un appel (les informations de l'appelant sont floutées) |
 
+Sur la route : Bahia K9 utilise le hotspot de poche avec ce firmware dans sa voiture, avec une antenne mobile. [Voir sa vidéo sur Instagram](https://www.instagram.com/reel/DgvMBGiK17c/).
+
 ## Comment ça marche
 
 <div class="ce-steps" markdown>

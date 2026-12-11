@@ -119,6 +119,8 @@ This is not a project on paper. The ready-made pocket hotspot sold out on AliExp
 | ![A pocket hotspot running the Community Edition on BrandMeister](assets/uso/uso-mao.jpg) | ![The same hotspot on its printed stand, transmitting a call](assets/uso/uso-mesa.jpg) |
 | A pocket hotspot running the Community Edition on BrandMeister | The same hotspot on its printed stand, transmitting a call (the caller's details are blurred) |
 
+On the road: Bahia K9 uses the pocket hotspot with this firmware in his car, with a mobile antenna. [Watch his video on Instagram](https://www.instagram.com/reel/DgvMBGiK17c/).
+
 ## How it works
 
 <div class="ce-steps" markdown>
