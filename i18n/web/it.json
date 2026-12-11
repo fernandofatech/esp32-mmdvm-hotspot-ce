@@ -1507,5 +1507,10 @@
 "set batcal 4.07",
 "nella console seriale.",
 "Ripristina",
-"NL"
+"NL",
+"Edizione:",
+"Community Edition (completa)",
+"BrandMeister Edition (solo DMR su BrandMeister)",
+"L'altra edizione si installa come un aggiornamento: scegli una versione e l'hotspot si riavvia con quella. Le impostazioni restano. Si torna indietro allo stesso modo.",
+"Installa questa edizione"
 ]

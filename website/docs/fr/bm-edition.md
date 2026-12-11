@@ -33,6 +33,8 @@ La BrandMeister Edition est construite à partir du même code que la Community 
 Dans l'[installateur en ligne](web-installer.md), choisissez **BrandMeister Edition**. Pour
 l'instant elle existe pour le hotspot de poche TFT (T-Display-S3).
 
+Ou, sur un hotspot qui tourne déjà en Community Edition : **Mettre à jour le firmware › Édition : BrandMeister**, choisissez une version, appuyez deux fois. Sans câble.
+
 ## Mises à jour
 
 La mise à jour en ligne reste dans la même édition : un hotspot BrandMeister Edition télécharge
@@ -41,5 +43,4 @@ La mise à jour en ligne reste dans la même édition : un hotspot BrandMeister 
 
 ## Revenir à l'édition complète
 
-Installez la *Community Edition* avec l'installateur en ligne. Les réglages restent, sauf si vous
-effacez l'appareil.
+Sur le hotspot : **Mettre à jour le firmware › Édition : Community**, choisissez une version, appuyez deux fois. Ou installez la *Community Edition* avec l'installateur web. Les réglages restent, sauf si vous effacez l'appareil.

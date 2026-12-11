@@ -73,6 +73,12 @@ String getSystemFirmwarePageHTML()
   html += "<div class='metric'><span class='metric-label'>Update channel:</span><span class='metric-value'>"
           "<select id='ce-chan' onchange='ceChan(this.value)' style='padding:4px;border:1px solid var(--border-color);border-radius:4px;background:var(--input-bg);color:var(--text-color);'>"
           "<option value='stable'>Stable</option><option value='beta'>Beta (test versions)</option></select></span></div>";
+#if CE_EDITION_SWITCH
+  html += "<div class='metric'><span class='metric-label'>Edition:</span><span class='metric-value'>"
+          "<select id='ce-ed' onchange='ceEd(this.value)' style='padding:4px;border:1px solid var(--border-color);border-radius:4px;background:var(--input-bg);color:var(--text-color);'>"
+          "<option value='ce'>Community Edition (complete)</option><option value='bm'>BrandMeister Edition (DMR on BrandMeister only)</option></select></span></div>"
+          "<div id='ce-ed-note' style='display:none;font-size:0.85em;opacity:0.85;margin:4px 0 8px;'>The other edition installs like an update: pick a version and the hotspot restarts into it. Your settings stay. You can come back the same way.</div>";
+#endif
   html += "<div class='metric'><span class='metric-label'>Newest in this channel:</span><span class='metric-value'><span id='ce-latest'>checking...</span> "
           "<a href='#' onclick='ceCheck();return false;'>Check now</a></span></div>";
   html += "<div class='status-badge-wrap'><div id='ce-status' class='status-badge badge-warning'>Checking for updates...</div></div>";
@@ -82,7 +88,7 @@ String getSystemFirmwarePageHTML()
           "<div style='font-size:0.85em;opacity:0.8;margin:6px 0;'>Any version listed here can be installed, older ones too. Stable versions are tested by more people. Beta versions bring the newest changes first.</div>"
           "<div id='ce-list' style='font-size:0.9em;'>Check first</div></details>";
   // texts the list is built from: in the page so the translation covers them
-  html += "<span id='ce-t' hidden><span>Install</span><span>installed</span><span>stable</span><span>beta</span><span>newest</span></span><script src='/js/system-firmware-1.js?v=" WEB_ASSETS_HASH "'></script><details style='margin-top:10px;'><summary style='cursor:pointer;color:#007bff;font-size:0.9em;'>Other update options</summary><div style='margin-top:8px;'><p>Download first, flash when you confirm:</p><div style='margin-bottom: 10px;'><label for='version-select' style='display: block; margin-bottom: 5px; font-weight: bold;'>Update Version:</label><select id='version-select' style='width: 100%; padding: 8px; border: 1px solid var(--border-color); border-radius: 4px; background: var(--input-bg); color: var(--text-color);'><option value='ce' selected>Community Edition (latest release)</option><option value='original'>Original firmware (PD2EMC &amp; PD8JO)</option>";   // web/js/system-firmware-1.js
+  html += "<span id='ce-t' hidden><span>Install</span><span>installed</span><span>stable</span><span>beta</span><span>newest</span><span>Install this edition</span></span><script src='/js/system-firmware-1.js?v=" WEB_ASSETS_HASH "'></script><details style='margin-top:10px;'><summary style='cursor:pointer;color:#007bff;font-size:0.9em;'>Other update options</summary><div style='margin-top:8px;'><p>Download first, flash when you confirm:</p><div style='margin-bottom: 10px;'><label for='version-select' style='display: block; margin-bottom: 5px; font-weight: bold;'>Update Version:</label><select id='version-select' style='width: 100%; padding: 8px; border: 1px solid var(--border-color); border-radius: 4px; background: var(--input-bg); color: var(--text-color);'><option value='ce' selected>Community Edition (latest release)</option><option value='original'>Original firmware (PD2EMC &amp; PD8JO)</option>";   // web/js/system-firmware-1.js
 #if !BOARD_HAS_TFT
   html += "<option value='factory'>Factory Setup</option>";   // ETH-Elite tool, not for TFT boards
 #endif

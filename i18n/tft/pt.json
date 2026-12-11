@@ -377,5 +377,9 @@
  "Unplug USB, then push": "Tire o USB e aperte",
  "Empty, shutting down": "Vazia, desligando",
  "Connect USB, press a button": "Ligue o USB e aperte um botão",
- "New version available": "Nova versão disponível"
+ "New version available": "Nova versão disponível",
+ "Edition: %s": "Edição: %s",
+ "push: change edition   hold: back": "apertar: trocar edição   segurar: voltar",
+ "push: install this edition": "apertar: instalar esta edição",
+ "Pick a version of it": "Escolha uma versão dela"
 }

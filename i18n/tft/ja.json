@@ -377,5 +377,9 @@
  "Unplug USB, then push": "USBを抜いて押す",
  "Empty, shutting down": "空です。電源を切ります",
  "Connect USB, press a button": "USBをつなぎ、ボタンを押してください",
- "New version available": "新しい版があります"
+ "New version available": "新しい版があります",
+ "Edition: %s": "エディション: %s",
+ "push: change edition   hold: back": "押す: エディション変更   長押し: 戻る",
+ "push: install this edition": "押す: このエディションを入れる",
+ "Pick a version of it": "バージョンを選んでください"
 }

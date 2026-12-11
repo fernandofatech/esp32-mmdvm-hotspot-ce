@@ -377,5 +377,9 @@
  "to the DMR network": "met het DMR-netwerk",
  "No IP address": "Geen IP-adres",
  "IP address in CW": "IP-adres in CW",
- "One TG at a time": "Eén TG tegelijk"
+ "One TG at a time": "Eén TG tegelijk",
+ "Edition: %s": "Editie: %s",
+ "push: change edition   hold: back": "druk: editie wisselen   houd: terug",
+ "push: install this edition": "druk: deze editie installeren",
+ "Pick a version of it": "Kies er een versie van"
 }

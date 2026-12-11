@@ -103,7 +103,9 @@ void registerOtaRoutes()
                (ceUpdateChannel() == CE_CH_BETA ? "beta" : "stable") + "\",\"latest\":\"" + ceUpdateLatest() +
                "\",\"target\":\"" + ceUpdateTarget() + "\",\"state\":\"" + NAMES[ceUpdateState()] +
                "\",\"progress\":" + String(espFirmwareUpdateProgress) + ",\"error\":\"" + ceUpdateError() +
-               "\",\"repo\":\"" CE_REPO "\",\"releases\":[";
+               "\",\"repo\":\"" CE_REPO "\",\"edition\":\"" + (ceUpdateEdition() == CE_ED_BM ? "bm" : "ce") +
+               "\",\"build_edition\":\"" + (ceBuildEdition() == CE_ED_BM ? "bm" : "ce") +
+               "\",\"edition_switch\":" + (CE_EDITION_SWITCH ? "true" : "false") + ",\"releases\":[";
     CeRelease r;
     for (int i = 0; ceReleaseGet(i, r); i++) {
       if (i) j += ",";
@@ -122,7 +124,12 @@ void registerOtaRoutes()
       if (c != "stable" && c != "beta") { server.send(400, "text/plain", "channel must be stable|beta"); return; }
       ceUpdateSetChannel(c == "beta" ? CE_CH_BETA : CE_CH_STABLE);
     }
-    else { server.send(400, "text/plain", "action must be check|install|channel"); return; }
+    else if (a == "edition" && CE_EDITION_SWITCH) {
+      String e = server.arg("edition");
+      if (e != "ce" && e != "bm") { server.send(400, "text/plain", "edition must be ce|bm"); return; }
+      ceUpdateSetEdition(e == "bm" ? CE_ED_BM : CE_ED_COMMUNITY);
+    }
+    else { server.send(400, "text/plain", "action must be check|install|channel|edition"); return; }
     server.send(200, "text/plain", "OK");
   });
 

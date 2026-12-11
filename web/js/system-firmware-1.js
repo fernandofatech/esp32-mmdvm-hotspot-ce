@@ -24,7 +24,7 @@ function ceList(d){
     var sp=document.createElement('span');
     sp.style.flex='1';
     row.appendChild(sp);
-    if(d.current.indexOf(r.tag)==0&&(d.current.length==r.tag.length||d.current.charAt(r.tag.length)=='-'&&d.current.substr(r.tag.length,5)!='-beta')){
+    if(d.edition==d.build_edition&&d.current.indexOf(r.tag)==0&&(d.current.length==r.tag.length||d.current.charAt(r.tag.length)=='-'&&d.current.substr(r.tag.length,5)!='-beta')){
       var i=document.createElement('i');
       i.textContent=ceT(1);
       row.appendChild(i);
@@ -33,7 +33,7 @@ function ceList(d){
       a.href='javascript:void(0)';
       a.className='btn btn-primary';
       a.style.cssText='padding:2px 10px;font-size:0.85em;';
-      a.textContent=ceT(0);
+      a.textContent=d.edition!=d.build_edition?ceT(5):ceT(0);
       a.onclick=function(){
         ceInstall(r.tag);
       };
@@ -46,6 +46,11 @@ function ceShow(d){
   var s=document.getElementById('ce-status'),w=document.getElementById('ce-install-wrap');
   document.getElementById('ce-latest').textContent=d.latest||'-';
   document.getElementById('ce-chan').value=d.channel;
+  var ed=document.getElementById('ce-ed');
+  if(ed){
+    ed.value=d.edition;
+    document.getElementById('ce-ed-note').style.display=d.edition!=d.build_edition?'block':'none';
+  }
   w.style.display='none';
   var m={
     checking:['badge-warning','Checking GitHub...'],up_to_date:['badge-success','Up to date'],available:['badge-danger','Update available:',d.latest],check_failed:['badge-warning','Could not check:',d.error],downloading:['badge-warning','Downloading, do not power off:',d.target||d.latest],install_failed:['badge-danger','Update failed:',d.error],restarting:['badge-success','Restarting to install',d.target||d.latest],idle:['badge-warning','Not checked yet']
@@ -88,6 +93,11 @@ function ceCheck(){
 }
 function ceChan(c){
   cePost('action=channel&channel='+c).then(ceCheck);
+}
+function ceEd(e){
+  cePost('action=edition&edition='+e).then(function(){
+    setTimeout(cePoll,800);
+  });
 }
 function ceInstall(tag){
   showConfirm('Install this version now? The hotspot restarts, downloads it and restarts again (about a minute). Your settings stay.',function(){

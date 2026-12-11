@@ -477,8 +477,13 @@ const int MMDVM_TX_LEVEL = 128;   // TX level (0-255)
   #define CE_BOARD_ASSET            "ce-max" CE_EDITION_SUFFIX "-app.bin"
 #elif BOARD_HAS_TFT
   #define CE_BOARD_ASSET            "tdisplay-s3" CE_EDITION_SUFFIX "-app.bin"
+  #define CE_EDITION_SWITCH         1   // this board has both editions: the online update can switch
+  #define CE_BOARD_ASSET_BASE       "tdisplay-s3"
 #else
   #define CE_BOARD_ASSET            "eth-elite" CE_EDITION_SUFFIX "-app.bin"
+#endif
+#ifndef CE_EDITION_SWITCH
+  #define CE_EDITION_SWITCH         0
 #endif
 #define CE_BOARD_UPDATE_URL         CE_RELEASE_DOWNLOAD CE_BOARD_ASSET
 #if BOARD_HAS_TFT

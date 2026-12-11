@@ -26,6 +26,15 @@ struct CeRelease {
   bool beta;
 };
 
+// Editions: the Community Edition and the BrandMeister Edition (DMR on BrandMeister only). On a board
+// that has both (CE_EDITION_SWITCH) the update can install the other one: the choice lives in RAM and
+// in the pending install, so a hotspot flashed by cable never keeps a stale choice.
+enum CeEdition : uint8_t { CE_ED_COMMUNITY = 0, CE_ED_BM = 1 };
+uint8_t       ceBuildEdition();             // the edition of this build
+uint8_t       ceUpdateEdition();            // the edition the update installs (this one unless changed)
+void          ceUpdateSetEdition(uint8_t ed);   // re-reads the list: each edition has its own file
+bool          ceUpdateSwitching();          // the other edition is chosen: any listed version installs
+
 const char   *ceVersion();                 // version of this build, e.g. "v2026.12.07" ("dev" = local build)
 CeUpdateState ceUpdateState();
 String        ceUpdateLatest();             // newest release of the channel, "" = not checked yet

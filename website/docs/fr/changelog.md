@@ -3,6 +3,10 @@
 Les numéros de version suivent la date du firmware d'origine (`YYYYMMDD`) ; les versions de cette édition sont
 étiquetées `vYYYY.MM.DD` sur GitHub.
 
+## Community Edition, v2026.12.11.3 (décembre 2026) : changer d'édition depuis le hotspot
+
+- **Nouveau :** sur le hotspot de poche avec écran, *Mettre à jour le firmware* a une ligne **Édition** sous le canal : appuyez pour choisir la BrandMeister Edition (ou, depuis la BrandMeister Edition, la Community Edition), choisissez une version et le hotspot redémarre dessus. Les réglages restent. Aussi sur la page web (Firmware, *Édition*) et dans la console (`update edition bm|ce`).
+
 ## Community Edition, v2026.12.11.2 (décembre 2026) : néerlandais, l'ouverture anniversaire BrandMeister
 
 - **Nouveau :** le néerlandais (Nederlands) à l'écran, sur la page web et sur ce site : sept langues désormais.

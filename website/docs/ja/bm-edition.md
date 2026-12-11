@@ -33,12 +33,14 @@ BrandMeister Edition は毎回のリリースで Community Edition と同じコ�
 [オンラインインストーラー](web-installer.md)で **BrandMeister Edition** を選びます。今のところ
 TFT 付きポケットホットスポット (T-Display-S3) 用だけです。
 
+Community Edition で動いているホットスポットなら、**ファームウェア更新 › エディション: BrandMeister** でバージョンを選び、2 回押すだけです。ケーブルは不要です。
+
 ## 更新
 
 オンライン更新でも同じ版のままです。BrandMeister Edition のホットスポットは各リリースから
 `tdisplay-s3-bm-app.bin` をダウンロードします。画面のバージョンの横に **BM** と出て、コンソールの
 `status` には `"edition":"BrandMeister Edition"` と出ます。
 
-## 完全版に戻す
+## 全機能のエディションに戻す
 
-オンラインインストーラーで *Community Edition* を入れてください。本体を消去しなければ設定は残ります。
+ホットスポットで **ファームウェア更新 › エディション: Community** を選び、バージョンを選んで 2 回押します。Web インストーラーで *Community Edition* を入れても戻せます。本体を消去しない限り設定は残ります。

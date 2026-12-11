@@ -1274,6 +1274,9 @@ static void runLine(char *line)
     else if (a == "install" && b.length()) ceUpdateRequestInstallTag(b);   // any listed version: rollback
     else if (a == "install") ceUpdateRequestInstall();
     else if (a == "channel" && (b == "stable" || b == "beta")) ceUpdateSetChannel(b == "beta" ? CE_CH_BETA : CE_CH_STABLE);
+#if CE_EDITION_SWITCH
+    else if (a == "edition" && (b == "bm" || b == "ce")) ceUpdateSetEdition(b == "bm" ? CE_ED_BM : CE_ED_COMMUNITY);
+#endif
     else if (a == "list") {
       CeRelease r;
       if (!ceReleaseCount()) Serial.println(F("no list yet: update check"));
@@ -1281,9 +1284,10 @@ static void runLine(char *line)
         Serial.printf("  %-24s %-6s %s%s\n", r.tag, r.beta ? "beta" : "stable", r.date,
                       ceUpdateLatest() == r.tag ? "  (newest in channel)" : "");
     }
-    else if (a.length()) { Serial.println(F("usage: update [check | list | channel stable|beta | install [<version>]]")); return; }
-    Serial.printf("this build %s, channel %s, newest %s, state %s%s%s\n", ceVersion(),
+    else if (a.length()) { Serial.println(F("usage: update [check | list | channel stable|beta | edition ce|bm | install [<version>]]")); return; }
+    Serial.printf("this build %s, channel %s, edition %s, newest %s, state %s%s%s\n", ceVersion(),
                   ceUpdateChannel() == CE_CH_BETA ? "beta" : "stable",
+                  ceUpdateEdition() == CE_ED_BM ? (ceUpdateSwitching() ? "bm (switch)" : "bm") : (ceUpdateSwitching() ? "ce (switch)" : "ce"),
                   ceUpdateLatest().length() ? ceUpdateLatest().c_str() : "?", NAMES[ceUpdateState()],
                   ceUpdateError().length() ? ", " : "", ceUpdateError().c_str());
   }

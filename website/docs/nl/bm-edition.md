@@ -33,6 +33,8 @@ De BrandMeister Edition wordt bij elke release uit dezelfde code gebouwd als de 
 Kies in de [online installer](web-installer.md) **BrandMeister Edition**. Voorlopig bestaat die
 alleen voor de TFT-zakhotspot (T-Display-S3).
 
+Of, op een hotspot die al de Community Edition draait: **Firmware bijwerken › Editie: BrandMeister**, kies een versie en druk twee keer. Zonder kabel.
+
 ## Updates
 
 Online updates blijven in dezelfde editie: een hotspot met de BrandMeister Edition downloadt
@@ -41,5 +43,4 @@ Online updates blijven in dezelfde editie: een hotspot met de BrandMeister Editi
 
 ## Terug naar de volledige editie
 
-Installeer de *Community Edition* met de online installer. Je instellingen blijven bewaard, tenzij
-je het apparaat wist.
+Op de hotspot: **Firmware bijwerken › Editie: Community**, kies een versie en druk twee keer. Of installeer de *Community Edition* met de webinstaller. Instellingen blijven, tenzij je het apparaat wist.

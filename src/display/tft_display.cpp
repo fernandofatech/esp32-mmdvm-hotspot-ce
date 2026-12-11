@@ -2934,9 +2934,11 @@ static void drawCalibPage() {
 static int updSel = 0;                 // 0 = channel row, 1.. = versions (or "try again" with no list)
 static const int UPD_ROWS = 3;
 
-static int updRowCount() { int n = ceReleaseCount(); return 1 + (n ? n : 1); }
+static const int UPD_FIXED = 1 + CE_EDITION_SWITCH;   // channel row, and the edition row where there are two
+static int updRowCount() { int n = ceReleaseCount(); return UPD_FIXED + (n ? n : 1); }
 
 static bool updIsCurrent(const CeRelease &r) {      // this build is that tag (or main after it)
+  if (ceUpdateSwitching()) return false;              // the other edition: no version of it is installed
   const char *cur = ceVersion();
   size_t n = strlen(r.tag);
   return strncmp(cur, r.tag, n) == 0 && (cur[n] == 0 || (cur[n] == '-' && strncmp(cur + n, "-beta", 5) != 0));
@@ -2952,7 +2954,7 @@ static void drawUpdatePage() {
   switch (st) {
     case CEU_IDLE: case CEU_CHECKING: l1 = TR("Checking GitHub..."); c = C_MUTED; break;
     case CEU_UP_TO_DATE: l1 = TR("Up to date"); c = C_GREEN; break;
-    case CEU_AVAILABLE: l1 = TR("New version available"); c = C_GREEN; break;   // which one: "newest" in the list
+    case CEU_AVAILABLE: l1 = ceUpdateSwitching() ? TR("Pick a version of it") : TR("New version available"); c = C_GREEN; break;   // which one: "newest" in the list
     case CEU_CHECK_FAILED: l1 = TRF("Could not check: %s", ceUpdateError()); c = C_ORANGE; break;
     case CEU_DOWNLOADING: l1 = TRF("Installing %s...", target.length() ? target : latest); c = C_ORANGE; break;
     case CEU_INSTALL_FAILED: l1 = TRF("Update failed: %s", ceUpdateError()); c = RGB565_RED; break;
@@ -2982,8 +2984,16 @@ static void drawUpdatePage() {
       bigRow(TRF("Channel: %s", beta ? TR("Beta") : TR("Stable")), 8, y, (g->width() - 16) / 12, sel ? RGB565_WHITE : beta ? C_ORANGE : C_GREEN, sel);
       continue;
     }
+#if CE_EDITION_SWITCH
+    if (i == 1) {
+      bool bm = ceUpdateEdition() == CE_ED_BM;
+      bigRow(TRF("Edition: %s", bm ? "BrandMeister" : "Community"), 8, y, (g->width() - 16) / 12,
+             sel ? RGB565_WHITE : ceUpdateSwitching() ? C_ORANGE : C_GREEN, sel);
+      continue;
+    }
+#endif
     CeRelease r;
-    if (!ceReleaseGet(i - 1, r)) {
+    if (!ceReleaseGet(i - UPD_FIXED, r)) {
       bigRow(st == CEU_CHECK_FAILED ? TR("Try again (restarts first)") : TR("No versions yet"), 8, y, (g->width() - 16) / 12, sel ? RGB565_WHITE : C_MUTED, sel);
       continue;
     }
@@ -2999,9 +3009,11 @@ static void drawUpdatePage() {
   }
   CeRelease r;
   if (updSel == 0) hint = TR("push: change channel   hold: back");
-  else if (!ceReleaseGet(updSel - 1, r)) hint = st == CEU_CHECK_FAILED ? TR("push: try again   hold: back") : TR("hold: back");
+  else if (updSel < UPD_FIXED) hint = TR("push: change edition   hold: back");
+  else if (!ceReleaseGet(updSel - UPD_FIXED, r)) hint = st == CEU_CHECK_FAILED ? TR("push: try again   hold: back") : TR("hold: back");
   else if (updIsCurrent(r)) hint = TR("installed   hold: back");
   else if (updateArmed) hint = TRF("PUSH AGAIN TO INSTALL %s", r.tag);
+  else if (ceUpdateSwitching()) hint = TR("push: install this edition");
   else hint = ceTagCompare(r.tag, ceVersion()) < 0 ? TR("push: go back to this version") : TR("push: install   hold: back");
   if (WiFi.status() != WL_CONNECTED) hint = TR("Needs internet: connect the hotspot to Wi-Fi");
   centerText(hint, g->height() - 24, 1, updateArmed ? C_ORANGE : C_DIM);
@@ -4484,9 +4496,12 @@ static bool updateInput(uint8_t ev, bool back) {
     ceUpdateSetChannel(ceUpdateChannel() == CE_CH_BETA ? CE_CH_STABLE : CE_CH_BETA);
     updateArmed = false;
     if (!ceReleaseCount()) ceUpdateRequestCheck();
+  } else if (ev == EV_PUSH && updSel < UPD_FIXED) {
+    ceUpdateSetEdition(ceUpdateEdition() == CE_ED_BM ? CE_ED_COMMUNITY : CE_ED_BM);
+    updateArmed = false;
   } else if (ev == EV_PUSH) {
     CeRelease r;
-    if (!ceReleaseGet(updSel - 1, r)) {
+    if (!ceReleaseGet(updSel - UPD_FIXED, r)) {
       if (st == CEU_CHECK_FAILED) ceUpdateRequestInstall();   // restarts and checks with free RAM
       return false;
     }

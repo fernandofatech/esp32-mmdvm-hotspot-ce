@@ -377,5 +377,9 @@
  "Unplug USB, then push": "Débranchez l'USB, appuyez",
  "Empty, shutting down": "Vide, extinction",
  "Connect USB, press a button": "Branchez l'USB, appuyez sur un bouton",
- "New version available": "Mise à jour disponible"
+ "New version available": "Mise à jour disponible",
+ "Edition: %s": "Édition : %s",
+ "push: change edition   hold: back": "appui : changer d'édition   maintenir : retour",
+ "push: install this edition": "appui : installer cette édition",
+ "Pick a version of it": "Choisissez-en une version"
 }

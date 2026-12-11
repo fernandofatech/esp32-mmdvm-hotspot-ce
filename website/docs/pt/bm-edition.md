@@ -33,6 +33,8 @@ A BrandMeister Edition sai do mesmo código da Community Edition, em toda versã
 No [instalador online](web-installer.md) escolha **BrandMeister Edition**. Por enquanto ela existe
 para o hotspot de bolso com TFT (T-Display-S3).
 
+Ou, num hotspot que já roda a Community Edition: **Atualizar firmware › Edição: BrandMeister**, escolha uma versão e aperte duas vezes. Sem cabo.
+
 ## Atualizações
 
 A atualização online continua na mesma edição: um hotspot BrandMeister Edition baixa o
@@ -41,5 +43,4 @@ console diz `"edition":"BrandMeister Edition"`.
 
 ## Voltar para a edição completa
 
-Instale a *Community Edition* pelo instalador online. As configurações ficam, a não ser que você
-apague o aparelho.
+No hotspot: **Atualizar firmware › Edição: Community**, escolha uma versão e aperte duas vezes. Ou instale a *Community Edition* pelo instalador online. As configurações ficam, a não ser que você apague o aparelho.

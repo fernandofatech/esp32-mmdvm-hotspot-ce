@@ -31,6 +31,25 @@ static String latestTag, lastError, installTag;
 static CeRelease releases[CE_MAX_RELEASES];
 static volatile int releaseCount = 0;
 static uint8_t channel = 0xFF;            // 0xFF = not read from NVS yet
+#ifdef CE_EDITION_BM
+static const uint8_t BUILD_EDITION = CE_ED_BM;
+#else
+static const uint8_t BUILD_EDITION = CE_ED_COMMUNITY;
+#endif
+static uint8_t edition = BUILD_EDITION;   // what the update installs; RAM only (see the header)
+
+uint8_t ceBuildEdition() { return BUILD_EDITION; }
+uint8_t ceUpdateEdition() { return edition; }
+bool ceUpdateSwitching() { return edition != BUILD_EDITION; }
+
+// This board's firmware file of the chosen edition
+static String assetName() {
+#if CE_EDITION_SWITCH
+  return String(CE_BOARD_ASSET_BASE) + (edition == CE_ED_BM ? "-bm" : "") + "-app.bin";
+#else
+  return CE_BOARD_ASSET;
+#endif
+}
 
 // The pending install and the channel live in LittleFS, not NVS: on hotspots with many settings the
 // NVS has no room left for strings, and a version written there silently kept the old one (the boot
@@ -102,7 +121,23 @@ static String channelLatest() {
 
 static void refreshState() {
   latestTag = channelLatest();
-  if (latestTag.length()) state = ceVersionNewer(latestTag, ceVersion()) ? CEU_AVAILABLE : CEU_UP_TO_DATE;
+  // the other edition is always "available": the same version of it is a different firmware
+  if (latestTag.length()) state = ceUpdateSwitching() || ceVersionNewer(latestTag, ceVersion()) ? CEU_AVAILABLE : CEU_UP_TO_DATE;
+}
+
+void ceUpdateSetEdition(uint8_t ed) {
+#if CE_EDITION_SWITCH
+  if (ed > CE_ED_BM || ed == edition) return;
+  if (state == CEU_DOWNLOADING || state == CEU_RESTARTING) return;
+  edition = ed;
+  addLogMessage(String("[Update] Edition to install: ") + (ed == CE_ED_BM ? "BrandMeister Edition" : "Community Edition"));
+  releaseCount = 0;                    // the list holds only versions that carry the edition's file
+  latestTag = "";
+  state = CEU_IDLE;
+  ceUpdateRequestCheck();
+#else
+  (void)ed;
+#endif
 }
 
 void ceUpdateSetChannel(uint8_t ch) {
@@ -175,7 +210,7 @@ static bool fetchReleases() {
     String tag = jsonValue(b, "\"tag_name\"", t, end);
     if (!ceTagParse(tag.c_str()).ok || tag.length() >= sizeof(found[0].tag)) continue;
     if (jsonValue(b, "\"draft\"", t, end) == "true") continue;
-    int asset = b.indexOf(CE_BOARD_ASSET "\"", t);
+    int asset = b.indexOf(assetName() + "\"", t);
     if (asset < 0 || asset >= end) continue;        // a release without this board's file
     CeRelease r;
     memset(&r, 0, sizeof(r));
@@ -188,7 +223,7 @@ static bool fetchReleases() {
     found[i] = r;
   }
   if (!n) {
-    lastError = "No release for this board";
+    lastError = ceUpdateSwitching() ? "No release of this edition for this board" : "No release for this board";
     return false;
   }
   releaseCount = 0;
@@ -197,7 +232,7 @@ static bool fetchReleases() {
   return true;
 }
 
-static String tagUrl(const String &tag) { return String(CE_RELEASE_TAG_DOWNLOAD) + tag + "/" CE_BOARD_ASSET; }
+static String tagUrl(const String &tag) { return String(CE_RELEASE_TAG_DOWNLOAD) + tag + "/" + assetName(); }
 
 String otaDownloadToSlot(const String &url, int maxRetries) {
   espFirmwareUpdateActive = true;
@@ -277,13 +312,17 @@ void processCeUpdate() {
     // HTTP -5 ("esp-aes: Failed to allocate memory"). So the install never runs here: it is
     // marked in NVS and done right after the next boot, before DMR, modem and web start
     // (ceUpdateBootInstall in setup()), when that memory is still free.
-    if (!fsWrite(F_PENDING, installTag)) {
+    // "|bm" / "|ce" after the tag: the edition to download, when it is not this build's
+    String pending = installTag;
+    if (ceUpdateSwitching()) pending += edition == CE_ED_BM ? "|bm" : "|ce";
+    if (!fsWrite(F_PENDING, pending)) {
       lastError = "Could not save the request (internal storage)";
       state = CEU_INSTALL_FAILED;
       addLogMessage("[Update] " + lastError);
       return;
     }
     addLogMessage("[Update] Installing " + (installTag.length() ? installTag : String("the newest release")) +
+                  (ceUpdateSwitching() ? (edition == CE_ED_BM ? " (BrandMeister Edition)" : " (Community Edition)") : "") +
                   ": restarting to download it with free memory");
     state = CEU_RESTARTING;
     rebootPending = true;
@@ -296,6 +335,13 @@ bool ceUpdateBootInstall() {
   String tag;
   if (!fsRead(F_PENDING, tag)) return false;
   LittleFS.remove(F_PENDING);            // cleared first: a failure never loops through restarts
+  int bar = tag.indexOf('|');
+  if (bar >= 0) {
+#if CE_EDITION_SWITCH
+    edition = tag.substring(bar + 1) == "bm" ? CE_ED_BM : CE_ED_COMMUNITY;
+#endif
+    tag = tag.substring(0, bar);
+  }
   {                                      // the NVS keys of the first version of this, if left over
     Preferences p;
     p.begin("ceupd", false);
@@ -333,7 +379,8 @@ bool ceUpdateBootInstall() {
   }
   // An explicit version (newer, older or the other channel) is installed as asked: that is rollback
   installTag = tag;
-  addLogMessage("[Update] Downloading " + tag + (ceTagCompare(tag.c_str(), ceVersion()) < 0 ? " (older: rollback)" : ""));
+  addLogMessage("[Update] Downloading " + tag + " " + assetName() +
+                (!ceUpdateSwitching() && ceTagCompare(tag.c_str(), ceVersion()) < 0 ? " (older: rollback)" : ""));
   String err = otaDownloadToSlot(tagUrl(tag));
   if (err.length()) {
     lastError = err;

@@ -3,6 +3,10 @@
 バージョン番号は元のファームウェアの日付（`YYYYMMDD`）に従います。このエディションのリリースは GitHub 上で
 `vYYYY.MM.DD` のタグが付きます。
 
+## Community Edition, v2026.12.11.3 (2026 年 12 月)：ホットスポット本体でエディションを切り替え
+
+- **新機能:** 画面付きポケットホットスポットの「ファームウェア更新」に、チャンネルの下の **エディション** 行を追加。押すと BrandMeister Edition (BrandMeister Edition からは Community Edition) を選べます。バージョンを選ぶとホットスポットが再起動して切り替わり、設定はそのまま残ります。Web ページ (Firmware の *エディション*) とコンソール (`update edition bm|ce`) でも使えます。
+
 ## Community Edition, v2026.12.11.2 (2026 年 12 月)：オランダ語、BrandMeister 記念オープニング
 
 - **新機能:** 画面、Web ページ、このサイトにオランダ語 (Nederlands) を追加。これで 7 言語です。
