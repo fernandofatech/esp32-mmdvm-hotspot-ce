@@ -50,7 +50,8 @@ void tftBatteryCalStart();
 void tftBatteryCalReset();
 int  tftBatteryCalState(float &factor, float &lastRaw, int &secondsLeft);
 const char *tftBatteryCalSource();           // "none", "by hand", "learned", "measured" (as the original)
-String tftBatteryCalString();                // "factor 1.0312 (learned)"
+String tftBatteryCalString();
+bool tftBatteryPresent();                    // false: no cell (bare board on USB)                // "factor 1.0312 (learned)"
 bool tftBatterySetCal(const String &val, String &err);   // multimeter volts, "full" or "default"
 // Input from the web interface, same as the encoder / buttons: "left", "right", "push"
 void tftInputEvent(const char *key);

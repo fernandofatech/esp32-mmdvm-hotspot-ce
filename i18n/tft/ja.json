@@ -376,5 +376,7 @@
  "Calibrating battery: %s s": "バッテリー校正中: %s 秒",
  "Battery calibrated": "バッテリー校正済み",
  "Not full? Charge, try again": "満充電でない? 充電して再試行",
- "Unplug USB, then push": "USBを抜いて押す"
+ "Unplug USB, then push": "USBを抜いて押す",
+ "Empty, shutting down": "空です。電源を切ります",
+ "Connect USB, press a button": "USBをつなぎ、ボタンを押してください"
 }

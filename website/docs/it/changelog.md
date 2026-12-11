@@ -3,6 +3,13 @@
 I numeri di versione seguono la data del firmware originale (`YYYYMMDD`); le release di questa edizione sono
 taggate `vYYYY.MM.DD` su GitHub.
 
+## Community Edition, v2026.12.11 (dicembre 2026): spegnimento a batteria scarica, USB dalla porta, motivo del riavvio
+
+- **Nuovo:** con la cella scarica (3,30 V per 20 s a batteria) l'hotspot si spegne in modo pulito in deep sleep, con il modem tenuto in reset, invece di entrare in una serie di riavvii. Un tasto lo risveglia.
+- **Migliorato:** su un computer l'USB viene rilevato dalla porta stessa, quindi una cella carica sulla porta di un computer non viene mai scambiata per batteria. Una scheda senza cella mostra USB e non dà avvisi di batteria.
+- **Nuovo:** il log dice perché l'hotspot si è riavviato l'ultima volta ("brownout", "task watchdog"...), anche in `status` come `reset`, e registra la memoria libera ogni 30 minuti.
+- Idee dal codice di alimentazione di Meshtastic.
+
 ## Community Edition, v2026.12.10.2 (dicembre 2026): batteria ferma durante ogni trasmissione
 
 - **Migliorato:** la lettura della batteria ora resta ferma mentre il modem trasmette in qualsiasi modo, comprese le pagine POCSAG e il CW ID, e per 3 s dopo. Prima venivano escluse solo le chiamate vocali dalla rete. La calibrazione prende 30 letture fuori dalle trasmissioni. Stessa regola del firmware originale, così entrambi leggono la batteria allo stesso modo.

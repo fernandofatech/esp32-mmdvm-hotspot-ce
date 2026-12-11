@@ -376,5 +376,7 @@
  "Calibrating battery: %s s": "Calibrage batterie : %s s",
  "Battery calibrated": "Batterie calibrée",
  "Not full? Charge, try again": "Pas pleine ? Rechargez",
- "Unplug USB, then push": "Débranchez l'USB, appuyez"
+ "Unplug USB, then push": "Débranchez l'USB, appuyez",
+ "Empty, shutting down": "Vide, extinction",
+ "Connect USB, press a button": "Branchez l'USB, appuyez sur un bouton"
 }

@@ -3,6 +3,13 @@
 Os números de versão seguem a data do firmware original (`YYYYMMDD`); as versões desta edição são
 marcadas como `vYYYY.MM.DD` no GitHub.
 
+## Community Edition, v2026.12.11 (dezembro de 2026): desligamento com bateria vazia, USB pela porta, motivo do reinício
+
+- **Novo:** com a célula vazia (3,30 V por 20 s na bateria), o hotspot desliga direito, em sono profundo e com o modem segurado em reset, em vez de entrar numa sequência de reinícios. Um botão acorda.
+- **Melhorado:** no computador, o USB é detectado pela própria porta, então uma célula cheia numa porta de computador nunca é confundida com bateria. Placa sem bateria mostra USB e não dá avisos de bateria.
+- **Novo:** o log diz por que o hotspot reiniciou da última vez ("brownout", "task watchdog"...), também no `status` como `reset`, e registra a memória livre a cada 30 minutos.
+- Ideias do código de energia do Meshtastic.
+
 ## Community Edition, v2026.12.10.2 (dezembro de 2026): bateria segurada em qualquer transmissão
 
 - **Melhorado:** a leitura da bateria agora fica parada enquanto o modem está no ar em qualquer modo, inclusive páginas POCSAG e o CW ID, e por 3 s depois. Antes só as chamadas de voz vindas da rede ficavam de fora. A calibração junta 30 leituras fora das transmissões. Mesma regra do firmware original, então os dois leem a bateria do mesmo jeito.

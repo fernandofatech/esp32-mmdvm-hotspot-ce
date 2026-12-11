@@ -3,6 +3,13 @@
 Los números de versión siguen la fecha del firmware original (`YYYYMMDD`); las versiones de esta edición se etiquetan
 como `vYYYY.MM.DD` en GitHub.
 
+## Community Edition, v2026.12.11 (diciembre de 2026): apagado con batería vacía, USB por el puerto, motivo del reinicio
+
+- **Nuevo:** con la celda vacía (3,30 V durante 20 s con batería) el hotspot se apaga bien, en sueño profundo y con el módem retenido en reset, en lugar de entrar en una serie de reinicios. Un botón lo despierta.
+- **Mejorado:** en un ordenador el USB se detecta por el propio puerto, así que una celda llena en el puerto de un ordenador nunca se toma por batería. Una placa sin celda muestra USB y no da avisos de batería.
+- **Nuevo:** el registro dice por qué se reinició el hotspot la última vez ("brownout", "task watchdog"...), también en `status` como `reset`, y anota la memoria libre cada 30 minutos.
+- Ideas del código de energía de Meshtastic.
+
 ## Community Edition, v2026.12.10.2 (diciembre de 2026): batería retenida en cualquier transmisión
 
 - **Mejorado:** la lectura de la batería ahora se mantiene mientras el módem está en el aire en cualquier modo, incluidas las páginas POCSAG y el CW ID, y 3 s después. Antes solo se descartaban las llamadas de voz que venían de la red. La calibración toma 30 lecturas fuera de las transmisiones. Misma regla que el firmware original, así ambos leen la batería igual.

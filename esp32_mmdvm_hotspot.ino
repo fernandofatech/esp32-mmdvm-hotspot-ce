@@ -112,6 +112,8 @@ POCSAG protocol task (initPocsagTask)
 #include "src/system/system_telemetry.h"
 #include <nvs.h>
 #include <nvs_flash.h>
+#include <esp_heap_caps.h>
+#include "src/system/ce_logic.h"   // resetReasonName
 
 // Preferences for persistent storage
 Preferences preferences;
@@ -810,6 +812,7 @@ void loadSettings()
   preferences.end();
 
   // Log current settings
+  addLogMessage(String("[System] Started, last reset: ") + resetReasonName((int)esp_reset_reason()));
   addLogMessage("[Settings] Callsign: " + userCallsign + "-" + String(userDmrSsid) + " DMR ID: " + String(userDmrId));
   addLogMessage("[Settings] Modes - DMR:" + String(modeDmrEnabled ? "ON" : "OFF") + " DSTAR:" + String(modeDstarEnabled ? "ON" : "OFF") + " YSF:" + String(modeYsfEnabled ? "ON" : "OFF") + " P25:" + String(modeP25Enabled ? "ON" : "OFF") + " NXDN:" + String(modeNxdnEnabled ? "ON" : "OFF") + " POCSAG:" + String(modePocsagEnabled ? "ON" : "OFF"));
 }
@@ -1373,5 +1376,12 @@ void loop()
   // This loop is actually part of the "idle" task.
   pollConsole();                         // serial console (help, status, diag, wifi, set ...)
   powerTick();                           // CPU clock and Wi-Fi power save by activity
+  // Free memory in the log every 30 min, so a slow leak shows as a trend before it ends in a reboot
+  static unsigned long lastHeapLog = 0;
+  if (millis() - lastHeapLog >= 30UL * 60000UL) {
+    lastHeapLog = millis();
+    addLogMessage("[System] Memory: " + String(heap_caps_get_free_size(MALLOC_CAP_INTERNAL) / 1024) + " KB free, lowest " +
+                  String(heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL) / 1024) + " KB");
+  }
   vTaskDelay(20 / portTICK_PERIOD_MS);
 }

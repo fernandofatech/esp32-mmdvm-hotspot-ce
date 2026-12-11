@@ -118,6 +118,29 @@ inline bool batCalMerge(float oldF, int oldSrc, float newF, int newSrc, float &o
   return true;
 }
 
+// Empty cell: after BAT_LOW_READINGS readings in a row under BAT_CUTOFF_V, on battery, the hotspot
+// shuts down (deep sleep, a button wakes it) instead of running the cell flat into a reboot loop.
+// Consecutive only, as Meshtastic does (Power.cpp updateLowVoltageCounter): one stray low reading,
+// USB or no cell resets the count. Readings arrive every 2 s and are held while the modem transmits.
+// Under BAT_ABSENT_V there is no cell at all (bare board on USB): no %, no warnings, no shutdown.
+static const float BAT_CUTOFF_V = 3.30f;                // the curve's 0 % point
+static const float BAT_ABSENT_V = 2.60f;
+static const unsigned BAT_LOW_READINGS = 10;
+inline bool batteryLowCount(unsigned &count, bool present, bool usb, float volts) {
+  if (!present || usb || volts >= BAT_CUTOFF_V) { count = 0; return false; }
+  if (count < 255) count++;
+  return count >= BAT_LOW_READINGS;
+}
+
+// esp_reset_reason() as a word for the log and status ("brownout" = the supply dipped: a weak cell
+// under TX). Numbers as in esp_system.h.
+inline const char *resetReasonName(int r) {
+  static const char *N[] = {"unknown", "power-on", "external", "software", "panic", "interrupt watchdog",
+                            "task watchdog", "watchdog", "deep sleep", "brownout", "sdio", "usb", "jtag",
+                            "efuse", "power glitch", "cpu lockup"};
+  return r >= 0 && r < (int)(sizeof(N) / sizeof(N[0])) ? N[r] : "unknown";
+}
+
 // Battery runtime estimate in minutes from the drain since USB was unplugged; -1 = not enough data
 // yet (at least 10 minutes and 2 % used).
 inline int batteryEstimateMin(float pctNow, float pctAtUnplug, float minutesOnBattery) {

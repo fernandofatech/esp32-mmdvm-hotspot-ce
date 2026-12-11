@@ -3,6 +3,13 @@
 Les numéros de version suivent la date du firmware d'origine (`YYYYMMDD`) ; les versions de cette édition sont
 étiquetées `vYYYY.MM.DD` sur GitHub.
 
+## Community Edition, v2026.12.11 (décembre 2026) : extinction batterie vide, USB par le port, cause du redémarrage
+
+- **Nouveau :** élément vide (3,30 V pendant 20 s sur batterie), le hotspot s'éteint proprement en sommeil profond, modem maintenu en reset, au lieu d'enchaîner les redémarrages. Un bouton le réveille.
+- **Amélioré :** sur un ordinateur, l'USB est détecté par le port lui-même : un élément plein sur le port d'un ordinateur n'est jamais pris pour la batterie. Une carte sans élément affiche USB et ne donne aucune alerte batterie.
+- **Nouveau :** le journal indique pourquoi le hotspot a redémarré la dernière fois (« brownout », « task watchdog »...), aussi dans `status` sous `reset`, et note la mémoire libre toutes les 30 minutes.
+- Idées tirées du code d'alimentation de Meshtastic.
+
 ## Community Edition, v2026.12.10.2 (décembre 2026) : batterie figée pendant toute émission
 
 - **Amélioré :** la mesure de la batterie est maintenant figée pendant que le modem émet, dans tous les modes, y compris les pages POCSAG et le CW ID, et 3 s après. Avant, seuls les appels vocaux venant du réseau étaient écartés. La calibration prend 30 mesures hors émission. Même règle que le firmware d'origine, les deux lisent donc la batterie de la même façon.

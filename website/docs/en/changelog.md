@@ -3,6 +3,13 @@
 Version numbers follow the original firmware date (`YYYYMMDD`); this edition's releases are tagged
 `vYYYY.MM.DD` on GitHub.
 
+## Community Edition, v2026.12.11 (December 2026): battery shutdown, USB from the port, restart reason
+
+- **New:** with the cell empty (3.30 V for 20 s on battery) the hotspot shuts down cleanly into deep sleep, modem held in reset, instead of running into a loop of restarts. A button wakes it.
+- **Improved:** on a computer, USB is detected by the port itself, so a full cell on a computer port is never taken for battery. A board with no cell shows USB and gives no battery warnings.
+- **New:** the log says why the hotspot last restarted ("brownout", "task watchdog"...), also in `status` as `reset`, and records free memory every 30 minutes.
+- Ideas from Meshtastic's power code.
+
 ## Community Edition, v2026.12.10.2 (December 2026): battery held during any transmission
 
 - **Improved:** the battery reading is now held while the modem is on the air in any mode, including POCSAG pages and the CW ID, and for 3 s after. Before, only voice calls coming from the network were left out. The calibration takes 30 readings outside transmissions. Same rule as the original firmware, so both read the battery the same way.

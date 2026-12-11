@@ -45,6 +45,12 @@ and the charge used to fall a few % on every call. `get batcal`, the *System* pa
 *Reset to default* on the web page) goes back to no correction. The factor is stored with the
 hardware settings (NVS `hwcal`, the same as the original firmware), so a factory reset keeps it.
 
+### Empty battery
+
+When the cell reaches 3.30 V (0 %) for 20 seconds on battery, the hotspot shows "Empty, shutting down", logs it, sends `battery_shutdown` over MQTT and goes into deep sleep, with the modem held in reset. Running the cell flat would only end in a loop of restarts. To bring it back, connect USB and press either button.
+
+Without a cell (a bare board on USB) the hotspot shows **USB** and gives no battery warnings. On a computer port, USB is detected by the port itself, so a full cell on a computer always shows USB. On a wall charger the voltage still decides.
+
 ## More battery
 
 - Screen: knob menu → *Brightness* (high, medium, low; saved), *Battery saver*, *Screen off* (turn or push the knob to wake it) or *Screen timeout* (also on the web dashboard).

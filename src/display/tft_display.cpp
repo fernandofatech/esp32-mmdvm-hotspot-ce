@@ -33,6 +33,8 @@
 #include "src/system/system_activity.h"
 #include "src/system/system_ceupdate.h"
 #include "src/system/ce_logic.h"
+#include <esp_sleep.h>
+#include <driver/gpio.h>
 #include "src/system/system_wifi.h"
 #include <qrcode.h>
 #include "src/display/worldmap_data.h"
@@ -355,6 +357,19 @@ static float batteryVolts() {
 static const float USB_ON_V = 4.35f, USB_OFF_V = 4.25f;
 static float batteryAvg = 0;
 static bool  onUsb = false;
+static bool  batteryPresent = true;     // false under BAT_ABSENT_V: bare board, no cell
+
+// On the S3 the USB port itself says when a computer is on it (USB-Serial-JTAG start-of-frame timer,
+// as Meshtastic does for boards without a VBUS pin). A wall charger sends no frames, so the voltage
+// still decides there; this only removes the doubt of a full cell on a computer port reading <4.35 V.
+#include <soc/soc_caps.h>
+#if SOC_USB_SERIAL_JTAG_SUPPORTED
+#include <driver/usb_serial_jtag.h>
+static bool usbHostPlugged() { return usb_serial_jtag_is_connected(); }
+#else
+static bool usbHostPlugged() { return false; }
+#warning "no USB-Serial-JTAG: USB detected by voltage only"
+#endif
 
 // Backlight at the chosen step; with the battery saver on and no USB, "high" becomes "medium"
 extern bool tftBatterySaver;            // setting (NVS "tft_batsave")
@@ -381,7 +396,9 @@ static float batterySmoothed() {
   float v = batteryVolts();
   if (batteryAvg > 0 && batteryTxBusy()) return batteryAvg;   // transmitting: keep the last value
   batteryAvg = (batteryAvg <= 0) ? v : batteryAvg + (v - batteryAvg) * 0.1f;   // ~10 readings
-  if (!onUsb && batteryAvg > USB_ON_V) onUsb = true;
+  batteryPresent = batteryAvg >= BAT_ABSENT_V;
+  if (!batteryPresent || usbHostPlugged()) onUsb = true;  // no cell: it can only be running on USB
+  else if (!onUsb && batteryAvg > USB_ON_V) onUsb = true;
   else if (onUsb && batteryAvg < USB_OFF_V) onUsb = false;
   return batteryAvg;
 }
@@ -392,7 +409,7 @@ static int16_t drawBattery(int16_t rightX, int16_t y) {
   if (!BOARD.hasBattery) return rightX;
   float v = batteryAvg > 0 ? batteryAvg : batterySmoothed();   // sampled every 2 s in the task loop
   int pct = batteryPercent(v);
-  String txt = onUsb ? String("USB") : String(pct) + "%";
+  String txt = (onUsb || !batteryPresent) ? String("USB") : String(pct) + "%";
   uint16_t colour = (onUsb || pct > 30) ? C_GREEN : (pct > 10 ? C_ORANGE : RGB565_RED);
   g->setTextSize(1);
   g->setTextColor(colour);
@@ -3587,6 +3604,32 @@ bool tftBatterySetCal(const String &val, String &err) {
   return true;
 }
 
+extern String mqttSensorTaskTopic;
+// ---- Empty battery: deep sleep ------------------------------------------------------------------
+// Screen off, modem held in reset (so it does not keep draining the cell), then deep sleep. Either
+// button wakes it (the ESP32 restarts from the beginning); charging and pressing a button brings it back.
+static void batteryShutdown(float v) {
+  tftNotify(TFT_N("BATTERY"), TFT_N("Empty, shutting down"), TFT_N("Connect USB, press a button"), 5000);
+  addLogMessage("[Battery] Empty (" + String(v, 2) + " V): shutting down. A button wakes it");
+  publishMqtt(mqttSensorTaskTopic.c_str(), ("{\"event\":\"battery_shutdown\",\"volts\":" + String(v, 2) + "}").c_str());
+  vTaskDelay(pdMS_TO_TICKS(5000));                       // the message stays readable, MQTT goes out
+  setBacklight(0);
+  if (BOARD.mmdvmResetPin >= 0) {
+    pinMode(BOARD.mmdvmResetPin, OUTPUT); digitalWrite(BOARD.mmdvmResetPin, LOW);
+    gpio_hold_en((gpio_num_t)BOARD.mmdvmResetPin);
+  }
+  if (BOARD.tftPowerPin >= 0) {
+    pinMode(BOARD.tftPowerPin, OUTPUT); digitalWrite(BOARD.tftPowerPin, LOW);
+    gpio_hold_en((gpio_num_t)BOARD.tftPowerPin);
+  }
+  gpio_deep_sleep_hold_en();
+  uint64_t mask = 0;
+  if (BOARD.buttonPin >= 0) mask |= 1ULL << BOARD.buttonPin;
+  if (BOARD.button2Pin >= 0) mask |= 1ULL << BOARD.button2Pin;
+  if (mask) esp_sleep_enable_ext1_wakeup(mask, ESP_EXT1_WAKEUP_ANY_LOW);
+  esp_deep_sleep_start();
+}
+
 // ---- Battery reporting (web + MQTT) ------------------------------------------------------------
 extern String mqttSensorTaskTopic;
 static void batteryReport() {
@@ -3617,6 +3660,10 @@ static void batteryReport() {
   if (!onUsb && unplugMs) {
     batteryRemainingMin = batteryEstimateMin(smoothPct, unplugPct, (millis() - unplugMs) / 60000.0f);
   }
+  if (!batteryPresent) return;                           // bare board on USB: nothing to warn about
+  // Empty cell: shut down cleanly before the supply sags into resets (ce_logic.h batteryLowCount)
+  static unsigned lowCount = 0;
+  if (batteryLowCount(lowCount, batteryPresent, onUsb, v)) batteryShutdown(v);
   // Warnings at 15 % and 5 %: on screen, log and MQTT, once each until charged again
   static uint8_t warned = 0;                             // 0 none, 1 = 15 %, 2 = 5 %
   uint8_t level = onUsb ? 0 : pct <= 5 ? 2 : pct <= 15 ? 1 : 0;
@@ -3637,6 +3684,7 @@ static void batteryReport() {
   }
 }
 
+bool tftBatteryPresent() { return batteryPresent; }
 int tftBatteryRemainingMin() { return onUsb ? -1 : batteryRemainingMin; }
 
 bool tftBatteryStatus(float &volts, int &percent, bool &usb) {

@@ -45,6 +45,12 @@ alta, e la carica calava di qualche % a ogni chiamata. `get batcal`, la pagina *
 *Reset to default* sulla pagina web) toglie la correzione. Il fattore è salvato con le impostazioni
 hardware (NVS `hwcal`, come il firmware originale), quindi il reset di fabbrica lo conserva.
 
+### Batteria scarica
+
+Quando la cella resta a 3,30 V (0 %) per 20 secondi a batteria, l'hotspot mostra "Scarica, spegnimento", lo registra nel log, invia `battery_shutdown` via MQTT ed entra in deep sleep, con il modem tenuto in reset. Scaricare la cella fino in fondo finirebbe solo in una serie di riavvii. Per riaccenderlo, collega l'USB e premi uno dei tasti.
+
+Senza cella (scheda da sola su USB) l'hotspot mostra **USB** e non dà avvisi di batteria. Sulla porta di un computer l'USB viene rilevato dalla porta stessa, quindi una cella carica sul computer mostra sempre USB. Con un caricatore da muro decide ancora la tensione.
+
 ## Più autonomia
 
 - Schermo: menu della manopola → *Brightness* (alto, medio, basso; viene salvato), *Battery saver*, *Screen off* (ruota o premi la manopola per riaccenderlo) oppure *Screen timeout* (anche nella dashboard web).

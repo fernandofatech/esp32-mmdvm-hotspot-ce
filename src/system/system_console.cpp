@@ -35,6 +35,7 @@
 #include <WiFi.h>
 #include <ArduinoJson.h>
 #include <esp_heap_caps.h>
+#include "src/system/ce_logic.h"
 #include <esp_system.h>
 #include <mbedtls/base64.h>
 #include <LittleFS.h>
@@ -148,6 +149,7 @@ void consoleFillStatus(JsonDocument &doc)
   doc["board"] = BOARD.id;
   doc["uptime_s"] = (uint32_t)(millis() / 1000);
   doc["reset_reason"] = (int)esp_reset_reason();
+  doc["reset"] = resetReasonName((int)esp_reset_reason());   // as a word: "brownout", "task watchdog"...
   JsonObject mem = doc["mem"].to<JsonObject>();
   mem["heap_free"] = heap_caps_get_free_size(MALLOC_CAP_INTERNAL);
   mem["heap_min"] = heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL);
@@ -189,6 +191,7 @@ void consoleFillStatus(JsonDocument &doc)
     b["v"] = serialized(String(v, 2));
     b["pct"] = pct;
     b["usb"] = usb;
+    b["present"] = tftBatteryPresent();
     if (tftBatteryRemainingMin() >= 0) b["remaining_min"] = tftBatteryRemainingMin();
     float cf, craw; int cleft;
     tftBatteryCalState(cf, craw, cleft);

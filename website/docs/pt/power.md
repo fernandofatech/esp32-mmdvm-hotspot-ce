@@ -45,6 +45,12 @@ carga caía alguns % a cada chamada. `get batcal`, a página *System* e `status`
 página web) volta a não corrigir nada. O fator fica junto dos ajustes de hardware (NVS `hwcal`, o
 mesmo do firmware original), então o reset de fábrica não apaga.
 
+### Bateria vazia
+
+Quando a célula fica em 3,30 V (0 %) por 20 segundos na bateria, o hotspot mostra "Vazia, desligando", registra no log, manda `battery_shutdown` pelo MQTT e entra em sono profundo, com o modem segurado em reset. Ir até a bateria morrer só acabaria numa sequência de reinícios. Para voltar, ligue o USB e aperte qualquer um dos botões.
+
+Sem bateria (placa sozinha no USB), o hotspot mostra **USB** e não dá avisos de bateria. Numa porta de computador, o USB é detectado pela própria porta, então uma célula cheia no computador sempre mostra USB. No carregador de parede, quem decide continua sendo a tensão.
+
 ## Mais bateria
 
 - Tela: menu do knob → *Brightness* (alto, médio, baixo; fica salvo), *Battery saver*, *Screen off* (gire ou aperte o knob para acordar) ou *Screen timeout* (também no painel web).

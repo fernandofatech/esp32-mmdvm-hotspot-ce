@@ -56,6 +56,17 @@ static void testBattery() {
   CHECK(!batCalMerge(1.01f, BATCAL_SRC_METER, 1.04f, BATCAL_SRC_AUTO, out));   // meter is kept
   CHECK(batCalMerge(1.01f, BATCAL_SRC_METER, 1.04f, BATCAL_SRC_FULL, out) && out == 1.04f);  // the user asked
   CHECK(!batCalMerge(1.0f, BATCAL_SRC_NONE, 0, BATCAL_SRC_FULL, out));
+  unsigned n = 0;
+  for (int i = 0; i < 9; i++) CHECK(!batteryLowCount(n, true, false, 3.20f));
+  CHECK(batteryLowCount(n, true, false, 3.20f));               // 10th low reading in a row
+  n = 0;
+  for (int i = 0; i < 9; i++) batteryLowCount(n, true, false, 3.20f);
+  CHECK(!batteryLowCount(n, true, false, 3.35f) && n == 0);    // one good reading resets
+  for (int i = 0; i < 20; i++) CHECK(!batteryLowCount(n, true, true, 3.0f));    // on USB: never
+  for (int i = 0; i < 20; i++) CHECK(!batteryLowCount(n, false, false, 0.1f));  // no cell: never
+  CHECK(strcmp(resetReasonName(9), "brownout") == 0);
+  CHECK(strcmp(resetReasonName(1), "power-on") == 0);
+  CHECK(strcmp(resetReasonName(99), "unknown") == 0);
 }
 
 int main() {

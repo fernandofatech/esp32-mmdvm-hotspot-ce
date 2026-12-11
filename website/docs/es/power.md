@@ -45,6 +45,12 @@ mayor, y la carga caía unos % en cada llamada. `get batcal`, la página *System
 default* en la web) vuelve a no corregir. El factor se guarda con los ajustes de hardware (NVS
 `hwcal`, igual que el firmware original), así que un reset de fábrica lo conserva.
 
+### Batería vacía
+
+Cuando la celda queda en 3,30 V (0 %) durante 20 segundos con batería, el hotspot muestra "Vacía, apagando", lo registra, envía `battery_shutdown` por MQTT y entra en sueño profundo, con el módem retenido en reset. Agotar la celda solo terminaría en una serie de reinicios. Para volver, conecta el USB y pulsa cualquiera de los botones.
+
+Sin celda (placa sola en USB) el hotspot muestra **USB** y no da avisos de batería. En el puerto de un ordenador, el USB se detecta por el propio puerto, así que una celda llena en el ordenador siempre muestra USB. Con un cargador de pared sigue decidiendo la tensión.
+
 ## Más batería
 
 - Pantalla: menú de la perilla → *Brightness* (alto, medio, bajo; se guarda), *Battery saver*, *Screen off* (gira o pulsa la perilla para despertarla) o *Screen timeout* (también en el panel web).

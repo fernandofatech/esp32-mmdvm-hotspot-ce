@@ -48,6 +48,12 @@ fort, et la charge perdait quelques % à chaque appel. `get batcal`, la page *Sy
 *Reset to default* sur la page web) supprime la correction. Le facteur est rangé avec les réglages
 matériels (NVS `hwcal`, comme le firmware d'origine), donc une remise à zéro le conserve.
 
+### Batterie vide
+
+Quand l'élément reste à 3,30 V (0 %) pendant 20 secondes sur batterie, le hotspot affiche « Vide, extinction », l'inscrit au journal, envoie `battery_shutdown` en MQTT et passe en sommeil profond, le modem maintenu en reset. Vider l'élément jusqu'au bout ne mènerait qu'à une suite de redémarrages. Pour le relancer, branchez l'USB et appuyez sur l'un des boutons.
+
+Sans élément (carte seule sur USB), le hotspot affiche **USB** et ne donne aucune alerte batterie. Sur le port d'un ordinateur, l'USB est détecté par le port lui-même : un élément plein sur un ordinateur affiche donc toujours USB. Sur un chargeur secteur, c'est toujours la tension qui décide.
+
 ## Plus d'autonomie
 
 - Écran : menu de la molette → *Brightness* (fort, moyen, faible ; enregistré), *Battery saver*, *Screen off* (tournez ou appuyez sur la molette pour le rallumer) ou *Screen timeout* (aussi sur le tableau de bord web).
