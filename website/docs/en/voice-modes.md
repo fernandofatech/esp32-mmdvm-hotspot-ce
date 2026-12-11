@@ -1,6 +1,6 @@
 # Voice modes
 
-The hotspot speaks **DMR, C4FM (YSF and FCS), D-Star, P25 and NXDN**, and it can put a C4FM radio on a DMR
+The hotspot speaks **DMR, C4FM (YSF and FCS), D-Star, M17, P25 and NXDN**, and it can put a C4FM radio on a DMR
 talkgroup. One mode is active at a time; switching takes a second and needs no restart. This page is
 the short version for each mode: what to program on the radio and how to choose where to talk. The
 details are in [Networks](networks.md).
@@ -12,6 +12,7 @@ details are in [Networks](networks.md).
 | Yaesu C4FM | YSF | YSF reflectors or FCS rooms | callsign |
 | Yaesu C4FM (DN) | C4FM > DMR | one DMR talkgroup | DMR ID |
 | D-Star | D-STAR | XLX, DCS and XRF reflectors | callsign |
+| M17 | M17 | M17 reflectors (mrefd), modules A to Z | callsign |
 | P25 | P25 | P25 reflectors (the number is the talkgroup) | DMR ID |
 | NXDN | NXDN | NXDN reflectors (the number is the talkgroup) | NXDN ID |
 
@@ -21,7 +22,7 @@ In every mode the radio uses the **hotspot frequency** for both RX and TX (simpl
 
 * **Screen:** push the knob → *Mode*, turn to the mode and push.
 * **Web page:** the *Active mode* selector on the dashboard.
-* **Console:** `mode dmr`, `mode ysf`, `mode dstar`, `mode p25`, `mode nxdn`, `mode ysf2dmr`, `mode off`.
+* **Console:** `mode dmr`, `mode ysf`, `mode dstar`, `mode m17`, `mode p25`, `mode nxdn`, `mode ysf2dmr`, `mode off`.
 
 The mode is kept after a restart. *Off (no voice mode)* keeps Wi-Fi and the web page on with the modem
 quiet.
@@ -123,6 +124,17 @@ XLX number, then the module. From the radio: UR `XLX123BL` links, `       U` unl
 ![D-Star home](../assets/screens/tft-ds-home.png){ width="320" }
 ![D-Star reflectors](../assets/screens/tft-ds-chooser.png){ width="320" }
 ![Reflector list](../assets/screens/tft-ds-list.png){ width="320" }
+
+## M17
+
+**Radio:** an M17 channel on the hotspot frequency, source = your callsign, CAN 0. The destination
+can be anything: calls go to the linked reflector.
+
+**Choosing the reflector:** push the knob → *M17 reflectors* → *Reflector list*, then the module. From
+the radio: destination `M17-XOR C` links, `UNLINK` unlinks, `ECHO` is the echo test. Console:
+`m17 link M17-XOR C`.
+
+Details: [M17](m17.md).
 
 ## P25
 

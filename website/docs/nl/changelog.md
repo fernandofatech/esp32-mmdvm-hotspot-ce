@@ -3,6 +3,12 @@
 Versienummers volgen de datum van de oorspronkelijke firmware (`YYYYMMDD`); de releases van deze
 editie krijgen op GitHub de tag `vYYYY.MM.DD`.
 
+## Community Edition, v2026.12.12 (december 2026): M17
+
+- **Nieuw:** [M17](m17.md), de open digitale spraakmodus, via de M17-reflectors (mrefd): de reflectorlijst van pistar.uk of een met de hand ingevulde host, modules A tot Z, koppelen en ontkoppelen vanuit de bestemming van de portofoon, een echotest en een papegaaitest zonder portofoon, automatisch opnieuw koppelen. Op het scherm, de webpagina (*Modi → M17-mode*) en de console (`m17`). Alleen in de Community Edition; nog niet in de lucht getest.
+- **Opgelost:** *C4FM > DMR* zet bij het wisselen van modus niet langer de M17-activeringsbit van de modem aan.
+- **Verbeterd:** de pictogrammen van de webapp nemen 18 KB minder flash in, met hetzelfde uiterlijk.
+
 ## Community Edition, v2026.12.11.4 (december 2026): reparatie van de accukalibratie
 
 - **Opgelost:** *Accu is vol (kalibreren)* bleef op 62 s staan terwijl de hotspot zond (de metingen tellen alleen met de zender uit). Nu wachten nieuwe netwerkgesprekken die minuut met metingen af, en het scherm meldt wanneer het op de zender wacht. De automatische kalibratie na het laden onderbreekt de radio nooit.

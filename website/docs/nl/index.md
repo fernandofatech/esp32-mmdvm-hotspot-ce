@@ -18,7 +18,7 @@ hide:
 [:material-usb-flash-drive: Installeren in de browser](web-installer.md){ .md-button .md-button--primary }
 [:material-rocket-launch: Snel aan de slag](quickstart.md){ .md-button }
 
-<ul class="ce-chips"><li>DMR</li><li>YSF</li><li>FCS</li><li>D-Star</li><li>P25</li><li>NXDN</li><li>C4FM &gt; DMR</li></ul>
+<ul class="ce-chips"><li>DMR</li><li>YSF</li><li>FCS</li><li>D-Star</li><li>M17</li><li>P25</li><li>NXDN</li><li>C4FM &gt; DMR</li></ul>
 
 <p class="ce-hero__more" markdown>Andere manieren: [Installeren](install.md) · [Eerste instelling](setup.md) · [Wijzigingen](changelog.md)</p>
 
@@ -48,11 +48,11 @@ netwerkaudio en veel uitgebreidere diagnose.
 
     [:octicons-arrow-right-24: Netwerken](networks.md)
 
--   :material-radio-handheld:{ .lg .middle } **YSF en FCS, D-Star, P25, NXDN**
+-   :material-radio-handheld:{ .lg .middle } **YSF en FCS, D-Star, M17, P25, NXDN**
 
     ---
 
-    Eén spraakmodus tegelijk naast DMR, te wisselen met de knop, de webpagina of de console zonder herstart: YSF-reflectors en FCS-rooms, D-Star (DCS, XLX, XRF), P25 en NXDN.
+    Eén spraakmodus tegelijk naast DMR, te wisselen met de knop, de webpagina of de console zonder herstart: YSF-reflectors en FCS-rooms, D-Star (DCS, XLX, XRF), M17, P25 en NXDN.
 
     [:octicons-arrow-right-24: Spraakmodi](voice-modes.md)
 

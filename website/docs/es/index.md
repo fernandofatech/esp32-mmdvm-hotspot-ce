@@ -18,7 +18,7 @@ hide:
 [:material-usb-flash-drive: Instalar desde el navegador](web-installer.md){ .md-button .md-button--primary }
 [:material-rocket-launch: Primeros pasos](quickstart.md){ .md-button }
 
-<ul class="ce-chips"><li>DMR</li><li>YSF</li><li>FCS</li><li>D-Star</li><li>P25</li><li>NXDN</li><li>C4FM &gt; DMR</li></ul>
+<ul class="ce-chips"><li>DMR</li><li>YSF</li><li>FCS</li><li>D-Star</li><li>M17</li><li>P25</li><li>NXDN</li><li>C4FM &gt; DMR</li></ul>
 
 <p class="ce-hero__more" markdown>Otras formas: [Instalar](install.md) · [Primera configuración](setup.md) · [Registro de cambios](changelog.md)</p>
 
@@ -48,11 +48,11 @@ de red y diagnóstico mucho más profundo.
 
     [:octicons-arrow-right-24: Redes](networks.md)
 
--   :material-radio-handheld:{ .lg .middle } **YSF y FCS, D-Star, P25, NXDN**
+-   :material-radio-handheld:{ .lg .middle } **YSF y FCS, D-Star, M17, P25, NXDN**
 
     ---
 
-    Un modo de voz a la vez junto a DMR, cambiado desde la perilla, la página web o la consola sin reiniciar: reflectores YSF y salas FCS, D-Star (DCS, XLX, XRF), P25 y NXDN.
+    Un modo de voz a la vez junto a DMR, cambiado desde la perilla, la página web o la consola sin reiniciar: reflectores YSF y salas FCS, D-Star (DCS, XLX, XRF), M17, P25 y NXDN.
 
     [:octicons-arrow-right-24: Modos de voz](voice-modes.md)
 

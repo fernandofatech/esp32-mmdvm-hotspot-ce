@@ -47,9 +47,10 @@ python3 tools/console.py status diag
 | `hose [all\|country]` | Talkgroup di BrandMeister attivi adesso (la pagina BM LIVE), prima le chiamate in corso; `all` / `country` cambiano il filtro. Si collega al flusso per circa 15 s ([Schermate](screens.md#bm-live)) |
 | `power [performance\|balanced\|saver]` | Profilo di alimentazione |
 | `today` | Chiamate, tempo in aria e talkgroup più attivi di oggi, in JSON |
-| `mode [dmr\|ysf\|dstar\|p25\|nxdn\|off]` | Mostra o cambia il modo voce attivo (senza riavvio), con i contatori del modem |
+| `mode [dmr\|ysf\|dstar\|m17\|p25\|nxdn\|off]` | Mostra o cambia il modo voce attivo (senza riavvio), con i contatori del modem |
 | `ysf [link <n\|nome\|host:porta>\|unlink\|find <testo>\|fav [<n>]]` | YSF: reflector, stato del collegamento, ultimi chiamanti e pacchetti in/out; collega, scollega, cerca nell'elenco, preferiti ([Reti](networks.md#ysf-system-fusion)) |
 | `dstar [link <refl> <modulo>\|unlink\|find <testo>\|fav [<refl> <modulo>]\|module <A-Z>]` | D-Star: reflector, stato del collegamento, contatori e ultimi chiamanti; collega (`dstar link XLX123 B`), scollega, cerca nell'elenco, preferiti, modulo di questo hotspot ([Reti](networks.md#d-star)) |
+| `m17 [link <refl> <modulo>\|host <refl> <host> [porta] <modulo>\|unlink\|parrot\|find <testo>\|suffix <lettera>\|txl <n>]` | M17: reflector, stato del collegamento, contatori e ultimi chiamanti; collega (`m17 link M17-XOR C`), collega un reflector che non è nell'elenco, scollega, test pappagallo, cerca nell'elenco, suffisso dell'hotspot, livello TX ([M17](m17.md)) |
 | `p25` / `nxdn [link <tg> [host:porta]\|unlink\|find <testo>\|fav [<tg>]\|follow on\|off]` | P25 / NXDN: talkgroup, stato del collegamento, ultimi chiamanti e pacchetti in/out; collega, scollega, cerca nell'elenco, preferiti, segui la radio. `p25 nac <hex>` e `nxdn ran <n>` impostano il codice di accesso della tua radio ([Reti](networks.md#p25)) |
 | `update [check\|install]` | Aggiornamento online: stato, interroga GitHub, installa l'ultima release ([Aggiornamento](update.md)) |
 | `txtest` | Trasmissione di prova di 2 s (il tuo ID verso TG 9, TS2) |

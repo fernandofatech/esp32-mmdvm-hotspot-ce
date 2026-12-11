@@ -3,6 +3,12 @@
 Os números de versão seguem a data do firmware original (`YYYYMMDD`); as versões desta edição são
 marcadas como `vYYYY.MM.DD` no GitHub.
 
+## Community Edition, v2026.12.12 (dezembro de 2026): M17
+
+- **Novo:** [M17](m17.md), o modo de voz digital aberto, pelos refletores M17 (mrefd): a lista de refletores do pistar.uk ou um host digitado à mão, módulos de A a Z, conectar e desconectar pelo destino do rádio, um teste de eco e um teste do papagaio sem rádio, reconexão automática. Na tela, na página web (*Modos → Modo M17*) e no console (`m17`). Só na Community Edition; ainda não testado no ar.
+- **Corrigido:** o *C4FM > DMR* não liga mais o bit de habilitação do M17 no modem quando troca de modo.
+- **Melhorado:** os ícones do app web ocupam 18 KB a menos de flash, com a mesma aparência.
+
 ## Community Edition, v2026.12.11.4 (dezembro de 2026): correção da calibração da bateria
 
 - **Corrigido:** *Bateria cheia (calibrar)* travava em 62 s enquanto o hotspot transmitia (as leituras só contam com o transmissor desligado). Agora as chamadas novas da rede esperam esse minuto de leituras, e a tela avisa quando está esperando o transmissor. A calibração automática depois de uma carga nunca interrompe o rádio.

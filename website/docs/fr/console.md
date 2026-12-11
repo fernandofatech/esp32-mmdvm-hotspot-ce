@@ -47,9 +47,10 @@ python3 tools/console.py status diag
 | `hose [all\|country]` | Talkgroups BrandMeister actifs en ce moment (la page BM DIRECT), appels en cours d'abord ; `all` / `country` changent le filtre. Se connecte au flux environ 15 s ([Écrans](screens.md#bm-live)) |
 | `power [performance\|balanced\|saver]` | Profil d'alimentation |
 | `today` | Appels du jour, temps d'antenne et talkgroups les plus actifs, en JSON |
-| `mode [dmr\|ysf\|dstar\|p25\|nxdn\|off]` | Affiche ou change le mode voix actif (sans redémarrage), avec les compteurs du modem |
+| `mode [dmr\|ysf\|dstar\|m17\|p25\|nxdn\|off]` | Affiche ou change le mode voix actif (sans redémarrage), avec les compteurs du modem |
 | `ysf [link <n\|nom\|hôte:port>\|unlink\|find <texte>\|fav [<n>]]` | YSF : réflecteur, état de la liaison, derniers appelants et paquets reçus/envoyés ; lier, délier, chercher dans la liste, favoris ([Réseaux](networks.md#ysf-system-fusion)) |
 | `dstar [link <réfl> <module>\|unlink\|find <texte>\|fav [<réfl> <module>]\|module <A-Z>]` | D-Star : réflecteur, état de la liaison, compteurs et derniers appelants ; lier (`dstar link XLX123 B`), délier, chercher dans la liste, favoris, module de ce hotspot ([Réseaux](networks.md#d-star)) |
+| `m17 [link <réfl> <module>\|host <réfl> <hôte> [port] <module>\|unlink\|parrot\|find <texte>\|suffix <lettre>\|txl <n>]` | M17 : réflecteur, état de la liaison, compteurs et derniers appelants ; lier (`m17 link M17-XOR C`), lier un réflecteur absent de la liste, délier, test perroquet, chercher dans la liste, suffixe du hotspot, niveau TX ([M17](m17.md)) |
 | `p25` / `nxdn [link <tg> [hôte:port]\|unlink\|find <texte>\|fav [<tg>]\|follow on\|off]` | P25 / NXDN : talkgroup, état de la liaison, derniers appelants et paquets reçus/envoyés ; lier, délier, chercher dans la liste, favoris, suivre la radio. `p25 nac <hex>` et `nxdn ran <n>` règlent le code d'accès de votre radio ([Réseaux](networks.md#p25)) |
 | `update [check\|install]` | Mise à jour en ligne : état, interroger GitHub, installer la dernière version ([Mise à jour](update.md)) |
 | `txtest` | Émission de test de 2 s (votre ID vers TG 9, TS2) |

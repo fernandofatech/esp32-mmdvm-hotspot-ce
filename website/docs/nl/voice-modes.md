@@ -1,6 +1,6 @@
 # Spraakmodi
 
-De hotspot spreekt **DMR, C4FM (YSF en FCS), D-Star, P25 en NXDN**, en kan een C4FM-portofoon op een
+De hotspot spreekt **DMR, C4FM (YSF en FCS), D-Star, M17, P25 en NXDN**, en kan een C4FM-portofoon op een
 DMR-talkgroup zetten. Er is steeds één modus actief; wisselen duurt een seconde en vraagt geen herstart.
 Deze pagina is de korte versie per modus: wat je in de portofoon programmeert en hoe je kiest waar je
 praat. De details staan in [Netwerken](networks.md).
@@ -12,6 +12,7 @@ praat. De details staan in [Netwerken](networks.md).
 | Yaesu C4FM | YSF | YSF-reflectors of FCS-rooms | roepnaam |
 | Yaesu C4FM (DN) | C4FM > DMR | één DMR-talkgroup | DMR ID |
 | D-Star | D-STAR | XLX-, DCS- en XRF-reflectors | roepnaam |
+| M17 | M17 | M17-reflectors (mrefd), modules A tot Z | roepnaam |
 | P25 | P25 | P25-reflectors (het nummer is de talkgroup) | DMR ID |
 | NXDN | NXDN | NXDN-reflectors (het nummer is de talkgroup) | NXDN ID |
 
@@ -21,7 +22,7 @@ In elke modus gebruikt de portofoon de **frequentie van de hotspot** voor zowel 
 
 * **Scherm:** druk de draaiknop in → *Mode*, draai naar de modus en druk.
 * **Webpagina:** de keuzelijst *Active mode* op het dashboard.
-* **Console:** `mode dmr`, `mode ysf`, `mode dstar`, `mode p25`, `mode nxdn`, `mode ysf2dmr`, `mode off`.
+* **Console:** `mode dmr`, `mode ysf`, `mode dstar`, `mode m17`, `mode p25`, `mode nxdn`, `mode ysf2dmr`, `mode off`.
 
 De modus blijft bewaard na een herstart. *Off (no voice mode)* houdt wifi en de webpagina aan, met de
 modem stil.
@@ -125,6 +126,17 @@ ontkoppelt. Console: `dstar link XLX123 B`. REF-reflectors (DPlus) worden niet o
 ![D-Star op het hoofdscherm](../assets/screens/tft-ds-home.png){ width="320" }
 ![D-Star-reflectors](../assets/screens/tft-ds-chooser.png){ width="320" }
 ![Reflectorlijst](../assets/screens/tft-ds-list.png){ width="320" }
+
+## M17
+
+**Portofoon:** een M17-kanaal op de frequentie van de hotspot, bron = je roepnaam, CAN 0. De bestemming
+maakt niet uit: gesprekken gaan naar de gekoppelde reflector.
+
+**De reflector kiezen:** druk de draaiknop in → *M17-reflectors* → *Reflectorlijst*, daarna de module.
+Vanaf de portofoon: bestemming `M17-XOR C` koppelt, `UNLINK` ontkoppelt, `ECHO` is de echotest.
+Console: `m17 link M17-XOR C`.
+
+Details: [M17](m17.md).
 
 ## P25
 

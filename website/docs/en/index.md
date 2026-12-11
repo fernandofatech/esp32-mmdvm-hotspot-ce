@@ -18,7 +18,7 @@ hide:
 [:material-usb-flash-drive: Install in the browser](web-installer.md){ .md-button .md-button--primary }
 [:material-rocket-launch: Quick start](quickstart.md){ .md-button }
 
-<ul class="ce-chips"><li>DMR</li><li>YSF</li><li>FCS</li><li>D-Star</li><li>P25</li><li>NXDN</li><li>C4FM &gt; DMR</li></ul>
+<ul class="ce-chips"><li>DMR</li><li>YSF</li><li>FCS</li><li>D-Star</li><li>M17</li><li>P25</li><li>NXDN</li><li>C4FM &gt; DMR</li></ul>
 
 <p class="ce-hero__more" markdown>Other ways: [Install](install.md) · [First setup](setup.md) · [Changelog](changelog.md)</p>
 
@@ -48,11 +48,11 @@ audio and much deeper diagnostics.
 
     [:octicons-arrow-right-24: Networks](networks.md)
 
--   :material-radio-handheld:{ .lg .middle } **YSF and FCS, D-Star, P25, NXDN**
+-   :material-radio-handheld:{ .lg .middle } **YSF and FCS, D-Star, M17, P25, NXDN**
 
     ---
 
-    One voice mode at a time next to DMR, switched from the knob, the web page or the console with no restart: YSF reflectors and FCS rooms, D-Star (DCS, XLX, XRF), P25 and NXDN.
+    One voice mode at a time next to DMR, switched from the knob, the web page or the console with no restart: YSF reflectors and FCS rooms, D-Star (DCS, XLX, XRF), M17, P25 and NXDN.
 
     [:octicons-arrow-right-24: Voice modes](voice-modes.md)
 

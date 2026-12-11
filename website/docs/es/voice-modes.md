@@ -1,6 +1,6 @@
 # Modos de voz
 
-El hotspot habla **DMR, C4FM (YSF y FCS), D-Star, P25 y NXDN**, y puede llevar una radio C4FM a un
+El hotspot habla **DMR, C4FM (YSF y FCS), D-Star, M17, P25 y NXDN**, y puede llevar una radio C4FM a un
 talkgroup DMR. Hay un modo activo a la vez; cambiar lleva un segundo y no requiere reiniciar. Esta
 página es la versión corta de cada modo: qué programar en la radio y cómo elegir dónde hablar. Los
 detalles están en [Redes](networks.md).
@@ -12,6 +12,7 @@ detalles están en [Redes](networks.md).
 | Yaesu C4FM | YSF | reflectores YSF o salas FCS | indicativo |
 | Yaesu C4FM (DN) | C4FM > DMR | un talkgroup DMR | DMR ID |
 | D-Star | D-STAR | reflectores XLX, DCS y XRF | indicativo |
+| M17 | M17 | reflectores M17 (mrefd), módulos de la A a la Z | indicativo |
 | P25 | P25 | reflectores P25 (el número es el talkgroup) | DMR ID |
 | NXDN | NXDN | reflectores NXDN (el número es el talkgroup) | NXDN ID |
 
@@ -21,7 +22,7 @@ En todos los modos la radio usa la **frecuencia del hotspot** para RX y TX (sím
 
 * **Pantalla:** pulsa la perilla → *Modo*, gira hasta el modo y pulsa.
 * **Página web:** el selector *Modo activo* del panel.
-* **Consola:** `mode dmr`, `mode ysf`, `mode dstar`, `mode p25`, `mode nxdn`, `mode ysf2dmr`, `mode off`.
+* **Consola:** `mode dmr`, `mode ysf`, `mode dstar`, `mode m17`, `mode p25`, `mode nxdn`, `mode ysf2dmr`, `mode off`.
 
 El modo se mantiene tras reiniciar. *Apagado (sin modo de voz)* deja el Wi-Fi y la página web
 encendidos con el módem en silencio.
@@ -125,6 +126,17 @@ un número XLX, y luego el módulo. Desde la radio: UR `XLX123BL` enlaza, `     
 ![Inicio D-Star](../assets/screens/tft-ds-home.png){ width="320" }
 ![Reflectores D-Star](../assets/screens/tft-ds-chooser.png){ width="320" }
 ![Lista de reflectores](../assets/screens/tft-ds-list.png){ width="320" }
+
+## M17
+
+**Radio:** un canal M17 en la frecuencia del hotspot, origen = tu indicativo, CAN 0. El destino puede
+ser cualquiera: las llamadas van al reflector enlazado.
+
+**Elegir el reflector:** pulsa la perilla → *Reflectores M17* → *Lista de reflectores*, y luego el
+módulo. Desde la radio: destino `M17-XOR C` enlaza, `UNLINK` desenlaza, `ECHO` es la prueba de eco.
+Consola: `m17 link M17-XOR C`.
+
+Detalles: [M17](m17.md).
 
 ## P25
 

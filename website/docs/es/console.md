@@ -47,9 +47,10 @@ python3 tools/console.py status diag
 | `hose [all\|country]` | Talkgroups de BrandMeister con actividad ahora (la página BM AHORA), primero las llamadas en curso; `all` / `country` cambian el filtro. Se conecta al flujo unos 15 s ([Pantallas](screens.md#bm-live)) |
 | `power [performance\|balanced\|saver]` | Perfil de energía |
 | `today` | Llamadas, tiempo en el aire y talkgroups más activos de hoy, en JSON |
-| `mode [dmr\|ysf\|dstar\|p25\|nxdn\|off]` | Muestra o cambia el modo de voz activo (sin reiniciar), con los contadores del módem |
+| `mode [dmr\|ysf\|dstar\|m17\|p25\|nxdn\|off]` | Muestra o cambia el modo de voz activo (sin reiniciar), con los contadores del módem |
 | `ysf [link <n\|nombre\|host:puerto>\|unlink\|find <texto>\|fav [<n>]]` | YSF: reflector, estado del enlace, últimas llamadas y paquetes recibidos/enviados; enlazar, desenlazar, buscar en la lista, favoritos ([Redes](networks.md#ysf-system-fusion)) |
 | `dstar [link <refl> <módulo>\|unlink\|find <texto>\|fav [<refl> <módulo>]\|module <A-Z>]` | D-Star: reflector, estado del enlace, contadores y últimas llamadas; enlazar (`dstar link XLX123 B`), desenlazar, buscar en la lista, favoritos, módulo de este hotspot ([Redes](networks.md#d-star)) |
+| `m17 [link <refl> <módulo>\|host <refl> <host> [puerto] <módulo>\|unlink\|parrot\|find <texto>\|suffix <letra>\|txl <n>]` | M17: reflector, estado del enlace, contadores y últimas llamadas; enlazar (`m17 link M17-XOR C`), enlazar un reflector que no está en la lista, desenlazar, prueba de loro, buscar en la lista, sufijo del hotspot, nivel de TX ([M17](m17.md)) |
 | `p25` / `nxdn [link <tg> [host:puerto]\|unlink\|find <texto>\|fav [<tg>]\|follow on\|off]` | P25 / NXDN: talkgroup, estado del enlace, últimas llamadas y paquetes recibidos/enviados; enlazar, desenlazar, buscar en la lista, favoritos, seguir la radio. `p25 nac <hex>` y `nxdn ran <n>` fijan el código de acceso de tu radio ([Redes](networks.md#p25)) |
 | `update [check\|install]` | Actualización en línea: estado, consultar GitHub, instalar la última versión ([Actualización](update.md)) |
 | `txtest` | Transmisión de prueba de 2 s (tu ID al TG 9, TS2) |

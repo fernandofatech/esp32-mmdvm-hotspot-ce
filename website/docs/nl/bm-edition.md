@@ -12,7 +12,7 @@ Het is dezelfde firmware met minder keuzes: niets wat je in de menu's verkeerd k
 |---|---|---|
 | DMR op BrandMeister | ja | ja |
 | Andere DMR-netwerken (TGIF, FreeDMR, ADN, DMR+, SystemX) en XLX | ja | nee |
-| D-Star, C4FM/YSF, P25, NXDN, C4FM naar DMR | ja | nee |
+| D-Star, M17, C4FM/YSF, P25, NXDN, C4FM naar DMR | ja | nee |
 | Wi-Fi, webpagina, online update, talkgroups, BrandMeister live, kaart, MQTT, Telegram, APRS, POCSAG, accu | ja | ja |
 | Grootte van de firmware (TFT-zakhotspot) | 3,09 MB | 2,96 MB |
 

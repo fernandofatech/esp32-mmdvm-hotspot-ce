@@ -18,7 +18,7 @@ hide:
 [:material-usb-flash-drive: ブラウザーでインストール](web-installer.md){ .md-button .md-button--primary }
 [:material-rocket-launch: はじめの一歩](quickstart.md){ .md-button }
 
-<ul class="ce-chips"><li>DMR</li><li>YSF</li><li>FCS</li><li>D-Star</li><li>P25</li><li>NXDN</li><li>C4FM &gt; DMR</li></ul>
+<ul class="ce-chips"><li>DMR</li><li>YSF</li><li>FCS</li><li>D-Star</li><li>M17</li><li>P25</li><li>NXDN</li><li>C4FM &gt; DMR</li></ul>
 
 <p class="ce-hero__more" markdown>ほかの方法: [インストール](install.md) · [最初のセットアップ](setup.md) · [変更履歴](changelog.md)</p>
 
@@ -48,11 +48,11 @@ hide:
 
     [:octicons-arrow-right-24: ネットワーク](networks.md)
 
--   :material-radio-handheld:{ .lg .middle } **YSF と FCS、D-Star、P25、NXDN**
+-   :material-radio-handheld:{ .lg .middle } **YSF と FCS、D-Star、M17、P25、NXDN**
 
     ---
 
-    DMR に加えて、音声モードを一度に一つ使えます。ノブ、Web ページ、コンソールから再起動なしで切り替え: YSF リフレクターと FCS ルーム、D-Star（DCS、XLX、XRF）、P25、NXDN。
+    DMR に加えて、音声モードを一度に一つ使えます。ノブ、Web ページ、コンソールから再起動なしで切り替え: YSF リフレクターと FCS ルーム、D-Star（DCS、XLX、XRF）、M17、P25、NXDN。
 
     [:octicons-arrow-right-24: 音声モード](voice-modes.md)
 

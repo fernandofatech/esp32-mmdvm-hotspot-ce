@@ -12,7 +12,7 @@ title: BrandMeister Edition
 |---|---|---|
 | BrandMeister の DMR | あり | あり |
 | ほかの DMR ネットワーク (TGIF、FreeDMR、ADN、DMR+、SystemX) と XLX | あり | なし |
-| D-Star、C4FM/YSF、P25、NXDN、C4FM→DMR | あり | なし |
+| D-Star、M17、C4FM/YSF、P25、NXDN、C4FM→DMR | あり | なし |
 | Wi-Fi、Web ページ、オンライン更新、トークグループ、BrandMeister ライブ、地図、MQTT、Telegram、APRS、POCSAG、バッテリー | あり | あり |
 | ファームウェアのサイズ (TFT 付きポケットホットスポット) | 3.09 MB | 2.96 MB |
 

@@ -1,6 +1,6 @@
 # Modi voce
 
-L'hotspot parla **DMR, C4FM (YSF e FCS), D-Star, P25 e NXDN**, e può mettere una radio C4FM su un
+L'hotspot parla **DMR, C4FM (YSF e FCS), D-Star, M17, P25 e NXDN**, e può mettere una radio C4FM su un
 talkgroup DMR. È attivo un modo alla volta; il cambio richiede un secondo e nessun riavvio. Questa pagina
 è la versione breve di ogni modo: cosa programmare sulla radio e come scegliere dove parlare. I dettagli
 sono in [Reti](networks.md).
@@ -12,6 +12,7 @@ sono in [Reti](networks.md).
 | Yaesu C4FM | YSF | reflector YSF o stanze FCS | nominativo |
 | Yaesu C4FM (DN) | C4FM > DMR | un talkgroup DMR | DMR ID |
 | D-Star | D-STAR | reflector XLX, DCS e XRF | nominativo |
+| M17 | M17 | reflector M17 (mrefd), moduli da A a Z | nominativo |
 | P25 | P25 | reflector P25 (il numero è il talkgroup) | DMR ID |
 | NXDN | NXDN | reflector NXDN (il numero è il talkgroup) | NXDN ID |
 
@@ -21,7 +22,7 @@ In ogni modo la radio usa la **frequenza dell'hotspot** sia in RX sia in TX (sim
 
 * **Schermo:** premi la manopola → *Modo*, ruota fino al modo e premi.
 * **Pagina web:** il selettore *Modo attivo* della dashboard.
-* **Console:** `mode dmr`, `mode ysf`, `mode dstar`, `mode p25`, `mode nxdn`, `mode ysf2dmr`, `mode off`.
+* **Console:** `mode dmr`, `mode ysf`, `mode dstar`, `mode m17`, `mode p25`, `mode nxdn`, `mode ysf2dmr`, `mode off`.
 
 Il modo resta dopo un riavvio. *Spento (nessun modo voce)* tiene acceso il Wi-Fi e la pagina web con il
 modem in silenzio.
@@ -123,6 +124,17 @@ un numero XLX, poi il modulo. Dalla radio: UR `XLX123BL` collega, `       U` sco
 ![D-Star home](../assets/screens/tft-ds-home.png){ width="320" }
 ![Reflector D-Star](../assets/screens/tft-ds-chooser.png){ width="320" }
 ![Elenco dei reflector](../assets/screens/tft-ds-list.png){ width="320" }
+
+## M17
+
+**Radio:** un canale M17 sulla frequenza dell'hotspot, sorgente = il tuo nominativo, CAN 0. La
+destinazione può essere qualsiasi: le chiamate vanno al reflector collegato.
+
+**Scegliere il reflector:** premi la manopola → *Reflector M17* → *Elenco reflector*, poi il modulo.
+Dalla radio: destinazione `M17-XOR C` collega, `UNLINK` scollega, `ECHO` è il test eco. Console:
+`m17 link M17-XOR C`.
+
+Dettagli: [M17](m17.md).
 
 ## P25
 

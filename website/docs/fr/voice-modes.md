@@ -1,6 +1,6 @@
 # Modes voix
 
-Le hotspot parle **DMR, C4FM (YSF et FCS), D-Star, P25 et NXDN**, et il peut mettre une radio C4FM sur un
+Le hotspot parle **DMR, C4FM (YSF et FCS), D-Star, M17, P25 et NXDN**, et il peut mettre une radio C4FM sur un
 talkgroup DMR. Un seul mode est actif à la fois ; le changement prend une seconde, sans redémarrage. Cette
 page est la version courte de chaque mode : quoi programmer sur la radio et comment choisir où parler. Les
 détails sont dans [Réseaux](networks.md).
@@ -12,6 +12,7 @@ détails sont dans [Réseaux](networks.md).
 | Yaesu C4FM | YSF | réflecteurs YSF ou salons FCS | indicatif |
 | Yaesu C4FM (DN) | C4FM > DMR | un talkgroup DMR | DMR ID |
 | D-Star | D-STAR | réflecteurs XLX, DCS et XRF | indicatif |
+| M17 | M17 | réflecteurs M17 (mrefd), modules A à Z | indicatif |
 | P25 | P25 | réflecteurs P25 (le numéro est le talkgroup) | DMR ID |
 | NXDN | NXDN | réflecteurs NXDN (le numéro est le talkgroup) | NXDN ID |
 
@@ -21,7 +22,7 @@ Dans tous les modes, la radio utilise la **fréquence du hotspot** en RX comme e
 
 * **Écran :** appuyez sur la molette → *Mode*, tournez jusqu'au mode et appuyez.
 * **Page web :** le sélecteur *Mode actif* du tableau de bord.
-* **Console :** `mode dmr`, `mode ysf`, `mode dstar`, `mode p25`, `mode nxdn`, `mode ysf2dmr`, `mode off`.
+* **Console :** `mode dmr`, `mode ysf`, `mode dstar`, `mode m17`, `mode p25`, `mode nxdn`, `mode ysf2dmr`, `mode off`.
 
 Le mode est conservé après un redémarrage. *Arrêt (aucun mode voix)* garde le Wi-Fi et la page web
 allumés, avec le modem silencieux.
@@ -126,6 +127,17 @@ tapez un numéro XLX, puis le module. Depuis la radio : UR `XLX123BL` lie, `    
 ![Accueil D-Star](../assets/screens/tft-ds-home.png){ width="320" }
 ![Réflecteurs D-Star](../assets/screens/tft-ds-chooser.png){ width="320" }
 ![Liste des réflecteurs](../assets/screens/tft-ds-list.png){ width="320" }
+
+## M17
+
+**Radio :** un canal M17 sur la fréquence du hotspot, source = votre indicatif, CAN 0. La destination
+peut être n'importe laquelle : les appels vont au réflecteur lié.
+
+**Choisir le réflecteur :** appuyez sur la molette → *Réflecteurs M17* → *Liste des réflecteurs*, puis
+le module. Depuis la radio : destination `M17-XOR C` lie, `UNLINK` délie, `ECHO` est le test d'écho.
+Console : `m17 link M17-XOR C`.
+
+Détails : [M17](m17.md).
 
 ## P25
 

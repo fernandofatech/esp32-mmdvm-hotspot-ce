@@ -12,7 +12,7 @@ firmware com menos escolhas: nada para errar nos menus.
 |---|---|---|
 | DMR na BrandMeister | sim | sim |
 | Outras redes DMR (TGIF, FreeDMR, ADN, DMR+, SystemX) e XLX | sim | não |
-| D-Star, C4FM/YSF, P25, NXDN, C4FM para DMR | sim | não |
+| D-Star, M17, C4FM/YSF, P25, NXDN, C4FM para DMR | sim | não |
 | Wi-Fi, página web, atualização online, talkgroups, BrandMeister ao vivo, mapa, MQTT, Telegram, APRS, POCSAG, bateria | sim | sim |
 | Tamanho do firmware (hotspot de bolso com TFT) | 3,09 MB | 2,96 MB |
 

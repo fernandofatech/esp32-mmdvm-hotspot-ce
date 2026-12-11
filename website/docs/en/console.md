@@ -52,11 +52,12 @@ python3 tools/console.py status diag
 | `hose [all\|country]` | BrandMeister talkgroups active right now (the BM LIVE page), live calls first; `all` / `country` change the filter. Connects to the feed for about 15 s ([Screens](screens.md#bm-live)) |
 | `power [performance\|balanced\|saver]` | Power profile |
 | `today` | Today's calls, airtime and busiest talkgroups, as JSON |
-| `mode [dmr\|ysf\|dstar\|p25\|nxdn\|ysf2dmr\|off]` | Show or switch the active voice mode (no restart), with the modem counters. `ysf2dmr` is the C4FM > DMR cross mode |
+| `mode [dmr\|ysf\|dstar\|m17\|p25\|nxdn\|ysf2dmr\|off]` | Show or switch the active voice mode (no restart), with the modem counters. `ysf2dmr` is the C4FM > DMR cross mode |
 | `xmode [tg <n>\|on]` | C4FM > DMR cross mode: talkgroup, DMR network state and counters; `xmode tg 91` chooses the talkgroup (saved, linked at once when the mode is active); `xmode on` switches to the mode ([C4FM radio on DMR talkgroups](crossmode.md)) |
 | `ysf [link <n\|name\|host:port>\|unlink\|find <text>\|fav [<n>]]` | YSF: reflector, link state, last callers and packets in/out; link, unlink, search the reflector list, favourites ([Networks](networks.md#ysf-system-fusion)) |
 | `ysf fcs <room>\|list [server]\|find <text>\|fav [<room>]` | FCS rooms: link a room (`00450`, `FCS00450` or `FCS004-50`), list the servers or the named rooms of one, search, favourite rooms. `ysf status` shows the linked room ([Networks](networks.md#fcs-rooms)) |
 | `dstar [link <refl> <module>\|unlink\|find <text>\|fav [<refl> <module>]\|module <A-Z>]` | D-Star: reflector, link state, counters and last callers; link (`dstar link XLX123 B`), unlink, search the reflector list, favourites, this hotspot's module ([Networks](networks.md#d-star)) |
+| `m17 [link <refl> <module>\|host <refl> <host> [port] <module>\|unlink\|parrot\|find <text>\|suffix <letter>\|txl <n>]` | M17: reflector, link state, counters and last callers; link (`m17 link M17-XOR C`), link a reflector that is not in the list, unlink, parrot test, search the reflector list, the hotspot suffix, TX level ([M17](m17.md)) |
 | `p25` / `nxdn [link <tg> [host:port]\|unlink\|find <text>\|fav [<tg>]\|follow on\|off]` | P25 / NXDN: talkgroup, link state, last callers and packets in/out; link, unlink, search the reflector list, favourites, follow the radio. `p25 nac <hex>` and `nxdn ran <n>` set the access code of your radio ([Networks](networks.md#p25)) |
 | `update [check\|install]` | Online update: state, ask GitHub, install the latest release ([Updating](update.md)) |
 | `txtest` | 2 s test transmission (your ID to TG 9, TS2) |

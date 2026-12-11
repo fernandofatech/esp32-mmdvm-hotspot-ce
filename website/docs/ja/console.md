@@ -47,9 +47,10 @@ python3 tools/console.py status diag
 | `hose [all\|country]` | いま BrandMeister で使われているトークグループ（BMライブ ページ）、通話中を先に表示。`all` / `country` で絞込を変更。フィードに約 15 秒接続します（[画面](screens.md#bm-live)） |
 | `power [performance\|balanced\|saver]` | 電源プロファイル |
 | `today` | 今日のコール数、通話時間、よく使われたトークグループを JSON で表示 |
-| `mode [dmr\|ysf\|dstar\|p25\|nxdn\|off]` | 有効な音声モードを表示・切り替え(再起動不要)。モデムのカウンタも表示 |
+| `mode [dmr\|ysf\|dstar\|m17\|p25\|nxdn\|off]` | 有効な音声モードを表示・切り替え(再起動不要)。モデムのカウンタも表示 |
 | `ysf [link <n\|名前\|ホスト:ポート>\|unlink\|find <文字>\|fav [<n>]]` | YSF: リフレクター、接続状態、最近の発信者、送受信パケット数。接続、切断、一覧検索、お気に入り([ネットワーク](networks.md#ysf-system-fusion)) |
 | `dstar [link <リフレクター> <モジュール>\|unlink\|find <文字>\|fav [<リフレクター> <モジュール>]\|module <A-Z>]` | D-Star: リフレクター、接続状態、カウンター、最近の発信者。接続(`dstar link XLX123 B`)、切断、一覧検索、お気に入り、このホットスポットのモジュール([ネットワーク](networks.md#d-star)) |
+| `m17 [link <リフレクター> <モジュール>\|host <リフレクター> <ホスト> [ポート] <モジュール>\|unlink\|parrot\|find <文字>\|suffix <文字>\|txl <n>]` | M17: リフレクター、接続状態、カウンター、最近の発信者。接続(`m17 link M17-XOR C`)、一覧にないリフレクターへの接続、切断、パロットテスト、一覧検索、ホットスポットのサフィックス、TXレベル([M17](m17.md)) |
 | `p25` / `nxdn [link <tg> [ホスト:ポート]\|unlink\|find <文字>\|fav [<tg>]\|follow on\|off]` | P25 / NXDN: トークグループ、接続状態、最近の発信者、送受信パケット数。接続、切断、一覧検索、お気に入り、無線機への追従。`p25 nac <hex>` と `nxdn ran <n>` で無線機のアクセスコードを設定([ネットワーク](networks.md#p25)) |
 | `update [check\|install]` | オンラインアップデート: 状態、GitHub への確認、最新リリースのインストール（[アップデート](update.md)） |
 | `txtest` | 2 秒間のテスト送信（あなたの ID で TG 9、TS2） |

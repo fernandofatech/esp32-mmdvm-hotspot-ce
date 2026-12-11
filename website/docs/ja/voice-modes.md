@@ -1,6 +1,6 @@
 # 音声モード
 
-ホットスポットは **DMR、C4FM（YSF と FCS）、D-Star、P25、NXDN** に対応し、C4FM 無線機を DMR のトークグループに
+ホットスポットは **DMR、C4FM（YSF と FCS）、D-Star、M17、P25、NXDN** に対応し、C4FM 無線機を DMR のトークグループに
 つなぐこともできます。同時に有効なモードは 1 つで、切り替えは 1 秒ほど、再起動は不要です。このページは
 モードごとの要点だけをまとめたもので、無線機に何を設定するか、どこで話すかをどう選ぶかを説明します。
 詳しくは[ネットワーク](networks.md)を参照してください。
@@ -12,6 +12,7 @@
 | Yaesu C4FM | YSF | YSF リフレクターまたは FCS ルーム | コールサイン |
 | Yaesu C4FM（DN） | C4FM > DMR | DMR のトークグループ 1 つ | DMR ID |
 | D-Star | D-STAR | XLX、DCS、XRF リフレクター | コールサイン |
+| M17 | M17 | M17 リフレクター（mrefd）、モジュール A〜Z | コールサイン |
 | P25 | P25 | P25 リフレクター（番号がトークグループ） | DMR ID |
 | NXDN | NXDN | NXDN リフレクター（番号がトークグループ） | NXDN ID |
 
@@ -21,7 +22,7 @@
 
 * **画面:** ノブを押す → *モード*、目的のモードまで回して押します。
 * **Web ページ:** ダッシュボードの *アクティブモード* の選択。
-* **コンソール:** `mode dmr`、`mode ysf`、`mode dstar`、`mode p25`、`mode nxdn`、`mode ysf2dmr`、`mode off`。
+* **コンソール:** `mode dmr`、`mode ysf`、`mode dstar`、`mode m17`、`mode p25`、`mode nxdn`、`mode ysf2dmr`、`mode off`。
 
 モードは再起動後も保持されます。*オフ(音声モードなし)* では、モデムは静かなまま Wi-Fi と Web ページは動き続けます。
 
@@ -121,6 +122,16 @@ BrandMeister の Parrot です。
 ![D-Star ホーム](../assets/screens/tft-ds-home.png){ width="320" }
 ![D-Star リフレクター](../assets/screens/tft-ds-chooser.png){ width="320" }
 ![リフレクター一覧](../assets/screens/tft-ds-list.png){ width="320" }
+
+## M17
+
+**無線機:** ホットスポットの周波数に M17 チャンネル、送信元 = あなたのコールサイン、CAN 0。宛先は何でもかまいません。
+通話は接続中のリフレクターへ送られます。
+
+**リフレクターの選び方:** ノブを押す → *M17リフレクター* → *リフレクター一覧*、次にモジュールを選びます。無線機からは
+宛先 `M17-XOR C` で接続、`UNLINK` で切断、`ECHO` でエコーテスト。コンソール: `m17 link M17-XOR C`。
+
+詳しくは [M17](m17.md)。
 
 ## P25
 
