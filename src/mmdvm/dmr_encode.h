@@ -32,6 +32,9 @@ void dmrBuildFullLc(uint8_t dataType, uint32_t src, uint32_t dst, bool group, ui
 // Data burst (voice LC header / terminator with LC) with slot type and MS data sync.
 void dmrBuildDataBurst(uint8_t dataType, uint8_t colorCode, const uint8_t lc12[12], uint8_t burst[33]);
 
+// Slot type (colour code + data type, Golay(20,8)) and MS data sync on a data burst; the info bits stay.
+void dmrSetSlotType(uint8_t burst[33], uint8_t colorCode, uint8_t dataType);
+
 // The 128 transmitted embedded-LC bits (4 fragments of 32, for voice frames B..E).
 void dmrBuildEmbeddedLc(uint32_t src, uint32_t dst, bool group, bool raw128[128]);
 

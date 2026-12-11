@@ -78,7 +78,8 @@ As configurações de rádio (`rx`, `tx`, `cc`, `power`) valem após o `reboot`;
 `rxoffset` e `txoffset` (correção de frequência em Hz, de -100000 a 100000) vão para o modem na
 hora, entre transmissões, sem reiniciar. `caltx` (0/1, padrão 1): na tela *Calibrar* o ajuste de TX
 acompanha o de RX. `rfcmd` (0/1, padrão 0): [comandos remotos pelo seu
-rádio](talkgroups.md#remote-commands).
+rádio](talkgroups.md#remote-commands). `tot` (segundos, 0 a 3600, padrão 180, 0 = desligado): [limite de tempo de
+transmissão](talkgroups.md#tot) das chamadas do seu rádio, em todos os modos, aplicado na hora.
 
 ## Linhas legíveis por máquina
 

@@ -85,7 +85,8 @@ Radio settings (`rx`, `tx`, `cc`, `power`) apply after `reboot`; network setting
 `rxoffset` and `txoffset` (frequency correction in Hz, -100000 to 100000) are sent to the modem
 at once, between transmissions, without a reboot. `caltx` (0/1, default 1): on the *Calibrate*
 screen the TX offset follows the RX offset. `rfcmd` (0/1, default 0): [remote commands from your
-radio](talkgroups.md#remote-commands).
+radio](talkgroups.md#remote-commands). `tot` (seconds, 0 to 3600, default 180, 0 = off): [transmit time
+limit](talkgroups.md#tot) for calls from your radio, every mode, applied at once.
 
 ## Machine-readable lines
 

@@ -187,6 +187,8 @@ void consoleFillStatus(JsonDocument &doc)
   d["rf_rx"] = (bool)dmrRfRxActive;
   d["linked_tg"] = dmrLinkedTg[2];
   d["single_tg"] = dmrSingleTg;
+  doc["tot_s"] = rfTotSeconds;                    // TX time limit for calls from the radio, 0 = off
+  doc["tot_hits"] = rfTotHits;
 #if BOARD_HAS_TFT
   float v; int pct; bool usb;
   if (tftBatteryStatus(v, pct, usb)) {
@@ -234,6 +236,10 @@ void consoleFillStats(JsonDocument &doc)
   doc["modem_underruns"] = s.modemUnderruns;
   doc["modem_status_timeouts"] = s.modemStatusTimeouts;
   doc["modem_queue_max"] = s.modemQueueMax;
+  doc["data_rf_calls"] = s.dataRfCalls;
+  doc["data_rf_frames"] = s.dataRfFrames;
+  doc["data_net_calls"] = s.dataNetCalls;
+  doc["data_net_frames"] = s.dataNetFrames;
 }
 
 static void cmdHelp()
@@ -259,6 +265,7 @@ static void cmdHelp()
       "  get <key>               callsign id essid rx tx cc power server server2 port options single flip\n"
       "                          lat lon location description url privacy lang\n"
       "                          rxoffset txoffset (Hz, applied live) caltx rfcmd webauth\n"
+      "                          tot (TX time limit in s for calls from the radio, 0 = off, default 180)\n"
       "                          telemetry (anonymous ping, 0 = off) map (callsign on the public map)\n"
       "                          batcal: 'set batcal 4.07' = multimeter reading of the cell, on battery;\n"
       "                          'set batcal full' = the battery is full now (USB out, ~3 min); also done by\n"
@@ -842,6 +849,9 @@ void consoleWriteDiag(Print &out)
   out.printf("Audio     %s  %u calls, %u frames, %u underruns, %u dropped, %u overlapping ignored\n",
                 dmrNetStats.modemUnderruns == 0 ? "OK" : "!!", dmrNetStats.netCalls, dmrNetStats.netFrames,
                 dmrNetStats.modemUnderruns, dmrNetStats.netQueueDrops, dmrNetStats.netContention);
+  out.printf("Data      --  SMS/GPS from the radio %u calls (%u frames sent), from the network %u calls (%u frames)\n",
+                dmrNetStats.dataRfCalls, dmrNetStats.dataRfFrames, dmrNetStats.dataNetCalls, dmrNetStats.dataNetFrames);
+  out.printf("TX limit  %s  %u s (0 = off), %u transmissions cut\n", rfTotHits ? "!!" : "OK", rfTotSeconds, rfTotHits);
   out.printf("Modem     %s  %s\n", modemFirmwareVersion.length() ? "OK" : "--",
                 modemFirmwareVersion.length() ? modemFirmwareVersion.c_str() : "no answer");
   out.printf("Memory    %s  %u KB free internal (min %u KB), %u KB PSRAM\n",
@@ -893,6 +903,7 @@ static bool keyValue(const String &key, String &out)
   else if (key == "txoffset") out = String(mmdvmTxOffset);
   else if (key == "caltx") out = calibTxFollowEnabled ? "1" : "0";
   else if (key == "rfcmd") out = rfCmdEnabled ? "1" : "0";
+  else if (key == "tot") out = String(rfTotSeconds);
   else if (key == "telemetry") out = telemetryEnabled ? "1" : "0";
   else if (key == "map") out = telemetryMap ? "1" : "0";
   else return false;
@@ -955,6 +966,13 @@ static void cmdSet(const String &key, const String &val)
   }
   else if (key == "caltx") calibTxFollowEnabled = n != 0;
   else if (key == "rfcmd") rfCmdEnabled = n != 0;
+  else if (key == "tot") {                             // TX time limit in s, every mode, applied at once
+    if (n < 0 || n > 3600 || (n == 0 && val != "0")) { Serial.println(F("tot: 0-3600 s (0 = off)")); return; }
+    rfTotSeconds = n;
+    saveSettings();
+    Serial.println(F("saved; applies to the next transmission"));
+    return;
+  }
   else if (key == "telemetry" || key == "map") {        // anonymous ping / show on the public map
     bool was = telemetryEnabled;
     if (key == "telemetry") telemetryEnabled = n != 0; else telemetryMap = n != 0;

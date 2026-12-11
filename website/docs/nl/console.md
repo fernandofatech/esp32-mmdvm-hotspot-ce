@@ -87,7 +87,8 @@ Radio-instellingen (`rx`, `tx`, `cc`, `power`) gelden na `reboot`; netwerkinstel
 `rxoffset` en `txoffset` (frequentiecorrectie in Hz, -100000 tot 100000) gaan meteen naar de modem,
 tussen uitzendingen door, zonder herstart. `caltx` (0/1, standaard 1): op het scherm *Calibrate*
 volgt de TX-offset de RX-offset. `rfcmd` (0/1, standaard 0): [commando's op afstand vanaf je
-portofoon](talkgroups.md#remote-commands).
+portofoon](talkgroups.md#remote-commands). `tot` (seconden, 0 tot 3600, standaard 180, 0 = uit): [zendtijdlimiet](talkgroups.md#tot)
+voor oproepen van je portofoon, in elke modus, meteen toegepast.
 
 ## Machineleesbare regels
 

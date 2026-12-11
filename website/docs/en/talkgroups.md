@@ -212,6 +212,45 @@ Program one private call contact per command in the radio. The rules:
 - the call is **not sent to the network**, and it does not link or drop any talkgroup;
 - the screen shows *REMOTE COMMAND* with what was done, and the log a `[RFCMD]` line.
 
+## SMS and GPS from your radio (BrandMeister) { #sms-gps }
+
+Text messages and GPS positions from a DMR radio now pass through the hotspot in both directions,
+like on a Pi-Star hotspot: the data preambles, the data header and its data blocks go to the network,
+and messages from the network (an SMS for you) are played on the radio. The hotspot does not read the
+text; the screen shows *SMS / data* with the source and the destination, and the log a
+`[DMR] SMS/data` line. `stats` and `diag` count the data calls in both directions.
+
+**Send a test SMS.** On BrandMeister, the SMS service **262993** answers messages. On the radio,
+write a text message with the word `help`, send it as a **private** message to ID 262993 on the
+hotspot's channel (TS2), and wait a few seconds: the answer, with the list of commands, comes back as
+an SMS on the radio. The SMS format of the radio must match the **Brand** set in BrandMeister
+SelfCare; if no answer comes, try the radio's other SMS format (on AnyTone: *Motorola*, *Hytera* or
+*DMR standard*). On BrandMeister's own dashboard (*Last Heard*) the message shows as a data call from
+your ID to 262993.
+
+**GPS to APRS.** Radios with GPS send their position as a private data call to the BrandMeister APRS
+gateway, ID **MCC + 999**: the first three digits are the country code of your BrandMeister master
+(310999 in the USA, 262999 in Germany, 724999 in Brazil). In the radio, make a private contact to
+that ID, choose it as the GPS destination and set an interval. In BrandMeister SelfCare, set your
+APRS callsign, SSID, icon and **Brand**. A few minutes later the radio appears on
+[aprs.fi](https://aprs.fi) under that callsign.
+
+!!! note "BrandMeister services"
+    262993 and the APRS gateway are BrandMeister services. On other networks the data calls pass
+    through the hotspot the same way, but they are only answered where that network offers the service.
+
+## Transmit time limit { #tot }
+
+A transmission from your radio longer than the limit (**180 seconds** by default) stops going to the
+network until you release PTT. It is the `Timeout` of MMDVMHost: a radio with a stuck PTT, or one left
+on with the key pressed, does not block a talkgroup or a reflector for everyone. It works in every
+mode (DMR, YSF, D-Star, P25, NXDN, M17 and C4FM > DMR). When it happens the screen shows *TX time
+limit* and the log says so; the next transmission starts again from zero.
+
+Set it on the web page (**Settings → Modem Settings**, card *RF Settings*, field *TX time limit*) or on the console with
+`set tot 300`. `set tot 0` turns it off. `status` shows it (`tot_s`) and how many transmissions were
+cut since the start (`tot_hits`).
+
 ## Favourites
 
 Up to 16 talkgroups with a name, shown on the TALKGROUPS screen.

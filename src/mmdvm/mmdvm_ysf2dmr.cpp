@@ -173,6 +173,8 @@ static void outPace(unsigned long now) {
   outCount--;
 }
 
+static RfTot rfTot;
+
 static void showRfCall(bool fresh) {
   if (fresh) setModeCallRoute(MMDVM_MODE_YSF2DMR, ysf2dmrTg ? "TG " + String(ysf2dmrTg) : String("-"), false);
   String name, city, country;
@@ -188,6 +190,7 @@ static void rfStart(const char *src, const char *how) {
   rfNotDn = false;
   rfFrames = 0;
   rfStartMs = millis();
+  rfTotStart(rfTot, rfStartMs);
   dmrRfRxActive = true;
   ysf2dmrStats.rfCalls++;
   ysfNameRequest(rfSrc);
@@ -306,6 +309,10 @@ static void onRfFrame(const uint8_t *data, uint8_t len) {
   if (fi == YSF_FI_COMMS) {
     if (!dn) { rfNotDnFrame(fich.dt()); return; }
     ysf2dmrStats.rfFrames++;
+    if (rfSending && !rfTotPass(rfTot, "C4FM>DMR")) {   // over the time limit: close the DMR call now
+      outPushLc(DMR_DT_TERMINATOR_WITH_LC);
+      rfSending = false;
+    }
     if (rfSending) {
       up.putFrame(frame);
       uint8_t burst[33], flags;

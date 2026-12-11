@@ -390,5 +390,9 @@
  "Reflector list": "Reflectorlijst",
  "Parrot test": "Papegaaitest",
  "listen for the echo": "luister naar de echo",
- "Last heard: %s": "Laatst gehoord: %s"
+ "Last heard: %s": "Laatst gehoord: %s",
+ "TX time limit": "Zendtijdlimiet",
+ "Not sent to the network": "Niet naar het netwerk",
+ "SMS / data": "SMS / data",
+ "From the network": "Van het netwerk"
 }

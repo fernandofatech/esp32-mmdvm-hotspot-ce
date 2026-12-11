@@ -78,7 +78,8 @@ Los ajustes de radio (`rx`, `tx`, `cc`, `power`) se aplican después de `reboot`
 `rxoffset` y `txoffset` (corrección de frecuencia en Hz, de -100000 a 100000) se envían al módem
 enseguida, entre transmisiones, sin reiniciar. `caltx` (0/1, por defecto 1): en la pantalla
 *Calibrar* el ajuste de TX sigue al de RX. `rfcmd` (0/1, por defecto 0): [comandos remotos desde
-tu radio](talkgroups.md#remote-commands).
+tu radio](talkgroups.md#remote-commands). `tot` (segundos, 0 a 3600, por defecto 180, 0 = apagado): [límite de tiempo de
+transmisión](talkgroups.md#tot) de las llamadas de tu radio, en todos los modos, aplicado al instante.
 
 ## Líneas legibles por máquina
 

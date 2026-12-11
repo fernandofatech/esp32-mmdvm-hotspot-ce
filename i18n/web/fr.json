@@ -1538,5 +1538,8 @@
 "ECHO",
 "test d'écho : le réflecteur rejoue ce que vous dites",
 "Toute autre destination parle sur le réflecteur lié.",
-"Mode M17"
+"Mode M17",
+"Durée max. d'émission (s):",
+"La durée max. d'émission doit être entre 0 et 3600 s",
+"Durée max. d'émission : une émission de votre radio plus longue que cela n'est plus envoyée au réseau jusqu'à ce que vous relâchiez le PTT, dans tous les modes, ainsi un PTT bloqué n'occupe pas le talkgroup. 0 la désactive, 180 par défaut."
 ]

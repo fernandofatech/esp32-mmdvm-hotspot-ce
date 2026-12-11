@@ -390,5 +390,9 @@
  "Reflector list": "Lista de refletores",
  "Parrot test": "Teste do papagaio",
  "listen for the echo": "escute o eco",
- "Last heard: %s": "Último ouvido: %s"
+ "Last heard: %s": "Último ouvido: %s",
+ "TX time limit": "Limite de TX",
+ "Not sent to the network": "Não enviado à rede",
+ "SMS / data": "SMS / dados",
+ "From the network": "Da rede"
 }

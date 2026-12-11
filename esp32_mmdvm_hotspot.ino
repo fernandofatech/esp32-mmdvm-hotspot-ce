@@ -453,6 +453,7 @@ void loadSettings()
     powerMode = preferences.getUChar("pwr_mode", 1);
     dmrSingleTg = preferences.getBool("dmr_single", false);
     rfCmdEnabled = preferences.getBool("dmr_rfcmd", false);           // remote commands from the radio
+    rfTotSeconds = preferences.getUShort("rf_tot", 180);              // TX time limit, every mode (0 = off)
     calibTxFollowEnabled = preferences.getBool("cal_txfollow", true);  // calibration: TX moves with RX
     dmrFavoritesFromString(preferences.getString("tg_favs", DMR_FAVORITES));
     dmrHistorySize = preferences.getUShort("dmr_hist_size", DMR_HISTORY_SIZE);
@@ -905,6 +906,7 @@ void saveSettings()
   nvsCheck(preferences.putUChar("pwr_mode", powerMode), "pwr_mode");
   nvsCheck(preferences.putBool("dmr_single", dmrSingleTg), "dmr_single");
   nvsCheck(preferences.putBool("dmr_rfcmd", rfCmdEnabled), "dmr_rfcmd");
+  nvsCheck(preferences.putUShort("rf_tot", rfTotSeconds), "rf_tot");
   nvsCheck(preferences.putBool("cal_txfollow", calibTxFollowEnabled), "cal_txfollow");
   nvsPutString("tg_favs", dmrFavoritesToString());
   nvsCheck(preferences.putUShort("dmr_hist_size", dmrHistorySize), "dmr_hist_size");

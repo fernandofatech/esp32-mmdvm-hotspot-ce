@@ -3,6 +3,12 @@
 Les numéros de version suivent la date du firmware d'origine (`YYYYMMDD`) ; les versions de cette édition sont
 étiquetées `vYYYY.MM.DD` sur GitHub.
 
+## Community Edition, vNEXT (décembre 2026) : SMS et GPS en DMR, durée maximale d'émission
+
+- **Nouveau :** [SMS et GPS depuis une radio DMR](talkgroups.md#sms-gps) passent par le hotspot : préambules de données, en-têtes et blocs de données vont au réseau et reviennent à la radio, comme sur Pi-Star. Les SMS BrandMeister (essayez `help` vers 262993) et le GPS vers APRS (aprs.fi) fonctionnent désormais à travers le hotspot. L'écran affiche *SMS / données*, `stats` et `diag` comptent les appels de données.
+- **Nouveau :** [durée maximale d'émission](talkgroups.md#tot) : une émission de la radio de plus de 180 s (réglable, 0 = désactivé) n'est plus envoyée au réseau jusqu'au relâchement du PTT, dans tous les modes. Page web *Settings → Modem Settings*, console `set tot`, visible dans `status`.
+- Les appels de données doivent encore être testés en l'air ; vos retours sont bienvenus dans [Aide](help.md).
+
 ## Community Edition, v2026.12.11.5 (décembre 2026) : M17
 
 - **Nouveau :** [M17](m17.md), le mode voix numérique ouvert, à travers les réflecteurs M17 (mrefd) : la liste des réflecteurs de pistar.uk ou un hôte saisi à la main, modules A à Z, liaison et déliaison depuis la destination de la radio, un test d'écho et un test perroquet sans radio, reliaison automatique. Sur l'écran, la page web (*Modes → Mode M17*) et la console (`m17`). Community Edition uniquement. Testé avec un réflecteur et l'aller-retour de l'écho ; les retours des possesseurs de radio M17 sont bienvenus.

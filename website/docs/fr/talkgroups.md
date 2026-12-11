@@ -217,6 +217,48 @@ Programmez dans la radio un contact d'appel privé par commande. Les règles :
 - l'appel **n'est pas envoyé au réseau**, et il ne lie ni ne libère aucun talkgroup ;
 - l'écran affiche *COMMANDE À DISTANCE* avec l'action effectuée, et le journal une ligne `[RFCMD]`.
 
+## SMS et GPS depuis votre radio (BrandMeister) { #sms-gps }
+
+Les messages texte et les positions GPS d'une radio DMR passent maintenant par le hotspot dans les
+deux sens, comme sur un hotspot Pi-Star : les préambules de données, l'en-tête de données et ses blocs
+vont au réseau, et les messages qui viennent du réseau (un SMS pour vous) sont émis vers la radio. Le
+hotspot ne lit pas le texte ; l'écran affiche *SMS / données* avec la source et la destination, et le
+journal une ligne `[DMR] SMS/data`. `stats` et `diag` comptent les appels de données dans les deux
+sens.
+
+**Envoyez un SMS de test.** Sur BrandMeister, le service SMS **262993** répond aux messages. Sur la
+radio, écrivez un message texte avec le mot `help`, envoyez-le en message **privé** à l'ID 262993 sur
+le canal du hotspot (TS2) et attendez quelques secondes : la réponse, avec la liste des commandes,
+revient en SMS sur la radio. Le format SMS de la radio doit correspondre à la **Brand** choisie dans
+BrandMeister SelfCare ; sans réponse, essayez l'autre format SMS de la radio (sur AnyTone : *Motorola*,
+*Hytera* ou *DMR standard*). Sur le tableau de bord BrandMeister (*Last Heard*), le message apparaît
+comme un appel de données de votre ID vers 262993.
+
+**GPS vers APRS.** Les radios avec GPS envoient leur position en appel de données privé à la
+passerelle APRS de BrandMeister, ID **MCC + 999** : les trois premiers chiffres sont le code pays de
+votre master BrandMeister (310999 aux États-Unis, 262999 en Allemagne, 724999 au Brésil). Dans la
+radio, créez un contact privé vers cet ID, choisissez-le comme destination GPS et réglez un intervalle.
+Dans BrandMeister SelfCare, indiquez votre indicatif APRS, le SSID, l'icône et la **Brand**. Quelques
+minutes plus tard, la radio apparaît sur [aprs.fi](https://aprs.fi) sous cet indicatif.
+
+!!! note "Services BrandMeister"
+    262993 et la passerelle APRS sont des services BrandMeister. Sur d'autres réseaux, les appels de
+    données passent par le hotspot de la même façon, mais n'obtiennent une réponse que là où ce réseau
+    propose le service.
+
+## Durée maximale d'émission { #tot }
+
+Une émission de votre radio plus longue que la limite (**180 secondes** par défaut) n'est plus envoyée
+au réseau jusqu'à ce que vous relâchiez le PTT. C'est le `Timeout` de MMDVMHost : une radio dont le
+PTT est bloqué, ou restée allumée touche enfoncée, ne monopolise pas un talkgroup ni un réflecteur
+pour tout le monde. Cela vaut pour tous les modes (DMR, YSF, D-Star, P25, NXDN, M17 et C4FM > DMR).
+Quand cela arrive, l'écran affiche *Limite d'émission* et le journal le signale ; l'émission suivante
+repart de zéro.
+
+Réglage sur la page web (**Settings → Modem Settings**, carte *RF Settings*, champ *TX time limit*)
+ou dans la console avec `set tot 300`. `set tot 0` la désactive. `status` l'affiche (`tot_s`) ainsi
+que le nombre d'émissions coupées depuis le démarrage (`tot_hits`).
+
 ## Favoris
 
 Jusqu'à 16 talkgroups avec un nom, affichés sur l'écran TALKGROUPS.

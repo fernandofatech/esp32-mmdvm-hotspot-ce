@@ -103,8 +103,10 @@ bool p25NetActive() { return netActive; }
 
 static void netEnd(const char *why);
 
+static RfTot rfTot;
+
 static void sendEnd() {
-  if (!p25Link.canSend()) return;
+  if (!p25Link.canSend() || !rfTotPass(rfTot, "P25")) return;
   uint8_t rec[17];
   p25NetBuildEnd(rec);
   p25Link.send(rec, sizeof(rec));
@@ -115,6 +117,7 @@ static void rfStart() {
   rfActive = true;
   rfLdus = 0;
   rfStartMs = millis();
+  rfTotStart(rfTot, rfStartMs);
   p25Link.stats.rfCalls++;
   dmrRfRxActive = true;
   p25Link.callerAdd(rfLc.src, rfLc.dst, true);
@@ -151,7 +154,7 @@ static void followRf(const P25Lc &lc) {
 }
 
 static void sendLdu(const uint8_t *frame, bool ldu2) {
-  if (!p25Link.canSend()) return;
+  if (!p25Link.canSend() || !rfTotPass(rfTot, "P25")) return;
   P25Lc lc = rfLc;
   if (p25Link.s.reflId) { lc.lcf = P25_LCF_GROUP; lc.dst = p25Link.s.reflId; }   // to the linked talkgroup
   uint8_t lsd1, lsd2;

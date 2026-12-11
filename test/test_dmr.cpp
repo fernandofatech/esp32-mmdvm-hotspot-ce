@@ -109,6 +109,96 @@ static void testGolay() {
   for (int d = 1; d < 256; d++) CHECK(dmrGolay2008Parity(d) < 4096 && dmrGolay2008Parity(d) != 0);
 }
 
+// ---- Data calls: data header and CSBK -------------------------------------------------------------
+// 12 bytes: 10 of content, then the CRC-CCITT xor the data type's mask (ETSI TS 102 361-1 B.3.7, B.3.12)
+static void withCrc(uint8_t b[12], uint16_t mask) {
+  uint16_t c = dmrCrcCcitt(b, 10) ^ mask;
+  b[10] = c >> 8;
+  b[11] = c & 0xFF;
+}
+
+static void testCrcCcitt() {
+  // Catalogue value of this CRC (poly 0x1021, init 0, inverted, not reflected = "CRC-16/GSM"): "123456789" -> 0xCE3C
+  const uint8_t check[] = {'1', '2', '3', '4', '5', '6', '7', '8', '9'};
+  CHECK(dmrCrcCcitt(check, 9) == 0xCE3C);
+  CHECK(dmrCrcCcitt(check, 0) == 0xFFFF);
+}
+
+static void testDataHeader() {
+  // Unconfirmed data header (DPF 2), individual, SAP 4 (IP), 3 blocks to follow: an SMS from 7240001 to the
+  // BrandMeister SMS service 262993 as an AnyTone sends it (layout ETSI TS 102 361-1 9.2.6 / TS 102 361-3)
+  uint8_t h[12] = {0x02, 0x40, 0x04, 0x03, 0x51, 0x6E, 0x79, 0x41, 0x83, 0x00};
+  withCrc(h, 0xCCCC);
+  uint8_t burst[33];
+  dmrBuildDataBurst(DMR_DT_DATA_HEADER, 1, h, burst);
+  DmrDataInfo d;
+  CHECK(dmrDecodeDataInfo(burst, DMR_DT_DATA_HEADER, d));
+  CHECK(d.kind == 2 && !d.group);
+  CHECK(d.dst == 262993 && d.src == 7240001);
+  CHECK(d.blocks == 3);
+  CHECK(dmrSyncErrors(burst) == 0);
+  CHECK(!dmrDecodeDataInfo(burst, DMR_DT_CSBK, d));         // wrong mask: the CRC fails
+  // one bit error in the info field is corrected (BPTC Hamming) before the CRC
+  for (int bit : {3, 60, 180, 250}) {
+    uint8_t b2[33];
+    memcpy(b2, burst, 33);
+    flipBit(b2, bit);
+    CHECK(dmrDecodeDataInfo(b2, DMR_DT_DATA_HEADER, d) && d.src == 7240001 && d.blocks == 3);
+  }
+  // a damaged CRC is refused
+  h[11] ^= 0x01;
+  dmrBuildDataBurst(DMR_DT_DATA_HEADER, 1, h, burst);
+  CHECK(!dmrDecodeDataInfo(burst, DMR_DT_DATA_HEADER, d));
+  // group GPS data (confirmed, DPF 3) to TG 9, 12 blocks
+  uint8_t g[12] = {0xC3, 0x40, 0x00, 0x00, 0x09, 0x6E, 0x79, 0x41, 0x8C, 0x80};
+  withCrc(g, 0xCCCC);
+  dmrBuildDataBurst(DMR_DT_DATA_HEADER, 7, g, burst);
+  CHECK(dmrDecodeDataInfo(burst, DMR_DT_DATA_HEADER, d));
+  CHECK(d.kind == 3 && d.group && d.dst == 9 && d.blocks == 12);
+}
+
+static void testDataHeaderBlocks() {
+  uint8_t h[12] = {};
+  h[0] = 0x00; h[8] = 0x02; CHECK(dmrDataHeaderBlocks(h) == 3);       // UDT: (byte 8 & 3) + 1
+  h[0] = 0x01; h[8] = 0x85; CHECK(dmrDataHeaderBlocks(h) == 5);       // response
+  h[0] = 0x02; h[8] = 0xFF; CHECK(dmrDataHeaderBlocks(h) == 127);     // unconfirmed, F bit ignored
+  h[0] = 0x03; h[8] = 0x01; CHECK(dmrDataHeaderBlocks(h) == 1);       // confirmed
+  h[0] = 0x1D; h[1] = 0x05; CHECK(dmrDataHeaderBlocks(h) == 0x15);    // defined short: (b0 & 0x30) + (b1 & 0x0F)
+  h[0] = 0x0E; h[1] = 0x02; CHECK(dmrDataHeaderBlocks(h) == 2);       // raw / status short
+  h[0] = 0x0F; CHECK(dmrDataHeaderBlocks(h) == 0);                    // proprietary
+}
+
+static void testCsbk() {
+  // Data preamble CSBK (CSBKO 0x3D): data follows, individual, 8 blocks to follow, 7240001 -> 262993
+  uint8_t c[12] = {0x3D, 0x00, 0x80, 0x08, 0x04, 0x03, 0x51, 0x6E, 0x79, 0x41};
+  withCrc(c, 0xA5A5);
+  uint8_t burst[33];
+  dmrBuildDataBurst(DMR_DT_CSBK, 1, c, burst);
+  DmrDataInfo d;
+  CHECK(dmrDecodeDataInfo(burst, DMR_DT_CSBK, d));
+  CHECK(d.kind == DMR_CSBKO_PREAMBLE && d.dataPreamble && !d.group && d.blocks == 8);
+  CHECK(d.dst == 262993 && d.src == 7240001);
+  CHECK(!dmrDecodeDataInfo(burst, DMR_DT_DATA_HEADER, d));
+  // NACK response (0x26): source first, then destination
+  uint8_t n[12] = {0x26, 0x00, 0x00, 0x00, 0x04, 0x03, 0x51, 0x6E, 0x79, 0x41};
+  withCrc(n, 0xA5A5);
+  dmrBuildDataBurst(DMR_DT_CSBK, 1, n, burst);
+  CHECK(dmrDecodeDataInfo(burst, DMR_DT_CSBK, d) && d.src == 262993 && d.dst == 7240001);
+}
+
+static void testSlotTypeRewrite() {
+  // Net -> RF: the data burst gets this hotspot's colour code; the info bits stay as they were
+  uint8_t c[12] = {0x3D, 0x00, 0x80, 0x01, 0x6E, 0x79, 0x41, 0x04, 0x03, 0x51};
+  withCrc(c, 0xA5A5);
+  uint8_t a[33], b[33];
+  dmrBuildDataBurst(DMR_DT_CSBK, 3, c, a);
+  dmrBuildDataBurst(DMR_DT_CSBK, 1, c, b);
+  dmrSetSlotType(a, 1, DMR_DT_CSBK);
+  CHECK(memcmp(a, b, 33) == 0);
+  CHECK(dmrIsDataBlock(DMR_DT_RATE_12) && dmrIsDataBlock(DMR_DT_RATE_34) && dmrIsDataBlock(DMR_DT_RATE_1));
+  CHECK(!dmrIsDataBlock(DMR_DT_DATA_HEADER) && !dmrIsDataBlock(DMR_DT_CSBK) && !dmrIsDataBlock(9));
+}
+
 int main() {
   testRoundTrips();
   testDataTypeMask();
@@ -117,6 +207,11 @@ int main() {
   testVoiceBursts();
   testGolay();
   testPrivateRewrite();
+  testCrcCcitt();
+  testDataHeader();
+  testDataHeaderBlocks();
+  testCsbk();
+  testSlotTypeRewrite();
   printf("%d checks, %d failed\n", checks, failures);
   return failures ? 1 : 0;
 }

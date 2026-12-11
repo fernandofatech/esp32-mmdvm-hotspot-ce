@@ -22,6 +22,7 @@
 #pragma once
 #include <Arduino.h>
 #include "src/mmdvm/mmdvm_mode_logic.h"
+#include "src/mmdvm/rf_tot.h"
 
 // Which mode owns the modem and the network right now (MMDVM_MODE_*). Written by the core only.
 extern volatile uint8_t mmdvmActiveMode;
@@ -29,7 +30,13 @@ extern volatile uint8_t mmdvmActiveMode;
 extern volatile bool dmrParked;
 // The old per-mode flags (modeYsfEnabled ...) live in the main sketch; M17 came later and has its own
 extern bool modeM17Enabled;
-const char *mmdvmActiveModeKey();                 // "dmr", "ysf", "off" (status JSON)
+const char *mmdvmActiveModeKey();
+// Transmit time limit for calls from the radio, every mode (MMDVMHost [General] Timeout, rf_tot.h)
+extern uint16_t rfTotSeconds;                     // NVS "rf_tot", default 180, 0 = off
+extern uint32_t rfTotHits;                        // transmissions cut since boot
+// Before each RF frame goes to the network: false = over the limit, drop it. The first time it says so
+// in the log and on the screen.
+bool rfTotPass(RfTot &t, const char *mode);                 // "dmr", "ysf", "off" (status JSON)
 
 // Hooks of one mode. All of them run in the core task, so a mode needs no locking for its own
 // state; values other tasks read (web, TFT, console) should be plain copies or volatile.

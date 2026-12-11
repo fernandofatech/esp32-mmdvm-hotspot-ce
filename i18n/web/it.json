@@ -1538,5 +1538,8 @@
 "ECHO",
 "test eco: il reflector ripete ciò che dici",
 "Qualsiasi altra destinazione parla sul reflector collegato.",
-"Modo M17"
+"Modo M17",
+"Limite di tempo TX (s):",
+"Il limite di tempo TX deve essere 0-3600 s",
+"Limite di tempo TX: una trasmissione della radio più lunga di così smette di andare in rete finché non rilasci il PTT, in tutti i modi, così un PTT bloccato non occupa il talkgroup. 0 lo disattiva, predefinito 180."
 ]

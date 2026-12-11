@@ -390,5 +390,9 @@
  "Reflector list": "リフレクター一覧",
  "Parrot test": "パロットテスト",
  "listen for the echo": "エコーを聞いてください",
- "Last heard: %s": "最終受信: %s"
+ "Last heard: %s": "最終受信: %s",
+ "TX time limit": "送信時間制限",
+ "Not sent to the network": "ネットワークに送信しません",
+ "SMS / data": "SMS / データ",
+ "From the network": "ネットワークから"
 }

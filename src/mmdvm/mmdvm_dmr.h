@@ -52,6 +52,9 @@ struct DmrNetStats {
   uint32_t modemUnderruns = 0;     // modem queue ran empty in the middle of a call (audible gap)
   uint32_t modemStatusTimeouts = 0;
   uint8_t modemQueueMax = 0;       // largest free space the modem reported (its queue size)
+  // Data calls (SMS, GPS): CSBK preambles, data headers and data blocks
+  uint32_t dataRfCalls = 0, dataRfFrames = 0;   // from the radio (frames = sent to the network)
+  uint32_t dataNetCalls = 0, dataNetFrames = 0; // from the network to the radio
 };
 extern DmrNetStats dmrNetStats;
 String dmrNetworkName(const String &host);

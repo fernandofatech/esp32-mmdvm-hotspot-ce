@@ -43,6 +43,7 @@ extern int mmdvmBootPin;
 extern int mmdvmResetPin;
 extern int mmdvmWakeupPin;
 extern int mmdvmBaudrate;
+extern uint16_t rfTotSeconds;
 
 String getSystemModemPageHTML()
 {
@@ -89,8 +90,13 @@ String getSystemModemPageHTML()
           "<span class='metric-label'>TX correction (Hz):</span>";
   html += "<input type='text' id='tx-offset' value='" + String(mmdvmTxOffset) + "' inputmode='numeric' style='width:120px;padding-right:8px;'>";
   html += "</div>"
+          "<div class='metric' style='position:relative;'>"
+          "<span class='metric-label'>TX time limit (s):</span>";
+  html += "<input type='text' id='rf-tot' value='" + String(rfTotSeconds) + "' inputmode='numeric' style='width:120px;padding-right:8px;'>";
+  html += "</div>"
           "<p style='font-size:0.85em;color:#666;margin-top:10px;'>Frequency in Hz (e.g. 434000000 for 434 MHz). Color Code typically 1. "
-          "RX/TX correction: small offset in Hz (e.g. -150) added to what is sent to the modem, for a modem that is slightly off frequency. Normally 0.</p>";
+          "RX/TX correction: small offset in Hz (e.g. -150) added to what is sent to the modem, for a modem that is slightly off frequency. Normally 0.</p>"
+          "<p style='font-size:0.85em;color:#666;'>TX time limit: a transmission from your radio longer than this stops going to the network until you release PTT, in every mode, so a stuck PTT does not block the talkgroup. 0 turns it off, default 180.</p>";
   {
     bool onAir;
     float ber = dmrRfBer(onAir);
@@ -265,11 +271,13 @@ String getSystemModemPageHTML()
           "  var txOffset = document.getElementById('tx-offset').value || '0';\n"
           "  if (!/^-?[0-9]{1,6}$/.test(rxOffset) || Math.abs(rxOffset) > 100000) { showAlert('RX correction must be -100000..100000 Hz'); return; }\n"
           "  if (!/^-?[0-9]{1,6}$/.test(txOffset) || Math.abs(txOffset) > 100000) { showAlert('TX correction must be -100000..100000 Hz'); return; }\n"
+          "  var tot = document.getElementById('rf-tot').value || '0';\n"
+          "  if (!/^[0-9]{1,4}$/.test(tot) || tot > 3600) { showAlert('TX time limit must be 0-3600 s'); return; }\n"
           "  showConfirm('Save RF settings?<br>RX: ' + rxFreq + ' Hz<br>TX: ' + txFreq + ' Hz<br>CC: ' + colorCode + '<br>Power: ' + rfPower + '<br>Correction RX/TX: ' + rxOffset + ' / ' + txOffset + ' Hz', function() {\n"
           "    fetch('/api/save-rf-settings', {\n"
           "      method: 'POST',\n"
           "      headers: {'Content-Type': 'application/x-www-form-urlencoded'},\n"
-          "      body: 'rxfreq=' + rxFreq + '&txfreq=' + txFreq + '&colorcode=' + colorCode + '&rfpower=' + rfPower + '&rxoffset=' + rxOffset + '&txoffset=' + txOffset\n"
+          "      body: 'rxfreq=' + rxFreq + '&txfreq=' + txFreq + '&colorcode=' + colorCode + '&rfpower=' + rfPower + '&rxoffset=' + rxOffset + '&txoffset=' + txOffset + '&tot=' + tot\n"
           "    }).then(r => r.text()).then(msg => { saveAndReboot(msg); });\n"
           "  });\n"
           "}\n"
@@ -353,7 +361,7 @@ String getSystemModemPageHTML()
           "    var baudrate = document.getElementById('mmdvm-baudrate').value;\n"
           "    var cwidOn = document.getElementById('cwid-enabled').checked;\n"
           "    var cwidInterval = parseInt(document.getElementById('cwid-interval').value);\n"
-          "    post('/api/save-rf-settings', 'rxfreq=' + rxFreq + '&txfreq=' + txFreq + '&colorcode=' + colorCode + '&rfpower=' + rfPower + '&rxoffset=' + (document.getElementById('rx-offset').value || '0') + '&txoffset=' + (document.getElementById('tx-offset').value || '0'))\n"
+          "    post('/api/save-rf-settings', 'rxfreq=' + rxFreq + '&txfreq=' + txFreq + '&colorcode=' + colorCode + '&rfpower=' + rfPower + '&rxoffset=' + (document.getElementById('rx-offset').value || '0') + '&txoffset=' + (document.getElementById('tx-offset').value || '0') + '&tot=' + (document.getElementById('rf-tot').value || '0'))\n"
           "    .then(function() { return post('/api/save-modem-settings', 'rxpin=' + rxPin + '&txpin=' + txPin + '&bootpin=' + bootPin + '&resetpin=' + resetPin + '&wakeuppin=' + wakeupPin + '&baudrate=' + baudrate + '&debug=' + (document.getElementById('mmdvm-debug').checked ? '1' : '0')); })\n"
           "    .then(function() { return post('/api/save-cwid-settings', 'enabled=' + (cwidOn ? '1' : '0') + '&interval=' + cwidInterval + '&boot=' + (document.getElementById('cwid-boot').checked ? '1' : '0')); })\n"
           "    .then(function() {\n"

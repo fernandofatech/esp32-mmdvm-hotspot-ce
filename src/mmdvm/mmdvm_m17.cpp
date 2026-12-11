@@ -313,8 +313,10 @@ static bool netIsParrot = false;                   // the stream on the air is t
 
 static void netEnd(const char *why, bool sendEot);
 
+static RfTot rfTot;
+
 static void sendRfToNet(uint16_t fn, const uint8_t payload[M17_PAYLOAD_LEN]) {
-  if (!rfForward || linkState != M7L_LINKED) return;
+  if (!rfForward || linkState != M7L_LINKED || !rfTotPass(rfTot, "M17")) return;
   uint8_t p[M17_NET_LEN];
   m17BuildStream(p, rfStream, rfLsd, fn, payload);
   sendPacket(p, sizeof(p));
@@ -329,6 +331,7 @@ static void rfStart(const uint8_t lsf[M17_LSF_LEN], bool late) {
   rfFrames = rfErrors = 0;
   rfLastFn = 0;
   rfStartMs = rfLastMs = millis();
+  rfTotStart(rfTot, rfStartMs);
   rfStream = (uint16_t)(esp_random() | 1);
   lichCollecting = false;
   m17Stats.rfCalls++;

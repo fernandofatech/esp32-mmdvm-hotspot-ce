@@ -485,8 +485,10 @@ static void netEnd(const char *why, bool sendEot);
 bool dstarRfActive() { return rfActive; }
 bool dstarNetActive() { return netActive; }
 
+static RfTot rfTot;
+
 static void sendRfFrameToNet(const uint8_t *frame, bool last) {
-  if (!rfForward || linkState != DSL_LINKED) return;
+  if (!rfForward || linkState != DSL_LINKED || !rfTotPass(rfTot, "D-Star")) return;
   if (proto == DSP_DEXTRA) {
     uint8_t p[DEXTRA_FRAME_LEN];
     dextraBuildFrame(p, rfStream, rfSeq, frame, last);
@@ -517,6 +519,7 @@ static void rfStart(const uint8_t *hdr) {
   rfCounter = 0;
   rfSeq = 0;
   rfStartMs = rfLastMs = millis();
+  rfTotStart(rfTot, rfStartMs);
   rfText.reset();
   rfEcho = rfCmd.cmd == DSU_ECHO;
   echoFrames = 0;

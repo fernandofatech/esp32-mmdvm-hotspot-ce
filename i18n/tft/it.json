@@ -390,5 +390,9 @@
  "Reflector list": "Elenco reflector",
  "Parrot test": "Test pappagallo",
  "listen for the echo": "ascolta l'eco",
- "Last heard: %s": "Ultimo ascoltato: %s"
+ "Last heard: %s": "Ultimo ascoltato: %s",
+ "TX time limit": "Limite TX",
+ "Not sent to the network": "Non inviato alla rete",
+ "SMS / data": "SMS / dati",
+ "From the network": "Dalla rete"
 }

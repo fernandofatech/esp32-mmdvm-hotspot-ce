@@ -28,6 +28,12 @@
 // Data types (ETSI TS 102 361-1, 9.3.6) used here
 const uint8_t DMR_DT_VOICE_LC_HEADER   = 0x01;
 const uint8_t DMR_DT_TERMINATOR_WITH_LC = 0x02;
+const uint8_t DMR_DT_CSBK              = 0x03;
+const uint8_t DMR_DT_DATA_HEADER       = 0x06;
+const uint8_t DMR_DT_RATE_12           = 0x07;   // rate 1/2 data block (BPTC)
+const uint8_t DMR_DT_RATE_34           = 0x08;   // rate 3/4 data block (trellis)
+const uint8_t DMR_DT_RATE_1            = 0x0A;   // rate 1 data block (no FEC)
+inline bool dmrIsDataBlock(uint8_t dt) { return dt == DMR_DT_RATE_12 || dt == DMR_DT_RATE_34 || dt == DMR_DT_RATE_1; }
 
 struct DmrFullLc {
   uint8_t  flco;        // 0 = group voice call, 3 = unit-to-unit (private) voice call
@@ -51,6 +57,23 @@ bool dmrDecodeFullLc(const uint8_t burst[33], uint8_t dataType, DmrFullLc &lc);
 // Bit errors in the 48-bit sync field (burst bits 108..155) against the nearest ETSI sync pattern
 // (BS/MS sourced voice/data, direct mode TS1/TS2), 0..24. Used for the RF bit error rate.
 int  dmrSyncErrors(const uint8_t burst[33]);
+
+// Data calls (SMS, GPS): the data header (9.3.5 / TS 102 361-3) or a CSBK (9.3.4 / TS 102 361-2),
+// both BPTC(196,96) like the Full LC, checked with CRC-CCITT (Annex B.3.7, mask 0xCCCC header, 0xA5A5 CSBK).
+struct DmrDataInfo {
+  uint8_t  kind;        // data header: DPF (2 unconfirmed, 3 confirmed, 13 short ...); CSBK: CSBKO
+  bool     group;       // group data / group preamble
+  uint32_t src, dst;
+  uint8_t  blocks;      // data header: blocks that follow; CSBK preamble: CSBKs/blocks to follow
+  bool     dataPreamble;// CSBK preamble announcing data (not another CSBK)
+};
+const uint8_t DMR_CSBKO_BSDWNACT = 0x38;   // BS outbound activation: never forwarded (MMDVMHost)
+const uint8_t DMR_CSBKO_PREAMBLE = 0x3D;
+// Decode a data header (DMR_DT_DATA_HEADER) or a CSBK (DMR_DT_CSBK) burst, Hamming-corrected; false = CRC bad.
+bool dmrDecodeDataInfo(const uint8_t burst[33], uint8_t dataType, DmrDataInfo &d);
+// Blocks that follow a data header (the 12 decoded bytes), as MMDVMHost counts them per DPF.
+uint8_t dmrDataHeaderBlocks(const uint8_t h[12]);
+uint16_t dmrCrcCcitt(const uint8_t *data, int len);   // CRC-16 CCITT, init 0, inverted (B.3.7)
 
 // --- exposed for tests ---
 void dmrExtractInfoBits(const uint8_t burst[33], bool bits196[196]);

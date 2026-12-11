@@ -1538,5 +1538,8 @@
 "ECHO",
 "echo test: the reflector plays back what you say",
 "Any other destination talks on the linked reflector.",
-"M17 Mode"
+"M17 Mode",
+"TX time limit (s):",
+"TX time limit must be 0-3600 s",
+"TX time limit: a transmission from your radio longer than this stops going to the network until you release PTT, in every mode, so a stuck PTT does not block the talkgroup. 0 turns it off, default 180."
 ]

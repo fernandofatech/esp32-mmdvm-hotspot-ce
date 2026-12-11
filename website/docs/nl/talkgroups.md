@@ -212,6 +212,46 @@ Programmeer in de portofoon één privé-oproepcontact per commando. De regels:
 - de oproep wordt **niet naar het netwerk gestuurd** en koppelt geen talkgroup en koppelt er ook geen los;
 - het scherm toont *REMOTE COMMAND* met wat er is gedaan, en het log een regel `[RFCMD]`.
 
+## Sms en GPS vanaf je portofoon (BrandMeister) { #sms-gps }
+
+Tekstberichten en GPS-posities van een DMR-portofoon gaan nu in beide richtingen door de hotspot, net
+als bij een Pi-Star-hotspot: de datapreambules, de dataheader en de datablokken gaan naar het netwerk,
+en berichten uit het netwerk (een sms voor jou) worden naar de portofoon uitgezonden. De hotspot leest
+de tekst niet; het scherm toont *SMS / data* met de afzender en de bestemming, en het logboek een regel
+`[DMR] SMS/data`. `stats` en `diag` tellen de dataoproepen in beide richtingen.
+
+**Stuur een testsms.** Op BrandMeister beantwoordt de sms-dienst **262993** berichten. Schrijf op de
+portofoon een tekstbericht met het woord `help`, stuur het als **privé**bericht naar ID 262993 op het
+kanaal van de hotspot (TS2) en wacht een paar seconden: het antwoord, met de lijst van commando's,
+komt als sms terug op de portofoon. Het sms-formaat van de portofoon moet passen bij de **Brand** die
+in BrandMeister SelfCare is gekozen; komt er geen antwoord, probeer dan het andere sms-formaat van de
+portofoon (op AnyTone: *Motorola*, *Hytera* of *DMR standard*). Op het BrandMeister-dashboard
+(*Last Heard*) staat het bericht als een dataoproep van jouw ID naar 262993.
+
+**GPS naar APRS.** Portofoons met GPS sturen hun positie als privé-dataoproep naar de APRS-gateway van
+BrandMeister, ID **MCC + 999**: de eerste drie cijfers zijn de landcode van je BrandMeister-master
+(310999 in de VS, 262999 in Duitsland, 724999 in Brazilië). Maak in de portofoon een privécontact naar
+dat ID, kies het als GPS-bestemming en stel een interval in. Vul in BrandMeister SelfCare je
+APRS-roepnaam, SSID, icoon en **Brand** in. Een paar minuten later staat de portofoon onder die
+roepnaam op [aprs.fi](https://aprs.fi).
+
+!!! note "Diensten van BrandMeister"
+    262993 en de APRS-gateway zijn diensten van BrandMeister. Op andere netwerken gaan dataoproepen
+    net zo door de hotspot, maar ze krijgen alleen antwoord waar dat netwerk de dienst aanbiedt.
+
+## Zendtijdlimiet { #tot }
+
+Een uitzending van je portofoon die langer duurt dan de limiet (standaard **180 seconden**) gaat niet
+meer naar het netwerk tot je de PTT loslaat. Het is de `Timeout` van MMDVMHost: een portofoon met een
+vastzittende PTT, of een die aan staat met de knop ingedrukt, blokkeert geen talkgroup of reflector
+voor iedereen. Het werkt in elke modus (DMR, YSF, D-Star, P25, NXDN, M17 en C4FM > DMR). Gebeurt het,
+dan toont het scherm *Zendtijdlimiet* en meldt het logboek het; de volgende uitzending begint weer bij
+nul.
+
+Instellen op de webpagina (**Settings → Modem Settings**, kaart *RF Settings*, veld *TX time limit*)
+of in de console met `set tot 300`. `set tot 0` zet het uit. `status` toont de waarde (`tot_s`) en
+hoeveel uitzendingen sinds de start zijn afgekapt (`tot_hits`).
+
 ## Favorieten
 
 Tot 16 talkgroups met een naam, getoond op het scherm TALKGROUPS.

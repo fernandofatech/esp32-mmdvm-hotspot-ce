@@ -78,6 +78,7 @@ python3 tools/console.py status diag
 `rxoffset` と `txoffset`（周波数補正、Hz、-100000 から 100000）は、送信の合間にすぐモデムへ送られ、
 再起動は不要です。`caltx`（0/1、既定 1）: *周波数校正* 画面で TX 補正を RX 補正に連動させます。
 `rfcmd`（0/1、既定 0）: [無線機からのリモート操作](talkgroups.md#remote-commands)。
+`tot`（秒、0〜3600、既定 180、0 = 無効）: 無線機からの通話の[送信時間制限](talkgroups.md#tot)。全モード共通で、すぐに反映されます。
 
 ## 機械可読の行
 

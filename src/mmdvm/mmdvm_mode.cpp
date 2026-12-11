@@ -31,6 +31,10 @@
 #include "src/system/system_logger.h"
 #include "src/system/system_power.h"
 #include "include/config.h"
+#include "src/boards/board.h"
+#if BOARD_HAS_TFT
+#include "src/display/tft_display.h"
+#endif
 #include <Preferences.h>
 #include <esp_heap_caps.h>
 
@@ -38,6 +42,22 @@ extern bool modeDmrEnabled, modeDstarEnabled, modeYsfEnabled, modeP25Enabled, mo
 extern uint8_t dmrColorCode;
 
 volatile uint8_t mmdvmActiveMode = MMDVM_MODE_DMR;
+
+uint16_t rfTotSeconds = 180;
+uint32_t rfTotHits = 0;
+
+bool rfTotPass(RfTot &t, const char *mode) {
+  uint8_t r = rfTotCheck(t, millis(), rfTotSeconds);
+  if (r == RF_TOT_EXPIRED) {
+    rfTotHits++;
+    addLogMessage(String("[") + mode + "] TX time limit (" + String(rfTotSeconds) +
+                  " s): the rest of this transmission is not sent to the network");
+#if BOARD_HAS_TFT
+    tftNotify(TFT_N("TX time limit"), mode, TFT_N("Not sent to the network"), 4000);
+#endif
+  }
+  return r == RF_TOT_OK;
+}
 bool modeM17Enabled = false;                       // legacy-style flag (not saved): M17 is the active mode
 MmdvmCoreStats mmdvmCoreStats;
 

@@ -87,8 +87,10 @@ bool nxdnNetActive() { return netActive; }
 
 static uint16_t sendDst() { return nxdnLink.s.reflId ? (uint16_t)nxdnLink.s.reflId : rfDst; }
 
+static RfTot rfTot;
+
 static void sendNet(const uint8_t *net33) {
-  if (!nxdnLink.canSend()) return;
+  if (!nxdnLink.canSend() || !rfTotPass(rfTot, "NXDN")) return;
   uint8_t pkt[NXDN_PACKET_LEN];
   nxdnBuildData(pkt, rfSrc, sendDst(), true, net33);
   nxdnLink.send(pkt, sizeof(pkt));
@@ -113,6 +115,7 @@ static void rfStart() {
   rfActive = true;
   rfFrames = 0;
   rfStartMs = millis();
+  rfTotStart(rfTot, rfStartMs);
   rfSrc = rfCall.src();
   rfDst = rfCall.dst();
   nxdnLink.stats.rfCalls++;

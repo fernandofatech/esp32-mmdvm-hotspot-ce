@@ -362,8 +362,10 @@ static uint8_t netLastFrame[YSF_FRAME_BYTES];      // FCS: duplicate check (the 
 bool ysfRfActive() { return rfActive; }
 bool ysfNetActive() { return netActive; }
 
+static RfTot rfTot;
+
 static void sendFrameToNet(const uint8_t *frame, bool end) {
-  if (linkState != YSF_LINK_LINKED) return;
+  if (linkState != YSF_LINK_LINKED || !rfTotPass(rfTot, "YSF")) return;
   if (onFcs()) {
     uint8_t pkt[FCS_DATA_LEN];
     fcsBuildData(pkt, frame, (uint8_t)(rfFrames & 0x7F), end, ysfSettings.reflId);
@@ -384,6 +386,7 @@ static void rfStart(const char *src, const char *dst) {
   rfActive = true;
   rfFrames = 0;
   rfStartMs = millis();
+  rfTotStart(rfTot, rfStartMs);
   rfWaitFrames = 0;
   ysfStats.rfCalls++;
   dmrRfRxActive = true;
