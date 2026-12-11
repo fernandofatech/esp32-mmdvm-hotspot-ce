@@ -39,6 +39,11 @@ MMDVM_HS simplex. Questo firmware funziona su di esso: installalo dalla pagina [
     senza il permesso degli autori (vedi [Crediti](credits.md)). Questo progetto non vende nulla e non ha
     legami con quei venditori. Se puoi, costruisci il tuo.
 
+!!! info "Esaurito (dicembre 2026)"
+    L'annuncio abituale di questo modello su AliExpress è esaurito, quindi i link che trovi potrebbero non funzionare più. Molti esemplari sono già in uso con questo firmware, e la comunità ha chiesto al venditore di rimetterlo in vendita. Nel frattempo costruisci il tuo (opzione 2) o usa le schede aperte di questo progetto ([CE Pocket](pocket.md), [CE Lite](ce-lite.md)).
+
+    Era venduto da [Selected Tool Store su AliExpress](https://a.aliexpress.com/_Evji2mA). È un apparecchio molto buono: se ne vuoi uno, contatta il negozio e chiedi di rimetterlo in vendita. Il firmware è gratuito e si installa dal browser in pochi minuti. È un progetto della comunità: cerchiamo l'amore per il radiantismo, non il profitto.
+
 ## Opzione 2: costruiscilo con i componenti
 
 ### Lista della spesa

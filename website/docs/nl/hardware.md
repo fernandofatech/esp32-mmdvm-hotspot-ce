@@ -45,6 +45,11 @@ Deze firmware draait erop: installeer hem via de pagina [Installeren](install.md
     niets en heeft geen band met die verkopers. Bouw hem als het kan zelf.
 
 
+!!! info "Uitverkocht (december 2026)"
+    De gebruikelijke AliExpress-aanbieding van dit model is uitverkocht, dus links die je vindt werken misschien niet meer. Veel exemplaren draaien al met deze firmware, en de gemeenschap heeft de verkoper gevraagd hem terug te brengen. Bouw er intussen zelf een (optie 2) of gebruik de open printplaten van dit project ([CE Pocket](pocket.md), [CE Lite](ce-lite.md)).
+
+    Hij werd verkocht door [Selected Tool Store op AliExpress](https://a.aliexpress.com/_Evji2mA). Het is een heel goed apparaat: wil je er een, neem dan contact op met de winkel en vraag of ze hem weer aanbieden. De firmware is gratis en installeer je in een paar minuten vanuit de browser. Dit is een gemeenschapsproject: het gaat ons om de liefde voor de amateurradio, niet om winst.
+
 ## Optie 2: bouw hem uit losse onderdelen
 
 ### Boodschappenlijst

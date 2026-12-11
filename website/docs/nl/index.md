@@ -109,6 +109,16 @@ netwerkaudio en veel uitgebreidere diagnose.
 !!! tip "Nieuw in v2026.12.08.1, op verzoek van gebruikers"
     FCS-rooms, XLX-reflectors op DMR en een C4FM-portofoon op DMR-talkgroups (C4FM > DMR). Nieuwe handleidingen: [Eerste stappen](quickstart.md) van nul tot de eerste verbinding, en [Spraakmodi](voice-modes.md) met de programmering van de portofoon voor DMR, C4FM, D-Star, P25 en NXDN. Zie de [Wijzigingen](changelog.md).
 
+
+## Al in de lucht
+
+Dit is geen project op papier. De kant-en-klare pocket-hotspot is uitverkocht op AliExpress, maar veel zendamateurs die hem kochten gebruiken deze firmware elke dag, in Brazilië, in Europa, in de Verenigde Staten, in India en elders, en anderen bouwen er zelf een uit losse onderdelen of met de open printplaten van dit project.
+
+| | |
+|---|---|
+| ![Een pocket-hotspot met de Community Edition op BrandMeister](assets/uso/uso-mao.jpg) | ![Dezelfde hotspot op zijn geprinte standaard, tijdens het zenden](assets/uso/uso-mesa.jpg) |
+| Een pocket-hotspot met de Community Edition op BrandMeister | Dezelfde hotspot op zijn geprinte standaard, tijdens het zenden (de gegevens van de beller zijn vervaagd) |
+
 ## Hoe het werkt
 
 <div class="ce-steps" markdown>

@@ -45,6 +45,11 @@ This firmware runs on it: install it from the [Install](install.md) page.
     anything and has no link to those sellers. If you can, build your own.
 
 
+!!! info "Sold out (December 2026)"
+    The usual AliExpress listing of this model is sold out, so the links you may find no longer work. Many units are already in use with this firmware, and the community has asked the seller to bring it back. Meanwhile, build your own (option 2) or use the open boards of this project ([CE Pocket](pocket.md), [CE Lite](ce-lite.md)).
+
+    It was sold by [Selected Tool Store on AliExpress](https://a.aliexpress.com/_Evji2mA). It is a very good device: if you would like one, contact the store and ask them to list it again. The firmware is free and installs from the browser in a few minutes. This is a community project: we are after the love of amateur radio, not profit.
+
 ## Option 2: build it from parts
 
 ### Shopping list

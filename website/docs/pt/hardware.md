@@ -44,6 +44,11 @@ simplex. Este firmware roda nele: instale pela página [Instalação](install.md
     ligação com esses vendedores. Se puder, monte o seu.
 
 
+!!! info "Esgotado (dezembro de 2026)"
+    O anúncio de sempre deste modelo no AliExpress esgotou, então os links que você encontrar podem não funcionar mais. Muitas unidades já estão em uso com este firmware, e a comunidade pediu ao vendedor que volte a oferecê-lo. Enquanto isso, monte o seu (opção 2) ou use as placas abertas deste projeto ([CE Pocket](pocket.md), [CE Lite](ce-lite.md)).
+
+    Ele era vendido pela [Selected Tool Store no AliExpress](https://a.aliexpress.com/_Evji2mA). É um aparelho muito bom: se você quer um, entre em contato com a loja e peça que volte a vendê-lo. O firmware é gratuito e se instala pelo navegador em poucos minutos. Este é um projeto da comunidade: buscamos o amor pelo radioamadorismo, não lucro.
+
 ## Opção 2: monte a partir das peças
 
 ### Lista de compras

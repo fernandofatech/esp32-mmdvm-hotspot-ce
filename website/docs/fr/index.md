@@ -109,6 +109,16 @@ réseau et des diagnostics bien plus poussés.
 !!! tip "Nouveau dans la v2026.12.08.1, à la demande des utilisateurs"
     Salons FCS, réflecteurs XLX en DMR et une radio C4FM sur les talkgroups DMR (C4FM > DMR). Nouveaux guides : [Premiers pas](quickstart.md), de zéro au premier appel, et [Modes voix](voice-modes.md), avec la programmation de la radio pour le DMR, le C4FM, le D-Star, le P25 et le NXDN. Voir le [Journal des modifications](changelog.md).
 
+
+## Déjà en service
+
+Ce n'est pas un projet sur le papier. Le hotspot de poche tout prêt est épuisé sur AliExpress, mais beaucoup de radioamateurs qui l'ont acheté utilisent ce firmware tous les jours, au Brésil, en Europe, aux États-Unis, en Inde et ailleurs, et d'autres construisent le leur avec des composants ou avec les cartes ouvertes de ce projet.
+
+| | |
+|---|---|
+| ![Un hotspot de poche avec la Community Edition sur BrandMeister](assets/uso/uso-mao.jpg) | ![Le même hotspot sur son support imprimé, en train d'émettre un appel](assets/uso/uso-mesa.jpg) |
+| Un hotspot de poche avec la Community Edition sur BrandMeister | Le même hotspot sur son support imprimé, en train d'émettre un appel (les informations de l'appelant sont floutées) |
+
 ## Comment ça marche
 
 <div class="ce-steps" markdown>

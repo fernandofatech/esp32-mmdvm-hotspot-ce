@@ -109,6 +109,16 @@ audio and much deeper diagnostics.
 !!! tip "New in v2026.12.08.1, requested by users"
     FCS rooms, XLX reflectors on DMR and a C4FM radio on DMR talkgroups (C4FM > DMR). New guides: [First steps](quickstart.md) from zero to the first call, and [Voice modes](voice-modes.md) with the radio programming for DMR, C4FM, D-Star, P25 and NXDN. See the [Changelog](changelog.md).
 
+
+## Already on the air
+
+This is not a project on paper. The ready-made pocket hotspot sold out on AliExpress, but many hams who bought it now run this firmware every day, in Brazil, in Europe, in the United States, in India and elsewhere, and others build their own from parts or with the open boards of this project.
+
+| | |
+|---|---|
+| ![A pocket hotspot running the Community Edition on BrandMeister](assets/uso/uso-mao.jpg) | ![The same hotspot on its printed stand, transmitting a call](assets/uso/uso-mesa.jpg) |
+| A pocket hotspot running the Community Edition on BrandMeister | The same hotspot on its printed stand, transmitting a call (the caller's details are blurred) |
+
 ## How it works
 
 <div class="ce-steps" markdown>

@@ -109,6 +109,16 @@ diagnostica molto più approfondita.
 !!! tip "Novità della v2026.12.08.1, su richiesta degli utenti"
     Stanze FCS, reflector XLX in DMR e una radio C4FM sui talkgroup DMR (C4FM > DMR). Nuove guide: [Primi passi](quickstart.md) da zero alla prima chiamata, e [Modi voce](voice-modes.md) con la programmazione della radio per DMR, C4FM, D-Star, P25 e NXDN. Vedi il [Registro delle modifiche](changelog.md).
 
+
+## Già in onda
+
+Non è un progetto sulla carta. L'hotspot tascabile già pronto è esaurito su AliExpress, ma molti radioamatori che lo hanno comprato usano questo firmware ogni giorno, in Brasile, in Europa, negli Stati Uniti, in India e altrove, e altri costruiscono il proprio con i componenti o con le schede aperte di questo progetto.
+
+| | |
+|---|---|
+| ![Un hotspot tascabile con la Community Edition su BrandMeister](assets/uso/uso-mao.jpg) | ![Lo stesso hotspot sul suo supporto stampato, mentre trasmette una chiamata](assets/uso/uso-mesa.jpg) |
+| Un hotspot tascabile con la Community Edition su BrandMeister | Lo stesso hotspot sul suo supporto stampato, mentre trasmette una chiamata (i dati di chi chiama sono sfocati) |
+
 ## Come funziona
 
 <div class="ce-steps" markdown>

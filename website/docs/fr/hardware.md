@@ -40,6 +40,11 @@ MMDVM_HS simplex. Ce firmware fonctionne dessus : installez-le depuis la page [I
     l'autorisation des auteurs (voir [Crédits](credits.md)). Ce projet ne vend rien et n'a aucun lien
     avec ces vendeurs. Si vous le pouvez, construisez le vôtre.
 
+!!! info "Épuisé (décembre 2026)"
+    L'annonce habituelle de ce modèle sur AliExpress est épuisée : les liens que vous trouverez peuvent ne plus fonctionner. Beaucoup d'appareils tournent déjà avec ce firmware, et la communauté a demandé au vendeur de le remettre en vente. En attendant, construisez le vôtre (option 2) ou utilisez les cartes ouvertes de ce projet ([CE Pocket](pocket.md), [CE Lite](ce-lite.md)).
+
+    Il était vendu par [Selected Tool Store sur AliExpress](https://a.aliexpress.com/_Evji2mA). C'est un très bon appareil : si vous en voulez un, contactez la boutique et demandez-lui de le remettre en vente. Le firmware est gratuit et s'installe depuis le navigateur en quelques minutes. C'est un projet communautaire : nous cherchons l'amour du radioamateurisme, pas le profit.
+
 ## Option 2 : le construire à partir de composants
 
 ### Liste d'achats

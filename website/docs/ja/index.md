@@ -109,6 +109,16 @@ hide:
 !!! tip "v2026.12.08.1 の新機能（ユーザーのリクエストによる）"
     FCS ルーム、DMR での XLX リフレクター、C4FM 無線機で DMR のトークグループ（C4FM > DMR）。新しいガイド: ゼロから最初の交信までの [はじめの一歩](quickstart.md) と、DMR、C4FM、D-Star、P25、NXDN の無線機設定をまとめた [音声モード](voice-modes.md)。詳しくは [変更履歴](changelog.md) をご覧ください。
 
+
+## すでに運用中
+
+机上の計画ではありません。完成品のポケットホットスポットは AliExpress で売り切れましたが、購入した多くのアマチュア無線家がこのファームウェアを毎日使っています。ブラジル、ヨーロッパ、アメリカ、インドなど各地で運用され、部品やこのプロジェクトのオープンな基板で自作する人もいます。
+
+| | |
+|---|---|
+| ![BrandMeister で Community Edition を動かすポケットホットスポット](assets/uso/uso-mao.jpg) | ![印刷したスタンドに置いた同じホットスポット (送信中)](assets/uso/uso-mesa.jpg) |
+| BrandMeister で Community Edition を動かすポケットホットスポット | 印刷したスタンドに置いた同じホットスポット (送信中) (相手局の情報はぼかしています) |
+
 ## 使い方の流れ
 
 <div class="ce-steps" markdown>
