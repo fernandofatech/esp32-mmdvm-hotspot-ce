@@ -382,5 +382,13 @@
  "push: change edition   hold: back": "apertar: trocar edição   segurar: voltar",
  "push: install this edition": "apertar: instalar esta edição",
  "Pick a version of it": "Escolha uma versão dela",
- "Calibrating: waiting for TX to end": "Calibrando: esperando o TX"
+ "Calibrating: waiting for TX to end": "Calibrando: esperando o TX",
+ "M17 REFLECTOR": "REFLETOR M17",
+ "M17 REFLECTORS": "REFLETORES M17",
+ "M17 reflectors": "Refletores M17",
+ "M17: %s": "M17: %s",
+ "Reflector list": "Lista de refletores",
+ "Parrot test": "Teste do papagaio",
+ "listen for the echo": "escute o eco",
+ "Last heard: %s": "Último ouvido: %s"
 }

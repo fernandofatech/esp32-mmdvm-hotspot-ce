@@ -382,5 +382,13 @@
  "push: change edition   hold: back": "押す: エディション変更   長押し: 戻る",
  "push: install this edition": "押す: このエディションを入れる",
  "Pick a version of it": "バージョンを選んでください",
- "Calibrating: waiting for TX to end": "較正中: 送信の終了待ち"
+ "Calibrating: waiting for TX to end": "較正中: 送信の終了待ち",
+ "M17 REFLECTOR": "M17リフレクター",
+ "M17 REFLECTORS": "M17リフレクター",
+ "M17 reflectors": "M17リフレクター",
+ "M17: %s": "M17: %s",
+ "Reflector list": "リフレクター一覧",
+ "Parrot test": "パロットテスト",
+ "listen for the echo": "エコーを聞いてください",
+ "Last heard: %s": "最終受信: %s"
 }

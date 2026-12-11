@@ -382,5 +382,13 @@
  "push: change edition   hold: back": "druk: editie wisselen   houd: terug",
  "push: install this edition": "druk: deze editie installeren",
  "Pick a version of it": "Kies er een versie van",
- "Calibrating: waiting for TX to end": "Kalibreren: wacht op TX"
+ "Calibrating: waiting for TX to end": "Kalibreren: wacht op TX",
+ "M17 REFLECTOR": "M17 REFLECTOR",
+ "M17 REFLECTORS": "M17-REFLECTORS",
+ "M17 reflectors": "M17-reflectors",
+ "M17: %s": "M17: %s",
+ "Reflector list": "Reflectorlijst",
+ "Parrot test": "Papegaaitest",
+ "listen for the echo": "luister naar de echo",
+ "Last heard: %s": "Laatst gehoord: %s"
 }
