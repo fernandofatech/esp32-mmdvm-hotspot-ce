@@ -461,14 +461,24 @@ const int MMDVM_TX_LEVEL = 128;   // TX level (0-255)
 // devices fetch those); TFT boards have their own files. The version files are shared: both builds are
 // made together by build-firmware.sh. Every build carries a board marker (src/system/fw_board_check.h),
 // so a file for another board is refused before it is activated.
-#if defined(BOARD_CE_LITE)
-  #define CE_BOARD_ASSET            "ce-lite-app.bin"
-#elif defined(BOARD_CE_MAX)
-  #define CE_BOARD_ASSET            "ce-max-app.bin"
-#elif BOARD_HAS_TFT
-  #define CE_BOARD_ASSET            "tdisplay-s3-app.bin"
+// The BrandMeister Edition (-DCE_EDITION_BM) has its own files, so an online update keeps it.
+#ifdef CE_EDITION_BM
+  #define CE_EDITION_SUFFIX         "-bm"
+  #define CE_EDITION_NAME           "BrandMeister Edition"
+  #define CE_EDITION_SHORT          "BM"
 #else
-  #define CE_BOARD_ASSET            "eth-elite-app.bin"
+  #define CE_EDITION_SUFFIX         ""
+  #define CE_EDITION_NAME           "Community Edition"
+  #define CE_EDITION_SHORT          ""
+#endif
+#if defined(BOARD_CE_LITE)
+  #define CE_BOARD_ASSET            "ce-lite" CE_EDITION_SUFFIX "-app.bin"
+#elif defined(BOARD_CE_MAX)
+  #define CE_BOARD_ASSET            "ce-max" CE_EDITION_SUFFIX "-app.bin"
+#elif BOARD_HAS_TFT
+  #define CE_BOARD_ASSET            "tdisplay-s3" CE_EDITION_SUFFIX "-app.bin"
+#else
+  #define CE_BOARD_ASSET            "eth-elite" CE_EDITION_SUFFIX "-app.bin"
 #endif
 #define CE_BOARD_UPDATE_URL         CE_RELEASE_DOWNLOAD CE_BOARD_ASSET
 #if BOARD_HAS_TFT

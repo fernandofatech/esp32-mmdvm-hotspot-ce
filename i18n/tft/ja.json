@@ -126,7 +126,6 @@
  "Your ID": "あなたのID",
  "program the channel like this   push: back": "この設定でチャンネルを作成  押す:戻る",
  "UPDATE": "更新",
- "This firmware: %s": "このファーム: %s",
  "Checking GitHub...": "GitHubを確認中...",
  "Up to date": "最新です",
  "push: install   hold: back": "押す:インストール  長押し:戻る",
@@ -337,7 +336,6 @@
  "XLX REFLECTORS": "XLXリフレクター",
  "Type the number, OK picks the module": "番号を入力 OKでモジュール選択",
  "Not in the XLX list": "XLXリストにありません",
- "Update available: %s": "アップデートあり: %s",
  "Could not check: %s": "確認できません: %s",
  "Installing %s...": "%s をインストール中...",
  "Update failed: %s": "アップデート失敗: %s",
@@ -378,5 +376,6 @@
  "Not full? Charge, try again": "満充電でない? 充電して再試行",
  "Unplug USB, then push": "USBを抜いて押す",
  "Empty, shutting down": "空です。電源を切ります",
- "Connect USB, press a button": "USBをつなぎ、ボタンを押してください"
+ "Connect USB, press a button": "USBをつなぎ、ボタンを押してください",
+ "New version available": "新しい版があります"
 }

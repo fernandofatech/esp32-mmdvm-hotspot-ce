@@ -3,6 +3,12 @@
 Version numbers follow the original firmware date (`YYYYMMDD`); this edition's releases are tagged
 `vYYYY.MM.DD` on GitHub.
 
+## Community Edition, v2026.12.11.1 (December 2026): bigger letters in the menu and Wi-Fi, BrandMeister Edition
+
+- **Improved:** the menu, the Wi-Fi pages and the update page use the large font, readable in the sun and without glasses. Four rows per page; a long label is cut with ".." and scrolls slowly when you select it, so nothing is lost.
+- **New:** [BrandMeister Edition](bm-edition.md), the simplest and lightest build: DMR on BrandMeister only, with Wi-Fi, web page, online update and every service. Choose it in the [online installer](web-installer.md) (TFT pocket hotspot).
+- **Improved:** before the empty-battery sleep the button pins get their pull-ups, so a board with an unwired button can't wake at once.
+
 ## Community Edition, v2026.12.11 (December 2026): battery shutdown, USB from the port, restart reason
 
 - **New:** with the cell empty (3.30 V for 20 s on battery) the hotspot shuts down cleanly into deep sleep, modem held in reset, instead of running into a loop of restarts. A button wakes it.

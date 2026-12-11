@@ -1,0 +1,33 @@
+---
+description: "A versão mais simples deste projeto: só DMR na BrandMeister, nada para escolher."
+title: BrandMeister Edition
+---
+
+# BrandMeister Edition
+
+A versão mais simples e leve deste projeto, para quem só usa **DMR na BrandMeister**. É o mesmo
+firmware com menos escolhas: nada para errar nos menus.
+
+| | Community Edition | BrandMeister Edition |
+|---|---|---|
+| DMR na BrandMeister | sim | sim |
+| Outras redes DMR (TGIF, FreeDMR, ADN, DMR+, SystemX) e XLX | sim | não |
+| D-Star, C4FM/YSF, P25, NXDN, C4FM para DMR | sim | não |
+| Wi-Fi, página web, atualização online, talkgroups, BrandMeister ao vivo, mapa, MQTT, Telegram, APRS, POCSAG, bateria | sim | sim |
+| Tamanho do firmware (hotspot de bolso com TFT) | 3,07 MB | 2,93 MB |
+
+## Instalação
+
+No [instalador online](web-installer.md) escolha **BrandMeister Edition**. Por enquanto ela existe
+para o hotspot de bolso com TFT (T-Display-S3).
+
+## Atualizações
+
+A atualização online continua na mesma edição: um hotspot BrandMeister Edition baixa o
+`tdisplay-s3-bm-app.bin` de cada versão. A tela mostra **BM** ao lado da versão, e o `status` do
+console diz `"edition":"BrandMeister Edition"`.
+
+## Voltar para a edição completa
+
+Instale a *Community Edition* pelo instalador online. As configurações ficam, a não ser que você
+apague o aparelho.

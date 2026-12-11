@@ -1,0 +1,32 @@
+---
+description: "このプロジェクトでいちばんシンプルな版：BrandMeister の DMR だけ。"
+title: BrandMeister Edition
+---
+
+# BrandMeister Edition
+
+**BrandMeister の DMR だけ**を使う人のための、いちばんシンプルで軽い版です。中身は同じファーム
+ウェアで、選択肢を減らしています。メニューで迷うことがありません。
+
+| | Community Edition | BrandMeister Edition |
+|---|---|---|
+| BrandMeister の DMR | あり | あり |
+| ほかの DMR ネットワーク (TGIF、FreeDMR、ADN、DMR+、SystemX) と XLX | あり | なし |
+| D-Star、C4FM/YSF、P25、NXDN、C4FM→DMR | あり | なし |
+| Wi-Fi、Web ページ、オンライン更新、トークグループ、BrandMeister ライブ、地図、MQTT、Telegram、APRS、POCSAG、バッテリー | あり | あり |
+| ファームウェアのサイズ (TFT 付きポケットホットスポット) | 3.07 MB | 2.93 MB |
+
+## インストール
+
+[オンラインインストーラー](web-installer.md)で **BrandMeister Edition** を選びます。今のところ
+TFT 付きポケットホットスポット (T-Display-S3) 用だけです。
+
+## 更新
+
+オンライン更新でも同じ版のままです。BrandMeister Edition のホットスポットは各リリースから
+`tdisplay-s3-bm-app.bin` をダウンロードします。画面のバージョンの横に **BM** と出て、コンソールの
+`status` には `"edition":"BrandMeister Edition"` と出ます。
+
+## 完全版に戻す
+
+オンラインインストーラーで *Community Edition* を入れてください。本体を消去しなければ設定は残ります。

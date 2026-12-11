@@ -146,7 +146,11 @@ static uint16_t dmrConnPort = 0;               // port of the session being open
 static unsigned long xlxLinkDueMs = 0;         // link the module at this time (after a login), 0 = no
 static volatile bool xlxModuleChangeRequested = false;
 
+#ifdef CE_EDITION_BM
+bool dmrXlxActive() { return false; }                // BrandMeister Edition: no XLX
+#else
 bool dmrXlxActive() { return dmrXlx.num[0] && !dmrServerEspNow; }
+#endif
 
 String dmrXlxLabel() {
   char m = dmrXlxLinkedModule ? (char)dmrXlxLinkedModule : dmrXlx.module;

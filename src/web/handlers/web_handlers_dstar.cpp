@@ -88,6 +88,9 @@ static void sendReflectors() {
 }
 
 void registerDstarRoutes() {
+#ifdef CE_EDITION_BM
+  return;                            // BrandMeister Edition: no D-Star
+#endif
   server.on("/api/dstar-status", HTTP_GET, []() { server.send(200, "application/json", dstarStatusJson()); });
   server.on("/api/dstar-reflectors", HTTP_GET, sendReflectors);
 

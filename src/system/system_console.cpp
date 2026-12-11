@@ -145,6 +145,7 @@ static void printJson(const char *tag, JsonDocument &doc)
 void consoleFillStatus(JsonDocument &doc)
 {
   doc["version"] = ceVersion();           // Community Edition release (what users report)
+  doc["edition"] = CE_EDITION_NAME;
   doc["fw"] = firmwareVersion;
   doc["board"] = BOARD.id;
   doc["uptime_s"] = (uint32_t)(millis() / 1000);

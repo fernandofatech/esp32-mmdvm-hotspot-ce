@@ -149,6 +149,7 @@ nav:
   - Get started:
       - quickstart.md
       - web-installer.md
+      - bm-edition.md
       - install.md
       - setup.md
   - Use it:

@@ -8,6 +8,7 @@
 
   const NOTES = {
     ce: 'This project. After installing, configure it in step 3.',
+    bm: 'BrandMeister Edition: this project with DMR on BrandMeister only, the simplest and lightest. Wi-Fi, web page, online update and the services stay. Configure it in step 3.',
     original: 'The original firmware of PD2EMC & PD8JO, compiled by our CI from their latest source (only a file-name case fix so it builds on Linux).',
     stock: 'Writes the complete 16 MB image of the commercial TFT pocket hotspot as it is sold: bootloader, the seller\'s firmware and blank settings. Use it to go back to square one.',
   };
@@ -35,9 +36,12 @@
   }
 
   function update() {
-    const fw = document.querySelector('input[name=wi-fw]:checked').value;
-    const board = document.querySelector('input[name=wi-board]:checked').value;
+    const pick = document.querySelector('input[name=wi-fw]:checked').value;
+    const bm = pick === 'bm';                       // BrandMeister Edition: the CE files of <board>-bm
+    const fw = bm ? 'ce' : pick;
+    const board = document.querySelector('input[name=wi-board]:checked').value + (bm ? '-bm' : '');
     const stockOnlyTft = fw === 'stock' && board !== 'tdisplay-s3';
+    const bmOnlyTft = bm && board !== 'tdisplay-s3-bm';
     const wrap = $('wi-ver-wrap');
     if (wrap) wrap.style.display = fw === 'ce' ? '' : 'none';
     if (fw === 'ce') fillVersions(board);
@@ -49,9 +53,10 @@
     const exists = !available || ver !== 'dev' || available.firmware.some((f) => f.manifest === 'manifest-' + mf + '.json');
     const btn = $('wi-button');
     btn.setAttribute('manifest', base + '/firmware/' + path);
-    btn.style.display = (stockOnlyTft || !exists) ? 'none' : '';
+    btn.style.display = (stockOnlyTft || bmOnlyTft || !exists) ? 'none' : '';
     $('wi-note').textContent = stockOnlyTft ? 'The factory image exists only for the TFT pocket hotspot.'
-      : !exists ? 'This combination is not available yet.' : NOTES[fw] + (shown && fw !== 'stock' ? '  Version: ' + shown : '');
+      : bmOnlyTft ? 'The BrandMeister Edition exists for the TFT pocket hotspot for now.'
+      : !exists ? 'This combination is not available yet.' : NOTES[pick] + (shown && fw !== 'stock' ? '  Version: ' + shown : '');
   }
   if ($('wi-ver')) $('wi-ver').addEventListener('change', update);
   document.querySelectorAll('input[name=wi-fw], input[name=wi-board]').forEach((r) => r.addEventListener('change', update));

@@ -24,7 +24,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        env: [tdisplay-s3, eth-elite, ce-lite, ce-max]
+        env: [tdisplay-s3, tdisplay-s3-bm, eth-elite, ce-lite, ce-max]
     steps:
       - uses: actions/checkout@v4
         with:

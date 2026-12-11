@@ -75,6 +75,7 @@ inline constexpr BMServer bmServers[] = {
   {"6551.master.brandmeister.network", "6551 South Africa", "BrandMeister", 62031, nullptr},
   {"7242.master.brandmeister.network", "7242 Brazil", "BrandMeister", 62031, nullptr},
   {"7301.master.brandmeister.network", "7301 Chile", "BrandMeister", 62031, nullptr},
+#ifndef CE_EDITION_BM                 // BrandMeister Edition: only the BrandMeister masters
   {"tgif.network", "TGIF", "TGIF", 62031, nullptr},
   {"freedmr.network365.com.br", "Brazil", "FreeDMR", 62031, "passw0rd"},
   {"freedmreu.gb7fr.org.uk", "Europe (UK)", "FreeDMR", 62031, "passw0rd"},
@@ -91,6 +92,7 @@ inline constexpr BMServer bmServers[] = {
   {"europe.freestar.network", "Europe", "SystemX (FreeSTAR)", 62031, "passw0rd"},
   {"usa.freestar.network", "USA", "SystemX (FreeSTAR)", 62031, "passw0rd"},
   {"mx.freestar.network", "Mexico", "SystemX (FreeSTAR)", 62031, "passw0rd"},
+#endif
 };
 inline constexpr int bmServerCount = sizeof(bmServers) / sizeof(bmServers[0]);
 

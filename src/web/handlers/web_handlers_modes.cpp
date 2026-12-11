@@ -145,6 +145,9 @@ void registerModeRoutes() {
     if (!mmdvmRequestMode(mode, "web")) { server.send(400, "text/plain", "ERROR: this mode is not available yet"); return; }
     server.send(200, "text/plain", String("Switching to ") + mmdvmModeName(mode));
   });
+#ifdef CE_EDITION_BM
+  return;                            // BrandMeister Edition: no YSF
+#endif
 
   server.on("/api/ysf-status", HTTP_GET, []() { server.send(200, "application/json", ysfStatusJson()); });
   server.on("/api/ysf-reflectors", HTTP_GET, sendReflectors);

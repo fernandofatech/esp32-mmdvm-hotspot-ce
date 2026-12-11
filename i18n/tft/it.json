@@ -126,7 +126,6 @@
  "Your ID": "Il tuo ID",
  "program the channel like this   push: back": "programma il canale così   premi: indietro",
  "UPDATE": "AGGIORNA",
- "This firmware: %s": "Questo firmware: %s",
  "Checking GitHub...": "Controllo GitHub...",
  "Up to date": "Aggiornato",
  "push: install   hold: back": "premi: installa   tieni: indietro",
@@ -337,7 +336,6 @@
  "XLX REFLECTORS": "REFLECTOR XLX",
  "Type the number, OK picks the module": "Scrivi il numero, OK sceglie il modulo",
  "Not in the XLX list": "Non è nella lista XLX",
- "Update available: %s": "Aggiornamento disponibile: %s",
  "Could not check: %s": "Impossibile controllare: %s",
  "Installing %s...": "Installazione di %s...",
  "Update failed: %s": "Aggiornamento fallito: %s",
@@ -378,5 +376,6 @@
  "Not full? Charge, try again": "Non carica? Ricarica e riprova",
  "Unplug USB, then push": "Scollega l'USB e premi",
  "Empty, shutting down": "Scarica, spegnimento",
- "Connect USB, press a button": "Collega l'USB e premi un tasto"
+ "Connect USB, press a button": "Collega l'USB e premi un tasto",
+ "New version available": "Aggiornamento disponibile"
 }

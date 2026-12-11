@@ -17,6 +17,7 @@ USB の**データ**ケーブルを使ってください。
 
 <div class="wi-choice">
 <label><input type="radio" name="wi-fw" value="ce" checked> <b>Community Edition</b>（このプロジェクト、推奨）</label>
+<label><input type="radio" name="wi-fw" value="bm"> <b>BrandMeister Edition</b>：BrandMeister の DMR だけに絞った、いちばんシンプルで軽い版 (TFT 付きポケットホットスポット)</label>
 <label><input type="radio" name="wi-fw" value="original"> <b>オリジナル</b> PD2EMC &amp; PD8JO 作の ESP32 MMDVM Hotspot を、最新のソースからビルドしたもの</label>
 <label><input type="radio" name="wi-fw" value="stock"> <b>工場出荷時ファームウェア</b>：市販の TFT 付きポケットホットスポットを出荷時そのままの状態に戻します（完全復元）</label>
 </div>

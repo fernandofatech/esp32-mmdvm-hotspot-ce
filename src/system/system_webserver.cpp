@@ -397,11 +397,13 @@ void webServerTask(void *parameter) {
   server.on("/", handleRoot);
   server.on("/setup", HTTP_GET, []() { sendPage(getSetupPageHTML); });
   server.on("/mode-dmr", handleModeDmr);
+#ifndef CE_EDITION_BM                // BrandMeister Edition: DMR only, no pages for the other modes
   server.on("/mode-dstar", handleModeDstar);
   server.on("/mode-ysf", handleModeYsf);
   server.on("/mode-p25", handleModeP25);
   server.on("/mode-nxdn", handleModeNxdn);
   server.on("/mode-ysf2dmr", HTTP_GET, []() { requestCount++; sendPage(getModeYsf2DmrPageHTML); });
+#endif
   server.on("/mode-pocsag", handleModePocsag);
   server.on("/system-hotspot", handleSystemHotspot);
   server.on("/service-dapnet", handleServiceDapnet);

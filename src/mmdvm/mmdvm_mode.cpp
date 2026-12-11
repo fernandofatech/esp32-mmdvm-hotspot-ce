@@ -75,11 +75,13 @@ static void registerBuiltinModes() {
   static bool done = false;
   if (done) return;
   done = true;
+#ifndef CE_EDITION_BM               // BrandMeister Edition: DMR only, the other modes stay out of the menus
   ysfRegisterMode();
   dstarRegisterMode();
   p25RegisterMode();
   nxdnRegisterMode();
   ysf2dmrRegisterMode();
+#endif
 }
 
 // The old per-mode "enabled" flags follow the active mode, so the code that builds SET_CONFIG on its

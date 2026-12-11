@@ -124,6 +124,9 @@ static void fav(TgReflLink &l) {
 }
 
 void registerP25NxdnRoutes() {
+#ifdef CE_EDITION_BM
+  return;                            // BrandMeister Edition: DMR only
+#endif
   server.on("/api/p25-status", HTTP_GET, []() { server.send(200, "application/json", p25StatusJson()); });
   server.on("/api/p25-reflectors", HTTP_GET, []() { sendList(RFD_P25, p25Link); });
   server.on("/api/p25-link", HTTP_POST, []() { link(RFD_P25, p25Link, 41000); });

@@ -3,6 +3,12 @@
 Los números de versión siguen la fecha del firmware original (`YYYYMMDD`); las versiones de esta edición se etiquetan
 como `vYYYY.MM.DD` en GitHub.
 
+## Community Edition, v2026.12.11.1 (diciembre de 2026): letras más grandes en el menú, BrandMeister Edition
+
+- **Mejorado:** el menú, las páginas de Wi-Fi y la página de actualización usan la letra grande, legible al sol y sin gafas. Cuatro filas por página; un texto largo se corta con ".." y se desplaza despacio al seleccionarlo, así no se pierde nada.
+- **Nuevo:** [BrandMeister Edition](bm-edition.md), la versión más simple y ligera: solo DMR en BrandMeister, con Wi-Fi, página web, actualización en línea y todos los servicios. Elíjala en el [instalador en línea](web-installer.md) (hotspot de bolsillo con TFT).
+- **Mejorado:** antes del reposo por batería vacía los pines de los botones reciben pull-up, así una placa con un botón sin cablear no despierta enseguida.
+
 ## Community Edition, v2026.12.11 (diciembre de 2026): apagado con batería vacía, USB por el puerto, motivo del reinicio
 
 - **Nuevo:** con la celda vacía (3,30 V durante 20 s con batería) el hotspot se apaga bien, en sueño profundo y con el módem retenido en reset, en lugar de entrar en una serie de reinicios. Un botón lo despierta.

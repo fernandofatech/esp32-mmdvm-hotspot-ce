@@ -17,6 +17,7 @@ su un computer e un cavo USB **dati**.
 
 <div class="wi-choice">
 <label><input type="radio" name="wi-fw" value="ce" checked> <b>Community Edition</b> (questo progetto, consigliata)</label>
+<label><input type="radio" name="wi-fw" value="bm"> <b>BrandMeister Edition</b>: lo stesso progetto solo con DMR su BrandMeister, il più semplice e leggero (hotspot tascabile con TFT)</label>
 <label><input type="radio" name="wi-fw" value="original"> <b>Originale</b> ESP32 MMDVM Hotspot di PD2EMC &amp; PD8JO, compilato dal loro sorgente più recente</label>
 <label><input type="radio" name="wi-fw" value="stock"> <b>Firmware di fabbrica</b>: l'hotspot tascabile commerciale con TFT esattamente come venduto (ripristino completo)</label>
 </div>

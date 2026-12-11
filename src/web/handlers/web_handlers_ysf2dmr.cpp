@@ -22,6 +22,9 @@
 #include "src/mmdvm/mmdvm_ysf2dmr.h"
 
 void registerYsf2DmrRoutes() {
+#ifdef CE_EDITION_BM
+  return;                            // BrandMeister Edition: DMR only
+#endif
   server.on("/api/ysf2dmr-status", HTTP_GET, []() { server.send(200, "application/json", ysf2dmrStatusJson()); });
   server.on("/api/ysf2dmr-tg", HTTP_POST, []() {
     long tg = server.arg("tg").toInt();

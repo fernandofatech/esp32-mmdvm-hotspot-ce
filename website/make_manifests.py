@@ -18,7 +18,8 @@ import json, os, shutil, sys
 
 CHIP = 'ESP32-S3'
 BOARDS = {'tdisplay-s3': 'TFT pocket hotspot (T-Display-S3)', 'eth-elite': 'ETH-Elite (OLED)',
-          'ce-lite': 'CE Lite (DevKit + SPI TFT)', 'ce-max': 'CE Max (4" touch)'}
+          'ce-lite': 'CE Lite (DevKit + SPI TFT)', 'ce-max': 'CE Max (4" touch)',
+          'tdisplay-s3-bm': 'TFT pocket hotspot (T-Display-S3), BrandMeister Edition'}
 FAMILIES = [
     ('', '{env}-factory.bin', 'ESP32 MMDVM Hotspot CE - {board}'),
     ('original-', 'original-{env}-factory.bin', 'ESP32 MMDVM Hotspot (original, PD2EMC & PD8JO) - {board}'),

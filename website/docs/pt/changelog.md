@@ -3,6 +3,12 @@
 Os números de versão seguem a data do firmware original (`YYYYMMDD`); as versões desta edição são
 marcadas como `vYYYY.MM.DD` no GitHub.
 
+## Community Edition, v2026.12.11.1 (dezembro de 2026): letras maiores no menu, BrandMeister Edition
+
+- **Melhorado:** o menu, as páginas de Wi-Fi e a página de atualização usam a letra grande, legível no sol e sem óculos. Quatro linhas por página; um texto longo é cortado com ".." e rola devagar quando você o seleciona, então nada se perde.
+- **Novo:** [BrandMeister Edition](bm-edition.md), a versão mais simples e leve: só DMR na BrandMeister, com Wi-Fi, página web, atualização online e todos os serviços. Escolha no [instalador online](web-installer.md) (hotspot de bolso com TFT).
+- **Melhorado:** antes do sono por bateria vazia os pinos dos botões ganham pull-up, então uma placa com botão sem fio não acorda na hora.
+
 ## Community Edition, v2026.12.11 (dezembro de 2026): desligamento com bateria vazia, USB pela porta, motivo do reinício
 
 - **Novo:** com a célula vazia (3,30 V por 20 s na bateria), o hotspot desliga direito, em sono profundo e com o modem segurado em reset, em vez de entrar numa sequência de reinícios. Um botão acorda.

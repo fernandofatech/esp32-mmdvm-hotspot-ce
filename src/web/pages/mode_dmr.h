@@ -88,7 +88,7 @@ String getModeDmrPageHTML()
   html += "<input type='radio' name='dmr_source' value='espnow'" + String(dmrServerEspNow ? " checked" : "") + " onchange='updateSourceMode()'> ESP-NOW Relay";
   html += "</label>"
           "</div>";
-  bool xlxOn = dmrXlx.num[0] != 0;            // XLX reflector instead of the master (mmdvm_dmr.h)
+  bool xlxOn = dmrXlxActive();                // XLX reflector instead of the master (mmdvm_dmr.h)
   bool isKnownServer = false;
   for (int i = 0; i < bmServerCount; i++) {
     if (dmrServer == String(bmServers[i].address)) { isKnownServer = true; break; }
@@ -112,7 +112,9 @@ String getModeDmrPageHTML()
     html += ">" + String(bmServers[i].name) + "</option>";
   }
   if (*group) html += "</optgroup>";
+#ifndef CE_EDITION_BM
   html += "<optgroup label='XLX'><option value='xlx'" + String(xlxOn ? " selected" : "") + ">XLX reflector (choose below)</option></optgroup>";
+#endif
   html += "</select>";
   html += "<input type='text' id='serverInput' name='dmr_server' placeholder='IP or FQDN' value='" + htmlEscape(dmrServer) + "' style='width:38%;display:" +
           String(xlxOn ? "none" : "inline-block") + ";'>";

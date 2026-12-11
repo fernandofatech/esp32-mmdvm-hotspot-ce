@@ -35,6 +35,7 @@
 #include "src/system/ce_logic.h"
 #include <esp_sleep.h>
 #include <driver/gpio.h>
+#include <driver/rtc_io.h>
 #include "src/system/system_wifi.h"
 #include <qrcode.h>
 #include "src/display/worldmap_data.h"
@@ -313,6 +314,36 @@ static void centerText(const String &text, int16_t y, uint8_t size, uint16_t col
   int16_t x = (g->width() - (int16_t)tftCols(text) * 6 * size) / 2;
   g->setCursor(x < 0 ? 0 : x, y);
   g->print(text);
+}
+
+// ---- Big list rows (menu, update): readable on a 1.9" screen in the sun --------------------------
+// Rows use the double-size font (12 x 16 px). A label that does not fit is cut on the rows that are
+// not selected ("..") and scrolls slowly on the selected one, so nothing is lost and nothing shrinks.
+static bool bigScrolling = false;        // a selected row is scrolling: the task redraws faster
+static String tftSkip(const String &s, int cols) {   // the text after its first `cols` cells
+  const char *p = s.c_str();
+  int n = 0;
+  while (*p && n < cols) { n += cellsOf(utf8Next(p)); }
+  return String(p);
+}
+static void bigRow(const String &text, int16_t x, int16_t y, int maxCols, uint16_t colour, bool sel) {
+  struct Scroll { int16_t y; String text; unsigned long since; };
+  static Scroll sc[3] = {{-1, "", 0}, {-1, "", 0}, {-1, "", 0}};   // one per row that may scroll
+  g->setTextSize(2);
+  g->setTextColor(colour);
+  g->setCursor(x, y);
+  int cols = tftCols(text);
+  if (cols <= maxCols) { g->print(text); return; }
+  if (!sel) { g->print(tftFit(text, maxCols - 2)); g->print(".."); return; }
+  Scroll *k = nullptr;
+  for (auto &e : sc) if (e.y == y) k = &e;
+  if (!k) { k = &sc[0]; for (auto &e : sc) if (e.since < k->since) k = &e; k->y = y; k->text = ""; }
+  if (text != k->text) { k->text = text; k->since = millis(); }
+  bigScrolling = true;
+  long t = (long)(millis() - k->since) - 1200;              // a pause to read the start, then 4 cells/s
+  int loop = cols + 4;
+  int off = t > 0 ? (int)((t / 250) % loop) : 0;
+  g->print(tftFit(tftSkip(text + "    " + text, off), maxCols));
 }
 
 // Battery calibration factor (see ce_logic.h): NVS "hwcal", the same as the original firmware, so a
@@ -783,6 +814,7 @@ static void drawFooter() {
   g->setTextColor(C_DIM);
   g->setCursor(6, g->height() - 11);
   g->print(ceVersion());                  // the Community Edition release, as users report it
+  if (*CE_EDITION_SHORT) { g->setTextColor(C_GREEN); g->print(" " CE_EDITION_SHORT); }   // BrandMeister Edition
   drawBattery(g->width() - 6, g->height() - 11);
 }
 
@@ -1658,18 +1690,18 @@ static String menuLabel(uint8_t item) {
 static void drawMenuPage() {
   g->fillScreen(C_BG);
   drawHeader(TR("MENU"), true);
-  const int rowH = 19, rows = 6;
+  const int rowH = 28, rows = 4;                            // double-size font: 4 rows, easy to read
   int first = max(0, min(menuSel - rows / 2, menuCount - rows));
   for (int i = first; i < first + rows && i < menuCount; i++) {
     uint8_t item = menuItems[i];
-    int16_t y = 28 + (i - first) * rowH;
+    int16_t y = 31 + (i - first) * rowH;
     bool sel = i == menuSel;
-    if (sel) g->fillRoundRect(2, y - 5, g->width() - 12, rowH, 3, C_BAR);
+    if (sel) g->fillRoundRect(2, y - 6, g->width() - 12, rowH, 4, C_BAR);
     uint16_t c = sel ? RGB565_WHITE : C_MUTED;
     if (!sel && (item == MI_UNLINK || item == MI_RESTART || item == MI_PRIV_CANCEL)) c = C_ORANGE;
     if (!sel && (item == MI_LINK_HEARD || (item == MI_UPDATE && ceUpdateState() == CEU_AVAILABLE))) c = C_GREEN;
     if (item == MI_RESTART && restartArmed) c = RGB565_RED;
-    printFit(menuLabel(item), 12, y, 1, c, 48);
+    bigRow(menuLabel(item), 10, y, (g->width() - 22) / 12, c, sel);
   }
   if (menuCount > rows) {                                   // scrollbar
     int track = g->height() - 60;
@@ -1857,6 +1889,19 @@ static void iconLock(int16_t x, int16_t y, uint16_t c) {      // padlock, 7 x 9
   g->fillRect(x, y + 4, 7, 5, c);
 }
 
+static const int BIG_ROWS = 4, BIG_ROW_H = 28, BIG_TOP = 31;   // large-font lists (menu, Wi-Fi)
+static int bigTop(int sel, int count) {      // first big row shown so that the selection is visible
+  int top = sel - BIG_ROWS + 2;
+  if (top > count - BIG_ROWS) top = count - BIG_ROWS;
+  return top < 0 ? 0 : top;
+}
+static void bigScrollbar(int top, int rows) {
+  if (rows <= BIG_ROWS) return;
+  int h = BIG_ROW_H * BIG_ROWS - 6, bar = max(8, h * BIG_ROWS / rows);
+  int pos = (h - bar) * top / max(1, rows - BIG_ROWS);
+  g->fillRect(g->width() - 3, 25, 2, h, C_BAR);
+  g->fillRect(g->width() - 3, 25 + pos, 2, bar, C_MUTED);
+}
 static int listTop(int sel, int count) {     // first row shown so that the selection is visible
   int top = sel - LIST_ROWS + 2;
   if (top > count - LIST_ROWS) top = count - LIST_ROWS;
@@ -1869,25 +1914,26 @@ static void drawWifiSaved() {
   g->fillScreen(C_BG);
   drawHeader(TR("WI-FI"), true);
   bool sta = WiFi.status() == WL_CONNECTED;
-  int rows = n + 1, top = listTop(wifiSel, rows);
-  for (int i = top; i < rows && i < top + LIST_ROWS; i++) {
-    int16_t y = 28 + (i - top) * 18;
+  int rows = n + 1, top = bigTop(wifiSel, rows);
+  for (int i = top; i < rows && i < top + BIG_ROWS; i++) {
+    int16_t y = BIG_TOP + (i - top) * BIG_ROW_H;
     bool sel = i == wifiSel;
-    if (sel) g->fillRoundRect(2, y - 5, g->width() - 4, 18, 3, C_BAR);
+    if (sel) g->fillRoundRect(2, y - 6, g->width() - 8, BIG_ROW_H, 4, C_BAR);
     if (i == n) {                                       // last row: search
-      g->drawCircle(10, y + 2, 3, C_ORANGE);
-      g->drawLine(12, y + 5, 15, y + 8, C_ORANGE);
-      printFit(n ? TR("Search for networks...") : TR("No saved networks: search..."), 20, y, 1, sel ? RGB565_WHITE : C_ORANGE, 40);
+      g->drawCircle(10, y + 5, 4, C_ORANGE);
+      g->drawLine(13, y + 8, 16, y + 11, C_ORANGE);
+      bigRow(n ? TR("Search for networks...") : TR("No saved networks: search..."), 22, y, (g->width() - 30) / 12, sel ? RGB565_WHITE : C_ORANGE, sel);
       continue;
     }
     int s = slots[i];
     bool cur = sta && WiFi.SSID() == wifiSlotSsid[s];
-    g->fillCircle(10, y + 3, 3, cur ? C_GREEN : C_ICON_OFF);
-    printFit(wifiShownName(s, i), 20, y, 1, sel ? RGB565_WHITE : C_MUTED, 34);
+    g->fillCircle(10, y + 7, 4, cur ? C_GREEN : C_ICON_OFF);
+    bigRow(wifiShownName(s, i), 22, y, (g->width() - 22 - 74) / 12, sel ? RGB565_WHITE : C_MUTED, sel);
     String sig = wifiConnecting == s ? String(TR("connecting")) : wifiScanning ? String("...")
                : wifiRssi[s] ? String(wifiRssi[s]) + " dBm" : String(TR("not seen"));
-    printFit(sig, 236, y, 1, wifiConnecting == s ? C_ORANGE : wifiRssi[s] ? C_GREEN : C_DIM, 14);
+    printFit(sig, g->width() - 10 - min(tftCols(sig), 11) * 6, y + 4, 1, wifiConnecting == s ? C_ORANGE : wifiRssi[s] ? C_GREEN : C_DIM, 11);
   }
+  bigScrollbar(top, rows);
   String hint = wifiSel == n ? TR("push: search   hold: back") : TR("turn: move   push: options   hold: back");
   if (wifiSwitchResult == 2 && wifiConnecting < 0) hint = TR("did not connect: back to the usual order");
   centerText(hint, g->height() - 24, 1, C_DIM);
@@ -1902,32 +1948,30 @@ static void drawWifiScan() {
     centerText(TR("Searching..."), 70, 2, C_ORANGE);
     centerText(TR("a few seconds"), 96, 1, C_DIM);
   } else {
-    int rows = scanCount + 1, top = listTop(scanSel, rows);
+    int rows = scanCount + 1, top = bigTop(scanSel, rows);
     bool sta = WiFi.status() == WL_CONNECTED;
-    for (int i = top; i < rows && i < top + LIST_ROWS; i++) {
-      int16_t y = 28 + (i - top) * 18;
+    for (int i = top; i < rows && i < top + BIG_ROWS; i++) {
+      int16_t y = BIG_TOP + (i - top) * BIG_ROW_H;
       bool sel = i == scanSel;
-      if (sel) g->fillRoundRect(2, y - 5, g->width() - 4, 18, 3, C_BAR);
+      if (sel) g->fillRoundRect(2, y - 6, g->width() - 8, BIG_ROW_H, 4, C_BAR);
       if (i == scanCount) {
-        printFit(scanCount ? TR("Search again") : TR("Nothing found: search again"), 20, y, 1, sel ? RGB565_WHITE : C_ORANGE, 40);
+        bigRow(scanCount ? TR("Search again") : TR("Nothing found: search again"), 22, y, (g->width() - 30) / 12, sel ? RGB565_WHITE : C_ORANGE, sel);
         continue;
       }
       const ScanNet &w = scanNets[i];
       bool cur = sta && WiFi.SSID() == w.ssid;
-      iconSignal(4, y - 1, w.rssi);
-      printFit(scanShownName(i), 22, y, 1, sel ? RGB565_WHITE : cur ? C_GREEN : C_MUTED, 30);
+      iconSignal(4, y + 2, w.rssi);
+      bigRow(scanShownName(i), 22, y, (g->width() - 22 - 62) / 12, sel ? RGB565_WHITE : cur ? C_GREEN : C_MUTED, sel);
+      // right column, small: in use / saved / open on top, lock and signal under it
       String tag = cur ? TR("in use") : w.slot >= 0 ? TR("saved") : w.open && i == scanOpenArmed ? TR("again?")
                  : w.open ? TR("open") : "";
-      if (tag.length()) printFit(tag, 222, y, 1, cur || w.slot >= 0 ? C_GREEN : C_ORANGE, 7);
-      if (!w.open) iconLock(268, y - 1, C_MUTED);
-      printFit(String(w.rssi), 284, y, 1, C_DIM, 4);
+      int16_t rx = g->width() - 10;
+      if (tag.length()) printFit(tag, rx - min(tftCols(tag), 9) * 6, y - 1, 1, cur || w.slot >= 0 ? C_GREEN : C_ORANGE, 9);
+      String db = String(w.rssi);
+      printFit(db, rx - tftCols(db) * 6, y + 9, 1, C_DIM, 4);
+      if (!w.open) iconLock(rx - tftCols(db) * 6 - 14, y + 8, C_MUTED);
     }
-    if (scanCount > LIST_ROWS - 1) {                    // where am I in a long list
-      int h = 18 * LIST_ROWS - 6, bar = max(8, h * LIST_ROWS / rows);
-      int pos = (h - bar) * top / max(1, rows - LIST_ROWS);
-      g->fillRect(g->width() - 3, 23, 2, h, C_BAR);
-      g->fillRect(g->width() - 3, 23 + pos, 2, bar, C_MUTED);
-    }
+    bigScrollbar(top, rows);
   }
   centerText(TR("push: join   hold: back"), g->height() - 24, 1, C_DIM);
   drawFooter();
@@ -2074,10 +2118,10 @@ static void drawWifiSlot() {
   const char *rows[3] = {TR("Connect"), slotForgetArmed ? TR("Push again to forget") : TR("Forget this network"),
                          TR("Back")};
   for (int i = 0; i < 3; i++) {
-    int16_t y = 62 + i * 20;
+    int16_t y = 62 + i * 27;
     bool sel = i == slotMenuSel;
-    if (sel) g->fillRoundRect(2, y - 5, g->width() - 4, 18, 3, i == 1 && slotForgetArmed ? C_HEADER : C_BAR);
-    printFit(rows[i], 20, y, 1, sel ? RGB565_WHITE : i == 1 ? C_ORANGE : C_MUTED, 40);
+    if (sel) g->fillRoundRect(2, y - 6, g->width() - 4, 27, 4, i == 1 && slotForgetArmed ? C_HEADER : C_BAR);
+    bigRow(rows[i], 14, y, (g->width() - 24) / 12, sel ? RGB565_WHITE : i == 1 ? C_ORANGE : C_MUTED, sel);
   }
   centerText(TR("the password is erased from the hotspot"), g->height() - 24, 1, C_DIM);
   drawFooter();
@@ -2733,7 +2777,7 @@ static void drawCalibPage() {
 // first. Push on a version arms it, push again installs it: newer, older (rollback) or the other
 // channel. The hotspot restarts, downloads right after boot and restarts into the chosen version.
 static int updSel = 0;                 // 0 = channel row, 1.. = versions (or "try again" with no list)
-static const int UPD_ROWS = 4;
+static const int UPD_ROWS = 3;
 
 static int updRowCount() { int n = ceReleaseCount(); return 1 + (n ? n : 1); }
 
@@ -2747,20 +2791,19 @@ static void drawUpdatePage() {
   g->fillScreen(C_BG);
   drawHeader(TR("UPDATE"), false);
   CeUpdateState st = ceUpdateState();
-  printFit(TRF("This firmware: %s", ceVersion()), 8, 27, 1, C_MUTED, 50);
   String latest = ceUpdateLatest(), target = ceUpdateTarget();
   String l1, hint;
   uint16_t c = RGB565_WHITE;
   switch (st) {
     case CEU_IDLE: case CEU_CHECKING: l1 = TR("Checking GitHub..."); c = C_MUTED; break;
     case CEU_UP_TO_DATE: l1 = TR("Up to date"); c = C_GREEN; break;
-    case CEU_AVAILABLE: l1 = TRF("Update available: %s", latest); c = C_GREEN; break;
+    case CEU_AVAILABLE: l1 = TR("New version available"); c = C_GREEN; break;   // which one: "newest" in the list
     case CEU_CHECK_FAILED: l1 = TRF("Could not check: %s", ceUpdateError()); c = C_ORANGE; break;
     case CEU_DOWNLOADING: l1 = TRF("Installing %s...", target.length() ? target : latest); c = C_ORANGE; break;
     case CEU_INSTALL_FAILED: l1 = TRF("Update failed: %s", ceUpdateError()); c = RGB565_RED; break;
     case CEU_RESTARTING: l1 = TR("Restarting to install"); c = C_GREEN; break;
   }
-  printFit(l1, 8, 40, 1, c, 50);
+  bigRow(l1, 8, 28, (g->width() - 16) / 12, c, true);   // the state, big: the first thing to read
   bool busy = st == CEU_DOWNLOADING || st == CEU_RESTARTING;
   if (busy) {
     centerText(TR("The hotspot restarts, downloads"), 80, 1, C_MUTED);
@@ -2776,24 +2819,28 @@ static void drawUpdatePage() {
   if (top > rows - UPD_ROWS) top = rows - UPD_ROWS;
   if (top < 0) top = 0;
   for (int i = top; i < rows && i < top + UPD_ROWS; i++) {
-    int16_t y = 60 + (i - top) * 18;
+    int16_t y = 58 + (i - top) * 27;
     bool sel = i == updSel;
-    if (sel) g->fillRoundRect(2, y - 5, g->width() - 4, 18, 3, C_BAR);
+    if (sel) g->fillRoundRect(2, y - 6, g->width() - 4, 27, 4, C_BAR);
     if (i == 0) {
       bool beta = ceUpdateChannel() == CE_CH_BETA;
-      printFit(TRF("Channel: %s", beta ? TR("Beta") : TR("Stable")), 8, y, 1, sel ? RGB565_WHITE : beta ? C_ORANGE : C_GREEN, 48);
+      bigRow(TRF("Channel: %s", beta ? TR("Beta") : TR("Stable")), 8, y, (g->width() - 16) / 12, sel ? RGB565_WHITE : beta ? C_ORANGE : C_GREEN, sel);
       continue;
     }
     CeRelease r;
     if (!ceReleaseGet(i - 1, r)) {
-      printFit(st == CEU_CHECK_FAILED ? TR("Try again (restarts first)") : TR("No versions yet"), 8, y, 1, sel ? RGB565_WHITE : C_MUTED, 48);
+      bigRow(st == CEU_CHECK_FAILED ? TR("Try again (restarts first)") : TR("No versions yet"), 8, y, (g->width() - 16) / 12, sel ? RGB565_WHITE : C_MUTED, sel);
       continue;
     }
     bool cur = updIsCurrent(r);
-    g->fillCircle(10, y + 3, 3, cur ? C_GREEN : C_ICON_OFF);
-    printFit(r.tag, 20, y, 1, sel ? RGB565_WHITE : cur ? C_GREEN : C_MUTED, 22);
-    printFit(r.beta ? TR("beta") : TR("stable"), 160, y, 1, r.beta ? C_ORANGE : C_DIM, 8);
-    printFit(cur ? String(TR("installed")) : latest == r.tag ? String(TR("newest")) : String(r.date), 214, y, 1, C_DIM, 16);
+    g->fillCircle(10, y + 7, 4, cur ? C_GREEN : C_ICON_OFF);
+    bigRow(r.tag, 20, y, 15, sel ? RGB565_WHITE : cur ? C_GREEN : C_MUTED, sel);   // v2026.12.10.2 = 13
+    // right column, small: installed / newest / date, and the channel under it
+    String note = cur ? String(TR("installed")) : latest == r.tag ? String(TR("newest")) : String(r.date);
+    String chan = r.beta ? TR("beta") : TR("stable");
+    int16_t rx = g->width() - 8;
+    printFit(note, rx - min(tftCols(note), 13) * 6, y, 1, cur || latest == r.tag ? C_GREEN : C_DIM, 13);
+    printFit(chan, rx - min(tftCols(chan), 13) * 6, y + 9, 1, r.beta ? C_ORANGE : C_DIM, 13);
   }
   CeRelease r;
   if (updSel == 0) hint = TR("push: change channel   hold: back");
@@ -2817,7 +2864,7 @@ static void drawCreditsPage() {
   printFit(TRF("Version: %s", String(ceVersion())), 12, y, 1, C_GREEN, 50); y += 13;
   printFit(String(TR("Original firmware")) + ": PD2EMC & PD8JO", 12, y, 1, RGB565_WHITE, 50); y += 13;
   printFit(String(TR("Modem firmware")) + ": CA6JAU", 12, y, 1, C_MUTED, 50); y += 13;
-  printFit("Community Edition: PU2TQF", 12, y, 1, C_MUTED, 50); y += 13;
+  printFit(CE_EDITION_NAME ": PU2TQF", 12, y, 1, C_MUTED, 50); y += 13;
   g->drawFastHLine(40, y, g->width() - 80, C_DIM); y += 6;
   centerText(TR("In memory of"), y, 1, C_MUTED); y += 11;
   centerText("PU4BLA", y, 2, C_ORANGE); y += 19;
@@ -3464,6 +3511,7 @@ static void drawPage() {
   // display off: no need to draw, unless the web interface asks for a frame (live view keeps working)
   if (BRIGHTNESS_STEPS[brightnessStep] == 0 && !snapshotRequested) return;
   footerDots = -1;
+  bigScrolling = false;                                   // set again by a long selected row
   if (subPage) { drawSubPage(); return; }
   if (menuMode) { drawMenuPage(); return; }
   footerDots = page;
@@ -3624,9 +3672,16 @@ static void batteryShutdown(float v) {
   }
   gpio_deep_sleep_hold_en();
   uint64_t mask = 0;
-  if (BOARD.buttonPin >= 0) mask |= 1ULL << BOARD.buttonPin;
-  if (BOARD.button2Pin >= 0) mask |= 1ULL << BOARD.button2Pin;
-  if (mask) esp_sleep_enable_ext1_wakeup(mask, ESP_EXT1_WAKEUP_ANY_LOW);
+  for (int pin : {(int)BOARD.buttonPin, (int)BOARD.button2Pin}) {
+    if (pin < 0 || !rtc_gpio_is_valid_gpio((gpio_num_t)pin)) continue;
+    rtc_gpio_pullup_en((gpio_num_t)pin);                 // an unwired button pin must not float low
+    rtc_gpio_pulldown_dis((gpio_num_t)pin);
+    mask |= 1ULL << pin;
+  }
+  if (mask) {
+    esp_sleep_pd_config(ESP_PD_DOMAIN_RTC_PERIPH, ESP_PD_OPTION_ON);   // keeps the pull-ups on in sleep
+    esp_sleep_enable_ext1_wakeup(mask, ESP_EXT1_WAKEUP_ANY_LOW);
+  }
   esp_deep_sleep_start();
 }
 
@@ -5069,7 +5124,7 @@ static void tftTask(void *) {
     }
     if (snapshotRequested && !activityShown) lastDraw = 0;   // web wants a frame: draw now
     // idle page: once per second, faster while DMRD packets flow (so the data arrows light up)
-    unsigned long pageInterval = (dataFlowing(dmrLastNetTxMs) || dataFlowing(dmrLastNetRxMs)) ? 150 : 1000;
+    unsigned long pageInterval = (dataFlowing(dmrLastNetTxMs) || dataFlowing(dmrLastNetRxMs)) ? 150 : bigScrolling ? 250 : 1000;
     if (!activityShown && millis() - lastDraw > pageInterval) {
       drawPage();
       lastDraw = millis();
