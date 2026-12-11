@@ -1,0 +1,36 @@
+# Watches the original firmware (javastraat/esp32_mmdvm_hotspot) and opens one issue listing the
+# commits that change code and are newer than the last one reviewed (.github/upstream-revisado).
+# Commits that only refresh the update binaries are skipped. After porting or deciding, update the
+# sha in .github/upstream-revisado and close the issue.
+name: Upstream watch
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: List new upstream commits
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          base=$(cat .github/upstream-revisado)
+          gh api "repos/javastraat/esp32_mmdvm_hotspot/compare/${base}...HEAD" \
+            --jq '.commits[] | select(.commit.message | test("^Updated update files") | not)
+                  | "- [`\(.sha[0:10])`](\(.html_url)) \(.commit.message | split("\n")[0])"' > novos.md
+          if [ ! -s novos.md ]; then echo "nothing new"; exit 0; fi
+          titulo="Upstream: new commits to review"
+          corpo=$(printf 'New commits in the original firmware since `%s`:\n\n%s\n\nPort what applies, then update `.github/upstream-revisado` and close this issue.\n' "${base:0:10}" "$(cat novos.md)")
+          num=$(gh issue list --state open --search "in:title \"$titulo\"" --json number --jq '.[0].number // empty')
+          if [ -n "$num" ]; then gh issue edit "$num" --body "$corpo"
+          else gh label create upstream --color 5319e7 2>/dev/null || true
+               gh issue create --title "$titulo" --label upstream --body "$corpo"; fi
