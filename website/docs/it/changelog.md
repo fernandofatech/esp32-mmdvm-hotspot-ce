@@ -3,11 +3,13 @@
 I numeri di versione seguono la data del firmware originale (`YYYYMMDD`); le release di questa edizione sono
 taggate `vYYYY.MM.DD` su GitHub.
 
-## Community Edition, v2026.12.12 (dicembre 2026): M17
+## Community Edition, v2026.12.11.5 (dicembre 2026): M17
 
-- **Nuovo:** [M17](m17.md), il modo voce digitale aperto, attraverso i reflector M17 (mrefd): l'elenco dei reflector da pistar.uk o un host scritto a mano, moduli da A a Z, collegamento e scollegamento dalla destinazione della radio, un test eco e un test pappagallo senza radio, ricollegamento automatico. Sullo schermo, nella pagina web (*Modi → Modo M17*) e dalla console (`m17`). Solo nella Community Edition; non ancora provato in aria.
+- **Nuovo:** [M17](m17.md), il modo voce digitale aperto, attraverso i reflector M17 (mrefd): l'elenco dei reflector da pistar.uk o un host scritto a mano, moduli da A a Z, collegamento e scollegamento dalla destinazione della radio, un test eco e un test pappagallo senza radio, ricollegamento automatico. Sullo schermo, nella pagina web (*Modi → Modo M17*) e dalla console (`m17`). Solo nella Community Edition. Provato con un riflettore e l'andata e ritorno dell'eco; le segnalazioni di chi ha una radio M17 sono benvenute.
 - **Corretto:** *C4FM > DMR* non imposta più il bit di abilitazione M17 del modem quando cambia modo.
 - **Migliorato:** le icone della web app occupano 18 KB di flash in meno, con lo stesso aspetto.
+- **Corretto:** dopo un cambio di modo la schermata principale non mostra più l'ultima chiamata del modo precedente sotto l'intestazione del nuovo modo.
+- **Crediti:** la schermata Informazioni cita PD2EMC (Einstein).
 
 ## Community Edition, v2026.12.11.4 (dicembre 2026): correzione della calibrazione della batteria
 

@@ -3,11 +3,13 @@
 Version numbers follow the original firmware date (`YYYYMMDD`); this edition's releases are tagged
 `vYYYY.MM.DD` on GitHub.
 
-## Community Edition, v2026.12.12 (December 2026): M17
+## Community Edition, v2026.12.11.5 (December 2026): M17
 
-- **New:** [M17](m17.md), the open digital voice mode, through the M17 reflectors (mrefd): the reflector list from pistar.uk or a host typed by hand, modules A to Z, link and unlink from the radio's destination, an echo test and a parrot test without a radio, automatic relinking. On the screen, the web page (*Modes → M17 Mode*) and the console (`m17`). Community Edition only; not tested on the air yet.
+- **New:** [M17](m17.md), the open digital voice mode, through the M17 reflectors (mrefd): the reflector list from pistar.uk or a host typed by hand, modules A to Z, link and unlink from the radio's destination, an echo test and a parrot test without a radio, automatic relinking. On the screen, the web page (*Modes → M17 Mode*) and the console (`m17`). Community Edition only. Tested with a reflector and the parrot round trip; reports from M17 radio owners are welcome.
 - **Fixed:** *C4FM > DMR* no longer sets the modem's M17 enable bit when it switches modes.
 - **Improved:** the web app icons take 18 KB less flash, with the same look.
+- **Fixed:** after a mode change the main screen no longer shows the last call of the previous mode under the new mode's header.
+- **Credits:** the about screen names PD2EMC (Einstein).
 
 ## Community Edition, v2026.12.11.4 (December 2026): battery calibration fix
 

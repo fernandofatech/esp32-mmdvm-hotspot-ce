@@ -1442,9 +1442,12 @@ static void drawCallScreen(const DmrCallInfo &call, int pulse) {
 static void drawLastHeardPage() {
   DmrLastHeard h = getDmrLastHeard();
   CallView v;
-  v.live = false; v.fromRf = false; v.empty = !h.valid;
+  // A call heard in another mode (DMR before switching to M17, say) is not shown under this mode's header
+  auto dmrLike = [](uint8_t m) { return m == MMDVM_MODE_DMR || m == MMDVM_MODE_YSF2DMR; };
+  bool sameMode = h.mode == (uint8_t)mmdvmActiveMode || (dmrLike(h.mode) && dmrLike((uint8_t)mmdvmActiveMode));
+  v.live = false; v.fromRf = false; v.empty = !h.valid || !sameMode;
   v.talkgroup = 0; v.slot = 0; v.groupCall = true;
-  if (h.valid) {
+  if (!v.empty) {
     v.callsign = h.callsign; v.name = h.name; v.city = h.city; v.state = h.state; v.country = h.country;
     v.talkgroup = h.talkgroup; v.slot = h.slot; v.groupCall = h.groupCall;
     v.mode = h.mode; v.dest = h.dest;
