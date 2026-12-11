@@ -5,6 +5,10 @@ talkgroup DMR. Hay un modo activo a la vez; cambiar lleva un segundo y no requie
 página es la versión corta de cada modo: qué programar en la radio y cómo elegir dónde hablar. Los
 detalles están en [Redes](networks.md).
 
+!!! info "Wiki de modos"
+    Para la historia de cada modo, las radios que lo hablan, un ejemplo práctico de configuración de la
+    radio y codeplugs listos, mira la [Wiki de modos](wiki/index.md).
+
 | Tu radio | Modo en el hotspot | Dónde hablas | Necesitas |
 |---|---|---|---|
 | DMR | DMR | talkgroups de BrandMeister, TGIF, FreeDMR, ADN, DMR+, SystemX | DMR ID |

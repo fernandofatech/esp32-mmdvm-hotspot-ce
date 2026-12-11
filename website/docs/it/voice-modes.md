@@ -5,6 +5,10 @@ talkgroup DMR. È attivo un modo alla volta; il cambio richiede un secondo e nes
 è la versione breve di ogni modo: cosa programmare sulla radio e come scegliere dove parlare. I dettagli
 sono in [Reti](networks.md).
 
+!!! info "Wiki dei modi"
+    Per la storia di ogni modo, le radio che lo parlano, una configurazione completa della radio e i
+    codeplug pronti, vedi il [Wiki dei modi](wiki/index.md).
+
 | La tua radio | Modo sull'hotspot | Dove parli | Ti serve |
 |---|---|---|---|
 | DMR | DMR | talkgroup di BrandMeister, TGIF, FreeDMR, ADN, DMR+, SystemX | DMR ID |

@@ -5,6 +5,10 @@ DMR-talkgroup zetten. Er is steeds één modus actief; wisselen duurt een second
 Deze pagina is de korte versie per modus: wat je in de portofoon programmeert en hoe je kiest waar je
 praat. De details staan in [Netwerken](networks.md).
 
+!!! info "Modi-wiki"
+    Voor de geschiedenis van elke modus, de portofoons die hem spreken, een uitgewerkt voorbeeld voor
+    de portofoon en kant-en-klare codeplugs, zie de [Modi-wiki](wiki/index.md).
+
 | Je portofoon | Modus op de hotspot | Waar je praat | Je hebt nodig |
 |---|---|---|---|
 | DMR | DMR | talkgroups van BrandMeister, TGIF, FreeDMR, ADN, DMR+, SystemX | DMR ID |
