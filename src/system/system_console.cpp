@@ -705,7 +705,7 @@ static void cmdM17(int argc, char *argv[])
   if (sub == "link") {
     char m = modArg(3);
     if (argc != 4 || !m || !m17RequestLink(argv[2], m)) { Serial.println(F("m17 link <reflector> <module>, e.g. m17 link M17-XOR C")); return; }
-    Serial.printf("linking to %s%s\n", m17LinkedName().c_str(), later);
+    Serial.printf("linking to %s %c%s\n", argv[2], m, later);
     return;
   }
   if (sub == "host") {
