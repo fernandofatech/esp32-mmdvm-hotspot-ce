@@ -1,0 +1,120 @@
+# ESP32 MMDVM Hotspot CE: example DMR codeplug for qdmr (https://dm3mat.de/software/qdmr)
+#
+# EXAMPLE: check every value before you write it to your radio.
+#
+# * Replace 1234567 / N0CALL with your own DMR ID and callsign (radioIDs below).
+# * 434.000 MHz and colour code 1 are the hotspot's factory defaults. Use the frequency and
+#   colour code you set on the hotspot (knob menu: Radio setup), and a hotspot frequency that
+#   is allowed in your country.
+# * Simplex: RX and TX on the same frequency, time slot 2, as the hotspot expects.
+# * Talkgroups are BrandMeister numbers. TG 6 is for an XLX reflector (see the DMR page of the
+#   wiki). 9990 (Parrot) and 4000 (drop talkgroups) are private calls.
+#
+# Open it in qdmr (File > Open), choose your radio and write it. qdmr fills in the radio
+# specific settings that are not in this file.
+---
+version: 0.14.0
+settings:
+  introLine1: N0CALL
+  introLine2: Hotspot CE
+  micLevel: 3
+  speech: false
+  power: High
+  squelch: 1
+  defaultID: id1
+radioIDs:
+  - dmr: {id: id1, name: N0CALL, number: 1234567}
+contacts:
+  - dmr: {id: tg9, name: Local TG9, ring: false, type: GroupCall, number: 9}
+  - dmr: {id: tg91, name: World TG91, ring: false, type: GroupCall, number: 91}
+  - dmr: {id: tg724, name: Brazil TG724, ring: false, type: GroupCall, number: 724}
+  - dmr: {id: tg6, name: XLX TG6, ring: false, type: GroupCall, number: 6}
+  - dmr: {id: parrot, name: Parrot 9990, ring: false, type: PrivateCall, number: 9990}
+  - dmr: {id: unlink, name: Unlink 4000, ring: false, type: PrivateCall, number: 4000}
+groupLists:
+  - {id: grp1, name: Hotspot RX, contacts: [tg9, tg91, tg724, tg6]}
+channels:
+  - dmr:
+      id: ch1
+      name: HS TG91 World
+      rxFrequency: 434.0 MHz
+      txFrequency: 434.0 MHz
+      rxOnly: false
+      admit: ColorCode
+      colorCode: 1
+      timeSlot: TS2
+      groupList: grp1
+      contact: tg91
+      power: Low
+      timeout: 0
+  - dmr:
+      id: ch2
+      name: HS TG724 Brazil
+      rxFrequency: 434.0 MHz
+      txFrequency: 434.0 MHz
+      rxOnly: false
+      admit: ColorCode
+      colorCode: 1
+      timeSlot: TS2
+      groupList: grp1
+      contact: tg724
+      power: Low
+      timeout: 0
+  - dmr:
+      id: ch3
+      name: HS TG9 Local
+      rxFrequency: 434.0 MHz
+      txFrequency: 434.0 MHz
+      rxOnly: false
+      admit: ColorCode
+      colorCode: 1
+      timeSlot: TS2
+      groupList: grp1
+      contact: tg9
+      power: Low
+      timeout: 0
+  - dmr:
+      id: ch4
+      name: HS XLX TG6
+      rxFrequency: 434.0 MHz
+      txFrequency: 434.0 MHz
+      rxOnly: false
+      admit: ColorCode
+      colorCode: 1
+      timeSlot: TS2
+      groupList: grp1
+      contact: tg6
+      power: Low
+      timeout: 0
+  - dmr:
+      id: ch5
+      name: HS Parrot 9990
+      rxFrequency: 434.0 MHz
+      txFrequency: 434.0 MHz
+      rxOnly: false
+      admit: ColorCode
+      colorCode: 1
+      timeSlot: TS2
+      groupList: grp1
+      contact: parrot
+      power: Low
+      timeout: 0
+  - dmr:
+      id: ch6
+      name: HS Unlink 4000
+      rxFrequency: 434.0 MHz
+      txFrequency: 434.0 MHz
+      rxOnly: false
+      admit: ColorCode
+      colorCode: 1
+      timeSlot: TS2
+      groupList: grp1
+      contact: unlink
+      power: Low
+      timeout: 0
+zones:
+  - id: zone1
+    name: Hotspot
+    A: [ch1, ch2, ch3, ch4, ch5, ch6]
+    B: []
+...

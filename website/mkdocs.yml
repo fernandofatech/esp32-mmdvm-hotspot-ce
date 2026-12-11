@@ -85,7 +85,7 @@ plugins:
         - locale: es
           name: Español
           build: true
-          nav_translations: {Home: Inicio, Get started: Empezar, Use it: Uso, Hardware: Hardware, Reference: Referencia, Community: Comunidad}
+          nav_translations: {Home: Inicio, Get started: Empezar, Use it: Uso, Modes wiki: Wiki de modos, Hardware: Hardware, Reference: Referencia, Community: Comunidad}
           extra:
             announce: "Última versión {v}: mira qué cambió"
             announce_link: es/changelog/
@@ -96,7 +96,7 @@ plugins:
         - locale: pt
           name: Português
           build: true
-          nav_translations: {Home: Início, Get started: Começar, Use it: Uso, Hardware: Hardware, Reference: Referência, Community: Comunidade}
+          nav_translations: {Home: Início, Get started: Começar, Use it: Uso, Modes wiki: Wiki dos modos, Hardware: Hardware, Reference: Referência, Community: Comunidade}
           extra:
             announce: "Versão mais recente {v}: veja o que mudou"
             announce_link: pt/changelog/
@@ -107,7 +107,7 @@ plugins:
         - locale: it
           name: Italiano
           build: true
-          nav_translations: {Home: Home, Get started: Per iniziare, Use it: Uso, Hardware: Hardware, Reference: Riferimento, Community: Comunità}
+          nav_translations: {Home: Home, Get started: Per iniziare, Use it: Uso, Modes wiki: Wiki dei modi, Hardware: Hardware, Reference: Riferimento, Community: Comunità}
           extra:
             announce: "Ultima versione {v}: guarda cosa è cambiato"
             announce_link: it/changelog/
@@ -118,7 +118,7 @@ plugins:
         - locale: fr
           name: Français
           build: true
-          nav_translations: {Home: Accueil, Get started: Démarrer, Use it: Utilisation, Hardware: Matériel, Reference: Référence, Community: Communauté}
+          nav_translations: {Home: Accueil, Get started: Démarrer, Use it: Utilisation, Modes wiki: Wiki des modes, Hardware: Matériel, Reference: Référence, Community: Communauté}
           extra:
             announce: "Dernière version {v} : voir ce qui a changé"
             announce_link: fr/changelog/
@@ -129,7 +129,7 @@ plugins:
         - locale: ja
           name: 日本語
           build: true
-          nav_translations: {Home: ホーム, Get started: はじめに, Use it: 使い方, Hardware: ハードウェア, Reference: リファレンス, Community: コミュニティ}
+          nav_translations: {Home: ホーム, Get started: はじめに, Use it: 使い方, Modes wiki: モード Wiki, Hardware: ハードウェア, Reference: リファレンス, Community: コミュニティ}
           extra:
             announce: "最新リリース {v}: 変更点を見る"
             announce_link: ja/changelog/
@@ -140,7 +140,7 @@ plugins:
         - locale: nl
           name: Nederlands
           build: true
-          nav_translations: {Home: Home, Get started: Aan de slag, Use it: Gebruik, Hardware: Hardware, Reference: Naslag, Community: Gemeenschap}
+          nav_translations: {Home: Home, Get started: Aan de slag, Use it: Gebruik, Modes wiki: Modi-wiki, Hardware: Hardware, Reference: Naslag, Community: Gemeenschap}
           extra:
             announce: "Nieuwste versie {v}: bekijk wat er veranderd is"
             announce_link: nl/changelog/
@@ -172,6 +172,16 @@ nav:
       - crossmode.md
       - update.md
       - power.md
+  - Modes wiki:
+      - wiki/index.md
+      - wiki/dmr.md
+      - wiki/c4fm.md
+      - wiki/dstar.md
+      - wiki/p25.md
+      - wiki/nxdn.md
+      - wiki/m17.md
+      - wiki/cross-modes.md
+      - wiki/codeplugs.md
   - Hardware:
       - hardware.md
       - pocket.md

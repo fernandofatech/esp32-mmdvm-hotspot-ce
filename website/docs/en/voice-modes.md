@@ -5,6 +5,10 @@ talkgroup. One mode is active at a time; switching takes a second and needs no r
 the short version for each mode: what to program on the radio and how to choose where to talk. The
 details are in [Networks](networks.md).
 
+!!! info "Modes wiki"
+    For the history of each mode, the radios that speak it, a worked radio setup and ready codeplugs,
+    see the [Modes wiki](wiki/index.md).
+
 | Your radio | Mode on the hotspot | Where you talk | You need |
 |---|---|---|---|
 | DMR | DMR | BrandMeister, TGIF, FreeDMR, ADN, DMR+, SystemX talkgroups | DMR ID |

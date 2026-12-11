@@ -1,0 +1,7 @@
+Channel Number,Channel Name,Channel Type,Rx Frequency,Tx Frequency,Bandwidth (kHz),Colour Code,Timeslot,Contact,TG List,DMR ID,TS1_TA_Tx,TS2_TA_Tx ID,RX Tone,TX Tone,Squelch,Power,Rx Only,Zone Skip,All Skip,TOT,VOX,No Beep,No Eco,APRS,Latitude,Longitude,Use Location
+1,HS TG91 World,Digital,434.00000,434.00000,,1,2,World TG91,Hotspot RX,None,Off,Off,,,,Master,No,No,No,0,Off,No,No,None,,,No
+2,HS TG724 Brazil,Digital,434.00000,434.00000,,1,2,Brazil TG724,Hotspot RX,None,Off,Off,,,,Master,No,No,No,0,Off,No,No,None,,,No
+3,HS TG9 Local,Digital,434.00000,434.00000,,1,2,Local TG9,Hotspot RX,None,Off,Off,,,,Master,No,No,No,0,Off,No,No,None,,,No
+4,HS XLX TG6,Digital,434.00000,434.00000,,1,2,XLX TG6,Hotspot RX,None,Off,Off,,,,Master,No,No,No,0,Off,No,No,None,,,No
+5,HS Parrot 9990,Digital,434.00000,434.00000,,1,2,Parrot 9990,Hotspot RX,None,Off,Off,,,,Master,No,No,No,0,Off,No,No,None,,,No
+6,HS Unlink 4000,Digital,434.00000,434.00000,,1,2,Unlink 4000,Hotspot RX,None,Off,Off,,,,Master,No,No,No,0,Off,No,No,None,,,No
