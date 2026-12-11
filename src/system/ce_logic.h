@@ -148,3 +148,28 @@ inline int batteryEstimateMin(float pctNow, float pctAtUnplug, float minutesOnBa
   if (minutesOnBattery < 10 || used < 2 || pctNow <= 0) return pctNow <= 0 && minutesOnBattery >= 10 ? 0 : -1;
   return (int)(pctNow / (used / minutesOnBattery));
 }
+
+// Version the hotspot reports to the DMR network (RPTC "Version", 40 chars), shown as "Firmware" in the
+// BrandMeister device list: the release date as the other MMDVM firmwares do (yyyymmdd_...), the
+// edition and the build of that day. v2026.12.11.13 -> "20261211_ESP32_CE_13", BrandMeister Edition
+// "20261211_ESP32_CE_BM_13", a beta adds "_BETA", a local build (not a tag) "<build date>_ESP32_CE_DEV".
+// It must start with the date: BrandMeister refuses the config (NAK) for "dev_ESP32_CE".
+// Until 11/12/2026 the CE sent the upstream constant "20261206_ESP32_BETA" on every version.
+#include <cstdio>
+// buildDate: __DATE__ ("Dec 11 2026"), for a build that is not a release
+inline void ceFirmwareId(const char *tag, bool bmEdition, const char *buildDate, char *out, unsigned size) {
+  CeTag t = ceTagParse(tag);
+  const char *ed = bmEdition ? "CE_BM" : "CE";
+  if (!t.ok || t.count < 3) {
+    static const char *mon = "JanFebMarAprMayJunJulAugSepOctNovDec";
+    int m = 0, d = 0, y = 0;
+    for (int i = 0; i < 12 && buildDate; i++)
+      if (buildDate[0] == mon[i * 3] && buildDate[1] == mon[i * 3 + 1] && buildDate[2] == mon[i * 3 + 2]) m = i + 1;
+    if (buildDate && m) sscanf(buildDate + 4, "%d %d", &d, &y);
+    snprintf(out, size, "%04d%02d%02d_ESP32_%s_DEV", y, m, d, ed);
+    return;
+  }
+  int n = snprintf(out, size, "%04d%02d%02d_ESP32_%s", t.num[0], t.num[1], t.num[2], ed);
+  if (n > 0 && (unsigned)n < size && t.count >= 4) n += snprintf(out + n, size - n, "_%d", t.num[3]);
+  if (n > 0 && (unsigned)n < size && t.beta) snprintf(out + n, size - n, "_BETA");
+}

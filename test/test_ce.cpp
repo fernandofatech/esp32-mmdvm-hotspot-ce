@@ -1,3 +1,4 @@
+#include <cstring>
 // Host tests for the Community Edition helpers (version compare, battery estimate): make -C test
 #include <cstdio>
 #include "src/system/ce_logic.h"
@@ -69,7 +70,18 @@ static void testBattery() {
   CHECK(strcmp(resetReasonName(99), "unknown") == 0);
 }
 
+static void testFirmwareId() {
+  char b[41];
+  ceFirmwareId("v2026.12.11.13", false, "Dec 11 2026", b, sizeof(b)); CHECK(strcmp(b, "20261211_ESP32_CE_13") == 0);
+  ceFirmwareId("v2026.12.11.13", true, "Dec 11 2026", b, sizeof(b));  CHECK(strcmp(b, "20261211_ESP32_CE_BM_13") == 0);
+  ceFirmwareId("v2026.12.07", false, "Dec 11 2026", b, sizeof(b));    CHECK(strcmp(b, "20261207_ESP32_CE") == 0);
+  ceFirmwareId("v2026.12.12.1-beta.2", false, "Dec 11 2026", b, sizeof(b)); CHECK(strcmp(b, "20261212_ESP32_CE_1_BETA") == 0);
+  ceFirmwareId("dev", false, "Dec  3 2026", b, sizeof(b)); CHECK(strcmp(b, "20261203_ESP32_CE_DEV") == 0);
+  char s[10]; ceFirmwareId("v2026.12.11.13", true, "Dec 11 2026", s, sizeof(s)); CHECK(strlen(s) == 9);
+}
+
 int main() {
+  testFirmwareId();
   testVersions();
   testBattery();
   printf("%d checks, %d failures\n", checks, failures);

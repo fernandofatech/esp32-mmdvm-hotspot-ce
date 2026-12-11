@@ -16,6 +16,7 @@
 #include "src/system/system_logger.h"
 #include "src/services/service_mqtt.h"
 #include "include/config.h"
+#include "src/system/ce_logic.h"
 #include <Update.h>
 #include <esp_ota_ops.h>
 #include <esp_partition.h>
@@ -116,7 +117,13 @@ void parseModemFirmwareVersion()
 // Initialize firmware versions
 void initFirmwareVersions()
 {
-  firmwareVersion = FIRMWARE_VERSION;
+  char id[41];
+#ifdef CE_EDITION_BM
+  ceFirmwareId(CE_VERSION, true, __DATE__, id, sizeof(id));
+#else
+  ceFirmwareId(CE_VERSION, false, __DATE__, id, sizeof(id));
+#endif
+  firmwareVersion = id;                  // the network sees the real CE version, not FIRMWARE_VERSION
 
   // Pre-populate modem firmware from last successful detection (NVS cache).
   // Will be overwritten once the modem actually responds during setupMMDVM().

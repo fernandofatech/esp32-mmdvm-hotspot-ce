@@ -3,6 +3,10 @@
 Os números de versão seguem a data do firmware original (`YYYYMMDD`); as versões desta edição são
 marcadas como `vYYYY.MM.DD` no GitHub.
 
+## Community Edition, v2026.12.11.14 (dezembro de 2026): versão real no BrandMeister
+
+- **Corrigido:** a lista de aparelhos do BrandMeister (coluna *Firmware*) mostrava `20261206_ESP32_BETA` em todo hotspot da CE, uma constante que veio do upstream. Agora mostra a versão instalada, por exemplo `20261211_ESP32_CE_13` (BrandMeister Edition: `_CE_BM_`), e dá para ver quem já atualizou. A versão precisa começar pela data, senão o BrandMeister recusa a configuração.
+
 ## Community Edition, v2026.12.11.13 (dezembro de 2026): coluna de perda de pacotes
 
 - **Novo:** coluna *Perda* na lista de chamadas para as chamadas da rede: quantos pacotes de voz não chegaram, como o MMDVMHost, também no log ao fim da chamada. O BER das chamadas do rádio agora é medido pelos erros AMBE de cada burst, igual ao da rede e ao que vai para a rede. Port do upstream (PD2EMC).
