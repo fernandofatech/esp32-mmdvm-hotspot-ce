@@ -27,7 +27,7 @@ firmware from this site.
 
 About five minutes, narrated by PU2TQF: why the board exists, how it works inside and why every part is where it is.
 
-<video controls preload="none" poster="../assets/video/pocket-poster-en.jpg" style="width:100%;max-width:960px;border-radius:8px" src="../assets/video/pocket-en.mp4"></video>
+<video controls preload="none" poster="/assets/video/pocket-poster-en.jpg" style="width:100%;max-width:960px;border-radius:8px" src="/assets/video/pocket-en.mp4"></video>
 
 ## What you get
 
@@ -162,9 +162,9 @@ expander turns the amplifier on only when there is sound, to save battery.
 
 How the parts come together, and a full turn:
 
-<video src="../assets/pocket/montagem.mp4" controls muted loop playsinline width="100%"></video>
+<video src="/assets/pocket/montagem.mp4" controls muted loop playsinline width="100%"></video>
 
-<video src="../assets/pocket/giro.mp4" controls muted loop playsinline width="100%"></video>
+<video src="/assets/pocket/giro.mp4" controls muted loop playsinline width="100%"></video>
 
 ## What you need
 
