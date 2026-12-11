@@ -27,6 +27,9 @@
 #include "src/web/pages/main.h"
 #include "src/web/pages/mode_dmr.h"
 #include "src/web/pages/mode_dstar.h"
+#ifdef CE_HAS_M17
+#include "src/web/pages/mode_m17.h"
+#endif
 #include "src/web/pages/mode_ysf.h"
 #include "src/web/pages/mode_p25.h"
 #include "src/web/pages/mode_nxdn.h"
@@ -85,6 +88,8 @@
 #include "src/system/system_fcsdir.h"
 #include "src/web/handlers/web_handlers_dstar.h"
 #include "src/system/system_dstardir.h"
+#include "src/web/handlers/web_handlers_m17.h"
+#include "src/system/system_m17dir.h"
 #include "src/system/system_xlxdir.h"
 #include "src/system/system_p25nxdndir.h"
 #include "src/web/handlers/web_handlers_p25nxdn.h"
@@ -399,6 +404,9 @@ void webServerTask(void *parameter) {
   server.on("/mode-dmr", handleModeDmr);
 #ifndef CE_EDITION_BM                // BrandMeister Edition: DMR only, no pages for the other modes
   server.on("/mode-dstar", handleModeDstar);
+#ifdef CE_HAS_M17
+  server.on("/mode-m17", HTTP_GET, []() { sendPage(getModeM17PageHTML); });
+#endif
   server.on("/mode-ysf", handleModeYsf);
   server.on("/mode-p25", handleModeP25);
   server.on("/mode-nxdn", handleModeNxdn);
@@ -527,6 +535,7 @@ void webServerTask(void *parameter) {
   registerBmApiRoutes();           // BrandMeister / TGIF Manager (DMR page)
   registerModeRoutes();            // multi-mode core + YSF (src/mmdvm/MODES.md)
   registerDstarRoutes();           // D-Star
+  registerM17Routes();             // M17 (CE_HAS_M17 builds)
   registerP25NxdnRoutes();         // P25 / NXDN reflectors
   registerYsf2DmrRoutes();         // C4FM > DMR cross mode
 
@@ -559,6 +568,7 @@ void webServerTask(void *parameter) {
     processFcsDirectory();         // FCS room names (YSF mode)
     processTelemetry();            // anonymous usage ping (system_telemetry.h)
     processDstarDirectory();       // D-Star reflector list (D-Star mode)
+    processM17Directory();         // M17 reflector list (M17 mode)
     processXlxDirectory();         // XLX reflector list (DMR network XLX)
     processP25NxdnDirectories();   // P25 / NXDN reflector lists, NXDN caller names
 
