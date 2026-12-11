@@ -6,14 +6,14 @@
 
 ## 元のソフトウェア
 
-**ESP32 MMDVM Hotspot** © 2025-2026 **PD2EMC & PD8JO**:
+**ESP32 MMDVM Hotspot** © 2025-2026 **PD2EMC (Einstein) & PD8JO**:
 [github.com/javastraat/esp32_mmdvm_hotspot](https://github.com/javastraat/esp32_mmdvm_hotspot)。
 このエディションは、彼らの仕事なしには存在しませんでした。ライセンスの定めに従い、彼らのクレジットは
 ソースコード、Web インターフェース、起動画面に残されています。
 
 ## Community Edition
 
-主なコントリビューター: **PU2TQF**。コントリビューターは
+主なコントリビューター: **PU2TQF**。積極的な協力者: **PD2EMC (Einstein)**。元の作者で、このエディションにもアイデアとテストで協力しています。コントリビューターは
 [GitHub](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/graphs/contributors) に一覧があります。
 
 ## 謝辞

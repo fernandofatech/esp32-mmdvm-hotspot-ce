@@ -6,14 +6,14 @@ Cette édition est dédiée à Gustavo, PU4BLA (Silent Key, 2024), dont les vid�
 
 ## Logiciel d'origine
 
-**ESP32 MMDVM Hotspot** © 2025-2026 **PD2EMC & PD8JO** :
+**ESP32 MMDVM Hotspot** © 2025-2026 **PD2EMC (Einstein) & PD8JO** :
 [github.com/javastraat/esp32_mmdvm_hotspot](https://github.com/javastraat/esp32_mmdvm_hotspot).
 Cette édition n'existerait pas sans leur travail. Leurs crédits restent dans le code source, l'interface
 web et l'écran de démarrage, comme l'exige la licence.
 
 ## Community Edition
 
-Contributeur principal : **PU2TQF**. Les contributeurs sont listés sur
+Contributeur principal : **PU2TQF**. Collaborateur actif : **PD2EMC (Einstein)**, l'auteur d'origine, qui aide aussi cette édition avec des idées et des tests. Les contributeurs sont listés sur
 [GitHub](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/graphs/contributors).
 
 ## Merci aussi à

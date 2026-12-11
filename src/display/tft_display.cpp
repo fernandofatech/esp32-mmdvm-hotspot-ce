@@ -3030,7 +3030,7 @@ static void drawCreditsPage() {
   drawHeader(TR("CREDITS"), true);
   int y = 28;
   printFit(TRF("Version: %s", String(ceVersion())), 12, y, 1, C_GREEN, 50); y += 13;
-  printFit(String(TR("Original firmware")) + ": PD2EMC & PD8JO", 12, y, 1, RGB565_WHITE, 50); y += 13;
+  printFit(String(TR("Original firmware")) + ": PD2EMC (Einstein) & PD8JO", 12, y, 1, RGB565_WHITE, 50); y += 13;
   printFit(String(TR("Modem firmware")) + ": CA6JAU", 12, y, 1, C_MUTED, 50); y += 13;
   printFit(CE_EDITION_NAME ": PU2TQF", 12, y, 1, C_MUTED, 50); y += 13;
   g->drawFastHLine(40, y, g->width() - 80, C_DIM); y += 6;
