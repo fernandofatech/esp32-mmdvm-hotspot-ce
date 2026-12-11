@@ -47,7 +47,7 @@ FreeDMR, ADN Systems, DMR+ (IPSC2), SystemX et d'autres masters Homebrew, et il 
 | Commandes à distance par appel privé depuis votre radio | Oui, désactivées par défaut ([Commandes à distance](../talkgroups.md#remote-commands)) |
 | Talker Alias affiché à l'écran | Oui, reçu du réseau |
 | Time slot | **TS2** sur un hotspot simplex (la page *Réglage radio* indique le slot à utiliser) |
-| SMS DMR, GPS / position et autres données de la radio | **Non** : seuls les appels voix de la radio partent vers le réseau |
+| SMS DMR, GPS / position et autres données de la radio | **Oui**, dans les deux sens : SMS BrandMeister et GPS vers APRS ([comment](../talkgroups.md#sms-gps)) |
 | Late entry (radio entendue après le début d'un appel) | Affiché à l'écran, pas envoyé au réseau : un appel n'est envoyé qu'après un en-tête voix propre |
 
 ## L'utiliser sur le hotspot { #using-it-on-the-hotspot }

@@ -46,7 +46,7 @@ reflector** as its DMR network. Servers, ports and passwords: [Networks](../netw
 | Remote commands by private call from your radio | Yes, off by default ([Remote commands](../talkgroups.md#remote-commands)) |
 | Talker Alias shown on the screen | Yes, received from the network |
 | Time slot | **TS2** on a simplex hotspot (the *Radio setup* page shows which slot to use) |
-| DMR SMS, GPS / position and other data from the radio | **No**: only voice calls from the radio go to the network |
+| DMR SMS, GPS / position and other data from the radio | **Yes**, both ways: BrandMeister SMS and GPS to APRS ([how](../talkgroups.md#sms-gps)) |
 | Late entry (radio heard after the start of a call) | Shown on the screen, not sent to the network: a call is sent only after a clean voice header |
 
 ## Using it on the hotspot { #using-it-on-the-hotspot }

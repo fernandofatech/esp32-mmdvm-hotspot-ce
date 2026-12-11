@@ -46,7 +46,7 @@ DMR. Server, porte e password: [Reti](../networks.md).
 | Comandi remoti con una chiamata privata dalla tua radio | Sì, spenti di default ([Comandi remoti](../talkgroups.md#remote-commands)) |
 | Talker Alias mostrato sullo schermo | Sì, ricevuto dalla rete |
 | Time slot | **TS2** su un hotspot simplex (la pagina *Impostazioni radio* mostra quale slot usare) |
-| SMS DMR, GPS / posizione e altri dati dalla radio | **No**: dalla radio vanno alla rete solo le chiamate voce |
+| SMS DMR, GPS / posizione e altri dati dalla radio | **Sì**, nei due sensi: SMS di BrandMeister e GPS verso APRS ([come](../talkgroups.md#sms-gps)) |
 | Late entry (radio sentita dopo l'inizio di una chiamata) | Mostrata sullo schermo, non inviata alla rete: una chiamata parte solo dopo un header voce pulito |
 
 ## Usarlo sull'hotspot { #using-it-on-the-hotspot }

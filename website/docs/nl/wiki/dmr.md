@@ -47,7 +47,7 @@ FreeDMR, ADN Systems, DMR+ (IPSC2), SystemX en andere Homebrew-masters, en hij k
 | Commando's op afstand per privé-oproep vanaf je portofoon | Ja, standaard uit ([Commando's op afstand](../talkgroups.md#remote-commands)) |
 | Talker Alias op het scherm | Ja, ontvangen van het netwerk |
 | Timeslot | **TS2** op een simplex-hotspot (de pagina *Radio instellen* toont welk slot je gebruikt) |
-| DMR-sms, GPS / positie en andere data van de portofoon | **Nee**: alleen spraakoproepen van de portofoon gaan naar het netwerk |
+| DMR-sms, GPS / positie en andere data van de portofoon | **Ja**, in beide richtingen: BrandMeister-sms en gps naar APRS ([hoe](../talkgroups.md#sms-gps)) |
 | Late entry (portofoon gehoord na het begin van een oproep) | Op het scherm getoond, niet naar het netwerk gestuurd: een oproep wordt pas verstuurd na een schone spraakheader |
 
 ## Gebruik op de hotspot { #using-it-on-the-hotspot }

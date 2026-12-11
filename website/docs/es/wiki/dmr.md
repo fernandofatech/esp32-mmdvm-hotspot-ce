@@ -47,7 +47,7 @@ como su red DMR. Servidores, puertos y contraseñas: [Redes](../networks.md).
 | Comandos remotos por llamada privada desde tu radio | Sí, desactivados por defecto ([Comandos remotos](../talkgroups.md#remote-commands)) |
 | Talker Alias en la pantalla | Sí, recibido de la red |
 | Time slot | **TS2** en un hotspot símplex (la página *Configurar la radio* muestra qué slot usar) |
-| SMS DMR, GPS / posición y otros datos de la radio | **No**: solo las llamadas de voz de la radio van a la red |
+| SMS DMR, GPS / posición y otros datos de la radio | **Sí**, en los dos sentidos: SMS de BrandMeister y GPS a APRS ([cómo](../talkgroups.md#sms-gps)) |
 | Entrada tardía (radio escuchada después del inicio de una llamada) | Se muestra en la pantalla, no se envía a la red: una llamada se envía solo después de una cabecera de voz limpia |
 
 ## Uso en el hotspot { #using-it-on-the-hotspot }

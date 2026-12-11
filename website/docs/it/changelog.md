@@ -3,7 +3,7 @@
 I numeri di versione seguono la data del firmware originale (`YYYYMMDD`); le release di questa edizione sono
 taggate `vYYYY.MM.DD` su GitHub.
 
-## Community Edition, vNEXT (dicembre 2026): SMS e GPS su DMR, limite di tempo di trasmissione
+## Community Edition, v2026.12.11.6 (dicembre 2026): SMS e GPS su DMR, limite di tempo di trasmissione
 
 - **Nuovo:** [SMS e GPS da una radio DMR](talkgroups.md#sms-gps) passano dall'hotspot: preamboli dati, intestazioni e blocchi dati vanno in rete e tornano alla radio, come su Pi-Star. Gli SMS di BrandMeister (prova `help` a 262993) e il GPS verso APRS (aprs.fi) ora funzionano attraverso l'hotspot. Lo schermo mostra *SMS / dati*, `stats` e `diag` contano le chiamate dati.
 - **Nuovo:** [limite di tempo di trasmissione](talkgroups.md#tot): una trasmissione della radio più lunga di 180 s (modificabile, 0 = spento) smette di andare in rete fino al rilascio del PTT, in tutti i modi. Pagina web *Settings → Modem Settings*, console `set tot`, visibile in `status`.

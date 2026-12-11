@@ -3,7 +3,7 @@
 Versienummers volgen de datum van de oorspronkelijke firmware (`YYYYMMDD`); de releases van deze
 editie krijgen op GitHub de tag `vYYYY.MM.DD`.
 
-## Community Edition, vNEXT (december 2026): sms en GPS via DMR, zendtijdlimiet
+## Community Edition, v2026.12.11.6 (december 2026): sms en GPS via DMR, zendtijdlimiet
 
 - **Nieuw:** [sms en GPS vanaf een DMR-portofoon](talkgroups.md#sms-gps) gaan door de hotspot: datapreambules, dataheaders en datablokken gaan naar het netwerk en terug naar de portofoon, zoals bij Pi-Star. Sms via BrandMeister (probeer `help` naar 262993) en GPS naar APRS (aprs.fi) werken nu via de hotspot. Het scherm toont *SMS / data*, `stats` en `diag` tellen de dataoproepen.
 - **Nieuw:** [zendtijdlimiet](talkgroups.md#tot): een uitzending van de portofoon langer dan 180 s (instelbaar, 0 = uit) gaat niet meer naar het netwerk tot de PTT wordt losgelaten, in elke modus. Webpagina *Settings → Modem Settings*, console `set tot`, zichtbaar in `status`.

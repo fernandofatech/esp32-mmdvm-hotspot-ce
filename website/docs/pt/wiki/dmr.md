@@ -46,7 +46,7 @@ Servidores, portas e senhas: [Redes](../networks.md).
 | Comandos remotos por chamada privada do seu rádio | Sim, desligado por padrão ([Comandos remotos](../talkgroups.md#remote-commands)) |
 | Talker Alias mostrado na tela | Sim, recebido da rede |
 | Time slot | **TS2** num hotspot simplex (a página *Configurar o rádio* mostra qual slot usar) |
-| SMS DMR, GPS / posição e outros dados do rádio | **Não**: só as chamadas de voz do rádio vão para a rede |
+| SMS DMR, GPS / posição e outros dados do rádio | **Sim**, nos dois sentidos: SMS do BrandMeister e GPS para o APRS ([como](../talkgroups.md#sms-gps)) |
 | Late entry (rádio ouvido depois do começo de uma chamada) | Aparece na tela, não vai para a rede: uma chamada só é enviada depois de um cabeçalho de voz limpo |
 
 ## Usando no hotspot { #using-it-on-the-hotspot }

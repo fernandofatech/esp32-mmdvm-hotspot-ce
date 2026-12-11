@@ -3,7 +3,7 @@
 バージョン番号は元のファームウェアの日付（`YYYYMMDD`）に従います。このエディションのリリースは GitHub 上で
 `vYYYY.MM.DD` のタグが付きます。
 
-## Community Edition, vNEXT (2026 年 12 月)：DMR の SMS と GPS、送信時間制限
+## Community Edition, v2026.12.11.6 (2026 年 12 月)：DMR の SMS と GPS、送信時間制限
 
 - **新機能:** [DMR 無線機からの SMS と GPS](talkgroups.md#sms-gps) がホットスポットを通るようになりました。データのプリアンブル、データヘッダー、データブロックがネットワークへ送られ、無線機へも戻ります (Pi-Star と同じ)。BrandMeister の SMS (`help` を 262993 へ) と APRS への GPS (aprs.fi) がホットスポット経由で使えます。画面に *SMS / データ* が出て、`stats` と `diag` がデータ通話を数えます。
 - **新機能:** [送信時間制限](talkgroups.md#tot): 無線機からの送信が 180 秒 (変更可、0 = 無効) を超えると、PTT を離すまでネットワークへ送られません。全モード共通。Web ページ *Settings → Modem Settings*、コンソール `set tot`、`status` に表示。
