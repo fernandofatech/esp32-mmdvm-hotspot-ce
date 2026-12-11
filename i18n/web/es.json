@@ -1551,5 +1551,10 @@
 "Guardar almacena la configuración en uso ahora:",
 "El nombre no elige la red. Para crear un perfil de otra red: configura esa red (servidor y su contraseña) en la tarjeta de la red DMR y guárdala, espera a que conecte y luego guárdala aquí en un número nuevo.",
 "La red en uso ahora es",
-"Solo mi ID DMR (self only):"
+"Solo mi ID DMR (self only):",
+"Tasa de error de bits (errores AMBE, como MMDVMHost)",
+"Pérdida",
+"Llamadas de la red: paquetes de voz que no llegaron",
+"' + h.loss.toFixed(1) + '%",
+"' + lossHtml + '"
 ]

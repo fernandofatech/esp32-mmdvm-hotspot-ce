@@ -1551,5 +1551,10 @@
 "Salvar guarda as configurações em uso agora:",
 "O nome não escolhe a rede. Para fazer um perfil de outra rede: configure essa rede (servidor e a senha dela) no card da rede DMR e salve, espere conectar e então salve aqui num número novo.",
 "A rede em uso agora é",
-"Só o meu ID DMR (self only):"
+"Só o meu ID DMR (self only):",
+"Taxa de erro de bits (erros AMBE, como o MMDVMHost)",
+"Perda",
+"Chamadas da rede: pacotes de voz que não chegaram",
+"' + h.loss.toFixed(1) + '%",
+"' + lossHtml + '"
 ]

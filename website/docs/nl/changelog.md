@@ -3,6 +3,10 @@
 Versienummers volgen de datum van de oorspronkelijke firmware (`YYYYMMDD`); de releases van deze
 editie krijgen op GitHub de tag `vYYYY.MM.DD`.
 
+## Community Edition, v2026.12.11.13 (december 2026): kolom pakketverlies
+
+- **Nieuw:** een kolom *Verlies* in de gesprekslijst voor netwerkgesprekken: hoeveel spraakpakketten niet aankwamen, zoals MMDVMHost, ook in het logboek aan het eind van het gesprek. De BER van radiogesprekken wordt nu gemeten op de AMBE-fouten van elke burst, net als bij netwerkgesprekken. Overgenomen van upstream (PD2EMC).
+
 ## Community Edition, v2026.12.11.12 (december 2026): modem stabiel bij lange gesprekken, alleen eigen ID en BER
 
 - **Opgelost:** het MMDVM_HS-modem verlaat de DMR-modus na 2 s zonder GET_STATUS. De CE vroeg dat alleen tijdens netwerkaudio, dus lange gesprekken vanaf de radio en stille tijd liepen tegen de watchdog aan: knipperende DMR-led en verloren frames midden in het gesprek. De hotspot vraagt het nu elke 250 ms, net als MMDVMHost. Overgenomen van upstream (PD2EMC), gemeld door BI7JTA.

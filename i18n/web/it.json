@@ -1551,5 +1551,10 @@
 "Salvare memorizza le impostazioni in uso ora:",
 "Il nome non sceglie la rete. Per creare un profilo di un'altra rete: imposta quella rete (server e la sua password) nella scheda della rete DMR e salva, aspetta che si colleghi, poi salvalo qui con un numero nuovo.",
 "La rete in uso ora è",
-"Solo il mio ID DMR (self only):"
+"Solo il mio ID DMR (self only):",
+"Tasso di errore sui bit (errori AMBE, come MMDVMHost)",
+"Perdita",
+"Chiamate dalla rete: pacchetti voce non arrivati",
+"' + h.loss.toFixed(1) + '%",
+"' + lossHtml + '"
 ]

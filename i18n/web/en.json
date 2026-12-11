@@ -1551,5 +1551,10 @@
 "Saving stores the settings in use now:",
 "The name does not choose the network. To make a profile for another network: set that network (server and its password) in the DMR network card and save it, wait for it to connect, then save it here under a new number.",
 "The network in use now is",
-"Only my DMR ID (self only):"
+"Only my DMR ID (self only):",
+"Bit error rate (AMBE errors, as MMDVMHost)",
+"Loss",
+"Network calls: voice packets that did not arrive",
+"' + h.loss.toFixed(1) + '%",
+"' + lossHtml + '"
 ]

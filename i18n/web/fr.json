@@ -1551,5 +1551,10 @@
 "L'enregistrement garde les réglages utilisés maintenant :",
 "Le nom ne choisit pas le réseau. Pour créer un profil d'un autre réseau : réglez ce réseau (serveur et son mot de passe) dans la carte du réseau DMR et enregistrez, attendez la connexion, puis enregistrez-le ici sous un nouveau numéro.",
 "Le réseau utilisé maintenant est",
-"Seulement mon ID DMR (self only) :"
+"Seulement mon ID DMR (self only) :",
+"Taux d'erreur binaire (erreurs AMBE, comme MMDVMHost)",
+"Perte",
+"Appels réseau : paquets de voix non reçus",
+"' + h.loss.toFixed(1) + '%",
+"' + lossHtml + '"
 ]

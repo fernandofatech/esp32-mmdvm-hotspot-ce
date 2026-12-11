@@ -135,14 +135,15 @@ String getMainPageHTML(int requestCount, float cpuUsage, uint32_t heapSize)
             "<thead><tr style='border-bottom:1px solid var(--border-color);'>"
             "<th style='text-align:left;padding:4px 6px;color:var(--text-secondary);'>Time</th>"
             "<th style='text-align:left;padding:4px 6px;color:var(--text-secondary);'>Dur.</th>"
-            "<th style='text-align:left;padding:4px 6px;color:var(--text-secondary);' title='Bit error rate of calls from your own radio'>BER</th>"
+            "<th style='text-align:left;padding:4px 6px;color:var(--text-secondary);' title='Bit error rate (AMBE errors, as MMDVMHost)'>BER</th>"
+            "<th style='text-align:left;padding:4px 6px;color:var(--text-secondary);' title='Network calls: voice packets that did not arrive'>Loss</th>"
             "<th style='text-align:left;padding:4px 6px;color:var(--text-secondary);'>Callsign</th>"
             "<th style='text-align:left;padding:4px 6px;color:var(--text-secondary);'>TG</th>"
             "<th style='text-align:left;padding:4px 6px;color:var(--text-secondary);'>Name</th>"
             "<th style='text-align:left;padding:4px 6px;color:var(--text-secondary);'>City</th>"
             "<th style='text-align:left;padding:4px 6px;color:var(--text-secondary);'>Country</th>"
             "</tr></thead>"
-            "<tbody id='call-history-body'><tr><td colspan='8' style='padding:8px 6px;color:var(--text-secondary);'>Loading...</td></tr></tbody>"
+            "<tbody id='call-history-body'><tr><td colspan='9' style='padding:8px 6px;color:var(--text-secondary);'>Loading...</td></tr></tbody>"
             "</table></div></div>";
   } else if (!dapnetEnabled && !modePocsagEnabled) {
     // No voice mode, no DAPNET, no POCSAG — nothing else will render below, show the notice
@@ -439,7 +440,7 @@ String getMainPageHTML(int requestCount, float cpuUsage, uint32_t heapSize)
           "    return isActiveLive || h.duration >= minDur;"
           "  });"
           "  if (filtered.length === 0) {"
-          "    tbody.innerHTML = '<tr><td colspan=\"8\" style=\"padding:8px 6px;color:var(--text-secondary);\">'+(!dmrLoaded?'Loading... (no answer from the hotspot yet, retrying' + (dmrErr ? ': ' + dmrErr : '') + ')':dmrHistory.length===0?'No calls yet':'No calls match filter')+'</td></tr>';"
+          "    tbody.innerHTML = '<tr><td colspan=\"9\" style=\"padding:8px 6px;color:var(--text-secondary);\">'+(!dmrLoaded?'Loading... (no answer from the hotspot yet, retrying' + (dmrErr ? ': ' + dmrErr : '') + ')':dmrHistory.length===0?'No calls yet':'No calls match filter')+'</td></tr>';"
           "    return;"
           "  }"
           "  var rows = '';"
@@ -460,10 +461,13 @@ String getMainPageHTML(int requestCount, float cpuUsage, uint32_t heapSize)
           "    rows += '<tr style=\"' + bg + '\">';"
           "    rows += '<td style=\"padding:4px 6px;color:var(--text-secondary);white-space:nowrap;\">' + (h.time||'') + (isLive ? ' <span style=\"color:#dc3545;font-size:0.7em;\">&#9679;</span>' : '') + '</td>';"
           "    rows += '<td style=\"'+durStyle+'\">' + durHtml + '</td>';";
-  // BER (RF calls only): green < 1 %, orange < 3 %, red above
+  // BER: green < 1 %, orange < 3 %, red above. Loss (network calls): green < 1 %, orange < 5 %, red above
   html += "    var berHtml = '';"
           "    if (h.ber !== null && h.ber !== undefined) { var bc = h.ber < 1 ? '#28a745' : h.ber < 3 ? '#fd7e14' : '#dc3545'; berHtml = '<span style=\"color:'+bc+';\">' + h.ber.toFixed(1) + '%</span>'; }"
           "    rows += '<td style=\"padding:4px 6px;white-space:nowrap;\">' + berHtml + '</td>';"
+          "    var lossHtml = '';"
+          "    if (h.loss !== null && h.loss !== undefined) { var lcl = h.loss < 1 ? '#28a745' : h.loss < 5 ? '#fd7e14' : '#dc3545'; lossHtml = '<span style=\"color:'+lcl+';\">' + h.loss.toFixed(1) + '%</span>'; }"
+          "    rows += '<td style=\"padding:4px 6px;white-space:nowrap;\">' + lossHtml + '</td>';"
           "    var flag = countryFlag(h.country||'');"
           "    var flagHtml = flag ? '<span title=\"'+(h.country||'')+'\" style=\"cursor:default;\">'+flag+'</span> ' : '';"
           "    rows += '<td style=\"padding:4px 6px;font-weight:bold;\">' + flagHtml + (h.callsign||'') + '</td>';";

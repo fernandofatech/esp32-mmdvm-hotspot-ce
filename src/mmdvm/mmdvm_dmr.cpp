@@ -339,10 +339,10 @@ static uint32_t rfCallSrc[3] = {0, 0, 0};
 static uint32_t rfCallDst[3] = {0, 0, 0};
 static bool     rfCallGroup[3] = {true, true, true};
 
-// ===== RF quality, step 4: bit error rate on bits with a known value (ETSI TS 102 361-1), RSSI raw
-// Header/terminator: 195 BPTC bits vs. the re-encoded LC; voice A + data frames: 48 sync bits;
-// voice B-F: 15 EMB bits (QR code). No RSSI: the 2 extra bytes MMDVM_HS appends are a constant (0x002F).
-static int embErrors(const uint8_t *f);
+// ===== RF quality, step 4: bit error rate, as MMDVMHost DMRSlot (m_rfErrs / m_rfBits)
+// The AMBE bit errors of every voice burst (dmr_ambe.cpp, 141 bits each), so RF and network calls are
+// measured the same way (upstream cf1de10, PD2EMC). Headers are not counted: a garbled one is reported
+// as a bad header. No RSSI: the 2 extra bytes MMDVM_HS appends are a constant (0x002F).
 static bool rfEmbeddedLc(uint8_t slot, const uint8_t *frame33, uint32_t &src, uint32_t &dst, bool &group);
 volatile bool dmrNetHold = false;
 static bool dmrTestTxActive = false;   // DMR test transmission running (see startDmrTestTx)
@@ -884,8 +884,7 @@ static void handleRfFrame(uint8_t slot, const uint8_t *payload, uint8_t length) 
         rfQBadHdr = badBefore;
         rfQSrc = lc.src;
       }
-      if (ok) { rfQBits += 195; rfQErrs += lc.bitErrors; } else rfQBadHdr++;
-      rfQBits += 48; rfQErrs += dmrSyncErrors(burst);
+      if (!ok) rfQBadHdr++;
       String status;
       if (!ok)               status = " (RS FAILED, syn " + String(lc.rawSyndromes) + ")";
       else if (lc.fecUsed)   status = " (RS ok after FEC, " + String(lc.fecFixed) + " bit(s) fixed)";
@@ -950,13 +949,13 @@ static void handleRfFrame(uint8_t slot, const uint8_t *payload, uint8_t length) 
         showRfCall(slot);
       }
     }
-    if (ctrl & 0x20) { rfQBits += 48; rfQErrs += dmrSyncErrors(burst); }   // A: sync
-    else             { rfQBits += 15; rfQErrs += embErrors(burst); }       // B-F: EMB
+    uint8_t ambeErrs = dmrVoiceBurstErrors(burst);       // BER, as MMDVMHost (also DMRD byte 53)
+    rfQBits += 141; rfQErrs += ambeErrs;
     if (rfNetActive && slot == rfNetSlot && !rfNetData) {
       uint8_t flags;
       if (ctrl & 0x20) { rfNetVoiceN = 0; flags = 0x10; }                 // voice sync = frame A
       else             { rfNetVoiceN = (rfNetVoiceN + 1) % 6; flags = rfNetVoiceN; }   // B-F
-      sendRfToNet(flags, burst, dmrVoiceBurstErrors(burst));
+      sendRfToNet(flags, burst, ambeErrs);
     }
   }
 }
@@ -972,6 +971,14 @@ static unsigned long netRxLastPktTime = 0;
 // Network call BER, as MMDVMHost DMRSlot (m_netErrs / m_netBits): AMBE bit errors of every voice burst
 // that arrived (141 bits each); filled-in bursts for lost packets are not counted. Upstream 634eee5.
 static uint32_t netQErrs = 0, netQBits = 0;
+// Packet loss, as MMDVMHost (m_netLost / m_netFrames): voice bursts missing in the A-F sequence, against
+// all voice bursts of the call (arrived + missing). Upstream cf1de10.
+static uint32_t netQLost = 0, netQFrames = 0;
+static void netQualityShow(uint32_t src) {
+  if (!netQBits) return;
+  setDmrLastCallBer(String(src), 100.0f * netQErrs / netQBits);
+  setDmrLastCallLoss(String(src), 100.0f * netQLost / netQFrames);
+}
 static const unsigned long NET_RX_IDLE_MS = 3000; // 3s gap = new transmission
 static String netRxCallsign = "";
 
@@ -1660,7 +1667,7 @@ static void processDMRDPacket(const uint8_t* packet, int len)
         netJitterPrefill(slotNo, srcId, dstId, isGroup);
       }
       netStallFills = 0;
-      if (isNewTx) netQErrs = netQBits = 0;
+      if (isNewTx) netQErrs = netQBits = netQLost = netQFrames = 0;
       if (ft == 0 || ft == 1) {
         uint8_t n = ft == 1 ? 0 : dt;                        // voice position A..F
         if (n > 5) return;
@@ -1668,10 +1675,13 @@ static void processDMRDPacket(const uint8_t* packet, int len)
           if (n == netLastN) return;                         // duplicate (MMDVMHost drops it too)
           uint8_t missing = (uint8_t)((n - (netLastN + 1) + 12) % 6);
           if (missing) netEnqueueSilence(missing);
+          netQLost += missing;
+          netQFrames += missing;
         }
+        netQFrames++;
         netQErrs += dmrVoiceBurstErrors(burstOut);
         netQBits += 141;
-        if (n == 0) setDmrLastCallBer(String(srcId), 100.0f * netQErrs / netQBits);   // BER column, once a superframe
+        if (n == 0) netQualityShow(srcId);                    // BER + loss columns, once a superframe
         netVoiceOn = true;
         netLastN = n;
         netVoiceSrc = srcId;
@@ -2219,8 +2229,9 @@ void dmrTask(void *parameter)
       dmrTxTail = 0;
 #endif
       addLogMessage("[DMR] Net→RF ended: " + String(netRxSrcId) + "→" + String(netRxDstId) +
-                    (netQBits ? ", BER " + String(100.0f * netQErrs / netQBits, 1) + "%" : String("")));
-      if (netQBits) setDmrLastCallBer(String(netRxSrcId), 100.0f * netQErrs / netQBits);
+                    (netQBits ? ", " + String(100.0f * netQLost / netQFrames, 1) + "% packet loss, BER " +
+                                String(100.0f * netQErrs / netQBits, 1) + "%" : String("")));
+      netQualityShow(netRxSrcId);
       String json = "{\"event\":\"ended\""
                     ",\"src\":" + String(netRxSrcId) +
                     ",\"dst\":" + String(netRxDstId) +
@@ -2776,18 +2787,6 @@ static void embBuildTable() {
         }
     }
     embTableReady = true;
-}
-
-// Bit errors in the EMB of a voice frame B-F (15-bit QR codeword; 3 = more than can be corrected).
-static int embErrors(const uint8_t *f) {
-    if (!embTableReady) embBuildTable();
-    uint8_t hi = (uint8_t)(((f[13] & 0x0F) << 4) | (f[14] >> 4));
-    uint8_t lo = (uint8_t)(((f[18] & 0x0F) << 4) | (f[19] >> 4));
-    uint32_t word15 = ((uint32_t)hi << 7) | (lo >> 1);
-    uint8_t syn = embSyndrome(word15);
-    if (syn == 0) return 0;
-    uint16_t pattern = embErrorPattern[syn];
-    return pattern ? __builtin_popcount(pattern) : 3;
 }
 
 // Return the 2-bit LCSS from the EMB of a 33-byte DMR voice frame.

@@ -3,6 +3,10 @@
 Version numbers follow the original firmware date (`YYYYMMDD`); this edition's releases are tagged
 `vYYYY.MM.DD` on GitHub.
 
+## Community Edition, v2026.12.11.13 (December 2026): packet loss column
+
+- **New:** a *Loss* column in the call list for network calls: how many voice packets did not arrive, as MMDVMHost, also in the log when the call ends. RF call BER is now measured from the AMBE errors of every burst, the same as network calls and as what goes to the network. Port from upstream (PD2EMC).
+
 ## Community Edition, v2026.12.11.12 (December 2026): modem steady on long calls, self only and BER
 
 - **Fixed:** the MMDVM_HS modem leaves DMR mode after 2 s without a GET_STATUS. The CE only asked during network audio, so long radio calls and idle time hit the watchdog: DMR LED flickering and frames lost mid-call. The hotspot now asks every 250 ms, as MMDVMHost. Port from upstream (PD2EMC), reported by BI7JTA.

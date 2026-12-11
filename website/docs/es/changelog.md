@@ -3,6 +3,10 @@
 Los números de versión siguen la fecha del firmware original (`YYYYMMDD`); las versiones de esta edición se etiquetan
 como `vYYYY.MM.DD` en GitHub.
 
+## Community Edition, v2026.12.11.13 (diciembre de 2026): columna de pérdida de paquetes
+
+- **Nuevo:** columna *Pérdida* en la lista de llamadas para las llamadas de la red: cuántos paquetes de voz no llegaron, como MMDVMHost, también en el log al terminar. El BER de las llamadas de la radio ahora se mide por los errores AMBE de cada burst, igual que el de la red. Port del upstream (PD2EMC).
+
 ## Community Edition, v2026.12.11.12 (diciembre de 2026): módem estable en llamadas largas, solo mi ID y BER
 
 - **Corregido:** el módem MMDVM_HS sale del modo DMR tras 2 s sin GET_STATUS. La CE solo preguntaba durante el audio de la red, así que las llamadas largas de la radio y el tiempo en reposo caían en el watchdog: LED DMR parpadeando y tramas perdidas a mitad de llamada. Ahora el hotspot pregunta cada 250 ms, como MMDVMHost. Port del upstream (PD2EMC), reportado por BI7JTA.
