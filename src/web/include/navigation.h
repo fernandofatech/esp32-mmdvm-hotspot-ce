@@ -136,7 +136,7 @@ String getNavigation(String currentPage = "home", String currentTime = "") {
   // Language (the page text is translated in the browser by /i18n.js; the choice stays in this browser)
   nav += "<select id='langSel' class='lang-select' title='Language' data-noi18n onchange=\"localStorage.setItem('lang',this.value);location.reload()\">"
          "<option value='en'>EN</option><option value='es'>ES</option><option value='pt'>PT</option>"
-         "<option value='it'>IT</option><option value='fr'>FR</option><option value='ja'>JA</option></select>";
+         "<option value='it'>IT</option><option value='fr'>FR</option><option value='ja'>JA</option><option value='nl'>NL</option></select>";
 #if BOARD_HAS_TFT
   // Screen language never chosen: /i18n.js sends the language of this page once (/api/setup/tft-lang-auto)
   { extern bool tftLangChosen; if (!tftLangChosen) nav += "<script>window.TFT_LANG_AUTO=1</script>"; }

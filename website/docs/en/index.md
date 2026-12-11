@@ -80,11 +80,11 @@ audio and much deeper diagnostics.
 
     [:octicons-arrow-right-24: Updating](update.md)
 
--   :material-translate:{ .lg .middle } **Web page in six languages**
+-   :material-translate:{ .lg .middle } **Web page in seven languages**
 
     ---
 
-    Web interface and docs in English, Spanish, Portuguese, Italian, French and Japanese.
+    Web interface and docs in English, Spanish, Portuguese, Italian, French, Japanese and Dutch.
 
     [:octicons-arrow-right-24: Web interface](screens.md)
 

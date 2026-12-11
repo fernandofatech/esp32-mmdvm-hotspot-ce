@@ -116,11 +116,11 @@ se cierra solo tras 15 segundos sin uso (las páginas de abajo, tras 60 segundos
 ## Idioma de la pantalla
 
 !!! tip "A pedido de los usuarios"
-    La pantalla habla inglés, español, portugués, italiano, francés y japonés. Abre el menú, ve a
+    La pantalla habla inglés, español, portugués, italiano, francés, japonés y neerlandés. Abre el menú, ve a
     **Language** y pulsa la perilla hasta que el menú aparezca en el idioma que quieres; cambia al
     instante y se mantiene después de reiniciar. La opción siempre termina con *(Language)* en inglés,
     para encontrarla aunque no entiendas lo que dice la pantalla. Por la consola serie: `set lang es`
-    (`en`, `es`, `pt`, `it`, `fr`, `ja`).
+    (`en`, `es`, `pt`, `it`, `fr`, `ja`, `nl`).
 
 | English | Español | Português |
 |---|---|---|
@@ -287,8 +287,8 @@ y la tarjeta **Talkgroups** con favoritos, el catálogo de BrandMeister, el bot�
 
 ![Firmware page in Japanese](../assets/screens/web/firmware-ja.png)
 
-La interfaz web habla inglés, español, portugués, italiano, francés y japonés. Sigue el idioma del
-navegador; el selector de arriba a la derecha (EN, ES, PT, IT, FR, JA) lo cambia, y la elección se
+La interfaz web habla inglés, español, portugués, italiano, francés, japonés y neerlandés. Sigue el idioma del
+navegador; el selector de arriba a la derecha (EN, ES, PT, IT, FR, JA, NL) lo cambia, y la elección se
 guarda en ese navegador.
 
 ### En vivo { #live }

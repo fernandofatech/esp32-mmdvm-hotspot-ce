@@ -1,0 +1,317 @@
+# Wijzigingen
+
+Versienummers volgen de datum van de oorspronkelijke firmware (`YYYYMMDD`); de releases van deze
+editie krijgen op GitHub de tag `vYYYY.MM.DD`.
+
+## Community Edition, v2026.12.11.1 (december 2026): grotere letters in het menu en bij Wi-Fi, BrandMeister Edition
+
+- **Verbeterd:** het menu, de Wi-Fi-pagina's en de updatepagina gebruiken het grote lettertype, leesbaar in de zon en zonder bril. Vier regels per pagina; een lang label wordt afgekapt met ".." en scrolt langzaam als je het selecteert, zodat er niets verloren gaat.
+- **Nieuw:** [BrandMeister Edition](bm-edition.md), de eenvoudigste en lichtste build: alleen DMR op BrandMeister, met Wi-Fi, webpagina, online update en alle diensten. Kies hem in de [online installer](web-installer.md) (TFT-zakhotspot).
+- **Verbeterd:** vóór de slaapstand bij een lege accu krijgen de knoppinnen hun pull-ups, zodat een board met een niet-aangesloten knop niet meteen weer wakker wordt.
+
+## Community Edition, v2026.12.11 (december 2026): uitschakelen bij lege accu, USB via de poort, reden van herstart
+
+- **Nieuw:** met een lege cel (3,30 V gedurende 20 s op accu) schakelt de hotspot netjes uit in deep sleep, met de modem in reset, in plaats van in een lus van herstarts te belanden. Een knop maakt hem wakker.
+- **Verbeterd:** aan een computer wordt USB herkend via de poort zelf, zodat een volle cel aan een computerpoort nooit voor accu wordt aangezien. Een board zonder cel toont USB en geeft geen accuwaarschuwingen.
+- **Nieuw:** het log meldt waarom de hotspot het laatst herstartte ("brownout", "task watchdog"...), ook in `status` als `reset`, en noteert elke 30 minuten het vrije geheugen.
+- Ideeën uit de voedingscode van Meshtastic.
+
+## Community Edition, v2026.12.10.2 (december 2026): accu vastgehouden tijdens elke uitzending
+
+- **Verbeterd:** de accumeting wordt nu vastgehouden zolang de modem in de lucht is, in elke mode, ook bij POCSAG-pages en de CW-ID, en nog 3 s daarna. Eerder werden alleen spraakverbindingen vanaf het netwerk overgeslagen. De kalibratie neemt 30 metingen buiten uitzendingen. Dezelfde regel als de oorspronkelijke firmware, zodat beide de accu op dezelfde manier meten.
+
+## Community Edition, v2026.12.10.1 (december 2026): één accukalibratie, samen met de oorspronkelijke firmware
+
+- **Verbeterd:** de accukalibratie gebruikt nu hetzelfde model en dezelfde opslag als de oorspronkelijke firmware (één correctiefactor in NVS `hwcal`), zodat een apparaat die behoudt als het tussen de twee wisselt. Drie manieren om hem te krijgen: vanzelf na een lange laadbeurt, **Accu is vol** (knopmenu, webpagina *System*, `set batcal full`), of een meting met een multimeter (`set batcal 4.07`), die de automatische nooit overschrijft. De webpagina, de console en `status` tonen waar hij vandaan komt.
+- **Verbeterd:** metingen tijdens het zenden worden overgeslagen, zodat de lading niet meer bij elke verbinding een paar % zakt.
+- `/api/battery-cal` werkt zoals in de oorspronkelijke firmware, plus `action=measured&volts=`. Details in [Voeding en accu](power.md).
+
+## Community Edition, v2026.12.10 (december 2026): accukalibratie
+
+- **Opgelost:** een volledig geladen hotspot kon *86 %* tonen. Elk apparaat leert nu zijn eigen 100 % na een lange laadbeurt (3 uur of meer op USB, gemeten 2 minuten na het loskoppelen), en `set batcal <volts>` in de console corrigeert de ADC met een multimetermeting. Details in [Voeding en accu](power.md).
+
+## Community Edition, v2026.12.09.7 (december 2026): kaart per stad, installaties en updates
+
+- **Verbeterd:** op de [communitykaart](map.md) verschijnt een anonieme hotspot in het centrum van de stad van zijn internetverbinding, en de lijsten tonen de meest gebruikte steden en internetproviders. Het IP-adres wordt nog steeds nooit opgeslagen. Eigenaren die *Toon op de kaart* aanzetten, verschijnen nog steeds met hun roepnaam op ongeveer 10 km.
+- **Nieuw:** de kaart toont hoeveel **installaties** en **updates** de firmware heeft gehad, per versie, per land en per dag. Dat zijn alleen tellers en ze zeggen niets over wie.
+- **Opgelost:** het anonieme rapport kon nooit vertrekken op een hotspot die al uren aan stond, omdat het zonder iets te zeggen wachtte op 60 KB vrij intern geheugen. Het gaat nu ongeveer een minuut na het opstarten de deur uit, terwijl het geheugen nog vrij is, en het commando `telemetry` laat zien wanneer het op geheugen wacht.
+- Telemetrie blijft **standaard aan**, zoals met de community afgesproken. Details in [Telemetrie en privacy](privacy.md).
+
+## Community Edition, v2026.12.09.6 (december 2026): CE Max, 4"-touchscreen
+
+- **Nieuw:** [CE Max](ce-max.md), een bureauhotspot zonder enig board te bestellen: YD-ESP32-S3 N16R8, een 4"-SPI-scherm (480 x 320, ST7796S) met XPT2046-touch en de MMDVM_HS-modem, bedraad met jumperdraadjes in een 3D-geprinte behuizing. De interface staat vergroot bovenaan, met daaronder een touchbalk: `<`, `OK`, `>` en `MENU`. In de installer: **CE Max (4" touch)**. Nog een ontwerp: niemand heeft er nog een gebouwd.
+- **Nieuw:** consolecommando's `touch`, `set touchcal` en `get touchcal` om het touchscreen te kalibreren (alleen CE Max).
+- **Nieuw:** de [CE Lite](ce-lite.md) heeft een eigen pagina, een 3D-geprinte behuizing die op het bureau staat en een video met gesproken uitleg.
+- **Verbeterd:** op de pagina *Live* is de kaart scherper als hij op een land inzoomt. De gedetailleerde kaart wordt door de browser van de kijker opgehaald nadat de ingebouwde kaart op het scherm staat; offline blijft de gewone kaart. `?lowres` zet het uit.
+
+## Community Edition, v2026.12.09.5 (december 2026): CE Lite, de goedkoopste build
+
+- **Nieuw:** het [CE Lite](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/tree/main/hardware/ce-lite)-board, 98 x 74 mm en alleen through-hole, waar drie kant-en-klare modules op gaan: een ESP32-S3 DevKit N16R8, een MMDVM_HS-modem en een 1,9"-SPI-scherm (hetzelfde glas als de T-Display-S3). Ongeveer US$ 24 tot 45 per hotspot. Nog een ontwerp: er is nog geen board gemaakt.
+- **Nieuw:** `ce-lite`-firmware met het scherm op SPI en vanaf het begin app-slots van 6 MB. In de installer te vinden als **CE Lite**.
+
+## Community Edition, v2026.12.09.4 (december 2026): grenzen en het land opgelicht op het scherm
+
+- **Nieuw:** het kaartje op het scherm van het apparaat toont nu de landsgrenzen, als een donkerdere tint van het land (geen zwarte lijn, zodat kleine landen niet verdwijnen).
+- **Nieuw:** op het scherm licht het land van het station in de lucht op: oranje vanaf het netwerk, groen vanaf de radio, en gedimd zodra de verbinding voorbij is. Als het land oplicht, wordt de stip een klein wit puntje zodat het land niet bedekt wordt. Landen kleiner dan een schermpixel houden de gewone oranje stip.
+- Kosten: 1,7 KB meer firmware en geen extra accuverbruik; het scherm tekent alleen opnieuw als de verbinding verandert.
+
+## Community Edition, v2026.12.09.3 (december 2026): grenzen en het land opgelicht op Live
+
+- **Verbeterd:** het inzoomen op een verbinding toont nu het hele land van het station in de lucht (de VS met Alaska, heel Rusland, Canada tot in het noorden). Kleine verre stukken zoals Hawaï worden weggelaten, zodat de kaart niet te ver uitzoomt.
+- **Verbeterd:** de kaart op de pagina *Live* tekent nu de grens van elk land. Eerder was het alleen de omtrek van het land, en buurlanden (vooral in Europa) werden één vlek. Bedankt voor de tip, Einstein.
+- **Nieuw:** tijdens een verbinding licht het land van het station in de lucht op in de kleur van de verbinding (oranje vanaf het netwerk, groen vanaf de radio).
+- **Opgelost:** met `?view=card` (de OBS-kaart) vulde de pagina de browserconsole met fouten van de verborgen kaart.
+
+## Community Edition, v2026.12.09.2 (december 2026): vlaggen op Windows, knop Live
+
+- **Opgelost:** op Windows verschenen vlaggen als twee letters ("US", "ID"), omdat het systeem geen kleurenvlaggen heeft. De pagina merkt dat zelf en tekent de vlaggen met het Twemoji-lettertype (alleen vlaggen, 78 KB, één keer gedownload van jsDelivr en door de browser bewaard). Zonder internet blijven de letters staan.
+- **Verbeterd:** *Live* is nu een rode knop rechts in de balk, naast de taal. Eerder stond hij onder *Home* en brak het menu.
+
+## Community Edition, v2026.12.09.1 (december 2026): pagina Live met wereldkaart
+
+**Live**
+
+- **Nieuw:** de pagina [Live](screens.md#live) (`/live`) heeft nu een wereldkaart. Een geanimeerde lijn vertrekt uit het land van de beller en bereikt jouw station via de kortste weg over de aardbol, en de kaart zoomt in op beide uiteinden. Het idee kwam van het oorspronkelijke project (PD2EMC en PD8JO) en is hier lichter opnieuw gebouwd.
+- Stippen op de kaart voor de laatst gehoorde stations, de verbindingen en minuten van vandaag in de bovenbalk, de geschatte afstand van elke verbinding, de zendtijd van elk station in de lijst, een optionele piep als een verbinding begint, en *Live* in het menu.
+- Voor livestreams: `?view=card` toont alleen de kaart (browserbron in OBS), `?bg=clear` maakt de achtergrond transparant, `?view=map` laat de lijst weg en `?hideme` laat jouw positie weg.
+- Je positie wordt alleen getoond als locatorvak (4 tekens), nooit met de coördinaten uit de instellingen.
+- Licht voor de hotspot: kaart en script blijven in de browsercache (ongeveer 15 KB), de JSON wordt hooguit elke 0,7 s gemaakt voor alle schermen samen, en de pagina stopt met opvragen zolang het tabblad verborgen is.
+
+## Community Edition, v2026.12.09 (december 2026): geheugen
+
+- **Opgelost:** het instellingengeheugen (NVS) liep vol en nieuwe instellingen werden niet meer opgeslagen. Het Wi-Fi-stuurprogramma hield een eigen kopie van het netwerk bij, en oude sleutels die niet meer gebruikt werden bleven staan. Beide worden bij het opstarten opgeruimd.
+- **Opgelost:** als de hotspot uren aan stond, raakte het interne geheugen op en faalden de webpagina en de updatecontrole. Geheugenaanvragen boven 128 bytes gaan nu naar PSRAM.
+- De fix is ook naar het oorspronkelijke project gestuurd.
+
+## Community Edition, v2026.12.08.7 (december 2026): nieuwe site, communitykaart, anonieme statistieken
+
+**Site**
+
+- **Nieuw, op verzoek van gebruikers:** de documentatie is verhuisd naar [hotspot.moretes.com](https://hotspot.moretes.com/) met een nieuwe opzet: tabbladen per onderwerp (Aan de slag, Gebruik, Hardware, Naslag, Community), een nieuwe startpagina en een balk die de nieuwste versie toont. Het adres op GitHub Pages blijft werken.
+- **Nieuw:** de [communitykaart](map.md): hoeveel hotspots er in de lucht zijn, in welke landen, met welke versies, boards, modes en netwerken.
+
+**Statistieken**
+
+- **Nieuw:** ongeveer elke 6 uur stuurt de hotspot een anoniem rapport: een willekeurige ID die op de hotspot is gemaakt, versie, board, spraakmode, netwerknaam, Wi-Fi-signaal, vrij geheugen, reden van herstart en fouttellers. Er worden geen roepnaam, DMR ID, Wi-Fi-namen, wachtwoorden of IP-adressen bewaard. Het voedt de kaart en laat zien waar we verder aan moeten werken (crashes, netwerken die falen, versies die nog in gebruik zijn).
+- Standaard aan, uit met één schakelaar: knopmenu *Statistieken*, webpagina *System > Network*, kaart *Statistieken en kaart*, of `set telemetry 0` in de console. Uitzetten wist het record op de server. Het scherm meldt het één keer, na de update.
+- **Toon op kaart** (standaard uit) zet je roepnaam op de kaart, op de locatie uit de instellingen afgerond op ongeveer 10 km.
+- `telemetry` in de console toont precies wat er verstuurd wordt. Alles staat beschreven in [Telemetrie en privacy](privacy.md).
+
+## Community Edition, v2026.12.08.6 (december 2026): een opgeslagen netwerk vergeten met de knop, hotspots van telefoons
+
+**Wi-Fi**
+
+- **Nieuw, op verzoek van gebruikers:** een opgeslagen netwerk vergeten op de hotspot zelf. Een druk op een netwerk in de lijst opent *Verbinden*, *Dit netwerk vergeten* en *Terug*; vergeten vraagt een tweede druk en wist de naam en het wachtwoord. Zie [Schermen](screens.md#wi-fi-networks).
+- **Opgelost:** verbinden met de hotspot van een telefoon, vooral een iPhone, mislukte omdat de hotspot na 15 s opgaf. Hij wacht nu 30 s op een nieuw netwerk en tot 45 s als hij al verbonden is en alleen het IP-adres nog ontbreekt.
+- Als hij geen verbinding krijgt, zegt het scherm waarom: wachtwoord geweigerd, netwerk niet gevonden (5 GHz?), geen IP of geen antwoord. Eerder stond er altijd *controleer het wachtwoord*. Het log bewaart de foutcode.
+- Een open netwerk (zonder wachtwoord) in de lijst vraagt twee drukken, zodat één druk te veel de hotspot niet op iemands open netwerk zet. Een druk precies op het moment dat de lijst verschijnt, wordt genegeerd.
+
+## Community Edition, v2026.12.08.2 (december 2026): stabiel en bèta-kanaal, terugzetten
+
+**Updates**
+
+- **Opgelost:** *Download failed (HTTP -5)* bij de online update. Een hotspot die al een tijd in de lucht was, had te weinig intern geheugen over voor HTTPS. De update herstart nu eerst en downloadt direct na het opstarten, en herstart daarna in de nieuwe versie.
+- **Nieuw:** updatekanalen. **Stabiel** (standaard) krijgt geteste versies; **bèta** krijgt testversies eerst. Bèta's krijgen de tag `-beta` en worden als pre-release gepubliceerd, zodat oudere firmware alleen stabiele versies blijft krijgen.
+- **Nieuw:** kies en installeer elke gepubliceerde versie, ook oudere (terugzetten), met de knop, de webpagina, de console (`update list`, `update install <version>`) en de online installer (*Versie*). Zie [Updaten](update.md).
+- `diag` toont hoe vol het instellingengeheugen (NVS) is.
+
+## Community Edition, v2026.12.08.1 (december 2026): FCS, XLX op DMR, C4FM > DMR
+
+**Nieuwe netwerken**
+
+- **Nieuw, op verzoek van gebruikers:** FCS-rooms in de YSF-mode, naast de YSF-reflectors. Ongeveer 1400 rooms met naam uit de lijst van xreflector.net, per server of per nummer (`00450` = FCS004-50), favoriete rooms, op het scherm (*YSF-reflectors → FCS-rooms*), de webpagina (*YSF Mode → FCS rooms*) en de console (`ysf fcs`). Linken en de roomlijst zijn getest op actieve rooms. Zie [FCS-rooms](networks.md#fcs-rooms).
+- **Nieuw, op verzoek van gebruikers:** XLX-reflectors als DMR-netwerk: kies de reflector uit een lijst van ongeveer 900 (nummer, land, startmodule) en de module A tot Z, zonder adres op te zoeken. De radio praat op TG 6, timeslot 2; privé-oproepen 4001 tot 4026 wisselen de module. Je BrandMeister- (of andere) master blijft opgeslagen en komt terug met `xlx off`. Inloggen en linken van een module zijn getest op een actieve reflector. Zie [XLX-reflectors](networks.md#xlx).
+- **Nieuw, op verzoek van gebruikers:** cross-mode C4FM > DMR, zoals YSF2DMR op een Pi-Star: een Yaesu-radio in DN praat op één DMR-talkgroup via de DMR-login van de hotspot, zonder vocoder en zonder kwaliteitsverlies (de spraakbits worden verplaatst, niet gedecodeerd). DMR naar C4FM is in de lucht getest op TG 91; een echte Yaesu-radio die met DMR praat, moet nog getest worden. Zie [C4FM-radio op DMR-talkgroups](crossmode.md).
+
+**Handleidingen**
+
+- Nieuw: [Eerste stappen](quickstart.md): van een nieuwe hotspot tot de eerste verbinding, stap voor stap.
+- Nieuw: [Spraakmodes](voice-modes.md): per mode één korte sectie met de radioprogrammering en de schermen.
+- Schermafbeeldingen van elk nieuw scherm in het Engels en het Portugees.
+
+**Fixes**
+
+- De pagina *Mode* past zeven modes boven de hulpregel, en de melding bij het wisselen valt niet meer over de lijst.
+- Lange schermtitels (bijvoorbeeld in het Portugees) gebruiken het kleine lettertype in plaats van afgekapt te worden.
+- De hoofdletter I met accent (Í) loopt op het scherm niet meer samen met het accent.
+- Lijsttellers (FCS-rooms, XLX-reflectors) zijn naar de titel verplaatst, weg van de hulpregel.
+- C4FM > DMR: een pauze tot 3 s in de netwerkaudio knipt een verbinding niet meer in tweeën, net als bij DMR, P25 en NXDN.
+- Het scherm flitst niet meer wit als je na een pauze aan de knop draait (gemeld door een gebruiker): het paneel wordt dan niet meer gereset, en als het toch gereset moet worden, blijft de achtergrondverlichting uit tot het beeld terug is.
+
+## Community Edition, v2026.12.07.4 (december 2026): DMR, YSF, D-Star, P25 en NXDN
+
+**Nieuwe spraakmodes**
+
+- **Nieuw, op verzoek van gebruikers:** de hotspot spreekt ook YSF (System Fusion), D-Star, P25 en NXDN. Er is één spraakmode tegelijk actief: DMR, YSF, D-Star, P25 of NXDN, te wisselen met de knop (*Menu → Mode*), de webpagina of de console (`mode ysf`) zonder herstart; de keuze wordt opgeslagen. Het dashboard heeft een keuze voor de actieve mode, en het dashboard en de recente verbindingen tonen de mode van elke verbinding. Zie [Netwerken](networks.md#ysf-system-fusion).
+- YSF-reflectors: favorieten, per land, per naam of per nummer op het scherm; zoeken, filteren, favorieten of je eigen host op de webpagina; `ysf` in de console.
+- D-Star: link DCS-, XLX- en XRF-reflectors en -modules vanaf het scherm, de webpagina of de console (`dstar link XLX123 B`). Vanaf de radio linkt het UR-veld (`XLX123BL`), ontkoppelt het (`       U`), meldt het welke reflector gelinkt is (`       I`) en start het een echotest (`       E`); de hotspot antwoordt met een kort tekstbericht. Het scherm toont de tekst die de radio stuurt. REF-reflectors (DPlus) worden niet ondersteund: gebruik de XLX- of DCS-reflector die eraan gelinkt is. Zie [D-Star](networks.md#d-star).
+- P25 (fase 1) en NXDN: het reflectornummer is de talkgroup. Link hem vanaf het scherm, de webpagina of de console (`p25`, `nxdn`), met favorieten en de Pi-Star-lijst. P25 NAC (standaard 293) en NXDN RAN (standaard 1); met *Volg de talkgroup van de radio* linkt het oproepen van een talkgroup vanaf de radio die talkgroup, en TG 9999 ontkoppelt. Zie [P25](networks.md#p25) en [NXDN](networks.md#nxdn).
+- Het verbindingsscherm toont de roepnaam met de naam uit RadioID, de reflector of talkgroup, en RF of NET.
+
+**BrandMeister**
+
+- **Nieuw, op verzoek van gebruikers:** schermpagina *BM LIVE*, zoals de Hoseline van BrandMeister: de talkgroups die nu actief zijn op BrandMeister, lopende verbindingen eerst, met de spreker, de vlag en hoe lang geleden. Druk om te kiezen, druk op een regel om hem te linken; filter *Mijn land* of *Heel BrandMeister* (wordt opgeslagen). Ook de kaart *Active talkgroups (BrandMeister)* op het dashboard en `hose` in de console. De feed is alleen open zolang je ernaar kijkt. Zie [Schermen](screens.md#bm-live).
+- **Nieuw, op verzoek van gebruikers:** BrandMeister Manager en TGIF Manager: bekijk, voeg toe en verwijder de statische talkgroups van de hotspot en laat de dynamische vallen, vanaf de DMR-webpagina, de knop (*Talkgroups → Statische talkgroups*) of de console (`bm static|add|del|drop`). Daarvoor is je BrandMeister API key of TGIF-token nodig; die blijft op de hotspot en wordt nooit meer getoond of geëxporteerd. Nog niet in de lucht getest. Zie [Talkgroups](talkgroups.md#bm-manager).
+
+**Hulpmiddelen**
+
+- **Nieuw, op verzoek van gebruikers:** configuratieprofielen. Tot 5 profielen met een naam, met het DMR-netwerk, server en fallback, poort, wachtwoord, opties, ESSID, RX- en TX-frequentie, colour code, RF-vermogen, favorieten, "één TG tegelijk" en de gelinkte talkgroup. Laad er een met de knop (*Menu → Profielen*), de DMR-webpagina of de console (`profile list|save|load|rename|del`): de hotspot logt in op de nieuwe server en stemt de modem opnieuw af zonder herstart. Wachtwoorden van profielen worden nooit getoond op de webpagina of de console. Zie [Netwerken](networks.md).
+- **Nieuw, op verzoek van gebruikers:** *Kalibreren* in het knopmenu: stel de frequentie-offset van de modem af op de BER van de uitzendingen van je radio, live, met een geschiedenis per stap. TX schuift evenveel mee; drukken slaat op, vasthouden annuleert. Wordt tussen uitzendingen toegepast, zonder herstart. *Modem Settings* toont de BER van de laatste verbinding vanaf je radio, en RF-instellingen worden zonder reboot toegepast. Console: `calib`, `set rxoffset`, `set txoffset`, `caltx`. BER-kalibratie is nog niet in de lucht getest. Zie [Schermen](screens.md#calibrate).
+- **Nieuw, op verzoek van gebruikers:** commando's op afstand vanaf je radio (standaard uit). Een privé-oproep vanaf je eigen DMR ID naar 999001 herstart, 999002 laadt het volgende profiel, 999003 logt opnieuw in, 999004 stuurt je roepnaam en IP-adres in CW, 999005 zet "één talkgroup tegelijk" aan of uit. Wordt nooit naar het netwerk gestuurd; andere radio's worden genegeerd. Console `rfcmd`. Nog niet in de lucht getest. Zie [Talkgroups](talkgroups.md#remote-commands).
+- **Nieuw, op verzoek van gebruikers:** jittertest van het netwerk: 30 pings naar de DMR-server geven de latency, de jitter, de verloren pings en een duidelijk oordeel ("goed voor spraak", "kan robotachtig klinken", "slecht"). Op de kaart *Diagnostics* van *System Status* en `jitter` in de console. Zie [Diagnose](diagnostics.md).
+- **Nieuw, op verzoek van gebruikers:** supportbestand: één tekstbestand met de versie, status, diagnose, tellers, instellingen en het recente log, met elk wachtwoord, elke sleutel en elk token verwijderd. Download het vanaf de kaart *Diagnostics* of met `support` in de console; het formulier voor een bugmelding vraagt erom.
+- **Nieuw, op verzoek van gebruikers:** pagina *Live Caller* (`/live`): de huidige verbinding schermvullend (roepnaam, vlag, naam, locatie, talkgroup en de naam ervan, slot, duur, RF of netwerk, talker alias) en de laatste 10 gehoorde stations, voor een tablet of een telefoon. Gelinkt vanaf het dashboard. Zie [Schermen](screens.md).
+- **Nieuw, op verzoek van gebruikers:** positierapport via APRS-IS (standaard uit): alleen via internet, nooit via RF. *Messaging → APRS Position* op de webpagina, `aprs` en `aprs now` in de console. Zie [Netwerken](networks.md).
+
+**Fixes**
+
+- Spraak in elke mode, niet alleen DMR, houdt de CPU op volle snelheid in de voedingsprofielen *balanced* en *saver*.
+- P25- en NXDN-verbindingen van verre reflectors vallen niet meer uiteen in veel korte verbindingen: tot 3 s netwerkjitter wordt getolereerd.
+- Zoeken naar Wi-Fi vond geen netwerken zolang de hotspot niet verbonden was (gemeld door een gebruiker): de pogingen om opnieuw te verbinden braken de scan af. Een scan pauzeert ze nu, en een mislukte scan wordt opnieuw geprobeerd.
+- BM LIVE houdt zijn stack in PSRAM: ongeveer 9 KB meer intern RAM zolang de pagina open is, naast DMR en TLS.
+
+**Wat er getest is**
+
+- Getest op een T-Display-S3-hotspot: profielen, de schermen *Kalibreren* en *Profielen*, de jittertest, het supportbestand (geen geheimen erin), de APRS-IS-status, BM LIVE met het landenfilter, YSF (lijst en link naar twee reflectors), D-Star (links naar DCS en XRF), P25- en NXDN-verbindingen vanaf het netwerk afgespeeld op de radio, en wisselen tussen DMR en elke mode zonder herstart.
+- Nog niet in de lucht getest, omdat ze een radio van die mode of je eigen API key nodig hebben: verbindingen vanaf een YSF-, D-Star-, P25- of NXDN-radio, de UR-commando's en de echotest van D-Star, BER-kalibratie, commando's op afstand vanaf de radio, en BrandMeister / TGIF Manager. Probeer je ze, laat dan weten hoe het ging via [Hulp](help.md).
+
+## Community Edition, v2026.12.07.3 (december 2026): eerste officiële release
+
+- **Nieuw, op verzoek van gebruikers:** je eigen opstartscherm vanuit de webinterface (*Settings → Hardware Settings → Boot screen*): een afbeelding of je roepnaam, met een live voorbeeld; de versie en de credits blijven onderaan. Zie [Schermen](screens.md#custom-boot-screen).
+- De schermtaal volgt de taal van de browser die voor de eerste setup gebruikt werd, totdat je er een kiest met de knop of in de console.
+- **Nieuw, op verzoek van gebruikers:** *Menu → Talkgroups* bereikt elke talkgroup: je favorieten, elke BrandMeister-talkgroup per regio (de officiële lijst, door de hotspot gedownload), of tik een nummer in op het scherm. Zie [Talkgroups](talkgroups.md).
+- **Nieuw, op verzoek van gebruikers:** modus voor privé-oproepen. Tik een roepnaam of DMR ID in op het scherm (opgezocht op radioid.net) en wat je in de radio zegt, gaat als privé-oproep naar dat station, totdat je het annuleert of na 10 minuten zonder verbinding. Ook `private <call>` in de seriële console. Nog niet in de lucht getest.
+- De versie is makkelijk te vinden, voor bugmeldingen: in grote letters bij het opstarten van de hotspot, onderaan de menu's, in *Menu → Credits*, in de voettekst van de webpagina en met het consolecommando `version`.
+- **Fix:** het scherm kon zomaar donker worden terwijl de hotspot gewoon bleef werken. De hotspot ververst het paneel nu om de paar seconden en na elke verbinding, en de eerste draai aan de knop na een minuut niets doen herstart het paneel.
+- *Menu → Credits*: wie de firmware gemaakt heeft, en het eerbetoon aan Gustavo, [PU4BLA](in-memory.md).
+
+## Community Edition, v2026.12.07.2 (december 2026)
+
+- **Nieuw, op verzoek van gebruikers:** het scherm in zes talen. *Menu → Taal* wisselt tussen Engels, Spaans, Portugees, Italiaans, Frans en Japans (letters met accenten en Japanse tekens op het scherm getekend) en onthoudt de keuze; ook `set lang` in de seriële console. Hoe het werkt: [Schermen](screens.md).
+- De modem antwoordt na elke herstart: de hotspot reset de modem nu bij elke start via zijn RESET-pin. Eerder kon een herstart van alleen de ESP32 (update, reboot via de knop) de modem stil laten tot de voeding uit en weer aan ging.
+- **Nieuw, op verzoek van gebruikers:** de pagina [Zelf bouwen](hardware.md), met hoe de hotspot werkt, het bedradingsschema en een boodschappenlijst.
+
+## Community Edition, v2026.12.07.1 (december 2026)
+
+- **Nieuw, op verzoek van gebruikers:** verbinden met een nieuw Wi-Fi-netwerk met alleen de knop. *Wi-Fi-netwerken →
+  Zoek netwerken...* toont de netwerken binnen bereik; druk op een netwerk, tik het wachtwoord in op het
+  schermtoetsenbord en de hotspot maakt verbinding en slaat het op in een vrij slot. Bij een verkeerd wachtwoord komt het
+  toetsenbord terug met wat je getikt had. Hoe het werkt: [Schermen](screens.md).
+- Het scherm gaat aan bij de eerste keer inschakelen: na een koude start miste het paneel soms zijn
+  initialisatie en bleef het donker tot de hotspot uit en weer aan werd gezet. Het paneel wordt nu
+  een paar seconden na het inschakelen opnieuw ingesteld, bij de eerste draai of druk op de knop en telkens als het scherm
+  wakker wordt.
+
+## Community Edition, v2026.12.06.9 (december 2026)
+
+- Draaien aan de knop werkt op elke hotspot: het boardprofiel had geen knoppinnen, dus een opgeslagen instelling bewaarde "none" en de knop klikte alleen. De knoppinnen van het commerciële board (A = GPIO 2, B = GPIO 1) zijn nu de standaard, en hotspots die "none" hadden opgeslagen worden bij het opstarten hersteld.
+
+## Community Edition, v2026.12.06.8 (december 2026)
+
+- Heldere audio op de radio: de modem zond met bijna twee keer de normale zwaai (TX-niveau 255 in plaats van 128), waardoor radio's de hotspot slecht decodeerden, met hakkelende audio en zonder dat de beller getoond werd. Het TX-niveau uit Modem Settings (standaard 128, hetzelfde als de fabrieksfirmware) wordt nu gebruikt.
+
+## Community Edition, v2026.12.06.7 (december 2026)
+
+- Weer bij met de oorspronkelijke firmware: de nieuwe setupwizard (roepnaam, DMR ID opzoeken, locatie en tijdzone op één pagina), een lijst met tijdzones in de tijdinstellingen met vanzelf zomertijd, de pagina Recent Calls met grotere regels en de voornaam van de beller, en de fix voor verbindingslijsten met stuurtekens.
+- De teksten van de setupwizard in de webinterface zijn in de zes talen vertaald.
+
+## Community Edition, v2026.12.06.6 (december 2026)
+
+- De helderheid die je op het webdashboard kiest, wordt nu ook opgeslagen (eerder alleen vanaf de knop).
+- Nieuwe pagina [Video's](videos.md): wat er nieuw is, en één korte video per functie.
+- Elke video (wat er nieuw is, de volledige tutorial en de acht korte clips) heeft nu gesproken uitleg in het Engels, Spaans, Portugees, Italiaans, Frans en Japans, met ondertitels in dezelfde taal. De README toont de schermen en de webinterface.
+
+## Community Edition, v2026.12.06.5 (december 2026)
+
+- De hotspot loopt niet meer vast als hij aan een computer hangt zonder open terminal (hij viel van het netwerk en van BrandMeister tot de seriële poort geopend werd). Het log op de USB-poort slaat nu regels over in plaats van te wachten.
+- Firmwarepagina op het web: de updatestatus is nu ook vertaald.
+
+## Community Edition, v2026.12.06.4 (december 2026)
+
+**Fix**
+
+- *No modem* sinds de knopupdate (v2026.12.06.2 en v2026.12.06.3): de fix voor het donkere scherm hield de
+  wake-uplijn van de modem tegen, zodat de radiokant niet werkte. Update naar deze versie.
+- De updatepagina kapt de opmerking over het andere slot niet meer af.
+
+## Community Edition, v2026.12.06.3 (december 2026)
+
+**Scherm (knopmenu)**
+
+- *Link TG n (roepnaam)*: terwijl een station praat op een talkgroup waar je niet aan gelinkt bent, linkt één druk
+  die talkgroup.
+- *Wi-Fi-netwerken*: signaal van elk opgeslagen netwerk, druk om te wisselen.
+- *Vandaag*: verbindingen, zendtijd, langste verbinding en drukste talkgroups sinds middernacht.
+- *Radio-instellingen*: frequentie, colour code, timeslot en ID in grote letters.
+- *Firmware-update*: controleert de nieuwste release en installeert die.
+- Helderheid wordt opgeslagen; *Accubesparing* dimt het scherm op accu.
+
+**Updaten**
+
+- Online update vanaf de hotspot (knop, webpagina *Firmware*, console `update`), met controle van het board
+  en voortgang op het scherm. Elke build draagt zijn versie mee.
+
+**Accu**
+
+- Schatting van de resterende tijd op accu; waarschuwingen bij 15 % en 5 % (scherm, log, MQTT).
+
+**Webinterface**
+
+- In het Engels, Spaans, Portugees, Italiaans, Frans en Japans: keuze rechtsboven, of de
+  taal van de browser.
+
+**Setup**
+
+- Improv Wi-Fi via USB: de online installer vraagt direct na het flashen om de Wi-Fi.
+
+**Console**
+
+- `today`, `update [check|install]`, `wifi use <slot>`; de Wi-Fi-lijst is verborgen in privacymodus.
+
+## Community Edition, knopupdate (december 2026)
+
+**Scherm**
+
+- Alles werkt met alleen de knop (de zakhotspot heeft geen andere knop): draaien wisselt de
+  pagina, drukken opent het menu, vasthouden gaat terug.
+- Menu: Talkgroups, TG loskoppelen, QR-code van de webpagina, Helderheid, Scherm uit, Scherm-timeout,
+  Scherm draaien, CW-ID sturen, Herstarten. Het scrolt en onthoudt het laatste item.
+- QR-code met het adres van het dashboard: geen IP om op de telefoon in te tikken.
+- Paginastippen onderaan laten zien waar je bent.
+- Fix: het scherm bleef na een koude start donker tot de volgende keer uit en aan (de voedingspin van het display
+  zweefde tot de seriële wake-up van de modem begon).
+- Webdashboard: het live scherm krijgt een knop *vasthouden* (terug); console `screen hold`.
+
+## Community Edition, eerste release (december 2026)
+
+Gebaseerd op de oorspronkelijke firmware `20261206_ESP32_BETA`.
+
+**Netwerken**
+
+- Alle Homebrew-netwerken: BrandMeister, TGIF, FreeDMR, ADN Systems, DMR+ (IPSC2), SystemX, XLX,
+  met poort en openbaar wachtwoord per netwerk.
+- RPTO-opties, fallback-master, adres van de master één keer per login opgezocht (geen DNS-lookup per
+  spraakpakket), pakketten van andere adressen genegeerd.
+- Geweigerde logins per stap uitgelegd; round-trip-tijd van de ping.
+
+**Talkgroups**
+
+- Talkgroups linken en laten vallen vanaf de hotspot (scherm, web, console).
+- Favorieten, scherm TALKGROUPS, BrandMeister-catalogus per land.
+- Eén talkgroup tegelijk.
+
+**Audio**
+
+- Netwerkaudio in het tempo van de wachtrij van de modem (GET_STATUS), één netwerkstroom tegelijk.
+
+**Systeem**
+
+- Seriële console met `status`, `diag`, `stats`, Wi-Fi en instellingen.
+- Voedingsprofielen.
+- SQLite alleen op boards met een SD-kaart (−390 KB op het TFT-board).
+- Het opgeslagen netwerkwachtwoord wordt niet meer naar de browser gestuurd.
+- Tijdinstellingen van de webpagina worden door NTP gebruikt.
+
+**Hulpmiddelen en project**
+
+- Flashen naar app1 en opstartslots wisselen, schermafbeeldingen via USB, tests op de computer, CI, deze site.

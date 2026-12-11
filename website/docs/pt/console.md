@@ -64,7 +64,7 @@ python3 tools/console.py status diag
 ### Chaves para `get` e `set`
 
 `callsign`, `id`, `essid`, `rx`, `tx`, `cc`, `power` (potência de RF 0–255), `server`, `server2`, `port`,
-`password` (somente escrita), `options`, `single` (0/1), `flip` (0/1), `batcal` ([calibração da bateria](power.md)), `lang` (en, es, pt, it, fr, ja), `lat`, `lon`, `location`,
+`password` (somente escrita), `options`, `single` (0/1), `flip` (0/1), `batcal` ([calibração da bateria](power.md)), `lang` (en, es, pt, it, fr, ja, nl), `lat`, `lon`, `location`,
 `description`, `url` e `privacy` (0/1: a tela mostra um indicativo, nome de Wi-Fi e endereços de
 exemplo, e apenas chamadas do `demo`, até o próximo reinício). Use aspas em valores com espaços:
 `set location "My Town"`.

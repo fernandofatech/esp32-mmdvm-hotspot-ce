@@ -41,7 +41,7 @@ For a bug report, attach the support file: **Information → System Status → D
     *Firmware* page, or `update install` on the console. See [Updating](update.md).
 
 ??? question "Can the web page be in my language?"
-    Yes: English, Spanish, Portuguese, Italian, French and Japanese. Use the selector at the top
+    Yes: English, Spanish, Portuguese, Italian, French, Japanese and Dutch. Use the selector at the top
     right of every page; by default it follows the browser language.
 
 ??? question "How do I switch between my home Wi-Fi and my phone?"

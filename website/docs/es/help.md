@@ -42,7 +42,7 @@ Para reportar un error, adjunta el archivo de soporte: **Información → Estado
     *Firmware*, o `update install` en la consola. Ver [Actualización](update.md).
 
 ??? question "¿Puede la página web estar en mi idioma?"
-    Sí: inglés, español, portugués, italiano, francés y japonés. Usa el selector de arriba a la derecha de
+    Sí: inglés, español, portugués, italiano, francés, japonés y neerlandés. Usa el selector de arriba a la derecha de
     cada página; por defecto sigue el idioma del navegador.
 
 ??? question "¿Cómo cambio entre el Wi-Fi de casa y el del teléfono?"

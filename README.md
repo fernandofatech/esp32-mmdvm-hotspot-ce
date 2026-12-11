@@ -5,7 +5,7 @@
 # ESP32 MMDVM Hotspot · Community Edition
 
 **A pocket DMR, YSF, D-Star, P25 and NXDN hotspot that does everything from one knob.**<br>
-Every Homebrew network · BM LIVE · talkgroups from the hotspot · profiles · online updates · web interface in six languages
+Every Homebrew network · BM LIVE · talkgroups from the hotspot · profiles · online updates · web interface in seven languages
 
 <p>
 <a href="https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/fernandofatech/esp32-mmdvm-hotspot-ce?label=release&color=2ea44f&style=flat-square"></a>
@@ -36,7 +36,8 @@ Every Homebrew network · BM LIVE · talkgroups from the hotspot · profiles · 
 <a href="https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/pt/">🇧🇷 Português</a> ·
 <a href="https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/it/">🇮🇹 Italiano</a> ·
 <a href="https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/fr/">🇫🇷 Français</a> ·
-<a href="https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/ja/">🇯🇵 日本語</a>
+<a href="https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/ja/">🇯🇵 日本語</a> ·
+<a href="https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/nl/">🇳🇱 Nederlands</a>
 </p>
 
 <h3>
@@ -57,7 +58,7 @@ A DMR, YSF, D-Star, P25 and NXDN hotspot that fits in a pocket: an ESP32-S3 with
 builds on the **[ESP32 MMDVM Hotspot](https://github.com/javastraat/esp32_mmdvm_hotspot)** by
 **PD2EMC & PD8JO** and adds every Homebrew DMR network, YSF, D-Star, P25 and NXDN reflectors (one
 mode at a time), talkgroup control from the hotspot itself, BrandMeister live and static talkgroups,
-profiles, online updates, clean network audio, deep diagnostics and a web interface in six languages.
+profiles, online updates, clean network audio, deep diagnostics and a web interface in seven languages.
 
 > **Not the official version.** This edition is maintained by the community, mainly for the
 > commercial pocket hotspot with a 1.9" TFT (LilyGO T-Display-S3 inside). It is based on, and keeps
@@ -157,8 +158,8 @@ same page.
 | Version | Shown in large type at boot, at the bottom of the menus, in *Menu → Credits*, in the footer of the web page and with `version` on the console: quote it in bug reports |
 | Online update | The hotspot downloads the latest release from GitHub, checks it is for its board, writes it to the other slot and restarts: no computer, settings kept |
 | Wi-Fi | Up to 6 saved networks tried in order, switch from the knob with automatic fall back, search for a new network and type its password with the knob (requested by users), a setup network when none answers, Improv Wi-Fi in the online installer |
-| Screen language | The screen in English, Spanish, Portuguese, Italian, French or Japanese, picked in the knob menu (requested by users) |
-| Web interface | English, Spanish, Portuguese, Italian, French and Japanese, following the browser or picked at the top |
+| Screen language | The screen in English, Spanish, Portuguese, Italian, French, Japanese or Dutch, picked in the knob menu (requested by users) |
+| Web interface | English, Spanish, Portuguese, Italian, French, Japanese and Dutch, following the browser or picked at the top |
 | Today | Calls, calls from your radio, airtime, the longest call and the busiest talkgroups since midnight |
 | Battery | Time left estimate, warnings at 15 % and 5 %, battery saver that dims the screen when unplugged, power profiles, brightness saved |
 | Audio | Network audio paced by the modem's own queue (no more choppy, robotic speech) and one network stream at a time |
@@ -442,7 +443,7 @@ release for every `v*` tag. More: [Building](https://fernandofatech.github.io/es
 | `src/system/` | Wi-Fi, web server, console, logger, power, online update |
 | `src/web/` | Web pages; `src/web/include/i18n_js.h` is the generated translation bundle |
 | `i18n/web/` | Web translations, one JSON per language |
-| `website/` | MkDocs site in six languages, screenshots and videos |
+| `website/` | MkDocs site in seven languages, screenshots and videos |
 | `test/` | Host unit tests |
 | `tools/` | Flashing, slot switch, console, screenshots, translation tools |
 

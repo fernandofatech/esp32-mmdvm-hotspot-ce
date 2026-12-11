@@ -42,7 +42,7 @@ Per una segnalazione di bug, allega il file di supporto: **Informazioni → Stat
     web *Firmware*, oppure `update install` sulla console. Vedi [Aggiornamento](update.md).
 
 ??? question "La pagina web può essere nella mia lingua?"
-    Sì: inglese, spagnolo, portoghese, italiano, francese e giapponese. Usa il selettore in alto a
+    Sì: inglese, spagnolo, portoghese, italiano, francese, giapponese e olandese. Usa il selettore in alto a
     destra di ogni pagina; di default segue la lingua del browser.
 
 ??? question "Come passo dal Wi-Fi di casa a quello del telefono?"

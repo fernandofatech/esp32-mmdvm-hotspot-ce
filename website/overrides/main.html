@@ -43,7 +43,7 @@
   <meta name="generator" content="mkdocs-{{ mkdocs_version }}, mkdocs-material-9.6.14">
 
   {#- hreflang: the same page in every language (English lives at the root) -#}
-  {%- set langs = ["en", "es", "pt", "it", "fr", "ja"] -%}
+  {%- set langs = ["en", "es", "pt", "it", "fr", "ja", "nl"] -%}
   {%- set cur = config.theme.language or "en" -%}
   {%- set rel = page.url -%}
   {%- if cur != "en" and rel.startswith(cur ~ "/") -%}{%- set rel = rel[cur | length + 1:] -%}{%- endif -%}
@@ -55,7 +55,7 @@
   {#- Open Graph + Twitter/X cards -#}
   {%- set img = (page.meta.image if page.meta and page.meta.image else config.extra.og_image) or "assets/og/hotspot-en.jpg" -%}
   {%- set img_url = config.site_url ~ img -%}
-  {%- set locales = {"en": "en_US", "es": "es_ES", "pt": "pt_BR", "it": "it_IT", "fr": "fr_FR", "ja": "ja_JP"} -%}
+  {%- set locales = {"en": "en_US", "es": "es_ES", "pt": "pt_BR", "it": "it_IT", "fr": "fr_FR", "ja": "ja_JP", "nl": "nl_NL"} -%}
   <meta property="og:type" content="{{ 'website' if is_home() else 'article' }}">
   <meta property="og:site_name" content="{{ config.site_name }}">
   <meta property="og:title" content="{{ page_title() | e }}">

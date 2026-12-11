@@ -117,11 +117,11 @@ se ferme tout seul après 15 secondes sans utilisation (les pages ci-dessous apr
 ## Langue de l'écran
 
 !!! tip "À la demande des utilisateurs"
-    L'écran parle anglais, espagnol, portugais, italien, français et japonais. Ouvrez le menu, allez
+    L'écran parle anglais, espagnol, portugais, italien, français, japonais et néerlandais. Ouvrez le menu, allez
     sur **Language** et appuyez sur le bouton jusqu'à ce que le menu s'affiche dans la langue voulue ;
     le changement est immédiat et conservé après un redémarrage. L'élément se termine toujours par
     *(Language)* en anglais, pour le retrouver même sur un écran que vous ne savez pas lire. Depuis la
-    console série : `set lang fr` (`en`, `es`, `pt`, `it`, `fr`, `ja`).
+    console série : `set lang fr` (`en`, `es`, `pt`, `it`, `fr`, `ja`, `nl`).
 
 | English | Español | Português |
 |---|---|---|
@@ -289,8 +289,8 @@ et la carte **Talkgroups** avec les favoris, le catalogue BrandMeister, le bouto
 
 ![Firmware page in Japanese](../assets/screens/web/firmware-ja.png)
 
-L'interface web parle anglais, espagnol, portugais, italien, français et japonais. Elle suit la langue
-du navigateur ; le sélecteur en haut à droite (EN, ES, PT, IT, FR, JA) la change, et le choix est
+L'interface web parle anglais, espagnol, portugais, italien, français, japonais et néerlandais. Elle suit la langue
+du navigateur ; le sélecteur en haut à droite (EN, ES, PT, IT, FR, JA, NL) la change, et le choix est
 conservé dans ce navigateur.
 
 ### En direct { #live }

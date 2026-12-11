@@ -80,11 +80,11 @@ hide:
 
     [:octicons-arrow-right-24: アップデート](update.md)
 
--   :material-translate:{ .lg .middle } **6 言語の Web ページ**
+-   :material-translate:{ .lg .middle } **7 言語の Web ページ**
 
     ---
 
-    Web インターフェースとドキュメントは英語、スペイン語、ポルトガル語、イタリア語、フランス語、日本語に対応。
+    Web インターフェースとドキュメントは英語、スペイン語、ポルトガル語、イタリア語、フランス語、日本語、オランダ語に対応。
 
     [:octicons-arrow-right-24: Web インターフェース](screens.md)
 

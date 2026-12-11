@@ -18,8 +18,8 @@ A "%s" in a text is filled in by the firmware (TRF); the translation must keep t
 import glob, json, os, re, sys, unicodedata
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-LANGS = ['es', 'pt', 'it', 'fr', 'ja']           # same order as the web interface; English is index 0
-NAMES = {'en': 'English', 'es': 'Español', 'pt': 'Português', 'it': 'Italiano', 'fr': 'Français', 'ja': '日本語'}
+LANGS = ['es', 'pt', 'it', 'fr', 'ja', 'nl']     # same order as the web interface; English is index 0
+NAMES = {'en': 'English', 'es': 'Español', 'pt': 'Português', 'it': 'Italiano', 'fr': 'Français', 'ja': '日本語', 'nl': 'Nederlands'}
 SOURCES = ['src/display/*.cpp', 'src/mmdvm/*.cpp', 'src/system/*.cpp', '*.ino']
 OUT = os.path.join(ROOT, 'src/display/tft_i18n.h')
 MISAKI = os.path.join(ROOT, 'tools/fonts/misaki_gothic_2nd.bdf')

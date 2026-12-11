@@ -114,11 +114,11 @@ closes by itself after 15 seconds without use (the pages below after 60 seconds)
 ## Screen language
 
 !!! tip "Requested by users"
-    The screen speaks English, Spanish, Portuguese, Italian, French and Japanese. Open the menu, go to
+    The screen speaks English, Spanish, Portuguese, Italian, French, Japanese and Dutch. Open the menu, go to
     **Language** and push the knob until the menu shows the language you want; it changes at once and
     is kept after a restart. The item always ends with *(Language)* in English, so you can find it
     even on a screen you cannot read. From the serial console: `set lang pt` (`en`, `es`, `pt`, `it`,
-    `fr`, `ja`).
+    `fr`, `ja`, `nl`).
 
 | English | Español | Português |
 |---|---|---|
@@ -294,8 +294,8 @@ and the **Talkgroups** card with favourites, the BrandMeister catalogue, the dis
 
 ![Firmware page in Japanese](../assets/screens/web/firmware-ja.png)
 
-The web interface speaks English, Spanish, Portuguese, Italian, French and Japanese. It follows the
-browser language; the selector at the top right (EN, ES, PT, IT, FR, JA) changes it, and the choice
+The web interface speaks English, Spanish, Portuguese, Italian, French, Japanese and Dutch. It follows the
+browser language; the selector at the top right (EN, ES, PT, IT, FR, JA, NL) changes it, and the choice
 is kept in that browser.
 
 ### Live { #live }

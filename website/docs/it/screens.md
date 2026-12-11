@@ -116,11 +116,11 @@ si chiude da solo dopo 15 secondi senza uso (le pagine qui sotto dopo 60 secondi
 ## Lingua dello schermo
 
 !!! tip "Su richiesta degli utenti"
-    Lo schermo parla inglese, spagnolo, portoghese, italiano, francese e giapponese. Apri il menu, vai
+    Lo schermo parla inglese, spagnolo, portoghese, italiano, francese, giapponese e olandese. Apri il menu, vai
     su **Language** e premi la manopola finché il menu appare nella lingua che vuoi; cambia subito e
     resta dopo un riavvio. La voce finisce sempre con *(Language)* in inglese, così la trovi anche su
     uno schermo che non sai leggere. Dalla console seriale: `set lang it` (`en`, `es`, `pt`, `it`,
-    `fr`, `ja`).
+    `fr`, `ja`, `nl`).
 
 | English | Español | Português |
 |---|---|---|
@@ -287,8 +287,8 @@ e la scheda **Talkgroups** con i preferiti, il catalogo BrandMeister, il pulsant
 
 ![Firmware page in Japanese](../assets/screens/web/firmware-ja.png)
 
-L'interfaccia web parla inglese, spagnolo, portoghese, italiano, francese e giapponese. Segue la
-lingua del browser; il selettore in alto a destra (EN, ES, PT, IT, FR, JA) la cambia e la scelta
+L'interfaccia web parla inglese, spagnolo, portoghese, italiano, francese, giapponese e olandese. Segue la
+lingua del browser; il selettore in alto a destra (EN, ES, PT, IT, FR, JA, NL) la cambia e la scelta
 resta salvata in quel browser.
 
 ### In diretta { #live }

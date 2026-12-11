@@ -71,7 +71,7 @@ python3 tools/console.py status diag
 ### Keys for `get` and `set`
 
 `callsign`, `id`, `essid`, `rx`, `tx`, `cc`, `power` (RF power 0–255), `server`, `server2`, `port`,
-`password` (write only), `options`, `single` (0/1), `flip` (0/1), `batcal` ([battery calibration](power.md)), `lang` (en, es, pt, it, fr, ja), `lat`, `lon`, `location`,
+`password` (write only), `options`, `single` (0/1), `flip` (0/1), `batcal` ([battery calibration](power.md)), `lang` (en, es, pt, it, fr, ja, nl), `lat`, `lon`, `location`,
 `description`, `url`, and `privacy` (0/1: the screen shows a sample callsign, Wi-Fi name and
 addresses, and only `demo` calls, until the next reboot). Quote values with spaces:
 `set location "My Town"`.

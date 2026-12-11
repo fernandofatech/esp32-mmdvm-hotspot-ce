@@ -8,7 +8,7 @@ selector, or the browser language). Pages stay in English in the firmware source
 import gzip, hashlib, json, os, re, sys
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-LANGS = ['es', 'pt', 'it', 'fr', 'ja']
+LANGS = ['es', 'pt', 'it', 'fr', 'ja', 'nl']
 
 RUNTIME = r'''(function(){
 var K=__K__,T=__T__;

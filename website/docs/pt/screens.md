@@ -116,10 +116,10 @@ fecha sozinho depois de 15 segundos sem uso (as páginas abaixo, depois de 60 se
 ## Idioma da tela
 
 !!! tip "A pedido dos usuários"
-    A tela fala inglês, espanhol, português, italiano, francês e japonês. Abra o menu, vá até
+    A tela fala inglês, espanhol, português, italiano, francês, japonês e holandês. Abra o menu, vá até
     **Language** e aperte o knob até o menu aparecer no idioma que você quer; muda na hora e continua
     depois de reiniciar. O item sempre termina com *(Language)* em inglês, para achar mesmo numa tela
-    que você não consegue ler. Pelo console serial: `set lang pt` (`en`, `es`, `pt`, `it`, `fr`, `ja`).
+    que você não consegue ler. Pelo console serial: `set lang pt` (`en`, `es`, `pt`, `it`, `fr`, `ja`, `nl`).
 
 | English | Español | Português |
 |---|---|---|
@@ -294,8 +294,8 @@ e o cartão **Talkgroups** com favoritos, o catálogo da BrandMeister, o botão 
 
 ![Firmware page in Japanese](../assets/screens/web/firmware-ja.png)
 
-A interface web fala inglês, espanhol, português, italiano, francês e japonês. Ela segue o idioma
-do navegador; o seletor no canto superior direito (EN, ES, PT, IT, FR, JA) muda, e a escolha fica
+A interface web fala inglês, espanhol, português, italiano, francês, japonês e holandês. Ela segue o idioma
+do navegador; o seletor no canto superior direito (EN, ES, PT, IT, FR, JA, NL) muda, e a escolha fica
 guardada naquele navegador.
 
 ### Ao vivo { #live }

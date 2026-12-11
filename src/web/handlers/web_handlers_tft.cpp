@@ -130,7 +130,7 @@ static void handleLangAuto() {
   String code = server.arg("lang");
   int i = tftLangIndex(code.c_str());
   if (i < 0) {
-    server.send(400, "text/plain", "ERROR: lang must be en, es, pt, it, fr or ja");
+    server.send(400, "text/plain", "ERROR: lang must be en, es, pt, it, fr, ja or nl");
     return;
   }
   if (tftLangChosen) {

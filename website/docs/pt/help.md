@@ -41,7 +41,7 @@ Para relatar um problema, anexe o arquivo de suporte: **Informações → Status
     *Firmware*, ou `update install` no console. Veja [Atualização](update.md).
 
 ??? question "A página web pode ficar no meu idioma?"
-    Pode: inglês, espanhol, português, italiano, francês e japonês. Use o seletor no canto superior
+    Pode: inglês, espanhol, português, italiano, francês, japonês e holandês. Use o seletor no canto superior
     direito de cada página; por padrão ela segue o idioma do navegador.
 
 ??? question "Como troco entre o Wi-Fi de casa e o do celular?"

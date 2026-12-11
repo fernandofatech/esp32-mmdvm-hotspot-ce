@@ -42,7 +42,7 @@ Pour un rapport de bug, joignez le fichier d'assistance : **Informations → Ét
     web *Firmware*, ou `update install` sur la console. Voir [Mise à jour](update.md).
 
 ??? question "La page web peut-elle être dans ma langue ?"
-    Oui : anglais, espagnol, portugais, italien, français et japonais. Utilisez le sélecteur en haut à
+    Oui : anglais, espagnol, portugais, italien, français, japonais et néerlandais. Utilisez le sélecteur en haut à
     droite de chaque page ; par défaut, elle suit la langue du navigateur.
 
 ??? question "Comment passer de mon Wi-Fi maison à mon téléphone ?"

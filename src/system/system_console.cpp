@@ -816,9 +816,9 @@ static void cmdSet(const String &key, const String &val)
   else if (key == "flip") tftFlip = n != 0;           // the TFT task re-applies the rotation at once
   else if (key == "webauth") webEnabled = n != 0;     // web login on/off (lost password: serial = physical access)
 #if BOARD_HAS_TFT
-  else if (key == "lang") {                           // screen language: en es pt it fr ja
+  else if (key == "lang") {                           // screen language: en es pt it fr ja nl
     int i = tftLangIndex(val.c_str());
-    if (i < 0) { Serial.println(F("lang: en, es, pt, it, fr or ja")); return; }
+    if (i < 0) { Serial.println(F("lang: en, es, pt, it, fr, ja or nl")); return; }
     tftLang = i;
     tftLangChosen = true;
   }

@@ -80,11 +80,11 @@ melhor e diagnósticos muito mais completos.
 
     [:octicons-arrow-right-24: Atualizar](update.md)
 
--   :material-translate:{ .lg .middle } **Página web em seis línguas**
+-   :material-translate:{ .lg .middle } **Página web em sete línguas**
 
     ---
 
-    Interface web e documentação em inglês, espanhol, português, italiano, francês e japonês.
+    Interface web e documentação em inglês, espanhol, português, italiano, francês, japonês e holandês.
 
     [:octicons-arrow-right-24: Interface web](screens.md)
 
