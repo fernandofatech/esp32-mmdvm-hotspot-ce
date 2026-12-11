@@ -51,6 +51,8 @@
 #include "src/system/system_fcsdir.h"   // FCS room names
 #include "src/mmdvm/mmdvm_dstar.h"     // D-Star reflector, link state
 #include "src/system/system_dstardir.h"  // D-Star reflector list
+#include "src/mmdvm/mmdvm_m17.h"       // M17 reflector, link state (CE_HAS_M17 builds)
+#include "src/system/system_m17dir.h"   // M17 reflector list
 #include "src/system/system_xlxdir.h"   // XLX reflector list (DMR network XLX)
 #include "src/system/system_tgdir.h"    // BrandMeister talkgroup list, RadioID lookup
 #include "src/system/system_profiles.h"  // configuration profiles (menu: Profiles)
@@ -72,7 +74,17 @@ extern String hotspotLocation;
 // addresses and location, for photos and documentation screenshots. Display only.
 extern bool tftPrivacy;   // defined in system_console.cpp (also built without a TFT)
 static String shownCallsign() { return tftPrivacy ? String("N0CALL") : (userCallsign.length() ? userCallsign : String("NOCALL")); }
-extern bool modeDmrEnabled, modeDstarEnabled, modeYsfEnabled;
+extern bool modeDmrEnabled, modeDstarEnabled, modeYsfEnabled, modeM17Enabled;
+// M17 exists only in CE_HAS_M17 builds: these keep the screen code free of #ifdefs
+#ifdef CE_HAS_M17
+static bool tftM17Linked() { return m17Linked(); }
+static String tftM17Name() { return m17Settings.reflName[0] ? m17LinkedName() : String(""); }
+static const char *tftM17State() { return m17LinkStateName(m17LinkState()); }
+#else
+static bool tftM17Linked() { return false; }
+static String tftM17Name() { return String(""); }
+static const char *tftM17State() { return ""; }
+#endif
 extern bool modeP25Enabled, modeNxdnEnabled, modePocsagEnabled;
 extern bool dapnetEnabled, mqttEnabled;
 extern volatile bool dmrLoggedIn;
@@ -878,7 +890,7 @@ static int16_t drawStateBadge(bool live, bool fromRf, bool draw) {
              (mmdvmActiveMode == MMDVM_MODE_YSF2DMR && (!dmrLoggedIn || !ysf2dmrTg)) ||
              (tgrLink() && !tgrLink()->linked())) {
     state = TR("OFFLINE"); bg = C_ORANGE;              fg = RGB565_BLACK;
-  } else if (mmdvmActiveMode == MMDVM_MODE_DSTAR && !dstarLinked()) {
+  } else if ((mmdvmActiveMode == MMDVM_MODE_DSTAR && !dstarLinked()) || (mmdvmActiveMode == MMDVM_MODE_M17 && !tftM17Linked())) {
     state = TR("OFFLINE"); bg = C_ORANGE;              fg = RGB565_BLACK;
   } else {
     state = TR("IDLE"); bg = RGB565(60, 75, 85);    fg = RGB565_WHITE;
@@ -988,14 +1000,18 @@ static void drawStatusPage() {
   g->setCursor(6, 28);
   bool ysfActive = mmdvmActiveMode == MMDVM_MODE_YSF;
   bool dstarActive = mmdvmActiveMode == MMDVM_MODE_DSTAR;
+  bool m17Active = mmdvmActiveMode == MMDVM_MODE_M17;
   bool x2dActive = mmdvmActiveMode == MMDVM_MODE_YSF2DMR;
   TgReflLink *tgr = tgrLink();
-  g->print(x2dActive ? TR("C4FM > DMR") : dstarActive ? TR("D-STAR REFLECTOR") : ysfActive ? TR("YSF REFLECTOR") : tgr ? TRF("%s TALKGROUP", String(mmdvmModeName(mmdvmActiveMode))) : TR("DMR NETWORK"));
+  g->print(x2dActive ? TR("C4FM > DMR") : m17Active ? TR("M17 REFLECTOR") : dstarActive ? TR("D-STAR REFLECTOR") : ysfActive ? TR("YSF REFLECTOR") : tgr ? TRF("%s TALKGROUP", String(mmdvmModeName(mmdvmActiveMode))) : TR("DMR NETWORK"));
   g->setTextSize(2);
   g->setCursor(6, 40);
   if (dstarActive) {
     g->setTextColor(dstarLinked() ? C_GREEN : C_ORANGE);
     g->print(dstarLinked() ? TR("LINKED") : TR(dstarLinkStateName(dstarLinkState())));
+  } else if (m17Active) {
+    g->setTextColor(tftM17Linked() ? C_GREEN : C_ORANGE);
+    g->print(tftM17Linked() ? TR("LINKED") : TR(tftM17State()));
   } else if (tgr) {
     g->setTextColor(tgr->linked() ? C_GREEN : C_ORANGE);
     g->print(tgr->linked() ? TR("LINKED") : TR(tgLinkStateName(tgr->state())));
@@ -1016,6 +1032,7 @@ static void drawStatusPage() {
   g->setTextColor(C_MUTED);
   g->setCursor(6, 60);
   if (dstarActive) g->print(dstarLinkedName());
+  else if (m17Active) g->print(tftM17Name());
   else if (x2dActive) g->print((ysf2dmrTg ? "TG " + String(ysf2dmrTg) : String(TR("no talkgroup"))) + "  " + dmrServer.substring(0, 40));
   else if (tgr) g->print(tgrLinkText(*tgr) + (tgr->s.reflHost[0] ? String("  ") + tgr->s.reflHost : String("")));
   else if (ysfActive) g->print(String(ysfSettings.reflName) + (ysfSettings.reflHost[0] ? String("  ") + ysfSettings.reflHost : String("")));
@@ -1028,6 +1045,7 @@ static void drawStatusPage() {
   drawModeChip(x, 76, "DAPNET", dapnetEnabled);
   if (mmdvmModeImplemented(MMDVM_MODE_YSF)) drawModeChip(x, 76, "YSF", modeYsfEnabled);
   if (mmdvmModeImplemented(MMDVM_MODE_DSTAR)) drawModeChip(x, 76, "D-STAR", modeDstarEnabled);
+  if (mmdvmModeImplemented(MMDVM_MODE_M17)) drawModeChip(x, 76, "M17", modeM17Enabled);
   drawModeChip(x, 76, "MQTT", mqttEnabled);
 
   // WiFi
@@ -1322,6 +1340,8 @@ static void drawCallView(const CallView &v, int pulse) {
     net = text.length() ? String("D-STAR  ") + text
                         : String("D-STAR - ") + (dstarSettings.reflName[0] ? dstarLinkedName() : String(TR("no reflector")));
   }
+  if (viewMode == MMDVM_MODE_M17)
+    net = String("M17 - ") + (tftM17Name().length() ? tftM17Name() : String(TR("no reflector")));
   TgReflLink *viewTgr = viewMode == MMDVM_MODE_P25 ? &p25Link : viewMode == MMDVM_MODE_NXDN ? &nxdnLink : nullptr;
   if (viewTgr) net = String(mmdvmModeName(viewMode)) + " - " + tgrLinkText(*viewTgr);
   printFit(net, 6, 110, 1, C_MUTED, 31);
@@ -1332,6 +1352,8 @@ static void drawCallView(const CallView &v, int pulse) {
     printFit(ysfLinked() ? TR("LINKED") : TR(ysfLinkStateName(ysfLinkState())), 6, 126, 2, ysfLinked() ? C_GREEN : C_ORANGE, 15);
   } else if (v.empty && viewMode == MMDVM_MODE_DSTAR) {
     printFit(dstarLinked() ? TR("LINKED") : TR(dstarLinkStateName(dstarLinkState())), 6, 126, 2, dstarLinked() ? C_GREEN : C_ORANGE, 15);
+  } else if (v.empty && viewMode == MMDVM_MODE_M17) {
+    printFit(tftM17Linked() ? TR("LINKED") : TR(tftM17State()), 6, 126, 2, tftM17Linked() ? C_GREEN : C_ORANGE, 15);
   } else if (v.empty && viewMode == MMDVM_MODE_YSF2DMR) {
     bool ready = dmrLoggedIn && ysf2dmrTg;
     printFit(!ysf2dmrTg ? TR("no talkgroup") : dmrLoggedIn ? TR("CONNECTED") : TR("connecting..."), 6, 126, 2, ready ? C_GREEN : C_ORANGE, 15);
@@ -1383,6 +1405,8 @@ static void drawCallView(const CallView &v, int pulse) {
     foot = String("YSF  ") + (ysfSettings.reflName[0] ? String(ysfSettings.reflName) : String(TR("no reflector")));
   if (mmdvmActiveMode == MMDVM_MODE_DSTAR)
     foot = String("D-STAR  ") + (dstarSettings.reflName[0] ? dstarLinkedName() : String(TR("no reflector")));
+  if (mmdvmActiveMode == MMDVM_MODE_M17)
+    foot = String("M17  ") + (tftM17Name().length() ? tftM17Name() : String(TR("no reflector")));
   if (tgrLink()) foot = String(mmdvmModeName(mmdvmActiveMode)) + "  " + tgrLinkText(*tgrLink());
   if (mmdvmActiveMode == MMDVM_MODE_YSF2DMR)
     foot = String("C4FM > DMR  ") + (ysf2dmrTg ? "TG " + String(ysf2dmrTg) : String(TR("no talkgroup"))) + "  -  " +
@@ -1738,8 +1762,8 @@ static bool drawVoiceActivityScreen(int pulse) {
 // The list is built each time: "Link TG <heard>" only shows when there is a talkgroup to link.
 enum MenuItem : uint8_t { MI_LINK_HEARD, MI_TALKGROUPS, MI_PRIV_CANCEL, MI_UNLINK, MI_WIFI, MI_QR, MI_TODAY, MI_RADIO, MI_CALIB,
                           MI_PROFILES, MI_BRIGHTNESS, MI_SCREEN_OFF, MI_TIMEOUT, MI_BATSAVER, MI_BATCAL, MI_ROTATE, MI_LANG, MI_CWID,
-                          MI_TELEMETRY, MI_TELMAP, MI_UPDATE, MI_CREDITS, MI_RESTART, MI_MODE, MI_YSF, MI_DSTAR, MI_TGREFL, MI_X2D, MI_BACK, MI_COUNT };
-enum SubPage : uint8_t { SUB_NONE, SUB_QR, SUB_WIFI, SUB_TODAY, SUB_RADIO, SUB_UPDATE, SUB_CREDITS, SUB_TG, SUB_PROFILES, SUB_CALIB, SUB_MODE, SUB_YSF, SUB_DSTAR, SUB_TGREFL, SUB_X2D };
+                          MI_TELEMETRY, MI_TELMAP, MI_UPDATE, MI_CREDITS, MI_RESTART, MI_MODE, MI_YSF, MI_DSTAR, MI_M17, MI_TGREFL, MI_X2D, MI_BACK, MI_COUNT };
+enum SubPage : uint8_t { SUB_NONE, SUB_QR, SUB_WIFI, SUB_TODAY, SUB_RADIO, SUB_UPDATE, SUB_CREDITS, SUB_TG, SUB_PROFILES, SUB_CALIB, SUB_MODE, SUB_YSF, SUB_DSTAR, SUB_M17, SUB_TGREFL, SUB_X2D };
 static bool menuMode = false;
 static int menuSel = 0;                 // index in the list below
 static unsigned long menuMs = 0;
@@ -1769,12 +1793,13 @@ static void menuBuild() {
   bool dmrActive = mmdvmActiveMode == MMDVM_MODE_DMR;
   if (mmdvmActiveMode == MMDVM_MODE_YSF) menuItems[menuCount++] = MI_YSF;
   if (mmdvmActiveMode == MMDVM_MODE_DSTAR) menuItems[menuCount++] = MI_DSTAR;
+  if (mmdvmActiveMode == MMDVM_MODE_M17) menuItems[menuCount++] = MI_M17;
   if (tgrLink()) menuItems[menuCount++] = MI_TGREFL;            // P25 / NXDN talkgroups
   if (mmdvmActiveMode == MMDVM_MODE_YSF2DMR) menuItems[menuCount++] = MI_X2D;   // C4FM > DMR talkgroup
   menuItems[menuCount++] = MI_MODE;
   for (int i = 0; i < MI_COUNT; i++) {
     if (i == MI_MODE || i == MI_YSF || i == MI_TGREFL) continue;
-    if (i == MI_DSTAR || i == MI_X2D) continue;
+    if (i == MI_DSTAR || i == MI_M17 || i == MI_X2D) continue;
     if (!dmrActive && (i == MI_LINK_HEARD || i == MI_TALKGROUPS || i == MI_PRIV_CANCEL || i == MI_UNLINK)) continue;
     if (i == MI_LINK_HEARD && !heardTg) continue;
     if ((i == MI_BATSAVER || i == MI_BATCAL) && !BOARD.hasBattery) continue;
@@ -1833,6 +1858,7 @@ static String menuLabel(uint8_t item) {
     case MI_CREDITS:    return TR("Credits");
     case MI_MODE:       return TRF("Mode: %s", mmdvmActiveMode == MMDVM_MODE_NONE ? String(TR("off")) : String(mmdvmModeName(mmdvmActiveMode)));
     case MI_DSTAR:      return dstarSettings.reflName[0] ? TRF("D-Star: %s", dstarLinkedName()) : String(TR("D-Star reflectors"));
+    case MI_M17:        return tftM17Name().length() ? TRF("M17: %s", tftM17Name()) : String(TR("M17 reflectors"));
     case MI_YSF:        return ysfSettings.reflName[0] ? TRF("YSF reflector: %s", String(ysfSettings.reflName)) : String(TR("YSF reflectors"));
     case MI_TGREFL:     return tgrLink() && tgrLink()->s.reflId
                                ? TRF("%s talkgroup: %s", String(mmdvmModeName(mmdvmActiveMode)), String(tgrLink()->s.reflId))
@@ -3102,7 +3128,7 @@ static int modeChoiceCount = 0;
 
 static void modeBuild() {
   static const uint8_t ORDER[] = {MMDVM_MODE_DMR, MMDVM_MODE_YSF, MMDVM_MODE_P25, MMDVM_MODE_NXDN, MMDVM_MODE_DSTAR,
-                                  MMDVM_MODE_YSF2DMR};
+                                  MMDVM_MODE_M17, MMDVM_MODE_YSF2DMR};
   modeChoiceCount = 0;
   for (uint8_t m : ORDER) if (mmdvmModeImplemented(m)) modeChoices[modeChoiceCount++] = m;
   modeChoices[modeChoiceCount++] = MMDVM_MODE_NONE;
@@ -3498,6 +3524,83 @@ static void drawDstarPage() {
   flush();
 }
 
+// M17 page: chooser (reflector list, parrot test, unlink), the list and the module picker (A-Z) that links
+enum M17View : uint8_t { MV_CHOOSER, MV_LIST, MV_MODULE };
+static uint8_t m17View = MV_CHOOSER;
+static int m17ChooseSel = 0, m17ListSel = 0;
+static char m17PickName[8] = "";
+static char m17PickModule = 'A';
+static const int M17_CHOICES = 3;
+#ifdef CE_HAS_M17
+static void m17OpenList() {
+  m17ListSel = 0;
+  const M17DirData *d = m17DirData();
+  for (int i = 0; d && i < d->count; i++)
+    if (!strcmp(d->entries[i].name, m17Settings.reflName)) { m17ListSel = i; break; }
+  m17View = MV_LIST;
+}
+
+static void drawM17Page() {
+  g->fillScreen(C_BG);
+  switch (m17View) {
+    case MV_LIST: {
+      drawHeader(TR("M17 REFLECTORS"), true);
+      const M17DirData *d = m17DirData();
+      if (!d) {
+        centerText(m17DirState() == M7D_FAILED ? TR("List download failed, push to retry") : TR("Loading the reflector list..."),
+                   70, 1, C_MUTED);
+        break;
+      }
+      int count = d->count;
+      if (!count) { centerText(TR("Nothing here"), 70, 1, C_MUTED); break; }
+      if (m17ListSel >= count) m17ListSel = count - 1;
+      String rows[6];
+      bool green[6];
+      int top = max(0, min(m17ListSel - 3, count - 6));
+      for (int i = 0; i < 6 && top + i < count; i++) {
+        const M17Reflector &r = d->entries[top + i];
+        rows[i] = String(r.name) + "  " + r.host;
+        green[i] = m17Linked() && !strcmp(r.name, m17Settings.reflName);
+      }
+      drawYsfRows(rows, min(6, count - top), m17ListSel - top, green);
+      printFit(String(m17ListSel + 1) + "/" + String(count), g->width() - 60, 24, 1, C_DIM, 10);
+      centerText(TR("turn: move   push: select   hold: back"), g->height() - 24, 1, C_DIM);
+      break;
+    }
+    case MV_MODULE: {
+      drawHeader(TR("MODULE"), true);
+      String big = String(m17PickName) + " " + m17PickModule;
+      printFit(big, (g->width() - (int16_t)big.length() * 18) / 2, 60, 3, RGB565_WHITE, 12);
+      centerText(TR("turn: module   push: link   hold: back"), g->height() - 24, 1, C_DIM);
+      break;
+    }
+    default: {
+      drawHeader("M17", true);
+      String state = m17Settings.reflName[0] ? m17LinkedName() + "  -  " + TR(m17LinkStateName(m17LinkState()))
+                                             : String(TR("No reflector linked"));
+      printFit(state, 12, 26, 1, m17Linked() ? C_GREEN : C_ORANGE, 50);
+      String items[M17_CHOICES] = {TR("Reflector list"), TR("Parrot test"), TR("Unlink")};
+      for (int i = 0; i < M17_CHOICES; i++) {
+        int16_t y = 42 + i * 17;
+        bool sel = i == m17ChooseSel;
+        if (sel) g->fillRoundRect(2, y - 5, g->width() - 4, 16, 3, C_BAR);
+        bool off = i > 0 && !m17Linked() && (i == 1 || !m17Settings.reflName[0]);
+        printFit(items[i], 12, y, 1, sel ? RGB565_WHITE : off ? C_DIM : (i == 2 ? C_ORANGE : C_MUTED), 50);
+      }
+      M17Caller c[1];
+      if (m17LastCallers(c, 1))
+        printFit(TRF("Last heard: %s", String(c[0].call)), 12, 42 + 4 * 17, 1, C_MUTED, 50);
+      centerText(TR("turn: move   push: select   hold: back"), g->height() - 24, 1, C_DIM);
+      break;
+    }
+  }
+  drawFooter();
+  flush();
+}
+#else
+static void drawM17Page() {}
+#endif
+
 // P25 / NXDN page (the active one of the two): chooser (favourites, all, type a number, favourite
 // on/off, unlink) and the lists. The reflector number is the talkgroup.
 enum TgrView : uint8_t { TRV_CHOOSER, TRV_LIST, TRV_TYPE };
@@ -3658,6 +3761,7 @@ static void drawSubPage() {
     case SUB_MODE: drawModePage(); break;
     case SUB_YSF: drawYsfPage(); break;
     case SUB_DSTAR: drawDstarPage(); break;
+    case SUB_M17: drawM17Page(); break;
     case SUB_TGREFL: drawTgrPage(); break;
     case SUB_X2D: drawX2dPage(); break;
     default: drawUpdatePage(); break;
@@ -4250,6 +4354,59 @@ static bool dstarInput(uint8_t ev, bool back) {
   }
   return false;
 }
+
+// Knob on the M17 page. Returns true when it goes back to the menu.
+#ifdef CE_HAS_M17
+static bool m17Input(uint8_t ev, bool back) {
+  switch (m17View) {
+    case MV_CHOOSER:
+      if (back) return true;
+      if (ev == EV_RIGHT) m17ChooseSel = (m17ChooseSel + 1) % M17_CHOICES;
+      else if (ev == EV_LEFT) m17ChooseSel = (m17ChooseSel + M17_CHOICES - 1) % M17_CHOICES;
+      else if (ev == EV_PUSH) {
+        if (m17ChooseSel == 0) { m17DirRequest(); m17OpenList(); }
+        else if (m17ChooseSel == 1) {
+          if (m17RequestParrot()) {
+            tftNotify("M17", TR("Parrot test"), TR("listen for the echo"), 2500);
+            subPage = SUB_NONE; menuMode = false;
+          }
+        } else if (m17Settings.reflName[0]) {
+          m17RequestUnlink();
+          tftNotify("M17", TR("Unlink"), "", 2000);
+          subPage = SUB_NONE; menuMode = false;
+        }
+      }
+      return false;
+    case MV_LIST: {
+      if (back) { m17View = MV_CHOOSER; return false; }
+      const M17DirData *d = m17DirData();
+      if (!d) { if (ev == EV_PUSH && m17DirState() == M7D_FAILED) m17DirRequest(); return false; }
+      if (ev == EV_RIGHT) m17ListSel = ysfMove(m17ListSel, d->count, 1);
+      else if (ev == EV_LEFT) m17ListSel = ysfMove(m17ListSel, d->count, -1);
+      else if (ev == EV_PUSH && m17ListSel < d->count) {
+        strlcpy(m17PickName, d->entries[m17ListSel].name, sizeof(m17PickName));
+        m17PickModule = m17Settings.reflModule >= 'A' && m17Settings.reflModule <= 'Z' ? m17Settings.reflModule : 'A';
+        m17View = MV_MODULE;
+      }
+      return false;
+    }
+    case MV_MODULE:
+      if (back) { m17View = MV_LIST; return false; }
+      if (ev == EV_RIGHT) m17PickModule = m17PickModule >= 'Z' ? 'A' : m17PickModule + 1;
+      else if (ev == EV_LEFT) m17PickModule = m17PickModule <= 'A' ? 'Z' : m17PickModule - 1;
+      else if (ev == EV_PUSH && m17RequestLink(m17PickName, m17PickModule)) {
+        addLogMessage(String("[TFT Task] M17 link ") + m17PickName + " " + m17PickModule + " from the knob menu");
+        String line = String(m17PickName) + " " + m17PickModule;
+        tftNotify("M17", line.c_str(), TR("linking..."), 2500);
+        subPage = SUB_NONE; menuMode = false;
+      }
+      return false;
+  }
+  return false;
+}
+#else
+static bool m17Input(uint8_t, bool back) { return back; }
+#endif
 
 // Knob on the P25 / NXDN page. Returns true when it goes back to the menu.
 static bool tgrInput(uint8_t ev, bool back) {
@@ -4970,6 +5127,8 @@ static void tftTask(void *) {
           back = ysfInput(ev, back);
         } else if (subPage == SUB_DSTAR) {
           back = dstarInput(ev, back);
+        } else if (subPage == SUB_M17) {
+          back = m17Input(ev, back);
         } else if (subPage == SUB_TGREFL) {
           back = tgrInput(ev, back);
         } else if (subPage == SUB_X2D) {
@@ -5011,6 +5170,12 @@ static void tftTask(void *) {
             case MI_DSTAR:                                  // D-Star: favourites, XLX/DCS, XRF, number, module
               menuMode = false; subPage = SUB_DSTAR; dsView = DV_CHOOSER; dsChooseSel = 0;
               dstarDirRequest();
+              break;
+            case MI_M17:                                    // M17: reflector list + module, parrot, unlink
+              menuMode = false; subPage = SUB_M17; m17View = MV_CHOOSER; m17ChooseSel = 0;
+#ifdef CE_HAS_M17
+              m17DirRequest();
+#endif
               break;
             case MI_X2D:                                    // C4FM > DMR: talkgroup number or a favourite
               menuMode = false; subPage = SUB_X2D; x2dView = X2V_LIST; x2dSel = 0;
@@ -5258,7 +5423,7 @@ static void tftTask(void *) {
     if (subPage == SUB_UPDATE && shownUpd != ceUpdateState()) { shownUpd = ceUpdateState(); lastDraw = 0; }
     static unsigned long subRefresh = 0;
     if ((subPage == SUB_WIFI || subPage == SUB_TODAY || subPage == SUB_UPDATE || subPage == SUB_TG ||
-         subPage == SUB_MODE || subPage == SUB_YSF || subPage == SUB_DSTAR || subPage == SUB_TGREFL || subPage == SUB_X2D) && millis() - subRefresh > 1000) {
+         subPage == SUB_MODE || subPage == SUB_YSF || subPage == SUB_DSTAR || subPage == SUB_M17 || subPage == SUB_TGREFL || subPage == SUB_X2D) && millis() - subRefresh > 1000) {
       subRefresh = millis(); lastDraw = 0;
     }
     bool manual = lastButtonMs != 0 && millis() - lastButtonMs < MANUAL_HOLD_MS;
