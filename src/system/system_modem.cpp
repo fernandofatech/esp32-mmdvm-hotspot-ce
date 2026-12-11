@@ -55,6 +55,7 @@ extern bool modeDstarEnabled;
 extern bool modeYsfEnabled;
 extern bool modeP25Enabled;
 extern bool modeNxdnEnabled;
+extern bool modeM17Enabled;   // src/mmdvm/mmdvm_mode.cpp
 extern bool modePocsagEnabled;
 extern uint32_t pocsagFrequency;
 extern String userCallsign;
@@ -493,6 +494,8 @@ void setupMMDVM()
     modeEnables |= 0x08;
   if (modeNxdnEnabled)
     modeEnables |= 0x10;
+  if (modeM17Enabled)
+    modeEnables |= 0x40;
   if (modePocsagEnabled)
     modeEnables |= 0x20;
   config[1] = modeEnables;
@@ -527,6 +530,11 @@ void setupMMDVM()
   {
     modemState = 0x05; // NXDN
     modeStr = "NXDN";
+  }
+  else if (modeM17Enabled)
+  {
+    modemState = 0x07; // M17
+    modeStr = "M17";
   }
   else if (modePocsagEnabled)
   {
@@ -715,6 +723,7 @@ static void restoreModemAfterCwid(const char *logLine = "[MODEM Task] Modem rest
   if (modeYsfEnabled)    modeEnables |= 0x04;
   if (modeP25Enabled)    modeEnables |= 0x08;
   if (modeNxdnEnabled)   modeEnables |= 0x10;
+  if (modeM17Enabled)    modeEnables |= 0x40;
   if (modePocsagEnabled) modeEnables |= 0x20;
   config[1]  = modeEnables;
   config[2]  = MMDVM_TX_DELAY;
@@ -811,7 +820,7 @@ void modemTask(void *parameter)
         // if POCSAG-only, transmit on the POCSAG frequency so the ID
         // appears on the same channel as the paging transmissions.
         bool anyDigitalMode = modeDmrEnabled || modeDstarEnabled ||
-                              modeYsfEnabled || modeP25Enabled || modeNxdnEnabled;
+                              modeYsfEnabled || modeP25Enabled || modeNxdnEnabled || modeM17Enabled;
         uint32_t cwidFreq = (modePocsagEnabled && !anyDigitalMode)
                             ? pocsagFrequency
                             : dmrTxFreq;

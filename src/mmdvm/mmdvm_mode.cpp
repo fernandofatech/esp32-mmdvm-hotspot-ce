@@ -26,6 +26,7 @@
 #include "src/mmdvm/mmdvm_p25.h"
 #include "src/mmdvm/mmdvm_nxdn.h"
 #include "src/mmdvm/mmdvm_ysf2dmr.h"
+#include "src/mmdvm/mmdvm_m17.h"
 #include "src/system/system_modem.h"
 #include "src/system/system_logger.h"
 #include "src/system/system_power.h"
@@ -37,6 +38,7 @@ extern bool modeDmrEnabled, modeDstarEnabled, modeYsfEnabled, modeP25Enabled, mo
 extern uint8_t dmrColorCode;
 
 volatile uint8_t mmdvmActiveMode = MMDVM_MODE_DMR;
+bool modeM17Enabled = false;                       // legacy-style flag (not saved): M17 is the active mode
 MmdvmCoreStats mmdvmCoreStats;
 
 static const MmdvmModeOps *modeTable[MMDVM_MODE_COUNT] = {nullptr};
@@ -81,6 +83,7 @@ static void registerBuiltinModes() {
   p25RegisterMode();
   nxdnRegisterMode();
   ysf2dmrRegisterMode();
+  m17RegisterMode();                // empty without CE_HAS_M17
 #endif
 }
 
@@ -92,6 +95,7 @@ static void syncLegacyFlags(uint8_t mode) {
   modeDstarEnabled = mode == MMDVM_MODE_DSTAR;
   modeP25Enabled = mode == MMDVM_MODE_P25;
   modeNxdnEnabled = mode == MMDVM_MODE_NXDN;
+  modeM17Enabled = mode == MMDVM_MODE_M17;
 }
 
 void mmdvmModeBoot() {
@@ -461,7 +465,7 @@ String mmdvmModeStatusJson() {
   j += mmdvmCoreStats.lastSwitchError;
   j += "\",\"modes\":[";
   static const uint8_t ORDER[] = {MMDVM_MODE_DMR, MMDVM_MODE_YSF, MMDVM_MODE_P25, MMDVM_MODE_NXDN, MMDVM_MODE_DSTAR,
-                                  MMDVM_MODE_YSF2DMR};
+                                  MMDVM_MODE_M17, MMDVM_MODE_YSF2DMR};
   for (size_t i = 0; i < sizeof(ORDER); i++) {
     if (i) j += ',';
     j += "{\"key\":\"";

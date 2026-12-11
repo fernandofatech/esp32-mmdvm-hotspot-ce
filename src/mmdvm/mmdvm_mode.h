@@ -27,6 +27,8 @@
 extern volatile uint8_t mmdvmActiveMode;
 // Set by the DMR task once it has closed its session and left the serial port (mmdvm_dmr.cpp)
 extern volatile bool dmrParked;
+// The old per-mode flags (modeYsfEnabled ...) live in the main sketch; M17 came later and has its own
+extern bool modeM17Enabled;
 const char *mmdvmActiveModeKey();                 // "dmr", "ysf", "off" (status JSON)
 
 // Hooks of one mode. All of them run in the core task, so a mode needs no locking for its own
