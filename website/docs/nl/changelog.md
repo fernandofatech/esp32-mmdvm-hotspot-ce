@@ -3,6 +3,10 @@
 Versienummers volgen de datum van de oorspronkelijke firmware (`YYYYMMDD`); de releases van deze
 editie krijgen op GitHub de tag `vYYYY.MM.DD`.
 
+## Community Edition, v2026.12.11.4 (december 2026): reparatie van de accukalibratie
+
+- **Opgelost:** *Accu is vol (kalibreren)* bleef op 62 s staan terwijl de hotspot zond (de metingen tellen alleen met de zender uit). Nu wachten nieuwe netwerkgesprekken die minuut met metingen af, en het scherm meldt wanneer het op de zender wacht. De automatische kalibratie na het laden onderbreekt de radio nooit.
+
 ## Community Edition, v2026.12.11.3 (december 2026): van editie wisselen op de hotspot
 
 - **Nieuw:** op de zakhotspot met scherm heeft *Firmware bijwerken* een regel **Editie** onder het kanaal: druk erop om de BrandMeister Edition te kiezen (of, vanuit de BrandMeister Edition, de Community Edition), kies een versie en de hotspot herstart ermee. Instellingen blijven. Ook op de webpagina (Firmware, *Editie*) en in de console (`update edition bm|ce`).

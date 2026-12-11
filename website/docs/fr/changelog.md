@@ -3,6 +3,10 @@
 Les numéros de version suivent la date du firmware d'origine (`YYYYMMDD`) ; les versions de cette édition sont
 étiquetées `vYYYY.MM.DD` sur GitHub.
 
+## Community Edition, v2026.12.11.4 (décembre 2026) : correction du calibrage de la batterie
+
+- **Corrigé :** *Batterie pleine (calibrer)* restait bloqué à 62 s pendant que le hotspot émettait (les mesures ne comptent qu'émetteur coupé). Désormais les nouveaux appels du réseau attendent cette minute de mesures, et l'écran indique quand il attend l'émetteur. Le calibrage automatique après une charge n'interrompt jamais la radio.
+
 ## Community Edition, v2026.12.11.3 (décembre 2026) : changer d'édition depuis le hotspot
 
 - **Nouveau :** sur le hotspot de poche avec écran, *Mettre à jour le firmware* a une ligne **Édition** sous le canal : appuyez pour choisir la BrandMeister Edition (ou, depuis la BrandMeister Edition, la Community Edition), choisissez une version et le hotspot redémarre dessus. Les réglages restent. Aussi sur la page web (Firmware, *Édition*) et dans la console (`update edition bm|ce`).
