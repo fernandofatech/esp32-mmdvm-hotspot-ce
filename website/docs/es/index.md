@@ -235,6 +235,22 @@ También funciona en la ETH-Elite ESP32-S3 con JumboSPOT y OLED de 0,96". Lista 
 
 <section class="ce-sec" markdown>
 <div class="ce-sec__head ce-reveal">
+<p class="ce-kicker">Raspberry Pi</p>
+<h2>¿Ya tienes un hotspot con Pi-Star o WPSD?</h2>
+<p>QRV es el proyecto hermano para la Raspberry Pi con hat MMDVM: panel web con aspecto de radio, todos los modos incluido M17, modo cruzado C4FM a DMR y actualización del firmware del módem desde el navegador. Se instala junto a Pi-Star / WPSD y vuelve con un comando.</p>
+</div>
+<div class="ce-hw">
+<a class="ce-hwcard ce-reveal" href="qrv/"><span class="ce-hwcard__img"><span class="ce-badge">QRV</span><img src="assets/qrv/panel.jpg" alt="" width="1600" height="900" loading="lazy" decoding="async"></span><span class="ce-hwcard__body"><strong>QRV Hotspot para la Raspberry Pi</strong><span>La misma comunidad, los mismos idiomas, en el hardware que ya tienes. Software libre (GPL).</span></span></a>
+</div>
+<div class="ce-more" markdown>
+
+[Conoce QRV](qrv.md)
+
+</div>
+</section>
+
+<section class="ce-sec" markdown>
+<div class="ce-sec__head ce-reveal">
 <p class="ce-kicker">Ya en el aire</p>
 <h2>No es un proyecto en papel</h2>
 </div>

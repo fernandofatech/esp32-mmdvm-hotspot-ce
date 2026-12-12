@@ -235,6 +235,22 @@ It also runs on the ETH-Elite ESP32-S3 with a JumboSPOT and a 0.96" OLED. Shoppi
 
 <section class="ce-sec" markdown>
 <div class="ce-sec__head ce-reveal">
+<p class="ce-kicker">Raspberry Pi</p>
+<h2>Already have a Pi-Star or WPSD hotspot?</h2>
+<p>QRV is the sister project for the Raspberry Pi with an MMDVM hat: a radio-style web panel, every mode including M17, cross-mode C4FM to DMR and modem firmware updates from the browser. It installs next to Pi-Star / WPSD and switches back with one command.</p>
+</div>
+<div class="ce-hw">
+<a class="ce-hwcard ce-reveal" href="qrv/"><span class="ce-hwcard__img"><span class="ce-badge">QRV</span><img src="assets/qrv/panel.jpg" alt="" width="1600" height="900" loading="lazy" decoding="async"></span><span class="ce-hwcard__body"><strong>QRV Hotspot for the Raspberry Pi</strong><span>Same community, same languages, on the hardware you already have. Free software (GPL).</span></span></a>
+</div>
+<div class="ce-more" markdown>
+
+[Meet QRV](qrv.md)
+
+</div>
+</section>
+
+<section class="ce-sec" markdown>
+<div class="ce-sec__head ce-reveal">
 <p class="ce-kicker">Already on the air</p>
 <h2>Not a project on paper</h2>
 </div>
