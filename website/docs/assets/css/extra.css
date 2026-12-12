@@ -107,6 +107,16 @@
   color: var(--ce-navy-950);
 }
 .md-typeset .md-button .twemoji { margin-right: .2em; }
+/* secondary buttons: the custom primary colour is navy and vanishes on the dark scheme */
+[data-md-color-scheme="slate"] .md-typeset .md-button:not(.md-button--primary) {
+  color: var(--ce-orange);
+  border-color: currentColor;
+}
+[data-md-color-scheme="slate"] .md-typeset .md-button:not(.md-button--primary):hover {
+  background-color: var(--ce-orange);
+  border-color: var(--ce-orange);
+  color: var(--ce-navy-950);
+}
 
 /* ---- Cards ---- */
 .md-typeset .grid.cards > ul > li,
@@ -531,7 +541,7 @@
 .md-typeset .ce-community__title { color: #fff; font-size: 1.15rem; font-weight: 800; margin: 0 0 .3rem; }
 .md-typeset .ce-community p { margin: .3rem 0; font-size: .78rem; line-height: 1.6; }
 .md-typeset .ce-community__links > p { display: flex; flex-wrap: wrap; gap: .5rem; }
-.md-typeset .ce-community .md-button { color: #fff; border-color: rgba(255, 255, 255, .5); margin: 0; }
+[data-md-color-scheme] .md-typeset .ce-community .md-button { color: #fff; border-color: rgba(255, 255, 255, .5); margin: 0; }
 .md-typeset .ce-community .md-button:hover { background: var(--ce-orange); border-color: var(--ce-orange); color: var(--ce-navy-950); }
 .md-typeset .ce-license { margin: 1rem 0 0; font-size: .68rem; line-height: 1.6; color: var(--ce-muted); }
 
