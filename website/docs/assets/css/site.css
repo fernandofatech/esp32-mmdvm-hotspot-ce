@@ -166,9 +166,10 @@ html { scroll-padding-top: 4.5rem; }
 @media screen and (max-width: 59.9375em) {
   .ce-fab { display: inline-flex; }
   /* keep the "back to top" button clear of it */
-  /* Material pins it with top: 3.2rem; on phones it moves to the bottom instead, so top must go
-     (with both set it stretched into a tall pill over the page) */
-  .md-top { top: auto; bottom: calc(4.2rem + env(safe-area-inset-bottom)); }
+  /* Material pins it to the top and its JS also writes an inline style="top: 64px", which beats
+     any plain rule. On phones it moves to the bottom, so top has to lose with !important
+     (with both set it stretched into a tall pill over the whole page) */
+  .md-top { top: auto !important; bottom: calc(4.2rem + env(safe-area-inset-bottom)); height: auto; }
 }
 
 /* ---- Numbered steps (quickstart, installer, any "1. ..." heading) ---- */
