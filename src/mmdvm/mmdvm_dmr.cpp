@@ -1952,6 +1952,7 @@ void writeDMRStart(bool tx)
 // When the last GET_STATUS went to the modem: the TX pacing poll and the keepalive in dmrTask both set
 // it, so the keepalive only sends when nothing else asked in the last 250 ms (upstream 0b644d1).
 static unsigned long dmrLastStatusSentMs = 0;
+static int dmrLastSpace = -1;   // last DMR queue space the modem reported (stall log, TX STOP)
 
 #if DMR_TX_FLOW_CONTROL
 // Modem-paced Net->RF: ask GET_STATUS (E0 03 01) and return the free space of the DMR slot 2 TX queue
@@ -2230,6 +2231,33 @@ void dmrTask(void *parameter)
     // NOT on a per-frame timer. Calling writeDMRStart(false/true) mid-call resets the modem's
     // m_frameCount and causes a 1.2s startup silence every time. MMDVM_HS does NOT fill gaps by
     // itself: an empty TX buffer switches its transmitter off, hence the jitter handling above.
+    // The TX STOP waits until the modem has played its queue out: a STOP while its queue is still
+    // full (a backlog after "TX buffer full" drops) left the modem silent holding that queue, and the
+    // next call stalled until the stall reset. Wait for the queue to report empty (the largest space
+    // seen this boot = the empty queue), at most 5 s; a new call cancels the waiting STOP and goes on
+    // in the same transmission. (Port of upstream a6d6647, PD2EMC.)
+    static bool txStopPending = false;
+    static unsigned long txStopSinceMs = 0, txStopPollMs = 0;
+    if (txStopPending) {
+      unsigned long nowS = millis();
+      if (!dmrTxActive || netRxActive || dmrTxTail != dmrTxHead) {
+        txStopPending = false;                       // stopped elsewhere, or the next call keeps this TX
+      } else if (nowS - txStopPollMs >= 100 && !pocsagTxInProgress) {
+        txStopPollMs = nowS;
+        modemRxPtr = 0;
+        int sp = dmrModemTxSpace();
+        if (sp >= 0) dmrLastSpace = sp;
+        bool empty = sp >= 0 && dmrNetStats.modemQueueMax > 0 && sp >= dmrNetStats.modemQueueMax;
+        bool late = nowS - txStopSinceMs > 5000;
+        if (empty || late) {
+          txStopPending = false;
+          if (late && !empty) addLogMessage("[DMR] Modem queue not empty after 5 s (space " + String(dmrLastSpace) +
+                                            " of " + String(dmrNetStats.modemQueueMax) + ") - TX STOP anyway");
+          writeDMRStart(false);
+          dmrTxActive = false;
+        }
+      }
+    }
     if (netRxActive && (millis() - netRxLastPktTime > NET_RX_IDLE_MS))
     {
       netRxActive = false;
@@ -2237,8 +2265,9 @@ void dmrTask(void *parameter)
       netDataOn = false;
       netDataLeft = 0;
       if (dmrTxActive && !netOnly) {
-        writeDMRStart(false);
-        dmrTxActive = false;
+        txStopPending = true;
+        txStopSinceMs = millis();
+        txStopPollMs = 0;
       }
 #if DMR_TX_FLOW_CONTROL
       // drop leftovers so a late frame of this call never leaks into the next one
@@ -2353,6 +2382,7 @@ void dmrTask(void *parameter)
       int space = dmrModemTxSpace();
       if (space >= 0) {
         lastStatusReplyMs = millis();
+        dmrLastSpace = space;
         if (space > dmrNetStats.modemQueueMax) dmrNetStats.modemQueueMax = space;
         if (dmrTxActive && dmrNetStats.modemQueueMax >= 4) {
           if (space <= dmrNetStats.modemQueueMax - 2) modemPrimed = true;
@@ -2416,18 +2446,21 @@ void dmrTask(void *parameter)
     // per 60 ms (about 50 in 3 s). Fewer than 15 in 3 s while frames wait the whole time and the modem
     // still answers = stalled: drop the backlog (seconds old by then) and set the modem up again, as a
     // mode switch does. At most once per 10 s. (Reported by PD2EMC, upstream 0cdff44.)
+    // Not tied to dmrTxActive: the modem can also stall at the start of a call, answering every poll
+    // with "no room", so not one frame (and no DMR START) goes out. (Upstream 78c601d, PD2EMC.)
     {
       static unsigned long winMs = 0, lastResetMs = 0;
       static uint32_t winFrames = 0;
       unsigned long nowSt = millis();
-      bool waiting = dmrTxActive && dmrTxTail != dmrTxHead && !pocsagTxInProgress && nowSt - lastStatusReplyMs < 500;
+      bool waiting = dmrTxTail != dmrTxHead && !pocsagTxInProgress && nowSt - lastStatusReplyMs < 500;
       if (!waiting) winMs = 0;
       else if (!winMs) { winMs = nowSt; winFrames = dmrNetStats.netFrames; }
       else if (nowSt - winMs >= 3000) {
         uint32_t taken = dmrNetStats.netFrames - winFrames;
         if (taken < 15 && (!lastResetMs || nowSt - lastResetMs >= 10000)) {
           dmrNetStats.modemStalls++;
-          addLogMessage("[MODEM] TX stalled: " + String(taken) + " frames taken in 3 s, resetting the modem (" +
+          addLogMessage("[MODEM] TX stalled: " + String(taken) + " frames taken in 3 s, modem reports space " +
+                        String(dmrLastSpace) + (dmrTxActive ? "" : ", TX not started") + ", resetting the modem (" +
                         String(dmrNetStats.modemStalls) + " since boot)");
           for (int i = 0; i < DMR_TX_BUFFER_SIZE; i++) dmrTxBuffer[i].valid = false;
           dmrTxHead = dmrTxTail = 0;
