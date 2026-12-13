@@ -11,6 +11,7 @@
 /*
  * system_ysfdir.cpp - YSF reflector directory and caller name lookup (see system_ysfdir.h)
  */
+#include "src/system/system_activity.h"
 #include "src/system/system_ysfdir.h"
 #include "src/system/system_logger.h"
 #include "src/system/system_eth.h"
@@ -342,6 +343,7 @@ void processYsfDirectory() {
       addLogMessage("[YSF list] Cache is older than 7 days: downloading again");
     }
   }
+  if (!netJobAllowed()) { wantLoad = true; return; }   // radio busy / low RAM: try again later
   YsfDirData *d = download();
   if (d) {
     saveCache(d);

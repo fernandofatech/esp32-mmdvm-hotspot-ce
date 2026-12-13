@@ -71,4 +71,12 @@ WifiTryCause wifiTryCause();
 bool wifiForgetSlot(int slot);
 void         wifiTryClear();   // back to idle after the result was reported
 
+// "Connected" but nothing gets through (PD2EMC, upstream b2fe11f): the DMR task reports each login
+// round that failed and each login that worked. When a round fails while Wi-Fi says connected and the
+// router does not answer a ping either, Wi-Fi connects again; after 2 of those without a login in
+// between the hotspot restarts (not in the first 10 minutes). Only after a login worked on this boot,
+// so an internet outage never turns into a restart loop. Router answers = master or internet: nothing.
+void wifiNetworkOk();
+void wifiNetworkSilent();
+
 #endif // SYSTEM_WIFI_H

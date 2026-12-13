@@ -23,6 +23,8 @@
 #include <WiFiUdp.h>
 
 #include "mbedtls/md.h"
+#include "src/system/system_activity.h"
+#include "src/system/system_wifi.h"
 #include "src/boards/board.h"
 #if BOARD_HAS_SQLITE
 #include "sqlite3.h"
@@ -1865,6 +1867,7 @@ static void handleDMRUdpPacket(uint8_t *packet, int len)
       lastMasterRxMs = millis();
       dmrNetStats.connects++;
       dmrNetStats.connectedSinceMs = millis();
+      wifiNetworkOk();
       addLogMessage("[DMR] Connected to " + dmrNetworkName(dmrActiveServer) + " (" + dmrActiveServer + ")");
       if (dmrXlxActive()) xlxLinkDueMs = millis() + 1500;   // XLX: link the module (again) shortly
       publishMqtt(mqttDmrTaskTopic.c_str(), "{\"event\":\"connected\"}");
@@ -1922,8 +1925,18 @@ static void handleDMRUdpPacket(uint8_t *packet, int len)
 }
 
 // ===== DMR Modem: Send DMR START/STOP command =====
+// Set by the mode hang (5a2): the modem was put in IDLE after the last call
+static bool dmrModemIdle = false;
+
 void writeDMRStart(bool tx)
 {
+  // MMDVMHost puts the modem in DMR before a transmission: the duplex firmware refuses DMR_START
+  // (NAK) while the modem is IDLE. Simplex boards would switch on the first frame anyway.
+  if (tx && dmrModemIdle) {
+    uint8_t st = MMDVM_MODE_DMR;
+    sendMMDVMCommand(CMD_SET_MODE, &st, 1);
+  }
+  if (tx) dmrModemIdle = false;
   uint8_t buffer[4];
   buffer[0] = MMDVM_FRAME_START;
   buffer[1] = 4;
@@ -2144,6 +2157,7 @@ void dmrTask(void *parameter)
             publishMqtt(mqttDmrTaskTopic.c_str(), "{\"event\":\"login_failed\",\"reason\":\"max_retries\"}");
             dmrSetText(dmrLoginStatus, "Login Failed");
             dmrState = DMR_STATE::DISCONNECTED;
+            if (!dmrServerEspNow) wifiNetworkSilent();   // Wi-Fi "connected" but dead? (system_wifi.h)
           }
         }
       }
@@ -2342,7 +2356,9 @@ void dmrTask(void *parameter)
         if (space > dmrNetStats.modemQueueMax) dmrNetStats.modemQueueMax = space;
         if (dmrTxActive && dmrNetStats.modemQueueMax >= 4) {
           if (space <= dmrNetStats.modemQueueMax - 2) modemPrimed = true;
-          else if (modemPrimed && space >= dmrNetStats.modemQueueMax) { dmrNetStats.modemUnderruns++; modemPrimed = false; }
+          // only while the call's voice still comes in: after the terminator the queue empties by design
+          // (the call ends 3 s later), which counted one underrun per call
+          else if (modemPrimed && space >= dmrNetStats.modemQueueMax) { if (netVoiceOn) dmrNetStats.modemUnderruns++; modemPrimed = false; }
         }
       } else {
         dmrNetStats.modemStatusTimeouts++;
@@ -2393,6 +2409,58 @@ void dmrTask(void *parameter)
       }
     }
 #endif
+#if DMR_TX_FLOW_CONTROL
+    // ===== 5a. Stalled modem: reset it =====
+    // After a long busy stretch MMDVM_HS can keep "transmitting" while its DMR queue stops draining: the
+    // radio shows a carrier with no audio and no name until a mode switch. Healthy, it takes one frame
+    // per 60 ms (about 50 in 3 s). Fewer than 15 in 3 s while frames wait the whole time and the modem
+    // still answers = stalled: drop the backlog (seconds old by then) and set the modem up again, as a
+    // mode switch does. At most once per 10 s. (Reported by PD2EMC, upstream 0cdff44.)
+    {
+      static unsigned long winMs = 0, lastResetMs = 0;
+      static uint32_t winFrames = 0;
+      unsigned long nowSt = millis();
+      bool waiting = dmrTxActive && dmrTxTail != dmrTxHead && !pocsagTxInProgress && nowSt - lastStatusReplyMs < 500;
+      if (!waiting) winMs = 0;
+      else if (!winMs) { winMs = nowSt; winFrames = dmrNetStats.netFrames; }
+      else if (nowSt - winMs >= 3000) {
+        uint32_t taken = dmrNetStats.netFrames - winFrames;
+        if (taken < 15 && (!lastResetMs || nowSt - lastResetMs >= 10000)) {
+          dmrNetStats.modemStalls++;
+          addLogMessage("[MODEM] TX stalled: " + String(taken) + " frames taken in 3 s, resetting the modem (" +
+                        String(dmrNetStats.modemStalls) + " since boot)");
+          for (int i = 0; i < DMR_TX_BUFFER_SIZE; i++) dmrTxBuffer[i].valid = false;
+          dmrTxHead = dmrTxTail = 0;
+          if (!mmdvmModemReinit()) addLogMessage("[MODEM] Reset after the stall did not complete");
+          lastResetMs = millis();
+        }
+        winMs = 0;
+      }
+    }
+#endif
+
+    // ===== 5a2. Mode hang, as MMDVMHost: the modem goes IDLE between calls =====
+    // MMDVMHost puts the modem in IDLE 3 s after a network call (NetModeHang) and 10 s after a call from
+    // the radio (RFModeHang). With the 250 ms status keepalive the modem would otherwise stay in DMR for
+    // the whole uptime, and its radio chip is only set up again on a mode change. In IDLE MMDVM_HS still
+    // listens for DMR (the only mode enabled) and takes network frames: the first one puts it back in
+    // DMR by itself (SerialPort.cpp, MMDVM_DMR_DATA2). Once per quiet spell.
+    {
+      unsigned long nowH = millis();
+      bool busy = dmrTxActive || dmrRfRxActive || netRxActive || rfCallBusy() || dmrTestTxActive ||
+                  dmrTxTail != dmrTxHead || pocsagTxInProgress || mmdvmModeSwitching();
+      static bool idleSent = false;
+      if (busy) {
+        radioNoteBusy();                              // list downloads wait (netJobAllowed)
+        idleSent = false;                             // armed again for the next quiet spell
+        if (dmrRfRxActive) dmrModemIdle = false;      // a call from the radio switched the modem to DMR
+      } else if (!idleSent && nowH - netRxLastPktTime >= 3000 && nowH - dmrRfRxLastFrameMs >= 10000) {
+        uint8_t st = MODE_IDLE;
+        sendMMDVMCommand(CMD_SET_MODE, &st, 1);
+        idleSent = dmrModemIdle = true;
+      }
+    }
+
     // Test transmission: all frames handed to the modem → let it finish on air, then stop TX
     if (dmrTestTxActive && dmrTxTail == dmrTxHead && millis() - lastTxPaced > 500) {
       dmrTestTxActive = false;
@@ -2473,14 +2541,17 @@ void dmrTask(void *parameter)
 // ===== DMR User Info Lookup (callsign, name, location, etc.) =====
 // Sequence: Cache -> SQLite -> RadioID.net API -> Cache
 
-//#define DMR_USER_CACHE_SIZE 32
+// Callers heard on this uptime: 2000 in PSRAM (100 in internal RAM on a board without PSRAM). Plain
+// text in a fixed table, not Strings: 100 short Strings lived in the internal RAM the Wi-Fi and the
+// DMR network need, and on a busy talkgroup every caller past the 100th was looked up again (HTTPS at
+// RadioID.net) during the call. When full, the caller heard longest ago makes room.
 struct DmrUserCacheEntry {
     uint32_t dmrId;
-    String userInfo;
-    unsigned long timestamp;
+    uint32_t lastUseMs;
+    char info[96];                                 // "callsign|name|city|state|country"
 };
-static DmrUserCacheEntry dmrUserCache[DMR_USER_CACHE_SIZE];
-static int dmrUserCacheIndex = 0;
+static DmrUserCacheEntry *dmrUserCache = nullptr;
+static int dmrUserCacheCap = 0;
 
 // First string value of "key" in a RadioID.net JSON answer, with the JSON escapes decoded
 // (\" \\ \/ \n \uXXXX -> UTF-8). "" when missing, null or not a string.
@@ -2528,13 +2599,30 @@ static SemaphoreHandle_t dmrUserCacheLock()
     return m;
 }
 
+// Called with the lock held
+static bool dmrUserCacheReady()
+{
+    if (dmrUserCache) return true;
+    int cap = psramFound() ? 2000 : DMR_USER_CACHE_SIZE;
+    void *p = psramFound() ? heap_caps_calloc(cap, sizeof(DmrUserCacheEntry), MALLOC_CAP_SPIRAM)
+                           : calloc(cap, sizeof(DmrUserCacheEntry));
+    if (!p) return false;
+    dmrUserCache = (DmrUserCacheEntry *)p;
+    dmrUserCacheCap = cap;
+    return true;
+}
+
 String getCachedDmrUserInfo(uint32_t dmrId) {
     String out;
-    if (xSemaphoreTake(dmrUserCacheLock(), pdMS_TO_TICKS(50)) != pdTRUE) return out;
-    for (int i = 0; i < DMR_USER_CACHE_SIZE; i++) {
-        if (dmrUserCache[i].dmrId == dmrId && dmrUserCache[i].userInfo.length() > 0) {
-            out = dmrUserCache[i].userInfo;
-            break;
+    if (!dmrId || xSemaphoreTake(dmrUserCacheLock(), pdMS_TO_TICKS(50)) != pdTRUE) return out;
+    if (dmrUserCacheReady()) {
+        for (int i = 0; i < dmrUserCacheCap; i++) {
+            DmrUserCacheEntry &e = dmrUserCache[i];
+            if (e.dmrId == dmrId && e.info[0]) {
+                e.lastUseMs = millis();
+                out = e.info;
+                break;
+            }
         }
     }
     xSemaphoreGive(dmrUserCacheLock());
@@ -2542,11 +2630,27 @@ String getCachedDmrUserInfo(uint32_t dmrId) {
 }
 
 void cacheDmrUserInfo(uint32_t dmrId, String userInfo) {
+    if (!dmrId || userInfo.isEmpty()) return;
     if (xSemaphoreTake(dmrUserCacheLock(), pdMS_TO_TICKS(200)) != pdTRUE) return;
-    dmrUserCache[dmrUserCacheIndex].dmrId = dmrId;
-    dmrUserCache[dmrUserCacheIndex].userInfo = userInfo;
-    dmrUserCache[dmrUserCacheIndex].timestamp = millis();
-    dmrUserCacheIndex = (dmrUserCacheIndex + 1) % DMR_USER_CACHE_SIZE;
+    if (dmrUserCacheReady()) {
+        int slot = -1, oldest = 0;
+        uint32_t now = millis();
+        for (int i = 0; i < dmrUserCacheCap; i++) {
+            const DmrUserCacheEntry &e = dmrUserCache[i];
+            if (e.dmrId == dmrId || !e.dmrId) { slot = i; break; }
+            if (now - e.lastUseMs > now - dmrUserCache[oldest].lastUseMs) oldest = i;
+        }
+        DmrUserCacheEntry &e = dmrUserCache[slot >= 0 ? slot : oldest];
+        size_t n = userInfo.length();
+        if (n >= sizeof(e.info)) {
+            n = sizeof(e.info) - 1;
+            while (n && ((uint8_t)userInfo[n] & 0xC0) == 0x80) n--;   // never cut a UTF-8 character
+        }
+        memcpy(e.info, userInfo.c_str(), n);
+        e.info[n] = 0;
+        e.dmrId = dmrId;
+        e.lastUseMs = now;
+    }
     xSemaphoreGive(dmrUserCacheLock());
 }
 

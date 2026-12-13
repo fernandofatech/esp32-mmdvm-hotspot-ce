@@ -11,6 +11,7 @@
 /*
  * system_xlxdir.cpp - XLX reflector list for DMR (see system_xlxdir.h)
  */
+#include "src/system/system_activity.h"
 #include "src/system/system_xlxdir.h"
 #include "src/system/system_logger.h"
 #include "src/system/system_eth.h"
@@ -220,6 +221,7 @@ void processXlxDirectory() {
       addLogMessage("[XLX list] Cache is older than 7 days: downloading again");
     }
   }
+  if (!netJobAllowed()) { wantLoad = true; return; }   // radio busy / low RAM: try again later
   XlxDirData *d = download();
   if (d) {
     saveCache(d);

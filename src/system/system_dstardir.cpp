@@ -11,6 +11,7 @@
 /*
  * system_dstardir.cpp - D-Star reflector directory (see system_dstardir.h)
  */
+#include "src/system/system_activity.h"
 #include "src/system/system_dstardir.h"
 #include "src/system/system_logger.h"
 #include "src/system/system_eth.h"
@@ -240,6 +241,7 @@ void processDstarDirectory() {
       addLogMessage("[D-Star list] Cache is older than 7 days: downloading again");
     }
   }
+  if (!netJobAllowed()) { wantLoad = true; return; }   // radio busy / low RAM: try again later
   DStarDirData *d = download();
   if (d) {
     saveCache(d);

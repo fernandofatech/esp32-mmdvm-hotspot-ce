@@ -11,6 +11,7 @@
 /*
  * system_p25nxdndir.cpp - P25 / NXDN reflector lists and NXDN names (see system_p25nxdndir.h)
  */
+#include "src/system/system_activity.h"
 #include "src/system/system_p25nxdndir.h"
 #include "src/system/system_logger.h"
 #include "src/system/system_eth.h"
@@ -211,6 +212,7 @@ static void processSlot(DirSlot &s) {
       addLogMessage(String("[") + s.tag + " list] Cache is older than 7 days: downloading again");
     }
   }
+  if (!netJobAllowed()) { s.wantLoad = true; return; }   // radio busy / low RAM: try again later
   RefDirData *d = download(s);
   if (d) {
     saveCache(s, d);

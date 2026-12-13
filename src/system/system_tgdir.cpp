@@ -11,6 +11,7 @@
 /*
  * system_tgdir.cpp - BrandMeister talkgroup directory and RadioID lookup (see system_tgdir.h)
  */
+#include "src/system/system_activity.h"
 #include "src/system/system_tgdir.h"
 #include "src/system/system_logger.h"
 #include "src/mmdvm/mmdvm_dmr.h"
@@ -484,6 +485,7 @@ void processTgDirectory() {
       addLogMessage("[TG list] Cache is older than 7 days: downloading again");
     }
   }
+  if (!netJobAllowed()) { wantLoad = true; return; }   // radio busy / low RAM: try again later
   TgDirData *d = download();
   if (d) {
     saveCache(d);

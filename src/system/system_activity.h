@@ -112,6 +112,12 @@ void        setDmrLastCallBer(const String& id, float berPercent);
 void        setDmrLastCallLoss(const String& id, float lossPercent);   // network calls: packet loss
 
 // --- POCSAG ---
+// Background network jobs (list downloads, telemetry): they wait until the radio has been quiet for
+// 5 s, the network is up and enough internal RAM is free. An HTTPS download during a call took the RAM
+// the DMR network needs: audio stopped, the web page hung, the master was lost (PD2EMC, upstream d98889a).
+void radioNoteBusy();                   // DMR task / mode core: a call, a transmission, a mode switch
+bool netJobAllowed();
+
 void         setPocsagTxInfo(const String& ric, const String& message);
 void         clearPocsagTxDisplay();    // end of the on-screen display (history is kept)
 PocsagTxInfo getPocsagTxInfo();

@@ -18,6 +18,7 @@
  *   - switches modes: stop the old one, SET_CONFIG + SET_MODE for the new one, start it
  * While DMR is active the core only waits: the DMR task keeps doing everything as before.
  */
+#include "src/system/system_activity.h"
 #include "src/mmdvm/mmdvm_mode.h"
 #include "src/mmdvm/mmdvm_dmr.h"
 #include "src/mmdvm/mmdvm_pocsag.h"
@@ -395,6 +396,11 @@ bool mmdvmDmrNetworkWanted() {
   return t == MMDVM_MODE_YSF2DMR || f == MMDVM_MODE_YSF2DMR;
 }
 
+bool mmdvmModemReinit() {
+  if (mmdvmModeSwitching()) return false;          // a switch sets the modem up anyway
+  return applyModemConfig(mmdvmActiveMode, false);
+}
+
 static void doSwitch(uint8_t to) {
   uint8_t from = mmdvmActiveMode;
   if (to == from) return;
@@ -434,6 +440,7 @@ static void modeCoreTask(void *) {
     uint8_t want = requestedMode;
     if (want != 0xFF) {
       requestedMode = 0xFF;
+      radioNoteBusy();                              // no list download right after a mode switch
       doSwitch(want);
     }
     mode = mmdvmActiveMode;
@@ -458,6 +465,11 @@ static void modeCoreTask(void *) {
       }
       if (ops->loop) ops->loop(now);
       if (!uartBusy) paceTx(ops, millis());         // frames the loop just queued go out at once
+      static uint32_t seenFrames = 0;               // a call or a transmission: list downloads wait
+      if (mmdvmCoreStats.modemFrames != seenFrames || mmdvmModemTransmitting()) {
+        seenFrames = mmdvmCoreStats.modemFrames;
+        radioNoteBusy();
+      }
       // The modem busy flags carry the historic DMR names: CW ID, POCSAG, the power profile and the
       // console read them for every mode
       dmrTxActive = mmdvmModemTransmitting();

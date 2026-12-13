@@ -10,6 +10,7 @@
  * system_telemetry.cpp - Anonymous usage ping, see system_telemetry.h
  */
 
+#include "src/system/system_activity.h"
 #include "src/system/system_telemetry.h"
 #include "src/system/system_logger.h"
 #include "src/system/system_ceupdate.h"
@@ -45,10 +46,9 @@ extern void saveSettings();
 static const unsigned long FIRST_DELAY_MS = 45UL * 1000;
 static const unsigned long DEFAULT_EVERY_MS = 6UL * 3600 * 1000;
 static const unsigned long RETRY_MS = 30UL * 60 * 1000;          // failed: try again in 30 min
-static const unsigned long LOWMEM_RETRY_MS = 5UL * 60 * 1000;    // not enough internal RAM: look again in 5 min
+static const unsigned long LOWMEM_RETRY_MS = 5UL * 60 * 1000;    // radio busy or low RAM: look again in 5 min
 // Measured on the T-Display S3 on the air: ~30 KB of internal RAM free (largest block ~21 KB), and HTTPS to
 // GitHub works there. The old 48 KB gate was never met, so no ping ever left. TLS with PSRAM needs ~20 KB.
-static const size_t MIN_HEAP = 24 * 1024;
 static const int CODE_LOWMEM = -200;
 
 static unsigned long onlineSinceMs = 0;
@@ -148,7 +148,7 @@ String telemetryLastResult()
 {
   if (!lastCode) return "never sent";
   if (lastCode == 200) return "ok, " + String((millis() - lastOkMs) / 60000) + " min ago";
-  if (lastCode == CODE_LOWMEM) return "waiting for free internal RAM";
+  if (lastCode == CODE_LOWMEM) return "waiting for a quiet radio and free internal RAM";
   return "error " + String(lastCode);
 }
 
@@ -178,9 +178,10 @@ void processTelemetry()
   if (!online) { onlineSinceMs = 0; return; }
   if (!onlineSinceMs) onlineSinceMs = millis();
   size_t freeInternal = heap_caps_get_free_size(MALLOC_CAP_INTERNAL);
+  bool gate = netJobAllowed();
 
   if (forgetPending) {
-    if (freeInternal < MIN_HEAP) return;     // kept pending until there is room for HTTPS
+    if (!gate) return;                       // kept pending until the radio is quiet and RAM is free
     forgetPending = false;
     if (telemetryId.length() == 32) {
       int code = post(TELEMETRY_FORGET, "{\"id\":\"" + telemetryId + "\"}");
@@ -194,9 +195,9 @@ void processTelemetry()
     if (nextMs && (long)(millis() - nextMs) < 0) return;
   }
   sendNow = false;
-  if (freeInternal < MIN_HEAP) {             // used to wait silently forever; now it says so and looks again
+  if (!gate) {                              // radio busy or low RAM: says so once and looks again
     if (lastCode != CODE_LOWMEM)
-      addLogMessage("[Telemetry] Ping postponed: " + String(freeInternal / 1024) + " KB of internal RAM free");
+      addLogMessage("[Telemetry] Ping postponed: radio busy or " + String(freeInternal / 1024) + " KB of internal RAM free");
     lastCode = CODE_LOWMEM;
     nextMs = millis() + LOWMEM_RETRY_MS;
     return;

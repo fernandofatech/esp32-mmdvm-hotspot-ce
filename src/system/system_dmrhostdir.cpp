@@ -14,6 +14,7 @@
  * system_dmrhostdir.cpp - DMR master list (see system_dmrhostdir.h). Download, cache and fallback work
  * the same way as the FCS room list (system_fcsdir.cpp, from fernandofatech's Community Edition fork).
  */
+#include "src/system/system_activity.h"
 #include "src/system/system_dmrhostdir.h"
 #include "src/system/dmrhost_logic.h"
 #include "src/system/system_logger.h"
@@ -204,6 +205,7 @@ void processDmrHostDirectory() {
       if (!d->savedEpoch || now < 1700000000 || (uint32_t)now - d->savedEpoch < DMRHOST_MAX_AGE_S) { loading = false; return; }
     }
   }
+  if (!netJobAllowed()) { wantLoad = true; loading = false; return; }   // radio busy / low RAM: later
   DmrHostDirData *d = download();
   if (d) {
     saveCache(d);

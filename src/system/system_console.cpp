@@ -239,6 +239,7 @@ void consoleFillStats(JsonDocument &doc)
   doc["net_contention"] = s.netContention;
   doc["modem_underruns"] = s.modemUnderruns;
   doc["modem_status_timeouts"] = s.modemStatusTimeouts;
+  doc["modem_stalls"] = s.modemStalls;
   doc["modem_queue_max"] = s.modemQueueMax;
   doc["data_rf_calls"] = s.dataRfCalls;
   doc["data_rf_frames"] = s.dataRfFrames;

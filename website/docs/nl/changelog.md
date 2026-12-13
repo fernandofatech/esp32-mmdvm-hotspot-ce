@@ -3,6 +3,16 @@
 Versienummers volgen de datum van de oorspronkelijke firmware (`YYYYMMDD`); de releases van deze
 editie krijgen op GitHub de tag `vYYYY.MM.DD`.
 
+## Community Edition, v2026.12.12.1 (december 2026): urenlang stabiel op drukke talkgroups
+
+- **Opgelost:** na lang aanhoudend verkeer kon de modem blijven "zenden" zonder audio en zonder naam, tot een moduswissel. Net als in MMDVMHost gaat de modem nu tussen de gesprekken in rust (3 s na een gesprek van het netwerk, 10 s na een gesprek van je eigen portofoon), zodat de radiochip bij elk gesprek opnieuw wordt ingesteld. Neemt hij toch geen audio meer aan, dan merkt de hotspot dat binnen 3 s en reset hij de modem zelf (`[MODEM] TX stalled` in het log). Gemeld door PD2EMC.
+- **Verbeterd:** 2000 bellers onthouden (waren er 100), in PSRAM in plaats van het interne geheugen dat de Wi-Fi nodig heeft. Op een drukke talkgroup worden vaste sprekers één keer opgezocht, niet opnieuw midden in hun gesprek. Overgenomen van upstream (PD2EMC).
+- **Verbeterd:** downloads van de serverlijsten wachten tot de radio 5 s stil is en er genoeg geheugen vrij is, zodat ze nooit het geheugen van de netwerkaudio afnemen. Overgenomen van upstream (PD2EMC).
+- **Opgelost:** de anonieme ping ging op de T-Display-S3 nooit de deur uit: hij wachtte op 24 KB vrij intern geheugen, meer dan dat bord bij normaal gebruik heeft. Hij volgt nu dezelfde regel als de downloads.
+- **Nieuw:** als het DMR-netwerk niet meer antwoordt terwijl de Wi-Fi nog verbonden zegt te zijn, pingt de hotspot de router. Geen antwoord: de Wi-Fi verbindt opnieuw, en na twee pogingen zonder resultaat herstart de hotspot (nooit in de eerste 10 minuten, en alleen als het netwerk sinds het opstarten werkte, zodat een internetstoring geen herstarts veroorzaakt). Overgenomen van upstream (PD2EMC).
+- **Opgelost (CE Lite, CE Max):** elke USB-upload wiste een deel van de opgeslagen instellingen, omdat de bootselector erbovenop werd geschreven. `tools/slot.py` leest nu van het apparaat waar die hoort. Gemeld door PD2EMC.
+- **Opgelost:** de teller voor een lege modemwachtrij (`stats`) telde er na het laatste frame één per gesprek; hij telt nu alleen echte gaten in de audio.
+
 ## Community Edition, v2026.12.11.16 (december 2026): DMR-serverlijst altijd actueel
 
 - **Nieuw:** de serverlijst op de DMR-pagina komt nu uit `DMR_Hosts.txt` van pistar.uk, zo'n 340 masters: BrandMeister, TGIF, FreeDMR, ADN, SystemX, DMR+ en andere Homebrew, gegroepeerd per netwerk. De lijst blijft op de hotspot bewaard en wordt elke 7 dagen ververst, dus nieuwe servers verschijnen zonder nieuwe firmware. Zonder internet geldt de ingebouwde lijst van 58 masters. De installatiewizard toont alleen BrandMeister en TGIF. Overgenomen van upstream (PD2EMC).

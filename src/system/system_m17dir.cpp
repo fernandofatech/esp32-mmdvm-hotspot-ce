@@ -11,6 +11,7 @@
 /*
  * system_m17dir.cpp - M17 reflector directory (see system_m17dir.h)
  */
+#include "src/system/system_activity.h"
 #include "src/system/system_m17dir.h"
 #ifdef CE_HAS_M17
 #include "src/system/system_logger.h"
@@ -185,6 +186,7 @@ void processM17Directory() {
       if (!d->savedEpoch || now < 1700000000 || (uint32_t)now - d->savedEpoch < M17DIR_MAX_AGE_S) return;
     }
   }
+  if (!netJobAllowed()) { wantLoad = true; return; }   // radio busy / low RAM: try again later
   M17DirData *d = download();
   if (d) {
     saveCache(d);

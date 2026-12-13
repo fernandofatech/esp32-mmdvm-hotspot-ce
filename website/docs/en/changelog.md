@@ -3,6 +3,16 @@
 Version numbers follow the original firmware date (`YYYYMMDD`); this edition's releases are tagged
 `vYYYY.MM.DD` on GitHub.
 
+## Community Edition, v2026.12.12.1 (December 2026): steady for hours on busy talkgroups
+
+- **Fixed:** after a long stretch of traffic the modem could keep "transmitting" with no audio and no name until a mode switch. As in MMDVMHost, the modem now goes idle between calls (3 s after a network call, 10 s after one from your radio), so its radio chip is set up again for every call. Should it still stop taking audio, the hotspot notices within 3 s and resets the modem by itself (`[MODEM] TX stalled` in the log). Reported by PD2EMC.
+- **Improved:** 2000 callers remembered (was 100), kept in PSRAM instead of the internal memory the Wi-Fi needs. On a busy talkgroup regular callers are looked up once, not again in the middle of their call. Port from upstream (PD2EMC).
+- **Improved:** server list downloads wait until the radio has been quiet for 5 s and enough memory is free, so a download never takes the memory the network audio needs. Port from upstream (PD2EMC).
+- **Fixed:** the anonymous ping never went out on the T-Display-S3: it waited for 24 KB of free internal memory, more than that board has during normal use. It now uses the same rule as the downloads.
+- **New:** when the DMR network stops answering while Wi-Fi still says connected, the hotspot pings the router. No answer: Wi-Fi connects again, and after two tries without result the hotspot restarts (never in the first 10 minutes, and only after the network worked on this boot, so an internet outage does not cause restarts). Port from upstream (PD2EMC).
+- **Fixed (CE Lite, CE Max):** every USB upload erased part of the saved settings, because the boot selector was written inside them. `tools/slot.py` now reads where it belongs from the device. Reported by PD2EMC.
+- **Fixed:** the modem underrun counter (`stats`) counted one per call after the last frame; it now counts only real gaps in the audio.
+
 ## Community Edition, v2026.12.11.16 (December 2026): DMR server list always up to date
 
 - **New:** the DMR page's server list now comes from pistar.uk `DMR_Hosts.txt`, about 340 masters: BrandMeister, TGIF, FreeDMR, ADN, SystemX, DMR+ and other Homebrew, grouped by network. It is kept on the hotspot and refreshed every 7 days, so new servers show up without a new firmware. Without internet the built-in list of 58 masters is used. The setup wizard lists only BrandMeister and TGIF. Port from upstream (PD2EMC).

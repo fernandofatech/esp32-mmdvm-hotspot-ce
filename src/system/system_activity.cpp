@@ -18,6 +18,26 @@
 #include <time.h>
 #include <new>
 #include <esp_heap_caps.h>
+#include <WiFi.h>
+
+extern volatile bool pocsagTxInProgress;
+extern volatile bool ethConnected;
+
+// ---- background network jobs ----------------------------------------------------------------------
+// About 3 KB of internal RAM goes into an HTTPS request (TLS buffers are in PSRAM, system_tls_psram);
+// below this the DMR network and the Wi-Fi driver come first.
+static const size_t NET_JOB_MIN_HEAP = 14 * 1024;
+static volatile unsigned long radioBusyMs = 0;
+
+void radioNoteBusy() { radioBusyMs = millis() | 1; }
+
+bool netJobAllowed()
+{
+  if (WiFi.status() != WL_CONNECTED && !ethConnected) return false;
+  if (pocsagTxInProgress) return false;            // POCSAG / CW ID own the modem
+  if (radioBusyMs && millis() - radioBusyMs < 5000) return false;
+  return heap_caps_get_free_size(MALLOC_CAP_INTERNAL) >= NET_JOB_MIN_HEAP;
+}
 
 // One mutex for all activity data (created on first use)
 static SemaphoreHandle_t activityMutex() {

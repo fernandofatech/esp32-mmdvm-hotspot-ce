@@ -11,6 +11,7 @@
 /*
  * system_fcsdir.cpp - FCS room directory (see system_fcsdir.h)
  */
+#include "src/system/system_activity.h"
 #include "src/system/system_fcsdir.h"
 #include "src/system/system_logger.h"
 #include "src/system/system_eth.h"
@@ -240,6 +241,7 @@ void processFcsDirectory() {
       if (!d->savedEpoch || now < 1700000000 || (uint32_t)now - d->savedEpoch < FCSDIR_MAX_AGE_S) return;
     }
   }
+  if (!netJobAllowed()) { wantLoad = true; return; }   // radio busy / low RAM: try again later
   FcsDirData *d = download();
   if (d) {
     saveCache(d);

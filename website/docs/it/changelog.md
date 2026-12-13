@@ -3,6 +3,16 @@
 I numeri di versione seguono la data del firmware originale (`YYYYMMDD`); le release di questa edizione sono
 taggate `vYYYY.MM.DD` su GitHub.
 
+## Community Edition, v2026.12.12.1 (dicembre 2026): stabile per ore sui talkgroup affollati
+
+- **Corretto:** dopo molto traffico di seguito il modem poteva continuare a "trasmettere" senza audio e senza nome fino a un cambio di modo. Ora, come in MMDVMHost, il modem torna a riposo tra le chiamate (3 s dopo una chiamata dalla rete, 10 s dopo una dalla tua radio), così il chip radio viene configurato di nuovo a ogni chiamata. Se smette comunque di accettare audio, l'hotspot se ne accorge in 3 s e reimposta il modem da solo (`[MODEM] TX stalled` nel log). Segnalato da PD2EMC.
+- **Migliorato:** 2000 chiamanti ricordati (erano 100), in PSRAM invece della memoria interna che serve al Wi-Fi. Su un talkgroup affollato chi parla spesso viene cercato una volta sola, non di nuovo durante la chiamata. Port dall'upstream (PD2EMC).
+- **Migliorato:** i download degli elenchi dei server aspettano che la radio sia in silenzio da 5 s e che ci sia memoria libera, così non tolgono mai memoria all'audio di rete. Port dall'upstream (PD2EMC).
+- **Corretto:** il ping anonimo non partiva mai sulla T-Display-S3: aspettava 24 KB di memoria interna libera, più di quanta la scheda ne abbia nell'uso normale. Ora segue la stessa regola dei download.
+- **Nuovo:** quando la rete DMR smette di rispondere mentre il Wi-Fi risulta ancora connesso, l'hotspot fa un ping al router. Nessuna risposta: il Wi-Fi si riconnette e dopo due tentativi senza esito l'hotspot si riavvia (mai nei primi 10 minuti, e solo se la rete ha funzionato dall'accensione, così un guasto di internet non provoca riavvii). Port dall'upstream (PD2EMC).
+- **Corretto (CE Lite, CE Max):** ogni caricamento via USB cancellava parte delle impostazioni salvate, perché il selettore di avvio veniva scritto sopra. `tools/slot.py` ora legge dal dispositivo dove va. Segnalato da PD2EMC.
+- **Corretto:** il contatore degli svuotamenti della coda del modem (`stats`) ne contava uno per chiamata dopo l'ultimo frame; ora conta solo i veri vuoti nell'audio.
+
 ## Community Edition, v2026.12.11.16 (dicembre 2026): elenco server DMR sempre aggiornato
 
 - **Nuovo:** l'elenco dei server della pagina DMR ora arriva dal `DMR_Hosts.txt` di pistar.uk, circa 340 server: BrandMeister, TGIF, FreeDMR, ADN, SystemX, DMR+ e altri Homebrew, raggruppati per rete. Resta salvato sull'hotspot e si aggiorna ogni 7 giorni, così i nuovi server compaiono senza un nuovo firmware. Senza internet vale l'elenco integrato di 58 server. La configurazione guidata mostra solo BrandMeister e TGIF. Port dall'upstream (PD2EMC).

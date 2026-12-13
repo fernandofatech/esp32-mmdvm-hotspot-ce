@@ -19,6 +19,8 @@
 #include "src/services/service_mqtt.h"
 #include "esp_netif.h"
 #include "lwip/dns.h"
+#include "ping/ping_sock.h"
+#include <esp_heap_caps.h>
 
 #include <ESPmDNS.h>
 #include <atomic>
@@ -652,4 +654,65 @@ void wifiTask(void *parameter)
     for (int w = 0; w < WIFI_CHECK_INTERVAL / 250 && wifiSwitchSlot < 0 && !tryRequested(); w++)
       vTaskDelay(250 / portTICK_PERIOD_MS);
   }
+}
+
+// ---- "connected" but nothing gets through ---------------------------------------------------------
+extern volatile bool ethConnected;
+static bool netWorkedThisBoot = false;
+static uint8_t silentReconnects = 0;
+
+void wifiNetworkOk()
+{
+  netWorkedThisBoot = true;
+  silentReconnects = 0;
+}
+
+struct GwPing { volatile int ok; volatile bool done; };
+static void gwPingOk(esp_ping_handle_t, void *a) { ((GwPing *)a)->ok++; }
+static void gwPingEnd(esp_ping_handle_t, void *a) { ((GwPing *)a)->done = true; }
+
+// 3 pings to the gateway, about 1 s. True when one answered, or when it could not be tested.
+static bool gatewayAnswers()
+{
+  IPAddress gw = WiFi.gatewayIP();
+  if (gw == IPAddress(0, 0, 0, 0)) return false;
+  esp_ping_config_t c = ESP_PING_DEFAULT_CONFIG();
+  c.target_addr.type = IPADDR_TYPE_V4;
+  c.target_addr.u_addr.ip4.addr = (uint32_t)gw;
+  c.count = 3;
+  c.interval_ms = 200;
+  c.timeout_ms = 500;
+  c.task_stack_size = 2560;
+  GwPing r = {0, false};
+  esp_ping_callbacks_t cb = {};
+  cb.cb_args = &r;
+  cb.on_ping_success = gwPingOk;
+  cb.on_ping_end = gwPingEnd;
+  esp_ping_handle_t h;
+  if (esp_ping_new_session(&c, &cb, &h) != ESP_OK) return true;
+  esp_ping_start(h);
+  for (int i = 0; i < 30 && !r.done; i++) vTaskDelay(100 / portTICK_PERIOD_MS);
+  esp_ping_stop(h);
+  esp_ping_delete_session(h);
+  return r.ok > 0;
+}
+
+void wifiNetworkSilent()
+{
+  if (!netWorkedThisBoot || ethConnected || WiFi.status() != WL_CONNECTED) return;
+  bool gw = gatewayAnswers();
+  addLogMessage("[NET] Master silent: RSSI " + String(WiFi.RSSI()) + " dBm, channel " + String(WiFi.channel()) +
+                ", AP " + WiFi.BSSIDstr() + ", IP " + WiFi.localIP().toString() + ", gateway " +
+                WiFi.gatewayIP().toString() + (gw ? " answers" : " does not answer") + ", internal RAM " +
+                String(heap_caps_get_free_size(MALLOC_CAP_INTERNAL)));
+  if (gw) return;                                    // the master or the internet: nothing to fix here
+  if (silentReconnects >= 2 && millis() > 10UL * 60 * 1000) {
+    addLogMessage("[NET] Wi-Fi reconnected twice without result: restarting the hotspot");
+    vTaskDelay(500 / portTICK_PERIOD_MS);
+    ESP.restart();
+  }
+  silentReconnects++;
+  addLogMessage("[NET] Wi-Fi says connected but the router does not answer: connecting again (" +
+                String(silentReconnects) + ")");
+  WiFi.reconnect();
 }
