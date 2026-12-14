@@ -3,6 +3,10 @@
 Los números de versión siguen la fecha del firmware original (`YYYYMMDD`); las versiones de esta edición se etiquetan
 como `vYYYY.MM.DD` en GitHub.
 
+## Community Edition, v2026.12.13.3 (diciembre de 2026): sin reinicio al reconectar
+
+- **Corregido:** el hotspot podía reiniciarse (motivo "panic") al reconectarse a la red DMR, cuando la sincronización del reloj buscaba su servidor en el mismo momento. La búsqueda de nombres de Arduino vaciaba la caché DNS desde la tarea DMR sin el bloqueo de la pila de red; ahora el firmware resuelve nombres de forma segura desde cualquier tarea. Encontrado en un core dump del hotspot CE.
+
 ## Community Edition, v2026.12.13.2 (diciembre de 2026): nombres de los talkgroups y formateo de la tarjeta SD
 
 - **Corregido:** el final de una llamada de la red podía cortarse: el TX STOP llegaba al módem con voz todavía en cola. Ahora espera a que el módem reproduzca toda la cola (5 s como máximo). El reinicio del módem bloqueado también funciona cuando el módem no acepta nada desde el inicio de la llamada. Port del upstream (PD2EMC).

@@ -3,6 +3,10 @@
 Version numbers follow the original firmware date (`YYYYMMDD`); this edition's releases are tagged
 `vYYYY.MM.DD` on GitHub.
 
+## Community Edition, v2026.12.13.3 (December 2026): no more restart on reconnect
+
+- **Fixed:** the hotspot could restart (reset reason "panic") while it reconnected to the DMR network, when the clock sync was looking up its server at the same moment. The Arduino name lookup cleared the DNS cache from the DMR task without the network stack's lock; the firmware now resolves names in a way that is safe from any task. Found in a core dump of the CE hotspot.
+
 ## Community Edition, v2026.12.13.2 (December 2026): talkgroup names and SD card format
 
 - **Fixed:** the end of a network call could be cut: TX STOP went to the modem while it still had voice queued. It now waits until the modem has played its queue out (5 s at most). The TX stall reset also works when the modem takes nothing from the very start of a call. Port from upstream (PD2EMC).

@@ -25,6 +25,7 @@
  *   payload (ops.txCmd = 0): [0x45|0x46|0x49, 0x00, 48 bytes].
  */
 #include "src/mmdvm/mmdvm_m17.h"
+#include "src/system/net_resolve.h"   // netHostByName(): WiFi.hostByName is not task-safe
 #include "src/mmdvm/mmdvm_mode.h"
 
 #ifndef CE_HAS_M17
@@ -677,7 +678,7 @@ static void linkLoop(unsigned long now) {
         reflPort = r->port;
       }
       waitListMs = 0;
-      if (!reflIp.fromString(reflHost) && !WiFi.hostByName(reflHost, reflIp)) {
+      if (!reflIp.fromString(reflHost) && !netHostByName(reflHost, reflIp)) {
         if (linkState != M7L_NO_ANSWER) addLogMessage(String("[M17] Cannot resolve ") + reflHost);
         linkState = M7L_NO_ANSWER;
         break;

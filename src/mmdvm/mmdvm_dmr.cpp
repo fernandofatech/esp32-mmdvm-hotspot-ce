@@ -19,6 +19,7 @@
  */
 
 #include <Arduino.h>
+#include "src/system/net_resolve.h"   // netHostByName(): WiFi.hostByName is not task-safe
 #include <WiFi.h>
 #include <WiFiUdp.h>
 
@@ -244,7 +245,7 @@ bool dmrAuthRefused()
 static bool dmrResolveMaster(const String &host)
 {
   IPAddress ip;
-  if (ip.fromString(host) || WiFi.hostByName(host.c_str(), ip) == 1) {
+  if (ip.fromString(host) || netHostByName(host.c_str(), ip) == 1) {
     dmrMasterIp = ip;
     dmrMasterIpOk = true;
     dmrNetStats.masterIp = ip;

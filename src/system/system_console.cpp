@@ -5,6 +5,7 @@
  * Amateur Radio Non-Commercial License - see LICENSE
  */
 #include <esp_log.h>
+#include "src/system/net_resolve.h"   // netHostByName(): WiFi.hostByName is not task-safe
 #include <nvs.h>
 #include "src/system/system_console.h"
 #include "src/system/system_logger.h"
@@ -882,7 +883,7 @@ void consoleWriteDiag(Print &out)
   String srv = dmrServerInUse();
   IPAddress ip;
   unsigned long t0 = millis();
-  bool dnsOk = (WiFi.status() == WL_CONNECTED || ethConnected) && (ip.fromString(srv) || WiFi.hostByName(srv.c_str(), ip) == 1);
+  bool dnsOk = (WiFi.status() == WL_CONNECTED || ethConnected) && (ip.fromString(srv) || netHostByName(srv.c_str(), ip) == 1);
   if (dnsOk) out.printf("DNS       OK  %s -> %s (%lu ms)\n", srv.c_str(), ip.toString().c_str(), millis() - t0);
   else       out.printf("DNS       --  cannot resolve %s\n", srv.c_str());
   out.printf("Network   %s  %s, state %s\n", dmrState == DMR_STATE::CONNECTED ? "OK" : "--",
