@@ -3,6 +3,13 @@
 Version numbers follow the original firmware date (`YYYYMMDD`); this edition's releases are tagged
 `vYYYY.MM.DD` on GitHub.
 
+## Community Edition, v2026.12.13.2 (December 2026): talkgroup names and SD card format
+
+- **Fixed:** the end of a network call could be cut: TX STOP went to the modem while it still had voice queued. It now waits until the modem has played its queue out (5 s at most). The TX stall reset also works when the modem takes nothing from the very start of a call. Port from upstream (PD2EMC).
+- **New:** the call list on the home page shows the BrandMeister name of the talkgroup next to its number (full name on hover). Port from upstream (PD2EMC).
+- **New:** the callsign in the ON AIR box and in the call list opens its QRZ.com page. Port from upstream (PD2EMC).
+- **New:** System > SD Card can format the card as FAT32, also a card the hotspot cannot read (Raspberry Pi or exFAT card). You type FORMAT to confirm; everything on the card is erased. Port from upstream (PD2EMC).
+
 ## Community Edition, v2026.12.12.1 (December 2026): steady for hours on busy talkgroups
 
 - **Fixed:** after a long stretch of traffic the modem could keep "transmitting" with no audio and no name until a mode switch. As in MMDVMHost, the modem now goes idle between calls (3 s after a network call, 10 s after one from your radio), so its radio chip is set up again for every call. Should it still stop taking audio, the hotspot notices within 3 s and resets the modem by itself (`[MODEM] TX stalled` in the log). Reported by PD2EMC.

@@ -15,6 +15,8 @@
 #include "src/system/system_activity.h"
 #include "src/system/callsign_country.h"
 #include "src/mmdvm/mmdvm_mode_logic.h"
+#include "src/system/system_tgdir.h"       // BrandMeister talkgroup names (call list)
+#include "src/system/system_bmapi.h"       // bmApiNet(): names only on BrandMeister
 #include <time.h>
 #include <new>
 #include <esp_heap_caps.h>
@@ -461,6 +463,8 @@ String getDmrActivityJson() {
   json += ",\"mode\":\"" + String(mmdvmModeKey(dmrCallMode)) + "\"";
   json += ",\"dest\":\"" + dmrJsonEscape(dmrCallDest) + "\"";
   json += "},\"history\":[";
+  bool tgNames = bmApiNet() == BMNET_BM;            // names from the BrandMeister talkgroup list (from upstream, PD2EMC)
+  if (tgNames) tgDirRequest();                      // cache or download, once (refreshed weekly)
   for (int i = 0; i < dmrCallHistoryCount; i++) {
     int idx = (dmrCallHistoryHead - 1 - i + DMR_CALL_HISTORY_SIZE) % DMR_CALL_HISTORY_SIZE;
     if (i > 0) json += ",";
@@ -471,6 +475,10 @@ String getDmrActivityJson() {
     json += ",\"country\":\"" + dmrJsonEscape(dmrCallHistory[idx].country) + "\"";
     json += ",\"time\":\"" + String(dmrCallHistory[idx].time) + "\"";
     json += ",\"tg\":" + String(dmrCallHistory[idx].talkgroup);
+    if (tgNames && dmrCallHistory[idx].groupCall && dmrCallHistory[idx].mode == MMDVM_MODE_DMR && dmrCallHistory[idx].talkgroup) {
+      const char *tgn = tgDirName(dmrCallHistory[idx].talkgroup);
+      if (tgn && *tgn) json += ",\"tgn\":\"" + dmrJsonEscape(String(tgn)) + "\"";
+    }
     json += ",\"group\":" + String(dmrCallHistory[idx].groupCall ? "true" : "false");
     json += ",\"rf\":" + String(dmrCallHistory[idx].fromNetwork ? "false" : "true");
     json += ",\"mode\":\"" + String(mmdvmModeKey(dmrCallHistory[idx].mode)) + "\"";

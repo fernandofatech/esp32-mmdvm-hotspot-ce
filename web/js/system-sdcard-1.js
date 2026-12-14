@@ -107,6 +107,30 @@ function writeOwner() {
     btn.disabled = false;
   });
 }
+// Format the SD card: typed confirmation, then follow the SD card task until it is done (from upstream, PD2EMC)
+function sdFormat() {
+  var t = prompt('Format the SD card as FAT32?\n\nEVERYTHING on the card will be erased (database, logos, files).\n\nType FORMAT to continue:');
+  if (t === null) return;
+  if (t.trim().toUpperCase() !== 'FORMAT') { showAlert('Not formatted: type FORMAT to confirm'); return; }
+  var btn = document.getElementById('sd-format-btn'), st = document.getElementById('sd-format-status');
+  btn.disabled = true; st.style.color = ''; st.textContent = 'Starting...';
+  var fd = new FormData(); fd.append('confirm', 'FORMAT');
+  fetch('/api/sdcard/format', { method: 'POST', body: fd }).then(r=>r.json()).then(d=>{
+    if (!d.success) { st.textContent = d.message; st.style.color = '#dc3545'; btn.disabled = false; return; }
+    var started = Date.now();
+    (function poll() {
+      fetch('/api/sdcard/format/status').then(r=>r.json()).then(s=>{
+        if (s.state === 'running') {
+          st.textContent = s.message + ' ' + Math.round((Date.now() - started) / 1000) + ' s (a large card can take a minute)';
+          setTimeout(poll, 1500); return;
+        }
+        st.textContent = s.message; st.style.color = s.state === 'done' ? '#4CAF50' : '#dc3545';
+        btn.disabled = false;
+        if (s.state === 'done') { showAlert(s.message); checkSDCardStatus(); sdBrsNavigate('/'); }
+      }).catch(()=>setTimeout(poll, 2000));   // the hotspot may be slow to answer while writing
+    })();
+  }).catch(e=>{ st.textContent = 'Error: ' + e.message; st.style.color = '#dc3545'; btn.disabled = false; });
+}
 function sdBrsFormatSize(b) {
   if (b >= 1048576) return (b/1048576).toFixed(1) + ' MB';
   if (b >= 1024) return (b/1024).toFixed(1) + ' KB';

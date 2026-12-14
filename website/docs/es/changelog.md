@@ -3,6 +3,13 @@
 Los números de versión siguen la fecha del firmware original (`YYYYMMDD`); las versiones de esta edición se etiquetan
 como `vYYYY.MM.DD` en GitHub.
 
+## Community Edition, v2026.12.13.2 (diciembre de 2026): nombres de los talkgroups y formateo de la tarjeta SD
+
+- **Corregido:** el final de una llamada de la red podía cortarse: el TX STOP llegaba al módem con voz todavía en cola. Ahora espera a que el módem reproduzca toda la cola (5 s como máximo). El reinicio del módem bloqueado también funciona cuando el módem no acepta nada desde el inicio de la llamada. Port del upstream (PD2EMC).
+- **Nuevo:** la lista de llamadas de la página de inicio muestra el nombre del talkgroup en BrandMeister junto al número (nombre completo al pasar el ratón). Port del upstream (PD2EMC).
+- **Nuevo:** el indicativo en el recuadro EN EL AIRE y en la lista de llamadas abre su página de QRZ.com. Port del upstream (PD2EMC).
+- **Nuevo:** System > SD Card formatea la tarjeta en FAT32, también una tarjeta que el hotspot no puede leer (tarjeta de Raspberry Pi o exFAT). Hay que escribir FORMAT para confirmar; se borra todo lo que hay en la tarjeta. Port del upstream (PD2EMC).
+
 ## Community Edition, v2026.12.12.1 (diciembre de 2026): estable durante horas en talkgroups con mucho tráfico
 
 - **Corregido:** tras mucho tráfico seguido, el módem podía seguir "transmitiendo" sin audio ni nombre hasta un cambio de modo. Ahora, como en MMDVMHost, el módem pasa a reposo entre llamadas (3 s después de una llamada de la red, 10 s después de una de tu radio), así su chip de radio se configura de nuevo en cada llamada. Si aun así deja de aceptar audio, el hotspot lo nota en 3 s y reinicia el módem solo (`[MODEM] TX stalled` en el log). Reportado por PD2EMC.

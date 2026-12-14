@@ -56,6 +56,10 @@ String getSystemSdcardPageHTML()
           "  <div class='metric'><span class='metric-label'>Used Space:</span><span class='metric-value' id='card-used'>-</span></div>"
           "  <div class='metric'><span class='metric-label'>Free Space:</span><span class='metric-value' id='card-free'>-</span></div>"
           "</div>"
+          // Format: also offered when the card is "Not Available" (a Raspberry Pi or exFAT card), that is when it helps
+          "<p style='margin-top:14px;font-size:0.9em;color:var(--text-secondary);'>Format the card as FAT32 for the hotspot. <strong>Everything on the card is erased.</strong> After a format, download the DMR database again.</p>"
+          "<button class='btn btn-danger' id='sd-format-btn' onclick='sdFormat()'>Format SD card</button>"
+          "<div id='sd-format-status' style='margin-top:8px;font-size:0.9em;'></div>"
           "</div>";
 
   // Card 2: Owner Information

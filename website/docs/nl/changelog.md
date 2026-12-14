@@ -3,6 +3,13 @@
 Versienummers volgen de datum van de oorspronkelijke firmware (`YYYYMMDD`); de releases van deze
 editie krijgen op GitHub de tag `vYYYY.MM.DD`.
 
+## Community Edition, v2026.12.13.2 (december 2026): talkgroupnamen en SD-kaart formatteren
+
+- **Opgelost:** het einde van een netwerkgesprek kon wegvallen: TX STOP ging naar de modem terwijl die nog spraak in de wachtrij had. Nu wacht hij tot de modem de wachtrij heeft afgespeeld (hooguit 5 s). De reset bij een vastgelopen modem werkt ook als de modem vanaf het begin van een gesprek niets aanneemt. Port van upstream (PD2EMC).
+- **Nieuw:** de gesprekkenlijst op de startpagina toont de BrandMeister-naam van de talkgroup naast het nummer (volledige naam bij aanwijzen). Port van upstream (PD2EMC).
+- **Nieuw:** de roepnaam in het ON AIR-vak en in de gesprekkenlijst opent de QRZ.com-pagina. Port van upstream (PD2EMC).
+- **Nieuw:** System > SD Card formatteert de kaart als FAT32, ook een kaart die de hotspot niet kan lezen (Raspberry Pi- of exFAT-kaart). Typ FORMAT om te bevestigen; alles op de kaart wordt gewist. Port van upstream (PD2EMC).
+
 ## Community Edition, v2026.12.12.1 (december 2026): urenlang stabiel op drukke talkgroups
 
 - **Opgelost:** na lang aanhoudend verkeer kon de modem blijven "zenden" zonder audio en zonder naam, tot een moduswissel. Net als in MMDVMHost gaat de modem nu tussen de gesprekken in rust (3 s na een gesprek van het netwerk, 10 s na een gesprek van je eigen portofoon), zodat de radiochip bij elk gesprek opnieuw wordt ingesteld. Neemt hij toch geen audio meer aan, dan merkt de hotspot dat binnen 3 s en reset hij de modem zelf (`[MODEM] TX stalled` in het log). Gemeld door PD2EMC.

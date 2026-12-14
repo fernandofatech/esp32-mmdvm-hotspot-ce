@@ -431,6 +431,15 @@ String getMainPageHTML(int requestCount, float cpuUsage, uint32_t heapSize)
           "}, 1000);";
 
   // Render history table
+  // Callsign as a link to its QRZ.com page (new tab). Only a real callsign (letters and digits, 3-8
+  // characters, at least one of each): a bare DMR ID or a POCSAG RIC stays plain text. Suffixes such as
+  // /P, -ESP or the D-Star module letter after a space are left out of the link. From upstream (PD2EMC).
+  html += "function qrzLink(cs) {"
+          "  cs = cs || ''; var b = cs.trim().split(/[\\/\\s-]/)[0].toUpperCase();"
+          "  if (!/^[A-Z0-9]{3,8}$/.test(b) || !/[A-Z]/.test(b) || !/[0-9]/.test(b)) return cs;"
+          "  return '<a href=\"https://www.qrz.com/db/' + b + '\" target=\"_blank\" rel=\"noopener\" title=\"' + b + ' on QRZ.com\" style=\"color:inherit;text-decoration:none;\" onmouseover=\"this.style.textDecoration=\\'underline\\'\" onmouseout=\"this.style.textDecoration=\\'none\\'\">' + cs + '</a>';"
+          "}";
+
   html += "function renderHistory() {"
           "  var minDur = parseInt(document.getElementById('dur-filter').value, 10);"
           "  var tbody = document.getElementById('call-history-body');"
@@ -470,10 +479,12 @@ String getMainPageHTML(int requestCount, float cpuUsage, uint32_t heapSize)
           "    rows += '<td style=\"padding:4px 6px;white-space:nowrap;\">' + lossHtml + '</td>';"
           "    var flag = countryFlag(h.country||'');"
           "    var flagHtml = flag ? '<span title=\"'+(h.country||'')+'\" style=\"cursor:default;\">'+flag+'</span> ' : '';"
-          "    rows += '<td style=\"padding:4px 6px;font-weight:bold;\">' + flagHtml + (h.callsign||'') + '</td>';";
+          "    rows += '<td style=\"padding:4px 6px;font-weight:bold;\">' + flagHtml + qrzLink(h.callsign) + '</td>';";
   // TG column: destination + direction (RF = from the user's radio, NET = from BrandMeister)
   html += "    var dir = h.rf ? '<span style=\"background:#28a745;color:#fff;border-radius:3px;padding:0 4px;font-size:0.75em;margin-left:4px;\">RF</span>' : '<span style=\"background:#6c757d;color:#fff;border-radius:3px;padding:0 4px;font-size:0.75em;margin-left:4px;\">NET</span>';"
           "    var tg = (h.mode && h.mode !== 'dmr') ? '<span style=\"background:#6f42c1;color:#fff;border-radius:3px;padding:0 4px;font-size:0.75em;margin-right:4px;\">' + h.mode.toUpperCase() + '</span>' + (h.dest||'') : h.tg ? ((h.group ? 'TG ' : '') + h.tg) : '';"
+          // BrandMeister talkgroup name, cut to keep the column narrow; full name on hover (from upstream, PD2EMC)
+          "    if (h.tgn) { var te = function(x){return String(x).replace(/[&<>\"']/g, function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[c];});}; tg += ' <span title=\"' + te(h.tgn) + '\" style=\"opacity:0.7;\">' + (h.tgn.length > 18 ? te(h.tgn.substring(0, 17)) + '&hellip;' : te(h.tgn)) + '</span>'; }"
           "    rows += '<td style=\"padding:4px 6px;white-space:nowrap;\">' + tg + dir + '</td>';"
           "    rows += '<td style=\"padding:4px 6px;\">' + (h.name||'') + '</td>';"
           "    rows += '<td style=\"padding:4px 6px;\">' + (h.city||'') + '</td>';"
@@ -531,7 +542,7 @@ String getMainPageHTML(int requestCount, float cpuUsage, uint32_t heapSize)
           "        var flag = countryFlag(c.country||'');"
           "        var ih = '';"
           "        if(flag) ih += '<span style=\"font-size:2.2em;line-height:1;\" title=\"'+(c.country||'')+'\">'+flag+'</span>';"
-          "        ih += '<span style=\"font-size:1.6em;font-weight:bold;letter-spacing:2px;color:var(--text-primary);\">'+c.callsign+'</span>';"
+          "        ih += '<span style=\"font-size:1.6em;font-weight:bold;letter-spacing:2px;color:var(--text-primary);\">'+qrzLink(c.callsign)+'</span>';"
           "        if(c.name) ih += '<span style=\"color:var(--text-secondary);padding:0 4px;\">·</span><span style=\"font-size:1em;\">'+c.name+'</span>';"
           "        if(loc)    ih += '<span style=\"color:var(--text-secondary);padding:0 4px;\">·</span><span style=\"font-size:0.9em;color:var(--text-secondary);\">'+loc+'</span>';"
           "        if(c.mode && c.mode !== 'dmr') ih += '<span style=\"color:var(--text-secondary);padding:0 4px;\">·</span><span style=\"background:#6f42c1;color:#fff;border-radius:3px;padding:0 6px;font-size:0.8em;\">'+c.mode.toUpperCase()+'</span> <span style=\"font-size:0.9em;\">'+(c.dest||'')+'</span>';"
