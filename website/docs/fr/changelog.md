@@ -3,12 +3,9 @@
 Les numéros de version suivent la date du firmware d'origine (`YYYYMMDD`) ; les versions de cette édition sont
 étiquetées `vYYYY.MM.DD` sur GitHub.
 
-## Community Edition, v2026.12.13.3 (décembre 2026) : plus de redémarrage à la reconnexion
+## Community Edition, v2026.12.13.3 (décembre 2026) : noms des talkgroups, formatage de la SD, plus de redémarrage à la reconnexion
 
 - **Corrigé :** le hotspot pouvait redémarrer (raison « panic ») en se reconnectant au réseau DMR, si la synchronisation de l'horloge cherchait son serveur au même moment. La résolution de noms d'Arduino vidait le cache DNS depuis la tâche DMR sans le verrou de la pile réseau ; le firmware résout maintenant les noms d'une façon sûre depuis n'importe quelle tâche. Trouvé dans un core dump du hotspot CE.
-
-## Community Edition, v2026.12.13.2 (décembre 2026) : noms des talkgroups et formatage de la carte SD
-
 - **Corrigé :** la fin d'un appel du réseau pouvait être coupée : le TX STOP arrivait au modem alors qu'il avait encore de la voix en file. Il attend maintenant que le modem ait joué toute sa file (5 s au plus). La réinitialisation du modem bloqué fonctionne aussi quand le modem ne prend rien dès le début d'un appel. Portage depuis l'upstream (PD2EMC).
 - **Nouveau :** la liste des appels de la page d'accueil affiche le nom BrandMeister du talkgroup à côté de son numéro (nom complet au survol). Portage depuis l'upstream (PD2EMC).
 - **Nouveau :** l'indicatif dans le cadre ON AIR et dans la liste des appels ouvre sa page QRZ.com. Portage depuis l'upstream (PD2EMC).

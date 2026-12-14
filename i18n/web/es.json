@@ -1556,5 +1556,12 @@
 "Pérdida",
 "Llamadas de la red: paquetes de voz que no llegaron",
 "' + h.loss.toFixed(1) + '%",
-"' + lossHtml + '"
+"' + lossHtml + '",
+"' + cs + '",
+"' + flagHtml + qrzLink(h.callsign) + '",
+"18 ? te(h.tgn.substring(0, 17)) + '…' : te(h.tgn)) + '",
+"Formatea la tarjeta en FAT32 para el hotspot.",
+"Se borra todo lo que hay en la tarjeta.",
+"Después de formatear, descarga de nuevo la base de datos DMR.",
+"Formatear tarjeta SD"
 ]

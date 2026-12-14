@@ -1556,5 +1556,12 @@
 "Loss",
 "Network calls: voice packets that did not arrive",
 "' + h.loss.toFixed(1) + '%",
-"' + lossHtml + '"
+"' + lossHtml + '",
+"' + cs + '",
+"' + flagHtml + qrzLink(h.callsign) + '",
+"18 ? te(h.tgn.substring(0, 17)) + '…' : te(h.tgn)) + '",
+"Format the card as FAT32 for the hotspot.",
+"Everything on the card is erased.",
+"After a format, download the DMR database again.",
+"Format SD card"
 ]

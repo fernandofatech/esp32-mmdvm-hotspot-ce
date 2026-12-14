@@ -1556,5 +1556,12 @@
 "Perdita",
 "Chiamate dalla rete: pacchetti voce non arrivati",
 "' + h.loss.toFixed(1) + '%",
-"' + lossHtml + '"
+"' + lossHtml + '",
+"' + cs + '",
+"' + flagHtml + qrzLink(h.callsign) + '",
+"18 ? te(h.tgn.substring(0, 17)) + '…' : te(h.tgn)) + '",
+"Formatta la scheda in FAT32 per l'hotspot.",
+"Tutto il contenuto della scheda viene cancellato.",
+"Dopo la formattazione, scarica di nuovo il database DMR.",
+"Formatta scheda SD"
 ]

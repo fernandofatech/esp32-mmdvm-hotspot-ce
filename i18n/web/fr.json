@@ -1556,5 +1556,12 @@
 "Perte",
 "Appels réseau : paquets de voix non reçus",
 "' + h.loss.toFixed(1) + '%",
-"' + lossHtml + '"
+"' + lossHtml + '",
+"' + cs + '",
+"' + flagHtml + qrzLink(h.callsign) + '",
+"18 ? te(h.tgn.substring(0, 17)) + '…' : te(h.tgn)) + '",
+"Formatez la carte en FAT32 pour le hotspot.",
+"Tout le contenu de la carte est effacé.",
+"Après un formatage, téléchargez de nouveau la base de données DMR.",
+"Formater la carte SD"
 ]

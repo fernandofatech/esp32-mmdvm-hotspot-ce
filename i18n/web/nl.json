@@ -1556,5 +1556,12 @@
 "Verlies",
 "Netwerkgesprekken: spraakpakketten die niet aankwamen",
 "' + h.loss.toFixed(1) + '%",
-"' + lossHtml + '"
+"' + lossHtml + '",
+"' + cs + '",
+"' + flagHtml + qrzLink(h.callsign) + '",
+"18 ? te(h.tgn.substring(0, 17)) + '…' : te(h.tgn)) + '",
+"Formatteer de kaart als FAT32 voor de hotspot.",
+"Alles op de kaart wordt gewist.",
+"Download na het formatteren de DMR-database opnieuw.",
+"SD-kaart formatteren"
 ]

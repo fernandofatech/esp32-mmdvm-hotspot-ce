@@ -3,12 +3,9 @@
 Versienummers volgen de datum van de oorspronkelijke firmware (`YYYYMMDD`); de releases van deze
 editie krijgen op GitHub de tag `vYYYY.MM.DD`.
 
-## Community Edition, v2026.12.13.3 (december 2026): geen herstart meer bij opnieuw verbinden
+## Community Edition, v2026.12.13.3 (december 2026): talkgroupnamen, SD-kaart formatteren, geen herstart bij opnieuw verbinden
 
 - **Opgelost:** de hotspot kon herstarten (reden "panic") tijdens het opnieuw verbinden met het DMR-netwerk, als de kloksynchronisatie op hetzelfde moment haar server opzocht. De naamopzoeking van Arduino wiste de DNS-cache vanuit de DMR-taak zonder de vergrendeling van de netwerkstack; de firmware zoekt namen nu op een manier op die vanuit elke taak veilig is. Gevonden in een core dump van de CE-hotspot.
-
-## Community Edition, v2026.12.13.2 (december 2026): talkgroupnamen en SD-kaart formatteren
-
 - **Opgelost:** het einde van een netwerkgesprek kon wegvallen: TX STOP ging naar de modem terwijl die nog spraak in de wachtrij had. Nu wacht hij tot de modem de wachtrij heeft afgespeeld (hooguit 5 s). De reset bij een vastgelopen modem werkt ook als de modem vanaf het begin van een gesprek niets aanneemt. Port van upstream (PD2EMC).
 - **Nieuw:** de gesprekkenlijst op de startpagina toont de BrandMeister-naam van de talkgroup naast het nummer (volledige naam bij aanwijzen). Port van upstream (PD2EMC).
 - **Nieuw:** de roepnaam in het ON AIR-vak en in de gesprekkenlijst opent de QRZ.com-pagina. Port van upstream (PD2EMC).

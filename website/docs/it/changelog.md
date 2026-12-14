@@ -3,12 +3,9 @@
 I numeri di versione seguono la data del firmware originale (`YYYYMMDD`); le release di questa edizione sono
 taggate `vYYYY.MM.DD` su GitHub.
 
-## Community Edition, v2026.12.13.3 (dicembre 2026): niente riavvio alla riconnessione
+## Community Edition, v2026.12.13.3 (dicembre 2026): nomi dei talkgroup, formattazione della SD, niente riavvio alla riconnessione
 
 - **Corretto:** l'hotspot poteva riavviarsi (motivo "panic") mentre si riconnetteva alla rete DMR, se la sincronizzazione dell'orologio cercava il suo server nello stesso momento. La risoluzione dei nomi di Arduino svuotava la cache DNS dal task DMR senza il blocco dello stack di rete; ora il firmware risolve i nomi in modo sicuro da qualsiasi task. Trovato in un core dump dell'hotspot CE.
-
-## Community Edition, v2026.12.13.2 (dicembre 2026): nomi dei talkgroup e formattazione della scheda SD
-
 - **Corretto:** la fine di una chiamata dalla rete poteva essere tagliata: il TX STOP arrivava al modem con voce ancora in coda. Ora aspetta che il modem abbia riprodotto tutta la coda (al massimo 5 s). Il reset del modem bloccato funziona anche quando il modem non accetta nulla fin dall'inizio della chiamata. Port dall'upstream (PD2EMC).
 - **Nuovo:** l'elenco delle chiamate nella pagina iniziale mostra il nome BrandMeister del talkgroup accanto al numero (nome completo al passaggio del mouse). Port dall'upstream (PD2EMC).
 - **Nuovo:** il nominativo nel riquadro ON AIR e nell'elenco delle chiamate apre la sua pagina su QRZ.com. Port dall'upstream (PD2EMC).
