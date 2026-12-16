@@ -27,6 +27,7 @@
  *   test ("       E": what you said is played back when you unkey).
  */
 #include "src/mmdvm/mmdvm_dstar.h"
+#include "src/system/voice_tap.h"   // voice frames for the web player (/player)
 #include "src/system/net_resolve.h"   // netHostByName(): WiFi.hostByName is not task-safe
 #include "src/mmdvm/mmdvm_mode.h"
 #include "src/mmdvm/mmdvm_dmr.h"
@@ -665,6 +666,7 @@ static void onRfData(const uint8_t *data, uint8_t len) {
     if (echoBuf) memcpy(echoBuf + echoFrames++ * DSTAR_FRAME_LEN, data, DSTAR_FRAME_LEN);
   }
   sendRfFrameToNet(data, false);
+  voiceTapDstar(data);                             // web player (/player)
   rfFrames++;
   if (rfFrames % 25 == 0) {
     String cmd = urLabel(rfCmd);
@@ -735,6 +737,7 @@ static void netFrame(const DStarNetFrame &f) {
   memcpy(fr, f.frame, DSTAR_FRAME_LEN);
   if (f.seq == 0) memcpy(fr + DSTAR_AMBE_LEN, DSTAR_SYNC, 3);   // regenerate the sync, as MMDVMHost does
   enqueueCmd(CMD_DSTAR_DATA, fr, DSTAR_FRAME_LEN);
+  voiceTapDstar(fr);                               // web player (/player)
   if (netText.add(f.seq, f.frame + DSTAR_AMBE_LEN)) setShownText(netText.text);
   netLastSeq = f.seq;
   netExpect = (f.seq + 1) % 21;

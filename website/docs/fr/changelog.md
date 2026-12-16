@@ -3,6 +3,14 @@
 Les numéros de version suivent la date du firmware d'origine (`YYYYMMDD`) ; les versions de cette édition sont
 étiquetées `vYYYY.MM.DD` sur GitHub.
 
+## Community Edition, v2026.12.16.1 (décembre 2026) : lecteur dans le navigateur, appels P25/NXDN d'un seul tenant, lien Hoseline
+
+- **Nouveau :** lecteur dans le navigateur. Le bouton 🔊 de la barre du haut ouvre une petite fenêtre qui joue l'appel qui passe par le hotspot, directement dans le navigateur : **M17**, **P25**, **D-Star** et **YSF en mode large (VW)**. Le hotspot ne fournit que la voix codée ; le navigateur la décode (WebAssembly), avec environ une demi-seconde de retard. Le volume automatique égalise les stations faibles et fortes. Le décodeur (environ 170 Ko) reste sur le hotspot après la première utilisation ; d'ici là il vient de GitHub. DMR et YSF DN (AMBE+2) n'ont pas encore de son. Par PD2EMC, repris du firmware d'origine.
+- **Corrigé :** les appels P25 et NXDN venant d'un réflecteur arrivaient hachés. La surveillance réseau comparait une heure plus ancienne à celle du paquet qui venait d'être lu, le calcul repartait à zéro et l'appel « expirait » presque à chaque paquet. Le même schéma existait en C4FM vers DMR, corrigé aussi. Les appels radio, dans tous les modes, n'expirent plus par erreur. Trouvé et corrigé par PD2EMC.
+- **Corrigé :** choisir un réseau enregistré à l'écran pendant que le hotspot est en mode configuration pouvait le redémarrer (la recherche de réseaux et la connexion utilisaient le Wi-Fi en même temps). Port de l'upstream (PD2EMC).
+- **Nouveau :** la page Live affiche **Écouter sur Hoseline** pendant un appel de groupe BrandMeister (TG 91 et au-delà) : elle ouvre Hoseline de BrandMeister sur ce talkgroup. Idée de PD2EMC.
+- **Amélioré :** la page d'accueil et l'onglet du navigateur indiquent de quel hotspot il s'agit : indicatif, ESSID et emplacement (par exemple `PU2TQF (02) - Shack`) au lieu du nom réseau, identique partout. Port de l'upstream (PD2EMC).
+
 ## Community Edition, v2026.12.13.3 (décembre 2026) : noms des talkgroups, formatage de la SD, plus de redémarrage à la reconnexion
 
 - **Corrigé :** le hotspot pouvait redémarrer (raison « panic ») en se reconnectant au réseau DMR, si la synchronisation de l'horloge cherchait son serveur au même moment. La résolution de noms d'Arduino vidait le cache DNS depuis la tâche DMR sans le verrou de la pile réseau ; le firmware résout maintenant les noms d'une façon sûre depuis n'importe quelle tâche. Trouvé dans un core dump du hotspot CE.

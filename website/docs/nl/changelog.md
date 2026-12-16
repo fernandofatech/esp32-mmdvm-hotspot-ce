@@ -3,6 +3,14 @@
 Versienummers volgen de datum van de oorspronkelijke firmware (`YYYYMMDD`); de releases van deze
 editie krijgen op GitHub de tag `vYYYY.MM.DD`.
 
+## Community Edition, v2026.12.16.1 (december 2026): speler in de browser, P25/NXDN-gesprekken in één stuk, Hoseline-link
+
+- **Nieuw:** speler in de browser. De knop 🔊 in de bovenbalk opent een venstertje dat het gesprek dat via de hotspot gaat in de browser afspeelt: **M17**, **P25**, **D-Star** en **YSF brede modus (VW)**. De hotspot geeft alleen de gecodeerde spraak door; de browser decodeert die (WebAssembly), ongeveer een halve seconde later. Automatisch volume brengt zachte en luide stations op hetzelfde niveau. De decoder (ongeveer 170 KB) blijft na het eerste gebruik op de hotspot; tot dan komt hij van GitHub. DMR en YSF DN (AMBE+2) hebben nog geen geluid. Gemaakt door PD2EMC, overgenomen uit de originele firmware.
+- **Opgelost:** P25- en NXDN-gesprekken van een reflector kwamen in stukjes aan. De netwerkbewaking vergeleek een oudere tijd met die van het net gelezen pakket, de rekensom liep over en het gesprek "verliep" na bijna elk pakket. Hetzelfde patroon zat in C4FM naar DMR en is ook opgelost. Radiogesprekken verlopen in geen enkele modus meer per ongeluk. Gevonden en opgelost door PD2EMC.
+- **Opgelost:** een opgeslagen netwerk kiezen op het scherm terwijl de hotspot in de instelmodus stond, kon hem herstarten (de netwerkzoektocht en het verbinden gebruikten tegelijk de Wi-Fi). Port van upstream (PD2EMC).
+- **Nieuw:** de Live-pagina toont **Luister op Hoseline** tijdens een BrandMeister-groepsgesprek (TG 91 en hoger): dat opent BrandMeisters Hoseline voor die talkgroup. Idee van PD2EMC.
+- **Verbeterd:** de startpagina en het browsertabblad laten zien welke hotspot het is: roepnaam, ESSID en locatie (bijvoorbeeld `PU2TQF (02) - Shack`) in plaats van de netwerknaam, die overal gelijk was. Port van upstream (PD2EMC).
+
 ## Community Edition, v2026.12.13.3 (december 2026): talkgroupnamen, SD-kaart formatteren, geen herstart bij opnieuw verbinden
 
 - **Opgelost:** de hotspot kon herstarten (reden "panic") tijdens het opnieuw verbinden met het DMR-netwerk, als de kloksynchronisatie op hetzelfde moment haar server opzocht. De naamopzoeking van Arduino wiste de DNS-cache vanuit de DMR-taak zonder de vergrendeling van de netwerkstack; de firmware zoekt namen nu op een manier op die vanuit elke taak veilig is. Gevonden in een core dump van de CE-hotspot.

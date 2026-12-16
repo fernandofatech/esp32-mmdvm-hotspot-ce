@@ -25,6 +25,7 @@
  *   payload (ops.txCmd = 0): [0x45|0x46|0x49, 0x00, 48 bytes].
  */
 #include "src/mmdvm/mmdvm_m17.h"
+#include "src/system/voice_tap.h"   // voice frames for the web player (/player)
 #include "src/system/net_resolve.h"   // netHostByName(): WiFi.hostByName is not task-safe
 #include "src/mmdvm/mmdvm_mode.h"
 
@@ -438,6 +439,7 @@ static void onRfStream(const uint8_t *data, uint8_t len) {
   rfErrors += f.errors;
   rfLastFn = f.fn & 0x7FFF;
   sendRfToNet(rfLastFn, f.payload);                // the end bit goes on the closing packet only
+  voiceTapM17(rfLsd, f.payload);                   // web player (/player)
   rfFrames++;
   if (rfFrames % 25 == 0) showCall(rfSrc, destForDisplay(), false, false);
 }
@@ -492,6 +494,7 @@ static void netFrame(const M17NetStream &s) {
   uint8_t f[M17_FRAME_LEN];
   m17EncodeStreamFrame(netLsf, netLich, s.fn, s.payload, f);
   enqueueFrame(CMD_M17_STREAM, f);
+  voiceTapM17(netLsf, s.payload);                  // web player (/player)
   netLich = (uint8_t)((netLich + 1) % 6);
   netFrames++;
   m17Stats.framesNet++;

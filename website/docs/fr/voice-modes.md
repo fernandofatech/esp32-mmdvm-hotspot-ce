@@ -166,6 +166,19 @@ TG 9999 délie). Console : `nxdn link 65000`.
 ![Accueil NXDN](../assets/screens/tft-nxdn-home.png){ width="320" }
 ![Talkgroups NXDN](../assets/screens/tft-nxdn-chooser.png){ width="320" }
 
+## Écouter dans le navigateur { #player }
+
+Le bouton 🔊 de la barre du haut de la page web ouvre le **lecteur** : une petite fenêtre qui joue l'appel
+qui passe par le hotspot, dans le navigateur, avec environ une demi-seconde de retard. Il joue **M17**,
+**P25**, **D-Star** et **YSF en mode large (VW)**, depuis le réflecteur et depuis votre radio. Les appels
+P25 chiffrés restent muets. DMR et YSF DN (AMBE+2) n'ont pas encore de son dans le lecteur ; pour un
+talkgroup BrandMeister, la page Live propose le lien **Écouter sur Hoseline**.
+
+La première fois, le navigateur charge le décodeur (environ 170 Ko) depuis GitHub et en remet une copie
+au hotspot, qui la garde dans LittleFS. Le lecteur et ses décodeurs sont l'œuvre de PD2EMC dans le
+firmware d'origine ; les décodeurs sont Codec 2 et les décodeurs IMBE et D-Star de RadioFoundry
+(crédits sur la page License).
+
 ## Ce qui a été testé en l'air
 
 La partie réseau de chaque mode a été testée sur des réflecteurs et des talkgroups réels. Les appels

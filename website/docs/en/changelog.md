@@ -3,6 +3,14 @@
 Version numbers follow the original firmware date (`YYYYMMDD`); this edition's releases are tagged
 `vYYYY.MM.DD` on GitHub.
 
+## Community Edition, v2026.12.16.1 (December 2026): web player, P25/NXDN calls in one piece, Hoseline link
+
+- **New:** web player. The 🔊 button in the top bar opens a small window that plays the call going through the hotspot, right in the browser: **M17**, **P25**, **D-Star** and **YSF wide mode (VW)**. The hotspot only hands over the coded voice; the browser decodes it (WebAssembly) about half a second behind. Auto volume evens out soft and loud stations. The decoder (about 170 KB) is kept on the hotspot after the first use; until then it comes from GitHub. DMR and YSF DN (AMBE+2) have no sound yet. By PD2EMC, brought over from the original firmware.
+- **Fixed:** P25 and NXDN calls from a reflector were cut into pieces. The network watchdog compared an older time with the time of the packet just read, the difference wrapped around and the call "timed out" after almost every packet. The same pattern was in C4FM to DMR, fixed too. Also radio calls in every mode no longer time out by mistake. Found and fixed by PD2EMC.
+- **Fixed:** choosing a saved network on the screen while the hotspot was in setup mode could restart it (the screen's network search and the connect used the Wi-Fi at the same time). Port from upstream (PD2EMC).
+- **New:** the Live page shows **Listen on Hoseline** during a BrandMeister group call (TG 91 and up): it opens BrandMeister's Hoseline for that talkgroup. Idea by PD2EMC.
+- **Improved:** the home page and the browser tab show which hotspot it is: callsign, ESSID and Location (for example `PU2TQF (02) - Shack`) instead of the host name, which was the same on every hotspot. Port from upstream (PD2EMC).
+
 ## Community Edition, v2026.12.13.3 (December 2026): talkgroup names, SD card format, no restart on reconnect
 
 - **Fixed:** the hotspot could restart (reset reason "panic") while it reconnected to the DMR network, when the clock sync was looking up its server at the same moment. The Arduino name lookup cleared the DNS cache from the DMR task without the network stack's lock; the firmware now resolves names in a way that is safe from any task. Found in a core dump of the CE hotspot.

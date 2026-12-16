@@ -165,6 +165,19 @@ desenlaza). Consola: `nxdn link 65000`.
 ![Inicio NXDN](../assets/screens/tft-nxdn-home.png){ width="320" }
 ![Talkgroups NXDN](../assets/screens/tft-nxdn-chooser.png){ width="320" }
 
+## Escuchar en el navegador { #player }
+
+El botón 🔊 de la barra superior de la página web abre el **reproductor**: una ventanita que reproduce la
+llamada que pasa por el hotspot, en el navegador, con medio segundo de retraso. Reproduce **M17**,
+**P25**, **D-Star** y **YSF en modo ancho (VW)**, del reflector y de tu radio. Las llamadas P25 cifradas
+quedan en silencio. DMR y YSF DN (AMBE+2) todavía no tienen sonido en el reproductor; para un talkgroup de
+BrandMeister, la página Live tiene el enlace **Escuchar en Hoseline**.
+
+La primera vez, el navegador carga el decodificador de voz (unos 170 KB) desde GitHub y entrega una copia
+al hotspot, que la guarda en LittleFS. El reproductor y sus decodificadores son obra de PD2EMC en el
+firmware original; los decodificadores son Codec 2 y los decodificadores IMBE y D-Star de RadioFoundry
+(créditos en la página License).
+
 ## Qué se probó en el aire
 
 La parte de red de cada modo se probó con reflectores y talkgroups reales. Las llamadas desde una radio

@@ -111,6 +111,9 @@
 #include "src/web/handlers/web_handlers_profiles.h"
 #include "src/web/handlers/web_handlers_extras.h"
 #include "src/web/pages/live_caller.h"
+#include "src/web/pages/player.h"
+#include "src/system/voice_tap.h"
+#include "src/system/player_decoder.h"
 #include "src/web/pages/service_aprs.h"
 
 extern "C"
@@ -532,6 +535,22 @@ void webServerTask(void *parameter) {
   registerTftRoutes();
   registerExtrasRoutes();         // jitter test, support file, /api/live, APRS-IS
   server.on("/live", HTTP_GET, []() { sendPage(getLiveCallerPageHTML); });
+  // Web player (PD2EMC): the voice frames of the current call, decoded and played in the browser (voice_tap.h)
+  server.on("/player", HTTP_GET, []() { requestCount++; sendPage(getPlayerPageHTML); });
+  // The player's voice decoders (voice.js) from LittleFS; not here (yet): 404, the player takes jsDelivr and
+  // the hotspot fetches its own copy in the background (player_decoder.h)
+  server.on("/player/voice.js", HTTP_GET, []() {
+    if (playerDecoderServe()) return;
+    playerDecoderRequest();
+    server.sendHeader("Cache-Control", "no-store");
+    server.send(404, "text/plain", "Decoder not on this hotspot yet");
+  });
+  server.on("/api/player/decoder", HTTP_POST, playerDecoderUploadDone, playerDecoderUpload);
+  server.on("/api/player/decoder-status", HTTP_GET, playerDecoderStatus);
+  server.on("/api/voice", HTTP_GET, []() {
+    server.sendHeader("Cache-Control", "no-store");
+    server.send(200, "application/json", voiceTapJson((uint32_t)strtoul(server.arg("since").c_str(), nullptr, 10)));
+  });
   server.on("/service-aprs", HTTP_GET, []() { requestCount++; sendPage(getServiceAprsPageHTML); });
   registerBmApiRoutes();           // BrandMeister / TGIF Manager (DMR page)
   registerModeRoutes();            // multi-mode core + YSF (src/mmdvm/MODES.md)
@@ -573,6 +592,7 @@ void webServerTask(void *parameter) {
     processXlxDirectory();         // XLX reflector list (DMR network XLX)
     processDmrHostDirectory();     // DMR master list, pistar.uk DMR_Hosts.txt (DMR page, setup wizard)
     processP25NxdnDirectories();   // P25 / NXDN reflector lists, NXDN caller names
+    processPlayerDecoder();        // web player's voice decoder into LittleFS, when a player asked for it
 
     // Process captive portal DNS queries while AP is active
     if (softAPActive)

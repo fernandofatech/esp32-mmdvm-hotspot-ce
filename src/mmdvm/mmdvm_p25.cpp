@@ -20,6 +20,7 @@
  *   repeated) and are queued for the modem; the core paces them.
  */
 #include "src/mmdvm/mmdvm_p25.h"
+#include "src/system/voice_tap.h"   // voice frames for the web player (/player)
 #include "src/mmdvm/mmdvm_mode.h"
 #include "src/mmdvm/mmdvm_dmr.h"
 #include "src/mmdvm/p25_codec.h"
@@ -214,6 +215,7 @@ static void onRfFrame(uint8_t cmd, const uint8_t *data, uint8_t len) {
         rfStart();
       }
       sendLdu(frame, false);
+      voiceTapP25Ldu(frame, false, rfEs.algId);         // web player (/player)
       rfLdus++;
       if (rfLdus % 3 == 0) showCall(rfLc.src, p25Link.s.reflId ? p25Link.s.reflId : rfLc.dst, false, false);
       break;
@@ -223,6 +225,7 @@ static void onRfFrame(uint8_t cmd, const uint8_t *data, uint8_t len) {
       P25Es es;
       if (p25Ldu2Decode(frame, es)) rfEs = es;
       sendLdu(frame, true);
+      voiceTapP25Ldu(frame, true, rfEs.algId);
       rfLdus++;
       break;
     }
@@ -279,6 +282,7 @@ static void onNetData(const uint8_t *pkt, int len) {
     rec[2] = (uint8_t)(p25Link.s.reflId >> 8);
     rec[3] = (uint8_t)p25Link.s.reflId;
   }
+  voiceTapP25Record(rec, want);                         // web player (/player)
   uint32_t lostBefore = netAsm.lostImbe;
   int n = netAsm.add(rec, want, txNac());
   p25Link.stats.lost += netAsm.lostImbe - lostBefore;

@@ -3,6 +3,14 @@
 Os números de versão seguem a data do firmware original (`YYYYMMDD`); as versões desta edição são
 marcadas como `vYYYY.MM.DD` no GitHub.
 
+## Community Edition, v2026.12.16.1 (dezembro de 2026): player no navegador, chamadas P25/NXDN inteiras e link da Hoseline
+
+- **Novo:** player no navegador. O botão 🔊 na barra de cima abre uma janelinha que toca a chamada que está passando pelo hotspot, direto no navegador: **M17**, **P25**, **D-Star** e **YSF no modo largo (VW)**. O hotspot só entrega a voz codificada; quem decodifica é o navegador (WebAssembly), com cerca de meio segundo de atraso. O volume automático deixa estações baixas e altas no mesmo nível. O decodificador (uns 170 KB) fica guardado no hotspot depois do primeiro uso; até lá ele vem do GitHub. DMR e YSF DN (AMBE+2) ainda não têm som. Feito pelo PD2EMC, trazido do firmware original.
+- **Corrigido:** chamadas P25 e NXDN vindas de refletor chegavam picotadas. O vigia da rede comparava um horário mais antigo com o do pacote recém-lido, a conta dava a volta e a chamada "expirava" depois de quase todo pacote. O mesmo padrão estava no C4FM para DMR e também foi corrigido. As chamadas do rádio, em todos os modos, também não expiram mais por engano. Achado e corrigido pelo PD2EMC.
+- **Corrigido:** escolher uma rede salva na tela com o hotspot em modo de configuração podia reiniciá-lo (a busca de redes da tela e a conexão usavam o Wi-Fi ao mesmo tempo). Port do upstream (PD2EMC).
+- **Novo:** a página Live mostra **Ouvir na Hoseline** durante uma chamada de grupo no BrandMeister (TG 91 para cima): abre a Hoseline do BrandMeister naquele talkgroup. Ideia do PD2EMC.
+- **Melhorado:** a página inicial e a aba do navegador mostram qual hotspot é: indicativo, ESSID e localização (por exemplo `PU2TQF (02) - Shack`), em vez do nome de rede, que era igual em todo hotspot. Port do upstream (PD2EMC).
+
 ## Community Edition, v2026.12.13.3 (dezembro de 2026): nomes dos talkgroups, formatação do SD e sem reinício ao reconectar
 
 - **Corrigido:** o hotspot podia reiniciar (motivo "panic") ao reconectar na rede DMR, quando o acerto do relógio estava procurando o servidor dele no mesmo instante. A busca de nomes do Arduino limpava o cache de DNS a partir da tarefa do DMR sem a trava da pilha de rede; agora o firmware resolve nomes de um jeito seguro em qualquer tarefa. Achado num core dump do hotspot CE.

@@ -134,6 +134,12 @@ String getNavigation(String currentPage = "home", String currentTime = "") {
   
   // Live page: its own button on the right, where it is easy to find
   nav += "<a href='/live' class='nav-live' title='Who is talking now, on a world map'><span class='live-dot'></span><span>Live</span></a>";
+  // Web player (/player, by PD2EMC) in its own small window, reused from every page. Only when the firmware
+  // has a mode the player can sound (M17, P25, D-Star, YSF wide); the BrandMeister Edition is DMR only.
+  if (mmdvmModeImplemented(MMDVM_MODE_M17) || mmdvmModeImplemented(MMDVM_MODE_P25) ||
+      mmdvmModeImplemented(MMDVM_MODE_DSTAR) || mmdvmModeImplemented(MMDVM_MODE_YSF))
+    nav += "<button class='nav-player' onclick=\"window.open('/player','hsplayer','width=440,height=500')\" "
+           "title='Player: listen in the browser'>&#128266;</button>";
   // Language (the page text is translated in the browser by /i18n.js; the choice stays in this browser)
   nav += "<select id='langSel' class='lang-select' title='Language' data-noi18n onchange=\"localStorage.setItem('lang',this.value);location.reload()\">"
          "<option value='en'>EN</option><option value='es'>ES</option><option value='pt'>PT</option>"

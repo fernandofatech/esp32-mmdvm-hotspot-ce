@@ -60,6 +60,40 @@ ESP-NOW mesh networking library.
 - License: MIT
 - Source: https://github.com/lipis/flag-icons (v7.6.0)
 
+### Voice decoders for the web player — `tools/voice-wasm/dist/voice.js` (built by `tools/voice-wasm/build.sh`)
+
+The web player (`/player`, by PD2EMC, from the original firmware) uses this file to turn M17, P25, D-Star and YSF wide mode (VW) voice into sound in the browser. The hotspot
+keeps a copy in LittleFS, otherwise the browser loads it from this repository or the original one (via jsDelivr). It is not part of
+the firmware.
+
+- Codec 2 (M17) — Copyright (C) David Rowe and the Codec 2 contributors; Copyright (C) 2010 Perens LLC (Bruce Perens)
+  - License: GNU LGPL 2.1 (`tools/voice-wasm/dist/COPYING`)
+  - Source: https://github.com/drowe67/codec2 (version 1.3.0, unchanged); rebuild or replace it with
+    `tools/voice-wasm/build.sh`
+- Kiss FFT (part of Codec 2) — Copyright (c) 2003-2010 Mark Borgerding — BSD-3-Clause
+- IMBE decoder (P25) — RadioFoundry `core/mbe`, Copyright (c) 2026 The RadioFoundry Authors (maintainers
+  Spencer Fowler N4NQV and Alan Barrow KM4BA)
+  - License: MIT (`tools/voice-wasm/dist/licenses/RADIOFOUNDRY-MIT.txt`)
+  - Source: https://github.com/radiofoundry/radiofoundry (commit 59fa5a1, unchanged); our glue:
+    `tools/voice-wasm/imbe_glue.c`
+- D-Star decoder (2400 bit/s MBE) — RadioFoundry `core/mbe/mbe2400*` and `core/fec/golay.c`, same authors,
+  licence and commit, unchanged; our glue: `tools/voice-wasm/dstar_glue.c`
+- mbelib (part of the IMBE decoder: the dequantizer and its tables; and the codebooks of the D-Star decoder; ported
+  to integers by RadioFoundry) —
+  Copyright (C) 2010 mbelib Author — ISC (`tools/voice-wasm/dist/licenses/MBELIB-ISC.txt`)
+- Built with Emscripten (MIT / University of Illinois NCSA); its runtime, musl libc (MIT), dlmalloc
+  (public domain) and LLVM compiler-rt (Apache-2.0 with LLVM Exceptions) are inside the file
+- All notices and licence texts: `tools/voice-wasm/dist/NOTICE.md` and `tools/voice-wasm/dist/licenses/`
+
+
+## Online services and ideas used by the web pages (no code from them)
+
+- **BrandMeister Hoseline** (https://hose.brandmeister.network, BrandMeister network): Live View links to it
+  to listen to the current BrandMeister talkgroup. The audio is theirs; this project only opens the page.
+- **M17Web** (M17 Project, https://m17project.org/2025/03/08/m17web-listen-to-m17-reflector-traffic-in-your-browser/):
+  the web player uses the same idea — the hotspot hands the raw Codec 2 voice to the browser, which
+  decodes it with WebAssembly. Built independently, no code copied.
+
 ## Loaded by the web flasher page (not stored in this repository)
 
 `docs/index.html` loads **ESP Web Tools** (ESPHome project, https://github.com/esphome/esp-web-tools, Apache-2.0)

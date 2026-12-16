@@ -163,6 +163,19 @@ unlinks). Console: `nxdn link 65000`.
 ![NXDN home](../assets/screens/tft-nxdn-home.png){ width="320" }
 ![NXDN talkgroups](../assets/screens/tft-nxdn-chooser.png){ width="320" }
 
+## Listening in the browser { #player }
+
+The 🔊 button in the top bar of the web page opens the **player**: a small window that plays the call
+going through the hotspot, in the browser, about half a second behind. It plays **M17**, **P25**,
+**D-Star** and **YSF wide mode (VW)**, from the reflector and from your radio. Encrypted P25 calls stay
+silent. DMR and YSF DN (AMBE+2) have no sound in the player yet; for a BrandMeister talkgroup, the Live
+page has a **Listen on Hoseline** link instead.
+
+The first time, the browser loads the voice decoder (about 170 KB) from GitHub and hands a copy to the
+hotspot, which keeps it in LittleFS for the next time. The player and its decoders are the work of
+PD2EMC in the original firmware; the decoders are Codec 2 and RadioFoundry's IMBE and D-Star decoders
+(credits on the License page).
+
 ## What has been tested on the air
 
 The network side of every mode was tested on live reflectors and talkgroups. Calls from a real radio

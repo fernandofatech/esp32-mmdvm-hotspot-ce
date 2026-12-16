@@ -151,6 +151,16 @@ String getSystemLicensePageHTML()
           "<li><strong>Arduino core for ESP32 / ESP-IDF</strong> &mdash; LGPL-2.1 / Apache-2.0; <strong>FreeRTOS</strong> &mdash; MIT; "
           "<strong>Adafruit GFX / SSD1306</strong> &mdash; BSD; <strong>ArduinoJson</strong>, <strong>PubSubClient</strong>, <strong>miniz</strong> &mdash; MIT; "
           "<strong>Sqlite3Esp32</strong> &mdash; Apache-2.0; <strong>SQLite</strong> &mdash; public domain; <strong>mbedTLS</strong> &mdash; Apache-2.0</li>"
+          "<li><strong>Codec 2</strong> (David Rowe and contributors, Perens LLC) &mdash; LGPL-2.1, with <strong>Kiss FFT</strong> "
+          "(Mark Borgerding) &mdash; BSD-3-Clause: the M17 voice decoder of the web player. Source: "
+          "<a href='https://github.com/drowe67/codec2' target='_blank'>github.com/drowe67/codec2</a></li>"
+          "<li><strong>RadioFoundry</strong> IMBE and 2400 bit/s MBE decoders (The RadioFoundry Authors, maintainers N4NQV and KM4BA) &mdash; MIT, "
+          "with parts from <strong>mbelib</strong> (mbelib Author) &mdash; ISC: the P25, YSF wide mode and D-Star voice decoders of the web player. Source: "
+          "<a href='https://github.com/radiofoundry/radiofoundry' target='_blank'>github.com/radiofoundry/radiofoundry</a>. "
+          "The web player and its decoder build are by PD2EMC; all decoders run in the browser, built with <strong>Emscripten</strong> "
+          "(MIT/NCSA; musl libc &mdash; MIT, dlmalloc &mdash; public domain, LLVM compiler-rt &mdash; Apache-2.0). "
+          "Notices: tools/voice-wasm/dist/NOTICE.md</li>"
+          "<li><strong>BrandMeister Hoseline</strong> (hose.brandmeister.network, by the BrandMeister network): the Live page links to it to listen to a talkgroup</li>"
           "</ul>";
   html += "<p>Details: THIRD_PARTY_NOTICES.md in the <a href='" ORIGIN_URL "' target='_blank'>project repository</a>.</p>";
   html += "</div>";

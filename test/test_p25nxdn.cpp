@@ -8,6 +8,7 @@
 #include <initializer_list>
 #include "src/mmdvm/p25_codec.h"
 #include "src/mmdvm/nxdn_codec.h"
+#include "src/mmdvm/ysf_codec.h"
 #include "src/mmdvm/tgrefl_logic.h"
 #include "src/mmdvm/mmdvm_mode_logic.h"
 
@@ -326,6 +327,28 @@ static void testNxdnPackets() {
   CHECK(memcmp(poll, "NXDNU", 5) == 0 && !nxdnIsPoll(poll, 17));
 }
 
+// The 144 bits of one IMBE frame on their own (YSF wide mode carries them like this; the web player takes them out):
+// the raw coder must give the same bits as the LDU coder, and the YSF voice FR slots sit where MMDVMHost reads them
+static void testImbeRawAndYsfVw() {
+  for (int n = 0; n < 9; n++) {
+    uint8_t im[11], raw[P25_IMBE_RAW_BYTES], back[11], viaLdu[11];
+    CHECK(p25ImbeDecode(P25_LDU1_GOLDEN, n, viaLdu) == 0);
+    p25ImbeRawEncode(viaLdu, raw);
+    CHECK(p25ImbeRawDecode(raw, back) == 0 && memcmp(back, viaLdu, 11) == 0);
+    imbePattern(im, n, 29, 7);
+    uint8_t f[P25_LDU_BYTES];
+    memcpy(f, P25_LDU1_GOLDEN, sizeof(f));
+    p25ImbeEncode(f, n, im);                          // the LDU coder still writes what the raw one makes
+    CHECK(p25ImbeDecode(f, n, back) == 0 && memcmp(back, im, 11) == 0);
+  }
+  YsfFich fi;
+  memset(&fi, 0, sizeof(fi));
+  int at[5];
+  CHECK(ysfVoiceFrSlots(fi, at) == 5 && at[0] == YSF_PAYLOAD_OFFSET && at[4] == YSF_PAYLOAD_OFFSET + 72);
+  fi.b[1] = 1;                                        // FN 0, FT 1: the data channel first, two voice frames
+  CHECK(ysfVoiceFrSlots(fi, at) == 2 && at[0] == YSF_PAYLOAD_OFFSET + 54 && at[1] == YSF_PAYLOAD_OFFSET + 72);
+}
+
 static void testHostsAndLogic() {
   TgReflector r;
   CHECK(tgParseHostLine("10200\t3.208.70.26\t41000", r) && r.id == 10200 && strcmp(r.host, "3.208.70.26") == 0 && r.port == 41000);
@@ -346,6 +369,7 @@ int main() {
   testP25Network();
   testNxdnFrames();
   testNxdnPackets();
+  testImbeRawAndYsfVw();
   testHostsAndLogic();
   printf("p25/nxdn: %d checks, %d failures\n", checks, failures);
   return failures ? 1 : 0;
