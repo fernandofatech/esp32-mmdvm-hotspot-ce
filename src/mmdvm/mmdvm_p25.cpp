@@ -341,7 +341,9 @@ static void p25Stop() {
 }
 
 static void p25Loop(unsigned long now) {
-  p25Link.loop(now);
+  // The timeouts come before p25Link.loop(): the records it reads set netLastMs to a later millis() than now,
+  // and now - netLastMs would then wrap around to a huge number and end the call after every record.
+  // Fix by PD2EMC (javastraat/esp32_mmdvm_hotspot edb7074).
   // RF timeout: no frame for 1 s (an LDU lasts 180 ms) = the radio stopped without a terminator
   if (rfActive && now - rfLastMs > 1000) { sendEnd(); rfEnd("no terminator"); }
   if (!rfActive && dmrRfRxActive && now - rfLastMs > 1000) dmrRfRxActive = false;
@@ -358,6 +360,7 @@ static void p25Loop(unsigned long now) {
     }
     netEnd("timeout");
   }
+  p25Link.loop(now);
 }
 
 static void p25OnModemFrame(uint8_t cmd, const uint8_t *data, uint8_t len) {

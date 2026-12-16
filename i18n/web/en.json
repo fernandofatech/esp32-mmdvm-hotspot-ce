@@ -1563,5 +1563,6 @@
 "Format the card as FAT32 for the hotspot.",
 "Everything on the card is erased.",
 "After a format, download the DMR database again.",
-"Format SD card"
+"Format SD card",
+"Listen on Hoseline"
 ]

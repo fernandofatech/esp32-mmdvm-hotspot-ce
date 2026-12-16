@@ -137,6 +137,24 @@ static bool tryRequested() { return tryState.load() == WIFI_TRY_REQUESTED; }
  */
 volatile int wifiSwitchSlot = -1;      // slot to connect to now (screen), -1 = none
 volatile uint8_t wifiSwitchResult = 0;  // 0 = busy / none, 1 = connected, 2 = failed
+static volatile bool switchBusy = false;  // the WiFi task is joining the network chosen on the screen
+
+// A network chosen on the screen, by Improv or the console is being joined (asked for or under way).
+// The TFT scan and wifiScanHold() keep out of the way meanwhile: two tasks driving the Wi-Fi driver at
+// once rebooted a hotspot that was in setup mode (fix by PD2EMC, javastraat/esp32_mmdvm_hotspot adb9bd0).
+bool wifiConnectBusy()
+{
+  uint8_t t = tryState.load();
+  return t == WIFI_TRY_REQUESTED || t == WIFI_TRY_BUSY || wifiSwitchSlot >= 0 || switchBusy;
+}
+
+// A network was chosen while a scan still runs (the TFT Wi-Fi page starts one when it opens): let it
+// finish before WiFi.begin(), so scan and connect never drive the Wi-Fi driver at the same time.
+static void waitForScan()
+{
+  for (int i = 0; i < 60 && WiFi.scanComplete() == WIFI_SCAN_RUNNING; i++)
+    vTaskDelay(pdMS_TO_TICKS(100));
+}
 
 void addFallbackDNS()
 {
@@ -230,6 +248,9 @@ bool wifiScanHeld() { return scanHoldUntil && (long)(scanHoldUntil - millis()) >
 void wifiScanHold(uint32_t ms)
 {
   if (!ms) { scanHoldUntil = 0; return; }
+  // A chosen network is being joined: that connect goes first, a hold would make it give up
+  // (tryConnectSlot) and a disconnect from another task would cut it off
+  if (wifiConnectBusy()) return;
   scanHoldUntil = (millis() + ms) | 1;
   // Not connected: a connection attempt may be running, and it would abort the scan
   if (WiFi.status() != WL_CONNECTED) WiFi.disconnect(false, false);
@@ -463,6 +484,7 @@ static void handleTryRequest()
   publishMqtt(mqttWifiTaskTopic.c_str(), "{\"event\":\"improv_connecting\",\"ssid\":\"" + ssid + "\"}");
   if (!softAPActive)
     WiFi.mode(WIFI_STA);
+  waitForScan();
   WiFi.disconnect();
   vTaskDelay(100 / portTICK_PERIOD_MS);
   staLastReason = 0; staAssociated = false; staEverAssoc = false; tryCause = WIFI_CAUSE_NONE;
@@ -559,10 +581,18 @@ void wifiTask(void *parameter)
     int want = wifiSwitchSlot;
     if (want >= 0 && want < WIFI_SLOT_COUNT)
     {
+      switchBusy = true;               // set before the slot is cleared: wifiConnectBusy() never blinks
       wifiSwitchSlot = -1;
       wifiSwitchResult = 0;
-      if (softAPActive) stopSoftAP();
-      if (tryConnectSlot(want))
+      waitForScan();
+      if (softAPActive)
+      {
+        stopSoftAP();
+        MDNS.end(); // was started on the AP; onWiFiConnected() starts it again for the station
+      }
+      bool joined = tryConnectSlot(want);
+      switchBusy = false;
+      if (joined)
       {
         onWiFiConnected();
         retryCount = 0;

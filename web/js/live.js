@@ -224,6 +224,12 @@
     var far = c.lat != null && me && !c.rf ? km({ lat: c.lat, lon: c.lon }, me) : 0;
     $('distw').style.display = far >= 50 ? '' : 'none'; set('dist', far >= 50 ? kmTxt(far) : '');
     set('alias', c.alias && c.alias !== c.callsign ? '<span class="lbl">Talker alias</span>' + esc(c.alias) : '');
+    var hose = $('hose'), htg = d.net === 'BrandMeister' && c.group && Number(c.tg) > 90 ? Number(c.tg) : 0;
+    if (htg) {                                     // Hoseline refuses TG 90 and below
+      var hu = 'https://hose.brandmeister.network/?subscribe=' + htg;
+      if (hose.getAttribute('href') !== hu) hose.setAttribute('href', hu);
+      hose.style.display = '';
+    } else hose.style.display = 'none';
     $('wait').style.display = 'none'; $('callbox').style.display = '';
     if (!isNew) return;
     lastKey = key; start = Date.now() - (d.elapsed || 0) * 1000;

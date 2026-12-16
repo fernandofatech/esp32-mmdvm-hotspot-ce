@@ -42,6 +42,7 @@ extern volatile uint8_t wifiSwitchResult;
 // list comes back empty. wifiScanHold() pauses the reconnect attempts for a while (and stops the
 // one in progress when there is no connection), wifiScanSync() is the blocking scan with that hold.
 void wifiScanHold(uint32_t ms);
+bool wifiConnectBusy();      // a chosen network is being joined: no scan, no hold
 bool wifiScanHeld();
 int  wifiScanSync();
 // The scan results are one list shared by every task (Wi-Fi task, web, screen, Improv): hold this

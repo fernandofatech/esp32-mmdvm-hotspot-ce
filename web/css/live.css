@@ -53,6 +53,7 @@ body.rf #chip{background:var(--rf);color:#03210f}
 #tg b{color:var(--net)}body.rf #tg b{color:var(--rf)}
 #dur{font-variant-numeric:tabular-nums;font-weight:700}
 #alias{margin-top:1.2vh;font-size:clamp(13px,2.4vh,28px);color:#d9c26a}
+#hose{display:inline-block;margin-top:1vh;font-size:clamp(12px,1.9vh,22px);color:#8fb3d9;text-decoration:none}#hose:hover{color:#fff;text-decoration:underline}body.v-card #hose{display:none!important}
 #wait{font-size:clamp(18px,4vh,44px);color:var(--dim)}
 #wait b{color:var(--txt)}
 

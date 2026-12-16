@@ -463,7 +463,10 @@ static void modeCoreTask(void *) {
         readModem(ops);
         paceTx(ops, now);
       }
-      if (ops->loop) ops->loop(now);
+      // A fresh time: readModem() just set the mode's rfLastMs to millis(), and an older now would make
+      // now - rfLastMs wrap around to a huge number (the radio call "timed out" after every frame).
+      // Fix by PD2EMC (javastraat/esp32_mmdvm_hotspot edb7074).
+      if (ops->loop) ops->loop(millis());
       if (!uartBusy) paceTx(ops, millis());         // frames the loop just queued go out at once
       static uint32_t seenFrames = 0;               // a call or a transmission: list downloads wait
       if (mmdvmCoreStats.modemFrames != seenFrames || mmdvmModemTransmitting()) {

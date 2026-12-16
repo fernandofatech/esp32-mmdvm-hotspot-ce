@@ -1563,5 +1563,6 @@
 "Formatea la tarjeta en FAT32 para el hotspot.",
 "Se borra todo lo que hay en la tarjeta.",
 "Después de formatear, descarga de nuevo la base de datos DMR.",
-"Formatear tarjeta SD"
+"Formatear tarjeta SD",
+"Escuchar en Hoseline"
 ]
