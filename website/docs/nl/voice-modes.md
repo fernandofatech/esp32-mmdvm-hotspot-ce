@@ -178,6 +178,24 @@ hotspot, die hem in LittleFS bewaart. De speler en de decoders zijn het werk van
 firmware; de decoders zijn Codec 2 en de IMBE- en D-Star-decoders van RadioFoundry en de
 dmr-vocoder van VA3BPF voor AMBE+2, gebruikt met zijn toestemming voor radioamateurs (credits op de pagina License).
 
+### Praten vanuit de speler (M17) { #talk }
+
+In **M17**-modus, gekoppeld aan een reflector, toont de speler ook een knop **Ingedrukt houden om te praten**.
+Houd hem (of de spatiebalk) ingedrukt en praat; laat los om te stoppen. Met **Tik om te beginnen, tik om te
+stoppen** aangevinkt begint één tik en stopt de volgende, en de play/pauze-knop van een headset of oordopjes
+doet hetzelfde zolang de speler speelt. De browser neemt de microfoon op en codeert zelf Codec 2; de hotspot
+stuurt het naar de reflector als een oproep van jouw roepnaam, alleen via het netwerk (hij zendt het niet op
+RF uit). Terwijl er een oproep in de lucht is antwoordt de knop "bezet", en na 3 minuten stopt het.
+
+- **De microfoon heeft HTTPS nodig.** Browsers openen de microfoon alleen op beveiligde pagina's, en de
+  hotspot spreekt HTTP. Zet hem achter een reverse proxy met HTTPS in je netwerk (Traefik, Caddy, nginx) of
+  voeg in Chrome of Edge (ook op Android) het adres van de hotspot toe onder
+  `chrome://flags/#unsafely-treat-insecure-origin-as-secure`. Op een iPhone of iPad werkt alleen HTTPS.
+- **Bluetooth-headset:** koppel hem met de telefoon of computer. De ESP32-S3 heeft alleen Bluetooth LE, zonder
+  de Classic-profielen die een headset gebruikt (A2DP, HFP), dus de hotspot kan er zelf geen koppelen.
+- Voorlopig alleen M17. De andere modi hebben een spraakencoder in de browser nodig; DMR wacht op de
+  toestemming van de auteur om zijn encoder te gebruiken.
+
 ## Wat in de lucht is getest
 
 De netwerkkant van elke modus is getest op live reflectors en talkgroups. Oproepen vanaf een echte

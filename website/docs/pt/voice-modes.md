@@ -179,6 +179,24 @@ PD2EMC no firmware original; os decodificadores são o Codec 2 e os decodificado
 RadioFoundry e o dmr-vocoder do VA3BPF para AMBE+2, usado com a permissão dele para o radioamadorismo
 (créditos na página License).
 
+### Falar pelo player (M17) { #talk }
+
+No modo **M17**, com um refletor ligado, o player mostra também o botão **Segure para falar**. Segure (ou a
+barra de espaço) e fale; solte para parar. Com **Toque para começar, toque para parar** marcado, um toque
+começa e o outro para, e o botão de play/pause do fone ou do fone de ouvido Bluetooth faz o mesmo enquanto o
+player está tocando. O navegador grava o microfone e codifica o Codec 2 ele mesmo; o hotspot manda para o
+refletor como uma chamada do seu indicativo, só pela rede (ele não transmite isso em RF). Com uma chamada no
+ar o botão responde "ocupado", e a fala para depois de 3 minutos.
+
+- **O microfone precisa de HTTPS.** O navegador só abre o microfone em página segura, e o hotspot fala HTTP.
+  Ponha o hotspot atrás de um proxy reverso com HTTPS na sua rede (Traefik, Caddy, nginx) ou, no Chrome ou
+  no Edge (no Android também), inclua o endereço do hotspot em
+  `chrome://flags/#unsafely-treat-insecure-origin-as-secure`. No iPhone e no iPad só HTTPS funciona.
+- **Fone Bluetooth:** pareie com o celular ou o computador. O ESP32-S3 só tem Bluetooth LE, sem os perfis
+  Classic que um fone usa (A2DP, HFP), então o hotspot não consegue parear um fone sozinho.
+- Por enquanto só M17. Os outros modos precisam de um codificador de voz no navegador; o DMR espera a
+  permissão do autor para usar o codificador dele.
+
 ## O que já foi testado no ar
 
 A parte de rede de todos os modos foi testada em refletores e talkgroups de verdade. Chamadas de um
