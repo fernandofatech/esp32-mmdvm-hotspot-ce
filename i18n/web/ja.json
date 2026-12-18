@@ -1595,5 +1595,6 @@
 "OpenDMR",
 ")、許可を得て使用",
 "OpenDMR issue #572",
-"github.com/va3bpf/dmr-vocoder"
+"github.com/va3bpf/dmr-vocoder",
+"約0.5秒遅れ"
 ]

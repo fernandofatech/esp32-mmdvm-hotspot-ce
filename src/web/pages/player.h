@@ -102,7 +102,7 @@ String getPlayerPageHTML()
   html += "<div id='pl-status'>Press play to listen</div>";
   html += "</div>";
 
-  html += "<div class='pl-note'>&frac12; s behind &middot; AMBE+2: "
+  html += "<div class='pl-note'><span>Half a second behind</span> &middot; AMBE+2: "
           "<a href='https://github.com/va3bpf/dmr-vocoder' target='_blank' rel='noopener'>dmr-vocoder</a> by VA3BPF "
           "(<a href='https://github.com/va3bpf/OpenDMR' target='_blank' rel='noopener'>OpenDMR</a>), with permission</div>";
   html += "</div>";
