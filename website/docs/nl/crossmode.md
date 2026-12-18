@@ -52,7 +52,7 @@ GPS op de portofoon mag aan blijven. Wires-X wordt niet gebruikt.
 ### 3. Kies de modus
 
 * **Scherm:** druk op de knop, kies *Mode* en dan *C4FM > DMR*.
-* **Webpagina:** *Modes, C4FM to DMR*, dan *Make C4FM to DMR the active mode*. De keuzelijst *Active mode*
+* **Webpagina:** *Crossmodes, C4FM to DMR*, dan *Make C4FM to DMR the active mode*. De keuzelijst *Active mode*
   op het dashboard werkt ook.
 * **Console:** `mode ysf2dmr` (of `xmode on`).
 
@@ -94,8 +94,47 @@ C4FM. De colour code, het DMR ID en het netwerk zijn die van *DMR Mode*.
 De webpagina *C4FM to DMR* en het consolecommando `xmode` tonen de tellers: verbindingen in elke richting,
 frames die geen DN waren, verbindingen op andere talkgroups, weggevallen frames in de wachtrij.
 
+## Nog drie crossmodes: DMR naar YSF, NXDN naar DMR en DMR naar NXDN
+
+!!! tip "Door PD2EMC"
+    Deze drie crossmodes zijn geschreven door Einstein **PD2EMC** voor de originele firmware, bovenop de
+    C4FM naar DMR code van deze editie, en met dank overgenomen in de Community Edition. Ze zitten niet in
+    de BrandMeister Edition. Ze zijn bit voor bit gecontroleerd op een computer met 65 opgenomen overs; in
+    deze editie zijn ze nog niet in de lucht getest. Probeer je er een, vertel het ons via [Hulp](help.md).
+
+Alle drie werken als C4FM naar DMR: de spraakbits gaan van het ene formaat naar het andere (DMR, YSF DN en
+NXDN gebruiken allemaal AMBE+2), zonder vocoder en zonder kwaliteitsverlies. Kies ze in het webmenu
+*Crossmodes*, op het scherm met *Mode*, of in de console (`mode dmr2ysf`, `mode nxdn2dmr`, `mode dmr2nxdn`).
+Hun geheugen komt uit het PSRAM de eerste keer dat de mode start; uitgeschakeld nemen ze geen intern geheugen.
+
+| Crossmode | Je radio | Netwerk | Wat je instelt |
+|---|---|---|---|
+| **DMR naar YSF** | DMR, tijdslot 2 | De YSF-reflector van *YSF Mode* | De reflector (dezelfde lijst als de YSF-pagina) |
+| **NXDN naar DMR** | NXDN | Je DMR-netwerklogin (zoals C4FM naar DMR) | De DMR-talkgroup (lijst van BrandMeister-talkgroups met *Use*) |
+| **DMR naar NXDN** | DMR, tijdslot 2 | De NXDN-reflector van *NXDN Mode* | De reflector en je NXDN-ID |
+
+**DMR naar YSF.** Roep een willekeurige talkgroup op tijdslot 2 op: het gesprek gaat naar de YSF-reflector
+met je roepnaam. Gesprekken van de reflector komen terug op je radio als groepsoproep op de talkgroup die je
+het laatst opriep (tot dan TG 9). De hotspot logt niet in op het DMR-netwerk zolang deze mode draait.
+Stations op de reflector in VW (FR) kunnen niet worden doorgegeven: de pagina telt ze als
+*Reflectorframes niet in DN*.
+
+**NXDN naar DMR.** De NXDN-radio praat op de DMR-talkgroup die op de pagina is gekozen, met je DMR-ID, op
+tijdslot 2. De talkgroup die je NXDN-radio oproept is de talkgroup waarop hij de DMR-gesprekken hoort.
+DMR-stations komen op de radio met hun DMR-ID als NXDN-ID als dat past (1 tot 65519), anders 65519. Er is een
+directe DMR-netwerklogin nodig: het werkt niet op een hotspot die DMR via de UniversalMesh krijgt.
+
+**DMR naar NXDN.** Kies de NXDN-reflector op de pagina en roep een willekeurige talkgroup op tijdslot 2 op:
+het gesprek gaat naar de reflector met je NXDN-ID (standaard je DMR-ID als dat past, anders 65519; aan te
+passen op de pagina). De reflector komt terug op de talkgroup die je het laatst opriep (tot dan TG 9). Geen
+DMR-login zolang deze mode draait.
+
+De webspeler speelt ze allemaal af, in beide richtingen.
+
 ## Credits
 
 Het idee en het verloop van de verbinding volgen **YSF2DMR** van Jonathan Naylor G4KLX en Andy Uribe
 CA6JAU (MMDVM_CM). De code in deze firmware is nieuw; MMDVM_CM is gebruikt om de bitindeling te controleren
 en om de testvectoren te maken.
+
+DMR naar YSF, NXDN naar DMR en DMR naar NXDN zijn van Einstein **PD2EMC** (upstream edbaef6, bae398a en cf0e119).

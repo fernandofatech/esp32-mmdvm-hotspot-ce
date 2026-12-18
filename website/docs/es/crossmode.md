@@ -53,7 +53,7 @@ El GPS de la radio no molesta. Wires-X no se usa.
 ### 3. Elige el modo
 
 * **Pantalla:** pulsa la perilla, elige *Modo* y luego *C4FM > DMR*.
-* **Página web:** *Modos, C4FM a DMR*, luego *Hacer de C4FM a DMR el modo activo*. El selector *Modo
+* **Página web:** *Modos cruzados, C4FM a DMR*, luego *Hacer de C4FM a DMR el modo activo*. El selector *Modo
   activo* del panel también sirve.
 * **Consola:** `mode ysf2dmr` (o `xmode on`).
 
@@ -95,8 +95,46 @@ modo el módem trabaja en C4FM. El código de color, el DMR ID y la red son los 
 La página web *C4FM a DMR* y el comando de consola `xmode` muestran los contadores: llamadas en cada
 sentido, tramas que no eran DN, llamadas de otros talkgroups, descartes de la cola.
 
+## Tres modos cruzados más: DMR a YSF, NXDN a DMR y DMR a NXDN
+
+!!! tip "Por PD2EMC"
+    Estos tres modos cruzados los escribió Einstein **PD2EMC** para el firmware original, sobre el código
+    C4FM a DMR de esta edición, y se trajeron a la Community Edition con agradecimiento. No están en la
+    BrandMeister Edition. Se comprobaron bit a bit en un ordenador con 65 pasadas grabadas; en esta edición
+    todavía no se probaron en el aire. Si pruebas uno, cuéntanos en [Ayuda](help.md).
+
+Los tres funcionan como C4FM a DMR: los bits de voz pasan de un formato a otro (DMR, YSF DN y NXDN usan
+todos AMBE+2), sin vocoder y sin pérdida de calidad. Elígelos en el menú web *Modos cruzados*, en la pantalla
+con *Modo* o en la consola (`mode dmr2ysf`, `mode nxdn2dmr`, `mode dmr2nxdn`). Su memoria sale de la PSRAM
+la primera vez que el modo arranca; apagados no ocupan memoria interna.
+
+| Modo cruzado | Tu radio | Red | Lo que ajustas |
+|---|---|---|---|
+| **DMR a YSF** | DMR, slot 2 | El reflector YSF de *Modo YSF* | El reflector (la misma lista de la página YSF) |
+| **NXDN a DMR** | NXDN | Tu login en la red DMR (como C4FM a DMR) | El talkgroup DMR (lista de talkgroups de BrandMeister con *Usar*) |
+| **DMR a NXDN** | DMR, slot 2 | El reflector NXDN de *Modo NXDN* | El reflector y tu ID NXDN |
+
+**DMR a YSF.** Llama a cualquier talkgroup en el slot 2: la llamada va al reflector YSF con tu indicativo.
+Las llamadas del reflector vuelven a tu radio como llamada de grupo en el último talkgroup que llamaste (TG 9
+hasta entonces). El hotspot no hace login en la red DMR mientras este modo funciona. Quien habla en el
+reflector en VW (FR) no se puede pasar: la página lo cuenta como *Tramas del reflector que no son DN*.
+
+**NXDN a DMR.** La radio NXDN habla en el talkgroup DMR elegido en la página, con tu ID DMR, en el slot 2.
+El talkgroup que llama tu radio NXDN es en el que oye las llamadas DMR. Las estaciones DMR llegan a la radio
+con su ID DMR como ID NXDN cuando cabe (1 a 65519), si no 65519. Necesita login directo en la red DMR: no
+funciona en un hotspot que recibe DMR por la UniversalMesh.
+
+**DMR a NXDN.** Elige el reflector NXDN en la página y llama a cualquier talkgroup en el slot 2: la llamada
+va al reflector con tu ID NXDN (por defecto tu ID DMR cuando cabe, si no 65519; se puede cambiar en la
+página). El reflector vuelve en el último talkgroup que llamaste (TG 9 hasta entonces). Sin login DMR
+mientras funciona.
+
+El reproductor web los reproduce todos, en los dos sentidos.
+
 ## Créditos
 
 La idea y el flujo de llamada siguen a **YSF2DMR** de Jonathan Naylor G4KLX y Andy Uribe CA6JAU
 (MMDVM_CM). El código de este firmware es nuevo; MMDVM_CM se usó para comprobar la disposición de los
 bits y para generar los vectores de prueba.
+
+DMR a YSF, NXDN a DMR y DMR a NXDN son de Einstein **PD2EMC** (upstream edbaef6, bae398a y cf0e119).

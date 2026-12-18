@@ -3,6 +3,14 @@
 Os números de versão seguem a data do firmware original (`YYYYMMDD`); as versões desta edição são
 marcadas como `vYYYY.MM.DD` no GitHub.
 
+## Community Edition, próxima versão (dezembro de 2026): mais três modos cruzados
+
+- **Novo:** três modos cruzados de PD2EMC, trazidos do firmware original: **DMR para YSF** (rádio DMR num refletor YSF), **NXDN para DMR** (rádio NXDN num talkgroup DMR) e **DMR para NXDN** (rádio DMR num refletor NXDN). Como o C4FM para DMR, movem os bits de voz AMBE+2 sem vocoder. A memória deles vem da PSRAM quando o modo começa pela primeira vez. Não estão na BrandMeister Edition; ainda não testados no ar nesta edição. Veja [Modo cruzado](crossmode.md).
+- **Novo:** o menu web tem o submenu **Modos cruzados** com os quatro modos cruzados (o C4FM para DMR saiu de *Modos* e foi para lá). O painel, a tela e o console conhecem os modos novos; a lista de modos da tela rola quando é maior que a tela. Port do upstream (PD2EMC).
+- **Melhorado:** a página C4FM para DMR mostra *Standby* com o modo desligado, o que está acontecendo agora e a lista inteira de talkgroups do BrandMeister com o botão *Usar*. Os buffers dela também ficam na PSRAM agora, e o player web ouve os dois sentidos. Port do upstream (PD2EMC).
+- **Melhorado:** numa frequência movimentada as listas de refletores podiam ficar em "Carregando..." por minutos, porque o download esperava 5 s de rádio quieto. Nas placas com PSRAM um download que esperou 60 s agora roda durante a chamada (a memória continua sendo conferida). Ideia do upstream (PD2EMC).
+- **Melhorado:** as rotas do servidor web ficam na PSRAM, o que deixa mais memória interna para o Wi-Fi e o áudio da rede. Port do upstream (PD2EMC).
+
 ## Community Edition, v2026.12.18.1 (dezembro de 2026): DMR, YSF DN e NXDN no player do navegador
 
 - **Novo:** o player do navegador agora toca também **DMR**, **YSF no modo normal (DN)** e **NXDN**, ou seja, os sete modos de voz do hotspot dão para ouvir no navegador. O DMR funciona vindo do seu rádio e da rede; chamadas criptografadas ficam de fora. A voz do YSF DN e do NXDN é reempacotada como quadros DMR no próprio hotspot (com o código de C4FM para DMR e de NXDN desta edição), então um decodificador só toca os três. Feito pelo PD2EMC, trazido do firmware original.

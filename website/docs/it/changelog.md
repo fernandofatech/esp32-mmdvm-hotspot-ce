@@ -3,6 +3,14 @@
 I numeri di versione seguono la data del firmware originale (`YYYYMMDD`); le release di questa edizione sono
 taggate `vYYYY.MM.DD` su GitHub.
 
+## Community Edition, prossima versione (dicembre 2026): altri tre modi incrociati
+
+- **Novità:** tre modi incrociati di PD2EMC, portati dal firmware originale: **DMR verso YSF** (una radio DMR su un riflettore YSF), **NXDN verso DMR** (una radio NXDN su un talkgroup DMR) e **DMR verso NXDN** (una radio DMR su un riflettore NXDN). Come C4FM verso DMR spostano i bit della voce AMBE+2 senza vocoder. La loro memoria viene dalla PSRAM quando il modo parte la prima volta. Non sono nella BrandMeister Edition; in questa edizione non ancora provati in aria. Vedi [Modo incrociato](crossmode.md).
+- **Novità:** il menu web ha il sottomenu **Modi incrociati** con i quattro modi incrociati (C4FM verso DMR si è spostato lì da *Modi*). La dashboard, lo schermo e la console conoscono i nuovi modi; l'elenco dei modi sullo schermo scorre quando è più lungo dello schermo. Port dall'upstream (PD2EMC).
+- **Migliorato:** la pagina C4FM verso DMR mostra *Standby* a modo spento, cosa succede adesso e l'intero elenco dei talkgroup BrandMeister con un pulsante *Usa*. Anche i suoi buffer ora stanno in PSRAM, e il player web sente entrambi i sensi. Port dall'upstream (PD2EMC).
+- **Migliorato:** su una frequenza trafficata gli elenchi dei riflettori potevano restare su "Caricamento..." per minuti, perché il download aspettava 5 s di radio in silenzio. Sulle schede con PSRAM un download che ha aspettato 60 s ora parte durante la chiamata (la memoria viene comunque controllata). Idea dall'upstream (PD2EMC).
+- **Migliorato:** le route del server web stanno in PSRAM, così resta più memoria interna per il Wi-Fi e l'audio di rete. Port dall'upstream (PD2EMC).
+
 ## Community Edition, v2026.12.18.1 (dicembre 2026): DMR, YSF DN e NXDN nel lettore del browser
 
 - **Nuovo:** il lettore nel browser ora riproduce anche **DMR**, **YSF in modo normale (DN)** e **NXDN**: tutti e sette i modi voce dell'hotspot si ascoltano nel browser. Il DMR funziona dalla tua radio e dalla rete; le chiamate cifrate sono escluse. La voce YSF DN e NXDN viene riconfezionata come trame DMR sull'hotspot (con il codice C4FM verso DMR e NXDN di questa edizione), così un solo decoder riproduce tutti e tre. Di PD2EMC, portato dal firmware originale.
