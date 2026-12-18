@@ -32,6 +32,8 @@
 #include "src/system/system_logger.h"
 #include "src/system/system_activity.h"
 #include "src/system/system_ysfdir.h"
+#include "src/system/voice_tap.h"           // web player (/player), both directions (upstream d937548, PD2EMC)
+#include <esp_heap_caps.h>
 #include "src/boards/board.h"
 #include <Preferences.h>
 #if BOARD_HAS_TFT
@@ -87,6 +89,24 @@ bool ysf2dmrSetTg(uint32_t tg, const char *from) {
 // ---------------------------------------------------------------------------------------------
 struct NetIn { uint8_t pkt[55]; char call[11]; };
 static QueueHandle_t netInQ = nullptr, netOutQ = nullptr;
+
+// The queues live in PSRAM and are made at the first start of the mode: with the mode off they take no
+// internal RAM, which the Wi-Fi driver needs (upstream's lesson on the ETH-Elite with the mesh on).
+static const int Q_LEN = 24;
+struct QBufs {
+  StaticQueue_t inCtl, outCtl;
+  uint8_t inStore[Q_LEN * sizeof(NetIn)];
+  uint8_t outStore[Q_LEN * 55];
+};
+static bool makeQueues() {
+  if (netInQ && netOutQ) return true;
+  QBufs *q = (QBufs *)heap_caps_calloc(1, sizeof(QBufs), MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+  if (!q) q = (QBufs *)heap_caps_calloc(1, sizeof(QBufs), MALLOC_CAP_8BIT);
+  if (!q) return false;
+  netInQ = xQueueCreateStatic(Q_LEN, sizeof(NetIn), q->inStore, &q->inCtl);
+  netOutQ = xQueueCreateStatic(Q_LEN, 55, q->outStore, &q->outCtl);
+  return true;
+}
 
 static bool active() { return mmdvmActiveMode == MMDVM_MODE_YSF2DMR; }
 
@@ -309,6 +329,7 @@ static void onRfFrame(const uint8_t *data, uint8_t len) {
   if (fi == YSF_FI_COMMS) {
     if (!dn) { rfNotDnFrame(fich.dt()); return; }
     ysf2dmrStats.rfFrames++;
+    voiceTapYsf(frame);                              // web player (/player): the radio's side too
     if (rfSending && !rfTotPass(rfTot, "C4FM>DMR")) {   // over the time limit: close the DMR call now
       outPushLc(DMR_DT_TERMINATOR_WITH_LC);
       rfSending = false;
@@ -429,6 +450,7 @@ static unsigned long linkedForConnects = 0xFFFFFFFF;
 static uint32_t linkedTg = 0;
 
 static void xStart() {
+  if (!makeQueues()) addLogMessage("[C4FM>DMR] No memory for the queues");
   rfActive = netActive = rfSending = false;
   outHead = outCount = 0;
   outStarted = false;
@@ -479,7 +501,7 @@ static void xLoop(unsigned long now) {
     linkWanted = false;
     linkedForConnects = dmrNetStats.connects;
     linkedTg = tg;
-    dmrLinkTgRequested = tg;                        // the DMR task sends a short call to the TG (TS2)
+    dmrRequestLinkTg(tg);                           // the DMR task sends a short call to the TG (TS2)
     if (!strcmp(notice, "no talkgroup chosen")) setNotice("");
   }
 }
@@ -508,9 +530,7 @@ static const MmdvmModeOps YSF2DMR_OPS = {
 };
 
 void ysf2dmrRegisterMode() {
-  loadSettings();
-  if (!netInQ) netInQ = xQueueCreate(24, sizeof(NetIn));
-  if (!netOutQ) netOutQ = xQueueCreate(24, 55);
+  loadSettings();                                   // the queues come with the first xStart() (PSRAM)
   mmdvmRegisterMode(&YSF2DMR_OPS);
 }
 
@@ -519,8 +539,10 @@ const char *ysf2dmrNotice() { return notice; }
 String ysf2dmrStatusJson() {
   const Ysf2DmrStats &s = ysf2dmrStats;
   String j = "{\"tg\":" + String(ysf2dmrTg) + ",\"dmr_id\":" + String(userDmrId) +
+             ",\"active\":" + (active() ? "true" : "false") +
              ",\"network\":" + (dmrLoggedIn && dmrState == DMR_STATE::CONNECTED ? "true" : "false") +
              ",\"rf\":" + (rfActive ? "true" : "false") + ",\"net\":" + (netActive ? "true" : "false") +
+             ",\"mesh\":" + (dmrServerEspNow ? "true" : "false") +   // DMR from the mesh: no login of its own
              ",\"notice\":\"" + String(notice) + "\"" +
              ",\"rf_calls\":" + String(s.rfCalls) + ",\"net_calls\":" + String(s.netCalls) +
              ",\"rf_frames\":" + String(s.rfFrames) + ",\"rf_bursts\":" + String(s.rfBursts) +

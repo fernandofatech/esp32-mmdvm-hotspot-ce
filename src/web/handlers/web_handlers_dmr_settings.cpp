@@ -30,6 +30,7 @@
 #include "include/config.h"
 #include "src/system/system_rfcmd.h"
 #include "src/system/system_xlxdir.h"
+#include "src/system/system_tgdir.h"        // BrandMeister talkgroup list (/api/bm-talkgroups)
 
 extern String userCallsign;
 extern uint32_t userDmrId;
@@ -321,6 +322,54 @@ void registerDmrSettingsRoutes()
     if (tg < 1 || tg > 16776415) { server.send(400, "text/plain", "Invalid talkgroup"); return; }
     dmrLinkTgRequested = tg;
     server.send(200, "text/plain", "Linking TG " + String(tg));
+  });
+  // BrandMeister talkgroup list: regions and the talkgroups that match (number or name), 200 at most.
+  // Used by the C4FM to DMR and NXDN to DMR pages. From upstream (PD2EMC, 90bf0cb and edbaef6).
+  server.on("/api/bm-talkgroups", HTTP_GET, []() {
+    auto esc = [](const char *in) {
+      String o;
+      for (; *in; in++) {
+        if (*in == '"' || *in == '\\') o += '\\';
+        if ((uint8_t)*in >= 0x20) o += *in;
+      }
+      return o;
+    };
+    tgDirRequest();
+    TgDirState st = tgDirState();
+    const TgDirData *d = tgDirData();
+    String q = server.arg("q");
+    q.trim();
+    q.toLowerCase();
+    long g = server.hasArg("g") ? server.arg("g").toInt() : -1;
+    String j;
+    j.reserve(9000);
+    j = "{\"state\":\"";
+    j += (d && d->count) ? "ready" : st == TGD_LOADING ? "loading" : st == TGD_FAILED ? "failed" : "empty";
+    j += "\",\"total\":" + String(d ? d->count : 0) + ",\"groups\":[";
+    for (int i = 0; d && i < d->groupCount; i++) {
+      uint16_t k = d->groups[i].key;
+      const char *cn = k == TGDIR_WORLDWIDE ? "Worldwide" : k == TGDIR_OTHER ? "Other" : tgDirCountryName(k);
+      String name = cn ? String(cn) : "MCC " + String(k);
+      if (i) j += ',';
+      j += "{\"k\":" + String(k) + ",\"n\":\"" + esc(name.c_str()) + "\",\"c\":" + String(d->groups[i].count) + "}";
+    }
+    j += "],\"items\":[";
+    int n = 0, matched = 0;
+    for (int i = 0; d && i < d->count; i++) {
+      const TgEntry &e = d->entries[i];
+      if (g >= 0 && !tgDirInGroup(e.tg, (uint16_t)g)) continue;
+      if (q.length()) {
+        String hay = String(e.tg) + " " + e.name;
+        hay.toLowerCase();
+        if (hay.indexOf(q) < 0) continue;
+      }
+      matched++;
+      if (n >= 200) continue;
+      if (n++) j += ',';
+      j += "{\"tg\":" + String(e.tg) + ",\"n\":\"" + esc(e.name) + "\"}";
+    }
+    j += "],\"matched\":" + String(matched) + "}";
+    server.send(200, "application/json", j);
   });
   // Favourite talkgroups: GET = list + linked TG, POST favs=91=World-wide;724=Brazil
   server.on("/api/tg-favs", HTTP_GET, []() {
