@@ -116,6 +116,9 @@ extern bool dmrTalkerAlias;                  // NVS "dmr_ta_on": looked-up calls
 extern uint32_t dmrNetFilledBursts;          // silent bursts put in for lost/late network packets since boot
 extern uint32_t dmrLinkedTg[3];              // last group called from the radio per slot (0 = none)
 extern volatile uint32_t dmrLinkTgRequested; // link this TG from the hotspot (a short key-up), 0 = none
+// The same as a function, safe from any task (the DMR task sends the short key-up on TS2). Used by the cross
+// modes. Upstream d937548 (PD2EMC) named it this way.
+inline void dmrRequestLinkTg(uint32_t tg) { dmrLinkTgRequested = tg; }
 // Configuration profiles (system_profiles.cpp): log out of the master (RPTCL) and log in again with the
 // settings in memory now (server, password, ID, options), then link `tgAfter` (0 = none). No restart.
 void dmrRequestReconnect(uint32_t tgAfter);
