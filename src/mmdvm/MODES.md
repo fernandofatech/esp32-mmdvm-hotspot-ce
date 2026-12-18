@@ -17,6 +17,10 @@ Files:
 | `../system/system_fcsdir.*` | FCS room names (HTTPS into PSRAM, LittleFS cache) with a built-in server list as fallback |
 | `mmdvm_ysf2dmr.h/.cpp` | Cross mode C4FM > DMR: the modem runs YSF, the network is the DMR task's login |
 | `ysf2dmr_codec.h/.cpp` | Pure AMBE+2 re-packing between YSF V/D mode 2 and DMR bursts (host tested) |
+| `mmdvm_dmr2ysf.h/.cpp` | Cross mode DMR > YSF: the modem runs DMR (the DMR task, with this bridge as its network), the network is the YSF mode's reflector link (by PD2EMC) |
+| `mmdvm_nxdn2dmr.h/.cpp` | Cross mode NXDN > DMR: the modem runs NXDN, the network is the DMR task's login (by PD2EMC, built like C4FM > DMR) |
+| `mmdvm_dmr2nxdn.h/.cpp` | Cross mode DMR > NXDN: the modem runs DMR (the DMR task, with this bridge as its network), the network is the NXDN mode's reflector link (by PD2EMC) |
+| `nxdn2dmr_codec.h/.cpp` | Pure NXDN network records <-> DMR bursts, on top of the `ysf2dmr_codec` streams (by PD2EMC) |
 | `mmdvm_m17.h/.cpp` | M17 (`CE_HAS_M17` builds): RF side, mrefd reflector protocol, parrot test, activity, statistics |
 | `m17_codec.h/.cpp` | Pure M17 codec (host tested): CRC, base-40 callsigns, LSF / stream / EOT frames, Viterbi, LICH, mrefd packets, host list |
 | `../system/system_m17dir.*` | M17 reflector list (pistar.uk `M17_Hosts.txt` into PSRAM, LittleFS cache) |
@@ -31,6 +35,13 @@ in JSON, the web and the console (`off`, `dstar`, `dmr`, `ysf`, `p25`, `nxdn`, `
 `MMDVM_MODE_M17 7` is the MMDVM_HS `STATE_M17`; its `SET_CONFIG` enable bit is `0x40`, but the `GET_STATUS`
 reply reports it as `0x80` in byte 3 (`mmdvmStatusModeBit()`). The cross mode uses bit `0x100`, which never
 reaches the modem (it used to share `0x40` with M17).
+`MMDVM_MODE_DMR2YSF 8` (key `dmr2ysf`, name "DMR > YSF") is the mirror: the modem runs DMR
+(`modeDmrEnabled`), bit `0x200`. `MMDVM_MODE_NXDN2DMR 9` (key `nxdn2dmr`, name "NXDN > DMR"): the modem runs
+NXDN (`modeNxdnEnabled`), the network is the DMR login as for C4FM > DMR, bit `0x400`.
+`MMDVM_MODE_DMR2NXDN 10` (key `dmr2nxdn`, name "DMR > NXDN"): the modem runs DMR (`modeDmrEnabled`), the
+network is the NXDN mode's reflector link, as for DMR > YSF, bit `0x800`. The three are by PD2EMC (upstream
+edbaef6, bae398a, cf0e119). Pages, menus and the dashboard call them "DMR to YSF", "NXDN to DMR" and
+"DMR to NXDN"; the BrandMeister Edition has none of them.
 
 ## Who owns what
 
@@ -163,6 +174,64 @@ CW ID, POCSAG, power saving and the screen arrows; the core and YSF keep them up
   "TG n"), terminator; the source is the DMR station's callsign from the ID lookup, or its ID.
 * The flow follows G4KLX / CA6JAU YSF2DMR (MMDVM_CM); the code is new (MMDVM_CM is GPL-2.0-or-later). Its
   bit layout was checked against MMDVM_CM, whose output gave the test vectors in `test/test_ysf2dmr.cpp`.
+
+## DMR > YSF notes (cross mode)
+
+* The mirror of C4FM > DMR, with the same AMBE+2 streams (`ysf2dmr_codec`):
+  `Dmr2YsfDown` turns the radio's bursts into DN frames, `Ysf2DmrUp` the reflector's DN frames into bursts.
+* Who owns what: the modem runs DMR and belongs to the **DMR task**, as in the DMR mode (`dmrLocal()` in
+  `mmdvm_dmr.cpp`). Its "network" is the bridge: `sendRfToNet()` hands the radio's DMRD packets to
+  `dmr2ysfFromRf()`, and `handleDMRNetwork()` takes the reflector's calls from `dmr2ysfToRf()` and runs
+  them through `processDMRDPacket()` like packets from a master (jitter cushion, Talker Alias, modem pacing).
+  No DMR login while it runs (logged out; a switch back to DMR logs in again).
+* The core task runs only the mode's loop for a mode whose modem mode is DMR (`dmrTaskOwnsModem()`): no
+  modem reads, no SET_CONFIG of its own. The loop is the bridge plus the **YSF mode's network side**
+  (`ysfNetStart/Stop/Loop`): link, polls, FCS, callers, the reflector of the YSF page. The bridge is the
+  YSF mode's radio: `ysfRadioFrame()` feeds it frames built from DMR, and `ysfSetRadioOut()` takes the
+  reflector's frames instead of the modem.
+* Radio -> reflector: YSF header with the caller's callsign (DMR ID lookup, else the hotspot's callsign),
+  DN frames FN 0-6, terminator. Data calls (SMS, GPS) are not sent.
+* Reflector -> radio: group call on TS2 to the talkgroup the radio called last (NVS `xmode/d_tg`, default 9),
+  voice LC header x3, bursts A-F, the last superframe filled with silence, terminator. Source ID = the YSF
+  caller's DMR ID when radioid.net knows the callsign (`ysfDmrIdLookup`, from the second call on), else the
+  hotspot's; the Talker Alias carries "CALLSIGN Name". Callers in VW / FR or V/D mode 1 are not keyed up
+  (`not_dn`, a note on the page).
+* Host check (PD2EMC, with his test audio, not in this repository): the 65 test overs, DMR -> DN and DN -> DMR, bit exact (29160 AMBE frames).
+
+## NXDN > DMR notes (cross mode)
+
+* Built as a copy of C4FM > DMR: the modem runs NXDN and belongs to the mode core; the DMR
+  task stays logged in and runs network-only (`mmdvmDmrNetworkWanted()`, `netBridgeActive()` in
+  `mmdvm_dmr.cpp`). The same two queues of DMRD packets, the same 60 ms pacing, the talkgroup linked with
+  `dmrRequestLinkTg()` after each DMR login (NVS `xmode/n_tg`).
+* The NXDN network form (33 bytes) already holds the 49-bit AMBE+2 frames without FEC, in the order a, b, c
+  of `Ambe49`: no NXDN FEC is touched, only the DMR one is redone (`nxdn2dmr_codec`).
+* Radio -> DMR: `NxdnRfCall` (the NXDN mode's), voice records into `Nxdn2DmrUp` (a half stolen by a FACCH1
+  becomes two silent frames), DMR bursts A-F from the user's DMR ID to the TG on TS2, voice LC header x3,
+  terminator. The radio's group TG is kept as the TG it hears DMR calls on (NVS `xmode/n_rtg`).
+* DMR -> radio: `Dmr2NxdnDown` builds voice records with the VCALL spread over the SACCH (late entry finds
+  the caller), a VCALL header and a TX_REL trailer, through `NxdnNetCall` to the modem as the NXDN mode does.
+  NXDN source ID = the DMR ID when it fits (1-65519), else 65519 (DefaultID of G4KLX's DMR2NXDN).
+* Host check (PD2EMC, with his test audio, not in this repository): the 65 test overs (`test-audio/nxdn` and `test-audio/dmr`, the same AMBE frames), NXDN -> DMR
+  and DMR -> NXDN bit exact (28716 / 29160 AMBE frames), and the records pass `NxdnNetCall`.
+
+## DMR > NXDN notes (cross mode)
+
+* Built like DMR > YSF: the modem runs DMR and belongs to the **DMR task** (`dmrLocal()` covers both modes).
+  `sendRfToNet()` hands the radio's DMRD packets to `dmr2nxdnFromRf()`, `handleDMRNetwork()` takes the
+  reflector's calls from `dmr2nxdnToRf()` and runs them through `processDMRDPacket()`. No DMR login.
+* The core loop is the bridge plus the **NXDN mode's network side** (`nxdnNetStart/Stop/Loop`): link, polls,
+  callers, the reflector of the NXDN page. The bridge is the NXDN mode's radio: `nxdnRadioStart/Record/End()`
+  send its records as if they came from the modem, and `nxdnSetRadioOut()` takes the reflector's records
+  instead of the modem (still through `NxdnNetCall`, for the call start, late entry and the end).
+* Radio -> reflector: `Dmr2NxdnDown` (the streams of NXDN > DMR), a VCALL header and a TX_REL trailer, from
+  the user's NXDN ID (NVS `xmode/dn_id`; default the DMR ID when it fits, else 65519) to the linked TG.
+* Reflector -> radio: `Nxdn2DmrUp`, group call on TS2 to the talkgroup the radio called last (NVS
+  `xmode/dn_tg`, default 9). Source ID = the caller's DMR ID when radioid.net knows the callsign of their
+  NXDN ID (`nxdnCallName` -> `ysfDmrIdLookup`), else the hotspot's.
+* Buffers and queues in PSRAM, made at the first start (no internal RAM while the mode is off). In the CE the
+  same holds for DMR > YSF and C4FM > DMR.
+* Host check: the same streams and test overs as NXDN > DMR.
 
 ## D-Star notes
 

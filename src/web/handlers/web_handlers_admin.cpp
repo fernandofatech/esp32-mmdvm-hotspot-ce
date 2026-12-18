@@ -43,6 +43,9 @@
 #include <WiFi.h>
 #include "src/system/system_modem.h"   // mmdvmReady, modemPresent
 #include "src/mmdvm/mmdvm_mode.h"      // multi-mode core: active mode, mode switch
+#include "src/mmdvm/mmdvm_ysf2dmr.h"
+#include "src/mmdvm/mmdvm_nxdn2dmr.h"
+#include "src/mmdvm/mmdvm_nxdn.h"
 #include "src/mmdvm/mmdvm_ysf.h"       // ysfLinked()
 #include "src/mmdvm/mmdvm_dstar.h"     // dstarLinked()
 #include "src/display/tft_display.h"     // battery calibration (TFT boards)
@@ -281,12 +284,26 @@ void registerAdminRoutes()
     String json = "[";
     // "nomodem": the mode is on but the modem gave no answer at init (see modemPresent)
     String noModem = modemPresent ? "" : ",\"nomodem\":true";
-    json += "{\"id\":\"dmr\",\"label\":\"DMR\",\"enabled\":" + String(modeDmrEnabled ? "true" : "false") + ",\"connected\":" + String((dmrLoggedIn || dmrServerEspNow) ? "true" : "false") + (modeDmrEnabled ? noModem : "") + "},";
+    // Cross modes run the modem in another mode (modeDmrEnabled / modeYsfEnabled / modeNxdnEnabled) but have
+    // their own row (upstream d937548, edbaef6, bae398a, cf0e119, PD2EMC)
+    uint8_t am = mmdvmActiveMode;
+    bool dmrOn = am == MMDVM_MODE_DMR, ysfOn = am == MMDVM_MODE_YSF, nxdnOn = am == MMDVM_MODE_NXDN;
+    json += "{\"id\":\"dmr\",\"label\":\"DMR\",\"enabled\":" + String(dmrOn ? "true" : "false") + ",\"connected\":" + String((dmrLoggedIn || dmrServerEspNow) ? "true" : "false") + (dmrOn ? noModem : "") + "},";
     // Multi-mode: only implemented modes are listed; "enabled" = the active mode
     if (mmdvmModeImplemented(MMDVM_MODE_DSTAR)) json += "{\"id\":\"dstar\",\"label\":\"D-STAR\",\"enabled\":" + String(modeDstarEnabled ? "true" : "false") + ",\"connected\":" + String(dstarLinked() ? "true" : "false") + (modeDstarEnabled ? noModem : "") + "},";
-    if (mmdvmModeImplemented(MMDVM_MODE_YSF)) json += "{\"id\":\"ysf\",\"label\":\"YSF\",\"enabled\":" + String(modeYsfEnabled ? "true" : "false") + ",\"connected\":" + String(ysfLinked() ? "true" : "false") + (modeYsfEnabled ? noModem : "") + "},";
+    if (mmdvmModeImplemented(MMDVM_MODE_YSF)) json += "{\"id\":\"ysf\",\"label\":\"YSF\",\"enabled\":" + String(ysfOn ? "true" : "false") + ",\"connected\":" + String(ysfLinked() ? "true" : "false") + (ysfOn ? noModem : "") + "},";
     if (mmdvmModeImplemented(MMDVM_MODE_P25)) json += "{\"id\":\"p25\",\"label\":\"P25\",\"enabled\":" + String(modeP25Enabled ? "true" : "false") + "},";
-    if (mmdvmModeImplemented(MMDVM_MODE_NXDN)) json += "{\"id\":\"nxdn\",\"label\":\"NXDN\",\"enabled\":" + String(modeNxdnEnabled ? "true" : "false") + "},";
+    if (mmdvmModeImplemented(MMDVM_MODE_NXDN)) json += "{\"id\":\"nxdn\",\"label\":\"NXDN\",\"enabled\":" + String(nxdnOn ? "true" : "false") + "},";
+    auto xrow = [&](uint8_t m, const char *id, const char *label, bool connected) {
+      if (!mmdvmModeImplemented(m)) return;
+      bool on = am == m;
+      json += String("{\"id\":\"") + id + "\",\"label\":\"" + label + "\",\"enabled\":" + (on ? "true" : "false") +
+              ",\"connected\":" + (connected ? "true" : "false") + (on ? noModem : "") + "},";
+    };
+    xrow(MMDVM_MODE_YSF2DMR, "ysf2dmr", "C4FM to DMR", dmrLoggedIn && ysf2dmrTg);
+    xrow(MMDVM_MODE_NXDN2DMR, "nxdn2dmr", "NXDN to DMR", dmrLoggedIn && nxdn2dmrTg);
+    xrow(MMDVM_MODE_DMR2YSF, "dmr2ysf", "DMR to YSF", ysfLinked());
+    xrow(MMDVM_MODE_DMR2NXDN, "dmr2nxdn", "DMR to NXDN", nxdnLink.linked());
     json += "{\"id\":\"pocsag\",\"label\":\"POCSAG\",\"enabled\":" + String(modePocsagEnabled ? "true" : "false") + (modePocsagEnabled ? noModem : "") + "}";
     json += "]";
     server.send(200, "application/json", json); });

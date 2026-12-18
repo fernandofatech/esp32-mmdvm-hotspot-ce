@@ -62,6 +62,9 @@
 #include "src/mmdvm/mmdvm_p25.h"       // P25 talkgroup (reflector), link state
 #include "src/mmdvm/mmdvm_nxdn.h"      // NXDN talkgroup (reflector), link state
 #include "src/mmdvm/mmdvm_ysf2dmr.h"   // C4FM > DMR cross mode: talkgroup
+#include "src/mmdvm/mmdvm_nxdn2dmr.h"  // NXDN > DMR cross mode: talkgroup (upstream bae398a, PD2EMC)
+#include "src/mmdvm/mmdvm_dmr2ysf.h"   // DMR > YSF cross mode (upstream edbaef6, PD2EMC)
+#include "src/mmdvm/mmdvm_dmr2nxdn.h"  // DMR > NXDN cross mode (upstream cf0e119, PD2EMC)
 #include "src/system/system_p25nxdndir.h"   // P25 / NXDN reflector lists
 #include "src/system/system_telemetry.h"     // anonymous usage ping (menu: Statistics)
 #include "src/services/service_mqtt.h"  // publishMqtt (battery)
@@ -888,6 +891,9 @@ static int16_t drawStateBadge(bool live, bool fromRf, bool draw) {
     state = TR("NO MODEM"); bg = RGB565(220, 50, 50);  fg = RGB565_WHITE;
   } else if ((modeDmrEnabled && !dmrLoggedIn) || (mmdvmActiveMode == MMDVM_MODE_YSF && !ysfLinked()) ||
              (mmdvmActiveMode == MMDVM_MODE_YSF2DMR && (!dmrLoggedIn || !ysf2dmrTg)) ||
+             (mmdvmActiveMode == MMDVM_MODE_NXDN2DMR && (!dmrLoggedIn || !nxdn2dmrTg)) ||
+             (mmdvmActiveMode == MMDVM_MODE_DMR2YSF && !ysfLinked()) ||
+             (mmdvmActiveMode == MMDVM_MODE_DMR2NXDN && !nxdnLink.linked()) ||
              (tgrLink() && !tgrLink()->linked())) {
     state = TR("OFFLINE"); bg = C_ORANGE;              fg = RGB565_BLACK;
   } else if ((mmdvmActiveMode == MMDVM_MODE_DSTAR && !dstarLinked()) || (mmdvmActiveMode == MMDVM_MODE_M17 && !tftM17Linked())) {
@@ -1001,9 +1007,12 @@ static void drawStatusPage() {
   bool ysfActive = mmdvmActiveMode == MMDVM_MODE_YSF;
   bool dstarActive = mmdvmActiveMode == MMDVM_MODE_DSTAR;
   bool m17Active = mmdvmActiveMode == MMDVM_MODE_M17;
-  bool x2dActive = mmdvmActiveMode == MMDVM_MODE_YSF2DMR;
-  TgReflLink *tgr = tgrLink();
-  g->print(x2dActive ? TR("C4FM > DMR") : m17Active ? TR("M17 REFLECTOR") : dstarActive ? TR("D-STAR REFLECTOR") : ysfActive ? TR("YSF REFLECTOR") : tgr ? TRF("%s TALKGROUP", String(mmdvmModeName(mmdvmActiveMode))) : TR("DMR NETWORK"));
+  bool x2dActive = mmdvmActiveMode == MMDVM_MODE_YSF2DMR || mmdvmActiveMode == MMDVM_MODE_NXDN2DMR;
+  bool d2yActive = mmdvmActiveMode == MMDVM_MODE_DMR2YSF, d2nActive = mmdvmActiveMode == MMDVM_MODE_DMR2NXDN;
+  uint32_t x2dTg = mmdvmActiveMode == MMDVM_MODE_NXDN2DMR ? nxdn2dmrTg : ysf2dmrTg;
+  TgReflLink *tgr = d2nActive ? &nxdnLink : tgrLink();
+  if (d2yActive) ysfActive = true;              // DMR > YSF: the YSF reflector side
+  g->print((x2dActive || d2yActive || d2nActive) ? String(mmdvmModeName(mmdvmActiveMode)) : m17Active ? TR("M17 REFLECTOR") : dstarActive ? TR("D-STAR REFLECTOR") : ysfActive ? TR("YSF REFLECTOR") : tgr ? TRF("%s TALKGROUP", String(mmdvmModeName(mmdvmActiveMode))) : TR("DMR NETWORK"));
   g->setTextSize(2);
   g->setCursor(6, 40);
   if (dstarActive) {
@@ -1033,7 +1042,7 @@ static void drawStatusPage() {
   g->setCursor(6, 60);
   if (dstarActive) g->print(dstarLinkedName());
   else if (m17Active) g->print(tftM17Name());
-  else if (x2dActive) g->print((ysf2dmrTg ? "TG " + String(ysf2dmrTg) : String(TR("no talkgroup"))) + "  " + dmrServer.substring(0, 40));
+  else if (x2dActive) g->print((x2dTg ? "TG " + String(x2dTg) : String(TR("no talkgroup"))) + "  " + dmrServer.substring(0, 40));
   else if (tgr) g->print(tgrLinkText(*tgr) + (tgr->s.reflHost[0] ? String("  ") + tgr->s.reflHost : String("")));
   else if (ysfActive) g->print(String(ysfSettings.reflName) + (ysfSettings.reflHost[0] ? String("  ") + ysfSettings.reflHost : String("")));
   else g->print(dmrServer.substring(0, 50));
@@ -1335,6 +1344,12 @@ static void drawCallView(const CallView &v, int pulse) {
     net = String("YSF - ") + (ysfSettings.reflName[0] ? String(ysfSettings.reflName) : String(TR("no reflector")));
   if (viewMode == MMDVM_MODE_YSF2DMR)                // C4FM radio on a DMR talkgroup
     net = String("C4FM > DMR - ") + (ysf2dmrTg ? "TG " + String(ysf2dmrTg) : String(TR("no talkgroup")));
+  if (viewMode == MMDVM_MODE_NXDN2DMR)               // NXDN radio on a DMR talkgroup
+    net = String("NXDN > DMR - ") + (nxdn2dmrTg ? "TG " + String(nxdn2dmrTg) : String(TR("no talkgroup")));
+  if (viewMode == MMDVM_MODE_DMR2YSF)                // DMR radio on a YSF reflector
+    net = String("DMR > YSF - ") + (ysfSettings.reflName[0] ? String(ysfSettings.reflName) : String(TR("no reflector")));
+  if (viewMode == MMDVM_MODE_DMR2NXDN)               // DMR radio on an NXDN reflector
+    net = String("DMR > NXDN - ") + tgrLinkText(nxdnLink);
   if (viewMode == MMDVM_MODE_DSTAR) {                // D-Star: the slow data text while a call is on the air
     String text = v.live ? dstarCallText() : String("");
     net = text.length() ? String("D-STAR  ") + text
@@ -1354,9 +1369,15 @@ static void drawCallView(const CallView &v, int pulse) {
     printFit(dstarLinked() ? TR("LINKED") : TR(dstarLinkStateName(dstarLinkState())), 6, 126, 2, dstarLinked() ? C_GREEN : C_ORANGE, 15);
   } else if (v.empty && viewMode == MMDVM_MODE_M17) {
     printFit(tftM17Linked() ? TR("LINKED") : TR(tftM17State()), 6, 126, 2, tftM17Linked() ? C_GREEN : C_ORANGE, 15);
-  } else if (v.empty && viewMode == MMDVM_MODE_YSF2DMR) {
-    bool ready = dmrLoggedIn && ysf2dmrTg;
-    printFit(!ysf2dmrTg ? TR("no talkgroup") : dmrLoggedIn ? TR("CONNECTED") : TR("connecting..."), 6, 126, 2, ready ? C_GREEN : C_ORANGE, 15);
+  } else if (v.empty && (viewMode == MMDVM_MODE_YSF2DMR || viewMode == MMDVM_MODE_NXDN2DMR)) {
+    uint32_t xtg = viewMode == MMDVM_MODE_NXDN2DMR ? nxdn2dmrTg : ysf2dmrTg;
+    bool ready = dmrLoggedIn && xtg;
+    printFit(!xtg ? TR("no talkgroup") : dmrLoggedIn ? TR("CONNECTED") : TR("connecting..."), 6, 126, 2, ready ? C_GREEN : C_ORANGE, 15);
+  } else if (v.empty && viewMode == MMDVM_MODE_DMR2YSF) {
+    printFit(ysfLinked() ? TR("LINKED") : TR(ysfLinkStateName(ysfLinkState())), 6, 126, 2, ysfLinked() ? C_GREEN : C_ORANGE, 15);
+  } else if (v.empty && viewMode == MMDVM_MODE_DMR2NXDN) {
+    printFit(nxdnLink.linked() ? TR("LINKED") : TR(tgLinkStateName(nxdnLink.state())), 6, 126, 2,
+             nxdnLink.linked() ? C_GREEN : C_ORANGE, 15);
   } else if (v.empty) {
     bool connected = modeDmrEnabled && dmrLoggedIn;
     bool badPass = modeDmrEnabled && dmrAuthRefused();   // e.g. the BrandMeister password on TGIF
@@ -1365,7 +1386,7 @@ static void drawCallView(const CallView &v, int pulse) {
   } else {
     String route;
     if (v.mode != MMDVM_MODE_DMR) route = String(mmdvmModeName(v.mode)) + " " + v.dest;   // YSF: the reflector
-    if (v.mode == MMDVM_MODE_YSF2DMR) route = v.dest;                                     // C4FM > DMR: "TG 91"
+    if (v.mode == MMDVM_MODE_YSF2DMR || v.mode == MMDVM_MODE_NXDN2DMR) route = v.dest;   // C4FM / NXDN > DMR: "TG 91"
     if (v.talkgroup) route = String(v.groupCall ? "TG " : "PRIV ") + String(v.talkgroup);
     if (v.mode == MMDVM_MODE_DMR && v.groupCall && v.talkgroup == XLX_RF_TG && dmrXlxActive())
       route = dmrXlxLabel();                        // XLX: the reflector and module instead of TG 6
@@ -1409,9 +1430,14 @@ static void drawCallView(const CallView &v, int pulse) {
   if (mmdvmActiveMode == MMDVM_MODE_M17)
     foot = String("M17  ") + (tftM17Name().length() ? tftM17Name() : String(TR("no reflector")));
   if (tgrLink()) foot = String(mmdvmModeName(mmdvmActiveMode)) + "  " + tgrLinkText(*tgrLink());
-  if (mmdvmActiveMode == MMDVM_MODE_YSF2DMR)
-    foot = String("C4FM > DMR  ") + (ysf2dmrTg ? "TG " + String(ysf2dmrTg) : String(TR("no talkgroup"))) + "  -  " +
+  if (mmdvmActiveMode == MMDVM_MODE_YSF2DMR || mmdvmActiveMode == MMDVM_MODE_NXDN2DMR) {
+    uint32_t xtg = mmdvmActiveMode == MMDVM_MODE_NXDN2DMR ? nxdn2dmrTg : ysf2dmrTg;
+    foot = String(mmdvmModeName(mmdvmActiveMode)) + "  " + (xtg ? "TG " + String(xtg) : String(TR("no talkgroup"))) + "  -  " +
            dmrNetworkName(dmrServerInUse());
+  }
+  if (mmdvmActiveMode == MMDVM_MODE_DMR2YSF)
+    foot = String("DMR > YSF  ") + (ysfSettings.reflName[0] ? String(ysfSettings.reflName) : String(TR("no reflector")));
+  if (mmdvmActiveMode == MMDVM_MODE_DMR2NXDN) foot = String("DMR > NXDN  ") + tgrLinkText(nxdnLink);
   printFit(foot, 6, g->height() - 11, 1, C_DIM, footerDots >= 0 ? 40 : 50);
   if (footerDots >= 0) {                        // page indicator, right side (the left is the network)
     for (int i = 0; i < 5; i++) {
@@ -3148,7 +3174,8 @@ static int modeChoiceCount = 0;
 
 static void modeBuild() {
   static const uint8_t ORDER[] = {MMDVM_MODE_DMR, MMDVM_MODE_YSF, MMDVM_MODE_P25, MMDVM_MODE_NXDN, MMDVM_MODE_DSTAR,
-                                  MMDVM_MODE_M17, MMDVM_MODE_YSF2DMR};
+                                  MMDVM_MODE_M17, MMDVM_MODE_YSF2DMR, MMDVM_MODE_NXDN2DMR, MMDVM_MODE_DMR2YSF,
+                                  MMDVM_MODE_DMR2NXDN};
   modeChoiceCount = 0;
   for (uint8_t m : ORDER) if (mmdvmModeImplemented(m)) modeChoices[modeChoiceCount++] = m;
   modeChoices[modeChoiceCount++] = MMDVM_MODE_NONE;
@@ -3159,8 +3186,10 @@ static void drawModePage() {
   g->fillScreen(C_BG);
   drawHeader(TR("MODE"), true);
   int16_t rowH = modeChoiceCount > 6 ? 15 : modeChoiceCount > 5 ? 19 : 22;   // up to seven choices above the help line
-  for (int i = 0; i < modeChoiceCount; i++) {
-    int16_t y = (rowH < 22 ? 30 : 32) + i * rowH;
+  const int VISIBLE = 7;                        // more (the cross modes): the list scrolls with the selection
+  int first = modeChoiceCount > VISIBLE && modeSel >= VISIBLE ? modeSel - VISIBLE + 1 : 0;
+  for (int i = first; i < modeChoiceCount && i < first + VISIBLE; i++) {
+    int16_t y = (rowH < 22 ? 30 : 32) + (i - first) * rowH;
     bool sel = i == modeSel;
     uint8_t m = modeChoices[i];
     if (sel) g->fillRoundRect(2, y - (rowH < 22 ? 4 : 6), g->width() - 4, rowH - 2, 3, C_BAR);

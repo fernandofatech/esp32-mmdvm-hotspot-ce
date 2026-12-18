@@ -28,6 +28,9 @@
 #include "src/mmdvm/mmdvm_nxdn.h"
 #include "src/mmdvm/mmdvm_ysf2dmr.h"
 #include "src/mmdvm/mmdvm_m17.h"
+#include "src/mmdvm/mmdvm_dmr2ysf.h"
+#include "src/mmdvm/mmdvm_nxdn2dmr.h"
+#include "src/mmdvm/mmdvm_dmr2nxdn.h"
 #include "src/system/system_modem.h"
 #include "src/system/system_logger.h"
 #include "src/system/system_power.h"
@@ -104,6 +107,9 @@ static void registerBuiltinModes() {
   p25RegisterMode();
   nxdnRegisterMode();
   ysf2dmrRegisterMode();
+  dmr2ysfRegisterMode();            // DMR > YSF cross mode (port of upstream edbaef6, PD2EMC)
+  nxdn2dmrRegisterMode();           // NXDN > DMR cross mode (port of upstream bae398a, PD2EMC)
+  dmr2nxdnRegisterMode();           // DMR > NXDN cross mode (port of upstream cf0e119, PD2EMC)
   m17RegisterMode();                // empty without CE_HAS_M17
 #endif
 }
@@ -111,11 +117,11 @@ static void registerBuiltinModes() {
 // The old per-mode "enabled" flags follow the active mode, so the code that builds SET_CONFIG on its
 // own (setupMMDVM, CW ID restore, POCSAG restore) sets exactly the right enable bits.
 static void syncLegacyFlags(uint8_t mode) {
-  modeDmrEnabled = mode == MMDVM_MODE_DMR;
+  modeDmrEnabled = mmdvmModemMode(mode) == MMDVM_MODE_DMR;   // the modem runs DMR for DMR > YSF / NXDN
   modeYsfEnabled = mode == MMDVM_MODE_YSF || mode == MMDVM_MODE_YSF2DMR;   // the modem runs YSF for C4FM > DMR
   modeDstarEnabled = mode == MMDVM_MODE_DSTAR;
   modeP25Enabled = mode == MMDVM_MODE_P25;
-  modeNxdnEnabled = mode == MMDVM_MODE_NXDN;
+  modeNxdnEnabled = mode == MMDVM_MODE_NXDN || mode == MMDVM_MODE_NXDN2DMR;   // the modem runs NXDN for NXDN > DMR
   modeM17Enabled = mode == MMDVM_MODE_M17;
 }
 
@@ -358,8 +364,14 @@ static bool applyModemConfig(uint8_t mode, bool verify) {
 // ---------------------------------------------------------------------------------------------
 // Switching
 // ---------------------------------------------------------------------------------------------
+// A mode whose modem side is DMR (DMR, DMR > YSF): the DMR task owns the modem serial port, the core
+// only runs the mode's loop (DMR > YSF: the YSF network)
+static bool dmrTaskOwnsModem(uint8_t mode) { return mmdvmModemMode(mode) == MMDVM_MODE_DMR; }
+
 static void stopMode(uint8_t mode) {
-  if (mode == MMDVM_MODE_DMR) {
+  if (dmrTaskOwnsModem(mode)) {
+    const MmdvmModeOps *xo = mmdvmModeOps(mode);   // DMR > YSF: say goodbye to the reflector first
+    if (xo && xo->stop) xo->stop();
     mmdvmActiveMode = MMDVM_MODE_NONE;             // the DMR task parks itself on its next pass
     unsigned long t0 = millis();
     while (!dmrParked && millis() - t0 < 3000) vTaskDelay(20 / portTICK_PERIOD_MS);
@@ -387,13 +399,16 @@ static void startMode(uint8_t mode) {
 // The switch in progress (for mmdvmDmrNetworkWanted)
 static volatile uint8_t switchFrom = 0xFF, switchTo = 0xFF;
 
+// Cross modes whose network side is the DMR task's login (C4FM > DMR, NXDN > DMR)
+static bool dmrNetBridge(uint8_t m) { return m == MMDVM_MODE_YSF2DMR || m == MMDVM_MODE_NXDN2DMR; }
+
 bool mmdvmDmrNetworkWanted() {
-  if (mmdvmActiveMode == MMDVM_MODE_YSF2DMR) return true;
+  if (dmrNetBridge(mmdvmActiveMode)) return true;
   if (!switching) return false;
   uint8_t f = switchFrom, t = switchTo;
   // into or out of C4FM > DMR: the login stays until the switch is over (the last bursts and the
   // terminator of a call still go out; DMR afterwards keeps it, any other mode logs out then)
-  return t == MMDVM_MODE_YSF2DMR || f == MMDVM_MODE_YSF2DMR;
+  return dmrNetBridge(t) || dmrNetBridge(f);
 }
 
 bool mmdvmModemReinit() {
@@ -431,8 +446,8 @@ static void modeCoreTask(void *) {
   uint8_t mode = mmdvmActiveMode;
   if (mode != MMDVM_MODE_DMR) {
     // setupMMDVM() already put the modem in this mode from the legacy flags; send the full config once
-    // more for the per-mode level, hang and deviation
-    applyModemConfig(mode, true);
+    // more for the per-mode level, hang and deviation (not when the DMR task owns the modem)
+    if (!dmrTaskOwnsModem(mode)) applyModemConfig(mode, true);
     startMode(mode);
   }
   bool lastUartBusy = false;
@@ -445,6 +460,8 @@ static void modeCoreTask(void *) {
     }
     mode = mmdvmActiveMode;
     const MmdvmModeOps *ops = mmdvmModeOps(mode);
+    bool dmrModem = dmrTaskOwnsModem(mode);          // DMR > YSF: loop only, the DMR task has the modem
+    if (dmrModem) reapplyWanted = false;             // the DMR task sends new radio settings itself
     if (reapplyWanted) {
       reapplyWanted = false;
       if (ops && !mmdvmModemTransmitting()) { applyModemConfig(mode, false); statusSpace = -1; }
@@ -452,13 +469,15 @@ static void modeCoreTask(void *) {
     }
     unsigned long now = millis();
     bool uartBusy = pocsagTxInProgress || !mmdvmReady;   // POCSAG / CW ID / modem flasher own the port
-    if (ops && lastUartBusy && !uartBusy) {
+    if (ops && !dmrModem && lastUartBusy && !uartBusy) {
       // CW ID or POCSAG restored the modem with the plain config: put this mode's settings back
       applyModemConfig(mode, false);
       statusSpace = -1;
     }
     lastUartBusy = uartBusy;
-    if (ops) {
+    if (ops && dmrModem) {
+      if (ops->loop) ops->loop(millis());
+    } else if (ops) {
       if (!uartBusy) {
         readModem(ops);
         paceTx(ops, now);
@@ -500,7 +519,8 @@ String mmdvmModeStatusJson() {
   j += mmdvmCoreStats.lastSwitchError;
   j += "\",\"modes\":[";
   static const uint8_t ORDER[] = {MMDVM_MODE_DMR, MMDVM_MODE_YSF, MMDVM_MODE_P25, MMDVM_MODE_NXDN, MMDVM_MODE_DSTAR,
-                                  MMDVM_MODE_M17, MMDVM_MODE_YSF2DMR};
+                                  MMDVM_MODE_M17, MMDVM_MODE_YSF2DMR, MMDVM_MODE_DMR2YSF, MMDVM_MODE_NXDN2DMR,
+                                  MMDVM_MODE_DMR2NXDN};
   for (size_t i = 0; i < sizeof(ORDER); i++) {
     if (i) j += ',';
     j += "{\"key\":\"";

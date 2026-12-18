@@ -334,10 +334,15 @@ int ysfLastCallers(YsfCaller *out, int max) {
   return n;
 }
 
+// Cross mode DMR > YSF: the bridge is the radio. Frames from the reflector go to it instead of the
+// modem (nullptr = the call ended), and the modem's RF busy flag stays with the DMR task.
+static YsfRadioOut radioOut = nullptr;
+void ysfSetRadioOut(YsfRadioOut out) { radioOut = out; }
+
 // Show the call on the TFT / web / OLED (refreshes the display timeout; the name comes when known)
 static void showCall(const char *src, bool fromNet, bool fresh) {
   String dest = ysfSettings.reflName[0] ? String(ysfSettings.reflName) : String("YSF");
-  if (fresh) setModeCallRoute(MMDVM_MODE_YSF, dest, fromNet);
+  if (fresh) setModeCallRoute(radioOut ? MMDVM_MODE_DMR2YSF : MMDVM_MODE_YSF, dest, fromNet);
   String name, city, country;
   ysfNameLookup(src, name, city, country);
   setDmrTxUserInfo(src, src, name, city, "", country);
@@ -362,6 +367,7 @@ static bool netSrcKnown = true;                    // FCS: false until the frame
 static uint8_t netLastFrame[YSF_FRAME_BYTES];      // FCS: duplicate check (the packets have no counter we trust)
 
 bool ysfRfActive() { return rfActive; }
+
 bool ysfNetActive() { return netActive; }
 
 static RfTot rfTot;
@@ -391,7 +397,7 @@ static void rfStart(const char *src, const char *dst) {
   rfTotStart(rfTot, rfStartMs);
   rfWaitFrames = 0;
   ysfStats.rfCalls++;
-  dmrRfRxActive = true;
+  if (!radioOut) dmrRfRxActive = true;
   ysfNameRequest(rfSrc);
   callerAdd(rfSrc, true);
   showCall(rfSrc, false, true);
@@ -405,7 +411,7 @@ static void rfEnd(const char *why) {
   if (!rfActive) return;
   rfActive = false;
   rfHaveFich = false;
-  dmrRfRxActive = false;
+  if (!radioOut) dmrRfRxActive = false;
   unsigned long dur = millis() - rfStartMs;
   callerEnd(dur);
   addLogMessage(String("[YSF] RF→Net ended: ") + rfSrc + " (" + String(rfFrames) + " frames, " +
@@ -415,6 +421,7 @@ static void rfEnd(const char *why) {
 static void netEnd(const char *why) {
   if (!netActive) return;
   netActive = false;
+  if (radioOut) radioOut(nullptr);                 // DMR > YSF: the DMR call ends
   unsigned long dur = millis() - netStartMs;
   callerEnd(dur);
   addLogMessage(String("[YSF] Net→RF ended: ") + netSrc + " (" + String(netFrames) + " frames, " + why + ")");
@@ -460,7 +467,7 @@ static void onRfFrame(const uint8_t *data, uint8_t len) {
     ysfStats.fichRepairs++;
   }
   rfLastMs = millis();
-  dmrRfRxActive = true;
+  if (!radioOut) dmrRfRxActive = true;
   uint8_t fi = fich.fi();
   if (fi == YSF_FI_TEST) return;
 
@@ -493,7 +500,7 @@ static void onRfFrame(const uint8_t *data, uint8_t len) {
   }
 
   sendFrameToNet(frame, fi == YSF_FI_TERMINATOR);
-  voiceTapYsf(frame);                               // web player (/player)
+  if (!radioOut) voiceTapYsf(frame);                // web player (/player); DMR > YSF: the DMR task taps it
   if (rfFrames % 5 == 0) showCall(rfSrc, false, false);
   if (fi == YSF_FI_TERMINATOR) rfEnd("terminator");
 }
@@ -520,6 +527,11 @@ static void netForward(const uint8_t *frame, unsigned long now) {
   uint8_t out[1 + YSF_FRAME_BYTES];
   out[0] = 0x00;
   memcpy(out + 1, frame, YSF_FRAME_BYTES);
+  if (radioOut) {                                  // DMR > YSF: to the DMR radio (its DMR task plays it)
+    radioOut(frame);
+    if (netFrames % 5 == 0) showCall(netSrc, true, false);
+    return;
+  }
   voiceTapYsf(frame);                               // web player (/player)
   ysfPrepareNetFrame(out + 1, ysfSettings.lowDev);
   mmdvmTxEnqueue(out, sizeof(out));
@@ -641,7 +653,7 @@ static void ysfLoop(unsigned long now) {
 
   // RF timeouts: no frame for 500 ms = the radio stopped without a terminator
   if (rfActive && now - rfLastMs > 500) rfEnd("no terminator");
-  if (!rfActive && dmrRfRxActive && now - rfLastMs > 500) dmrRfRxActive = false;
+  if (!radioOut && !rfActive && dmrRfRxActive && now - rfLastMs > 500) dmrRfRxActive = false;
   // Network watchdog: 1.5 s without a frame ends the call
   if (netActive && now - netLastMs > 1500) netEnd("timeout");
 
@@ -767,6 +779,21 @@ static const MmdvmModeOps YSF_OPS = {
   ysfOnModemFrame,
   ysfStatusHook,
 };
+
+// ---- DMR > YSF (mmdvm_dmr2ysf.cpp): the YSF network with the bridge as the radio ----
+void ysfNetStart(bool link) {
+  ysfStart();
+  if (link && !ysfSettings.autoLink && ysfSettings.reflName[0]) startLink();   // the bridge always links
+}
+void ysfNetStop() { ysfStop(); }
+void ysfNetLoop(unsigned long now) { ysfLoop(now); }
+void ysfRadioFrame(const uint8_t *frame120) {
+  uint8_t d[1 + YSF_FRAME_BYTES];
+  d[0] = 0x00;
+  memcpy(d + 1, frame120, YSF_FRAME_BYTES);
+  onRfFrame(d, sizeof(d));
+}
+void ysfRadioLost() { rfEnd("signal lost"); }
 
 void ysfRegisterMode() {
   ysfLoadSettings();

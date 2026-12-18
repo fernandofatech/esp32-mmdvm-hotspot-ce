@@ -35,6 +35,12 @@
 #include "src/web/pages/mode_nxdn.h"
 #include "src/web/pages/mode_ysf2dmr.h"
 #include "src/web/handlers/web_handlers_ysf2dmr.h"
+#include "src/web/pages/mode_dmr2ysf.h"          // DMR > YSF, NXDN > DMR, DMR > NXDN: ported from upstream (PD2EMC)
+#include "src/web/pages/mode_nxdn2dmr.h"
+#include "src/web/pages/mode_dmr2nxdn.h"
+#include "src/web/handlers/web_handlers_dmr2ysf.h"
+#include "src/web/handlers/web_handlers_nxdn2dmr.h"
+#include "src/web/handlers/web_handlers_dmr2nxdn.h"
 #include "src/web/pages/mode_pocsag.h"
 #include "src/web/pages/system_hotspot.h"
 #include "src/web/pages/service_dapnet.h"
@@ -415,6 +421,9 @@ void webServerTask(void *parameter) {
   server.on("/mode-p25", handleModeP25);
   server.on("/mode-nxdn", handleModeNxdn);
   server.on("/mode-ysf2dmr", HTTP_GET, []() { requestCount++; sendPage(getModeYsf2DmrPageHTML); });
+  server.on("/mode-dmr2ysf", HTTP_GET, []() { requestCount++; sendPage(getModeDmr2YsfPageHTML); });
+  server.on("/mode-nxdn2dmr", HTTP_GET, []() { requestCount++; sendPage(getModeNxdn2DmrPageHTML); });
+  server.on("/mode-dmr2nxdn", HTTP_GET, []() { requestCount++; sendPage(getModeDmr2NxdnPageHTML); });
 #endif
   server.on("/mode-pocsag", handleModePocsag);
   server.on("/system-hotspot", handleSystemHotspot);
@@ -558,6 +567,9 @@ void webServerTask(void *parameter) {
   registerM17Routes();             // M17 (CE_HAS_M17 builds)
   registerP25NxdnRoutes();         // P25 / NXDN reflectors
   registerYsf2DmrRoutes();         // C4FM > DMR cross mode
+  registerDmr2YsfRoutes();         // DMR > YSF cross mode (upstream edbaef6, PD2EMC)
+  registerNxdn2DmrRoutes();        // NXDN > DMR cross mode (upstream bae398a, PD2EMC)
+  registerDmr2NxdnRoutes();        // DMR > NXDN cross mode (upstream cf0e119, PD2EMC)
 
   // Captive portal detection endpoints (iOS, Android, Windows, Firefox).
   // When in AP mode these redirect the device's portal-check to the main page,
