@@ -1590,5 +1590,10 @@
 "Carregando o decodificador...",
 "Ouvindo - nenhum som agora",
 "O hotspot não respondeu",
-"Entre no hotspot em outra aba primeiro"
+"Entre no hotspot em outra aba primeiro",
+"dmr-vocoder",
+"OpenDMR",
+"), com permissão",
+"OpenDMR issue #572",
+"github.com/va3bpf/dmr-vocoder"
 ]

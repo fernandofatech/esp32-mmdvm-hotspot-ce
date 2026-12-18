@@ -1590,5 +1590,10 @@
 "Caricamento del decodificatore...",
 "In ascolto - nessun suono al momento",
 "Nessuna risposta dall'hotspot",
-"Prima accedi all'hotspot in un'altra scheda"
+"Prima accedi all'hotspot in un'altra scheda",
+"dmr-vocoder",
+"OpenDMR",
+"), con permesso",
+"OpenDMR issue #572",
+"github.com/va3bpf/dmr-vocoder"
 ]
