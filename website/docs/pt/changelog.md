@@ -3,8 +3,10 @@
 Os números de versão seguem a data do firmware original (`YYYYMMDD`); as versões desta edição são
 marcadas como `vYYYY.MM.DD` no GitHub.
 
-## Community Edition, próxima versão (dezembro de 2026): mais três modos cruzados
+## Community Edition, v2026.12.18.2 (dezembro de 2026): mais três modos cruzados, falar pelo player
 
+- **Novo:** falar pelo player web no **M17**. Ligado a um refletor, o player mostra *Segure para falar*: o navegador grava o microfone, codifica em Codec 2 e o hotspot manda ao refletor como chamada do seu indicativo, só pela rede (nada em RF). Segure o botão, toque para começar e parar, use a barra de espaço ou o botão play/pause do fone. O navegador só abre o microfone em página segura, então use HTTPS (um proxy reverso) ou libere o endereço no Chrome. O hotspot não pareia fone Bluetooth sozinho (o ESP32-S3 não tem Bluetooth clássico); pareie com o celular. DMR espera a permissão do codificador. Ver [Modos de voz](voice-modes.md#talk).
+- **Corrigido:** nas placas sem OLED (T-Display-S3 e as outras TFT) o reinício depois de atualizar o firmware pela página web dava pane antes (motivo panic, core dump). O firmware novo já estava gravado; agora o reinício é limpo. Enviado também ao firmware original.
 - **Novo:** três modos cruzados de PD2EMC, trazidos do firmware original: **DMR para YSF** (rádio DMR num refletor YSF), **NXDN para DMR** (rádio NXDN num talkgroup DMR) e **DMR para NXDN** (rádio DMR num refletor NXDN). Como o C4FM para DMR, movem os bits de voz AMBE+2 sem vocoder. A memória deles vem da PSRAM quando o modo começa pela primeira vez. Não estão na BrandMeister Edition; ainda não testados no ar nesta edição. Veja [Modo cruzado](crossmode.md).
 - **Novo:** o menu web tem o submenu **Modos cruzados** com os quatro modos cruzados (o C4FM para DMR saiu de *Modos* e foi para lá). O painel, a tela e o console conhecem os modos novos; a lista de modos da tela rola quando é maior que a tela. Port do upstream (PD2EMC).
 - **Melhorado:** a página C4FM para DMR mostra *Standby* com o modo desligado, o que está acontecendo agora e a lista inteira de talkgroups do BrandMeister com o botão *Usar*. Os buffers dela também ficam na PSRAM agora, e o player web ouve os dois sentidos. Port do upstream (PD2EMC).
