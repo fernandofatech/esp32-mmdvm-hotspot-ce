@@ -166,15 +166,15 @@ TG 9999 scollega). Console: `nxdn link 65000`.
 ## Ascoltare nel browser { #player }
 
 Il pulsante 🔊 nella barra in alto della pagina web apre il **lettore**: una finestrella che riproduce la
-chiamata che passa dall'hotspot, nel browser, con circa mezzo secondo di ritardo. Riproduce **M17**,
-**P25**, **D-Star** e **YSF in modalità larga (VW)**, dal riflettore e dalla tua radio. Le chiamate P25
-cifrate restano mute. DMR e YSF DN (AMBE+2) non hanno ancora audio nel lettore; per un talkgroup
-BrandMeister, la pagina Live ha il link **Ascolta su Hoseline**.
+chiamata che passa dall'hotspot, nel browser, con circa mezzo secondo di ritardo. Riproduce tutti e sette i modi voce:
+**DMR**, **M17**, **P25**, **D-Star**, **NXDN** e **YSF** in modalità larga (VW) e normale (DN), dal
+riflettore e dalla tua radio. Le chiamate cifrate restano mute. Per un talkgroup BrandMeister la pagina Live
+ha anche il link **Ascolta su Hoseline**.
 
-La prima volta il browser carica il decodificatore (circa 170 KB) da GitHub e ne consegna una copia
+La prima volta il browser carica il decodificatore (circa 200 KB) da GitHub e ne consegna una copia
 all'hotspot, che la tiene in LittleFS. Il lettore e i decodificatori sono opera di PD2EMC nel firmware
-originale; i decodificatori sono Codec 2 e i decodificatori IMBE e D-Star di RadioFoundry (crediti
-nella pagina License).
+originale; i decodificatori sono Codec 2 e i decodificatori IMBE e D-Star di RadioFoundry e il
+dmr-vocoder di VA3BPF per l'AMBE+2, usato con il suo permesso per il radiantismo (crediti nella pagina License).
 
 ## Cosa è stato provato in aria
 

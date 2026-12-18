@@ -168,15 +168,16 @@ desconecta). Console: `nxdn link 65000`.
 ## Ouvir no navegador { #player }
 
 O botão 🔊 na barra de cima da página web abre o **player**: uma janelinha que toca a chamada que está
-passando pelo hotspot, no navegador, com cerca de meio segundo de atraso. Ele toca **M17**, **P25**,
-**D-Star** e **YSF no modo largo (VW)**, vindos do refletor e do seu rádio. Chamadas P25 criptografadas
-ficam em silêncio. DMR e YSF DN (AMBE+2) ainda não têm som no player; num talkgroup do BrandMeister, a
-página Live tem o link **Ouvir na Hoseline**.
+passando pelo hotspot, no navegador, com cerca de meio segundo de atraso. Ele toca os sete modos de voz:
+**DMR**, **M17**, **P25**, **D-Star**, **NXDN** e **YSF** nos modos largo (VW) e normal (DN), vindos do
+refletor e do seu rádio. Chamadas criptografadas ficam em silêncio. Num talkgroup do BrandMeister, a página
+Live também tem o link **Ouvir na Hoseline**.
 
-Na primeira vez, o navegador carrega o decodificador de voz (uns 170 KB) do GitHub e entrega uma cópia
+Na primeira vez, o navegador carrega o decodificador de voz (uns 200 KB) do GitHub e entrega uma cópia
 ao hotspot, que guarda no LittleFS para as próximas. O player e os decodificadores são trabalho do
 PD2EMC no firmware original; os decodificadores são o Codec 2 e os decodificadores IMBE e D-Star do
-RadioFoundry (créditos na página License).
+RadioFoundry e o dmr-vocoder do VA3BPF para AMBE+2, usado com a permissão dele para o radioamadorismo
+(créditos na página License).
 
 ## O que já foi testado no ar
 

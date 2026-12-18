@@ -3,6 +3,12 @@
 Version numbers follow the original firmware date (`YYYYMMDD`); this edition's releases are tagged
 `vYYYY.MM.DD` on GitHub.
 
+## Community Edition, v2026.12.18.1 (December 2026): DMR, YSF DN and NXDN in the web player
+
+- **New:** the web player now plays **DMR**, **YSF normal mode (DN)** and **NXDN** too, so all seven voice modes of the hotspot can be heard in the browser. DMR works from your radio and from the network; encrypted calls are left out. YSF DN and NXDN voice is re-packed as DMR frames on the hotspot (this edition's C4FM to DMR and NXDN code), so one decoder plays all three. By PD2EMC, brought over from the original firmware.
+- **New:** the AMBE+2 decoder is **dmr-vocoder** by Junqiang Shi VA3BPF (OpenDMR), used with his written permission for amateur radio, which covers this Community Edition too. Commercial use of his part, also hardware sold with this firmware on it, needs his separate permission; no patent rights are granted (AMBE+2 is DVSI technology). Thank you, Junqiang! Details on the License page and in THIRD_PARTY_NOTICES.md.
+- **Improved:** a browser or hotspot that still holds an older decoder (GitHub's cache can serve the old file for hours after a release) skips it and replaces the hotspot's copy with the complete one. The decoder is now about 200 KB. Port from upstream (PD2EMC).
+
 ## Community Edition, v2026.12.16.1 (December 2026): web player, P25/NXDN calls in one piece, Hoseline link
 
 - **New:** web player. The 🔊 button in the top bar opens a small window that plays the call going through the hotspot, right in the browser: **M17**, **P25**, **D-Star** and **YSF wide mode (VW)**. The hotspot only hands over the coded voice; the browser decodes it (WebAssembly) about half a second behind. Auto volume evens out soft and loud stations. The decoder (about 170 KB) is kept on the hotspot after the first use; until then it comes from GitHub. DMR and YSF DN (AMBE+2) have no sound yet. By PD2EMC, brought over from the original firmware.

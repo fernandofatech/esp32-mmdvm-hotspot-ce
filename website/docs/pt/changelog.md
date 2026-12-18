@@ -3,6 +3,12 @@
 Os números de versão seguem a data do firmware original (`YYYYMMDD`); as versões desta edição são
 marcadas como `vYYYY.MM.DD` no GitHub.
 
+## Community Edition, v2026.12.18.1 (dezembro de 2026): DMR, YSF DN e NXDN no player do navegador
+
+- **Novo:** o player do navegador agora toca também **DMR**, **YSF no modo normal (DN)** e **NXDN**, ou seja, os sete modos de voz do hotspot dão para ouvir no navegador. O DMR funciona vindo do seu rádio e da rede; chamadas criptografadas ficam de fora. A voz do YSF DN e do NXDN é reempacotada como quadros DMR no próprio hotspot (com o código de C4FM para DMR e de NXDN desta edição), então um decodificador só toca os três. Feito pelo PD2EMC, trazido do firmware original.
+- **Novo:** o decodificador AMBE+2 é o **dmr-vocoder** do Junqiang Shi VA3BPF (OpenDMR), usado com a permissão por escrito dele para o radioamadorismo, que vale também para esta Community Edition. Uso comercial dessa parte, inclusive hardware vendido com este firmware gravado, precisa de permissão separada dele; não há direito de patente (AMBE+2 é tecnologia da DVSI). Obrigado, Junqiang! Detalhes na página Licença e no THIRD_PARTY_NOTICES.md.
+- **Melhorado:** um navegador ou hotspot que ainda tenha um decodificador antigo (o cache do GitHub pode entregar o arquivo velho por horas depois de uma versão) pula esse arquivo e troca a cópia do hotspot pela completa. O decodificador agora tem uns 200 KB. Port do upstream (PD2EMC).
+
 ## Community Edition, v2026.12.16.1 (dezembro de 2026): player no navegador, chamadas P25/NXDN inteiras e link da Hoseline
 
 - **Novo:** player no navegador. O botão 🔊 na barra de cima abre uma janelinha que toca a chamada que está passando pelo hotspot, direto no navegador: **M17**, **P25**, **D-Star** e **YSF no modo largo (VW)**. O hotspot só entrega a voz codificada; quem decodifica é o navegador (WebAssembly), com cerca de meio segundo de atraso. O volume automático deixa estações baixas e altas no mesmo nível. O decodificador (uns 170 KB) fica guardado no hotspot depois do primeiro uso; até lá ele vem do GitHub. DMR e YSF DN (AMBE+2) ainda não têm som. Feito pelo PD2EMC, trazido do firmware original.

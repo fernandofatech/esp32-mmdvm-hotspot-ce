@@ -3,6 +3,12 @@
 Les numéros de version suivent la date du firmware d'origine (`YYYYMMDD`) ; les versions de cette édition sont
 étiquetées `vYYYY.MM.DD` sur GitHub.
 
+## Community Edition, v2026.12.18.1 (décembre 2026) : DMR, YSF DN et NXDN dans le lecteur du navigateur
+
+- **Nouveau :** le lecteur du navigateur joue maintenant aussi le **DMR**, le **YSF en mode normal (DN)** et le **NXDN** : les sept modes vocaux du hotspot s'écoutent dans le navigateur. Le DMR fonctionne depuis votre radio et depuis le réseau ; les appels chiffrés sont ignorés. La voix YSF DN et NXDN est remise en trames DMR sur le hotspot (avec le code C4FM vers DMR et NXDN de cette édition), un seul décodeur joue donc les trois. Par PD2EMC, repris du firmware d'origine.
+- **Nouveau :** le décodeur AMBE+2 est **dmr-vocoder** de Junqiang Shi VA3BPF (OpenDMR), utilisé avec son autorisation écrite pour le radioamateurisme, qui couvre aussi cette Community Edition. Un usage commercial de cette partie, y compris du matériel vendu avec ce firmware, demande son autorisation séparée ; aucun droit de brevet n'est accordé (AMBE+2 est une technologie DVSI). Merci, Junqiang ! Détails sur la page Licence et dans THIRD_PARTY_NOTICES.md.
+- **Amélioré :** un navigateur ou un hotspot qui garde un ancien décodeur (le cache de GitHub peut servir l'ancien fichier pendant des heures après une version) le saute et remplace la copie du hotspot par la version complète. Le décodeur fait maintenant environ 200 Ko. Port de l'upstream (PD2EMC).
+
 ## Community Edition, v2026.12.16.1 (décembre 2026) : lecteur dans le navigateur, appels P25/NXDN d'un seul tenant, lien Hoseline
 
 - **Nouveau :** lecteur dans le navigateur. Le bouton 🔊 de la barre du haut ouvre une petite fenêtre qui joue l'appel qui passe par le hotspot, directement dans le navigateur : **M17**, **P25**, **D-Star** et **YSF en mode large (VW)**. Le hotspot ne fournit que la voix codée ; le navigateur la décode (WebAssembly), avec environ une demi-seconde de retard. Le volume automatique égalise les stations faibles et fortes. Le décodeur (environ 170 Ko) reste sur le hotspot après la première utilisation ; d'ici là il vient de GitHub. DMR et YSF DN (AMBE+2) n'ont pas encore de son. Par PD2EMC, repris du firmware d'origine.

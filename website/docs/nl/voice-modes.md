@@ -168,15 +168,15 @@ talkgroup uit de lijst aan (TG 9999 ontkoppelt). Console: `p25 link 10200`.
 ## Luisteren in de browser { #player }
 
 De knop 🔊 in de bovenbalk van de webpagina opent de **speler**: een venstertje dat het gesprek dat via de
-hotspot gaat in de browser afspeelt, ongeveer een halve seconde later. Hij speelt **M17**, **P25**,
-**D-Star** en **YSF brede modus (VW)**, van de reflector en van je eigen radio. Versleutelde
-P25-gesprekken blijven stil. DMR en YSF DN (AMBE+2) hebben nog geen geluid in de speler; voor een
-BrandMeister-talkgroup heeft de Live-pagina de link **Luister op Hoseline**.
+hotspot gaat in de browser afspeelt, ongeveer een halve seconde later. Hij speelt alle zeven spraakmodi:
+**DMR**, **M17**, **P25**, **D-Star**, **NXDN** en **YSF** in brede (VW) en normale (DN) modus, van de
+reflector en van je eigen radio. Versleutelde gesprekken blijven stil. Voor een BrandMeister-talkgroup heeft
+de Live-pagina ook de link **Luister op Hoseline**.
 
-De eerste keer laadt de browser de spraakdecoder (ongeveer 170 KB) van GitHub en geeft een kopie aan de
+De eerste keer laadt de browser de spraakdecoder (ongeveer 200 KB) van GitHub en geeft een kopie aan de
 hotspot, die hem in LittleFS bewaart. De speler en de decoders zijn het werk van PD2EMC in de originele
-firmware; de decoders zijn Codec 2 en de IMBE- en D-Star-decoders van RadioFoundry (credits op de
-pagina License).
+firmware; de decoders zijn Codec 2 en de IMBE- en D-Star-decoders van RadioFoundry en de
+dmr-vocoder van VA3BPF voor AMBE+2, gebruikt met zijn toestemming voor radioamateurs (credits op de pagina License).
 
 ## Wat in de lucht is getest
 
