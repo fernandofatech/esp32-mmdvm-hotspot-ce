@@ -1590,5 +1590,10 @@
 "Loading the decoder...",
 "Listening - no sound to play right now",
 "No answer from the hotspot",
-"Log in to the hotspot in another tab first"
+"Log in to the hotspot in another tab first",
+"dmr-vocoder",
+"OpenDMR",
+"), with permission",
+"OpenDMR issue #572",
+"github.com/va3bpf/dmr-vocoder"
 ]

@@ -1590,5 +1590,10 @@
 "Chargement du décodeur...",
 "À l'écoute - pas de son pour l'instant",
 "Pas de réponse du hotspot",
-"Connectez-vous d'abord au hotspot dans un autre onglet"
+"Connectez-vous d'abord au hotspot dans un autre onglet",
+"dmr-vocoder",
+"OpenDMR",
+"), avec autorisation",
+"OpenDMR issue #572",
+"github.com/va3bpf/dmr-vocoder"
 ]

@@ -1590,5 +1590,10 @@
 "Decoder laden...",
 "Luisteren - nu geen geluid",
 "Geen antwoord van de hotspot",
-"Log eerst in op de hotspot in een ander tabblad"
+"Log eerst in op de hotspot in een ander tabblad",
+"dmr-vocoder",
+"OpenDMR",
+"), met toestemming",
+"OpenDMR issue #572",
+"github.com/va3bpf/dmr-vocoder"
 ]

@@ -1590,5 +1590,10 @@
 "Cargando el decodificador...",
 "Escuchando - ahora no hay sonido",
 "El hotspot no responde",
-"Primero inicia sesión en el hotspot en otra pestaña"
+"Primero inicia sesión en el hotspot en otra pestaña",
+"dmr-vocoder",
+"OpenDMR",
+"), con permiso",
+"OpenDMR issue #572",
+"github.com/va3bpf/dmr-vocoder"
 ]
