@@ -39,6 +39,9 @@ test_dstar: test_dstar.cpp ../src/mmdvm/dstar_codec.cpp ../src/mmdvm/dstar_codec
 test_ysf2dmr: test_ysf2dmr.cpp ../src/mmdvm/ysf2dmr_codec.cpp ../src/mmdvm/ysf2dmr_codec.h ../src/mmdvm/ysf_codec.cpp ../src/mmdvm/mmdvm_mode_logic.h $(SRC)
 	$(CXX) $(CXXFLAGS) -o $@ test_ysf2dmr.cpp ../src/mmdvm/ysf2dmr_codec.cpp ../src/mmdvm/ysf_codec.cpp $(SRC)
 
+test_nxdn2dmr: test_nxdn2dmr.cpp ../src/mmdvm/nxdn2dmr_codec.cpp ../src/mmdvm/nxdn2dmr_codec.h ../src/mmdvm/ysf2dmr_codec.cpp ../src/mmdvm/nxdn_codec.cpp ../src/mmdvm/ysf_codec.cpp $(SRC)
+	$(CXX) $(CXXFLAGS) -o $@ test_nxdn2dmr.cpp ../src/mmdvm/nxdn2dmr_codec.cpp ../src/mmdvm/ysf2dmr_codec.cpp ../src/mmdvm/nxdn_codec.cpp ../src/mmdvm/ysf_codec.cpp $(SRC)
+
 test_p25nxdn: test_p25nxdn.cpp ../src/mmdvm/p25_codec.cpp ../src/mmdvm/p25_codec.h ../src/mmdvm/nxdn_codec.cpp ../src/mmdvm/nxdn_codec.h ../src/mmdvm/tgrefl_logic.h ../src/mmdvm/ysf_codec.cpp
 	$(CXX) $(CXXFLAGS) -o $@ test_p25nxdn.cpp ../src/mmdvm/p25_codec.cpp ../src/mmdvm/nxdn_codec.cpp ../src/mmdvm/ysf_codec.cpp
 
@@ -51,7 +54,7 @@ test_m17: test_m17.cpp ../src/mmdvm/m17_codec.cpp ../src/mmdvm/m17_codec.h ../sr
 test_tot: test_tot.cpp ../src/mmdvm/rf_tot.h
 	$(CXX) $(CXXFLAGS) -o $@ test_tot.cpp
 
-run: test_dmr test_ce test_profiles test_extras test_rfcmd test_bmapi test_hose test_ysf test_dstar test_p25nxdn test_xlx test_ysf2dmr test_m17 test_tot test_dmrhosts
+run: test_dmr test_ce test_profiles test_extras test_rfcmd test_bmapi test_hose test_ysf test_dstar test_p25nxdn test_xlx test_ysf2dmr test_nxdn2dmr test_m17 test_tot test_dmrhosts
 	./test_dmr
 	./test_ce
 	./test_profiles
@@ -64,11 +67,12 @@ run: test_dmr test_ce test_profiles test_extras test_rfcmd test_bmapi test_hose 
 	./test_p25nxdn
 	./test_xlx
 	./test_ysf2dmr
+	./test_nxdn2dmr
 	./test_m17
 	./test_tot
 	./test_dmrhosts
 
 clean:
-	rm -f test_dmr test_ce test_profiles test_extras test_rfcmd test_bmapi test_hose test_ysf test_dstar test_p25nxdn test_xlx test_ysf2dmr test_m17 test_tot test_dmrhosts
+	rm -f test_dmr test_ce test_profiles test_extras test_rfcmd test_bmapi test_hose test_ysf test_dstar test_p25nxdn test_xlx test_ysf2dmr test_nxdn2dmr test_m17 test_tot test_dmrhosts
 
 .PHONY: all run clean

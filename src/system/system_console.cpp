@@ -350,7 +350,8 @@ static void cmdHelp()
       "  bootlogo reset          TFT: back to the default boot screen\n"
       "  demo [n]                show sample call n (0-3) on the screen, for photos and docs\n"
       "  today                   calls, airtime and busiest talkgroups of the day (JSON)\n"
-      "  mode [dmr|ysf|dstar|p25|nxdn|m17|ysf2dmr|off]  show or switch the active mode (no reboot)\n"
+      "  mode [dmr|ysf|dstar|p25|nxdn|m17|ysf2dmr|nxdn2dmr|dmr2ysf|dmr2nxdn|off]\n"
+      "                          show or switch the active mode (no reboot)\n"
       "  xmode                   C4FM > DMR cross mode: talkgroup, state, counters\n"
       "  xmode tg <number>       talkgroup for C4FM > DMR (saved; linked at once when active)\n"
       "  xmode on                switch to C4FM > DMR (same as mode ysf2dmr)\n"
@@ -432,7 +433,7 @@ static void cmdMode(int argc, char *argv[])
     String m = argv[1];
     m.toLowerCase();
     uint8_t mode = (m == "off" || m == "none") ? (uint8_t)MMDVM_MODE_NONE : mmdvmModeFromName(m.c_str());
-    if (mode == MMDVM_MODE_NONE && m != "off" && m != "none") { Serial.println(F("mode dmr|ysf|dstar|p25|nxdn|m17|ysf2dmr|off")); return; }
+    if (mode == MMDVM_MODE_NONE && m != "off" && m != "none") { Serial.println(F("mode dmr|ysf|dstar|p25|nxdn|m17|ysf2dmr|nxdn2dmr|dmr2ysf|dmr2nxdn|off")); return; }
     if (!mmdvmRequestMode(mode, "console")) { Serial.printf("%s is not available in this firmware yet\n", mmdvmModeName(mode)); return; }
     Serial.printf("switching to %s\n", mmdvmModeName(mode));
     return;

@@ -69,10 +69,23 @@ String getNavigation(String currentPage = "home", String currentTime = "") {
   if (mmdvmModeImplemented(MMDVM_MODE_P25)) nav += "<a href='/mode-p25'>P25 Mode</a>";
   if (mmdvmModeImplemented(MMDVM_MODE_NXDN)) nav += "<a href='/mode-nxdn'>NXDN Mode</a>";
   if (mmdvmModeImplemented(MMDVM_MODE_M17)) nav += "<a href='/mode-m17'>M17 Mode</a>";
-  if (mmdvmModeImplemented(MMDVM_MODE_YSF2DMR)) nav += "<a href='/mode-ysf2dmr'>C4FM to DMR</a>";
   nav += "<a href='/mode-pocsag'>POCSAG Mode</a>"
          "</div>"
          "</div>";
+
+  // Submenu Cross Modes: the radio in one mode, the network in another (no vocoder). Idea and the three
+  // newer cross modes from upstream (a6669da, edbaef6, bae398a, cf0e119, PD2EMC)
+  if (mmdvmModeImplemented(MMDVM_MODE_YSF2DMR)) {
+    nav += "<div class='dropdown-submenu' onclick='toggleSubmenu(event)'>"
+           "<span>Cross Modes</span>"
+           "<div class='dropdown-submenu-menu'>";
+    nav += "<a href='/mode-ysf2dmr'>C4FM to DMR</a>";
+    if (mmdvmModeImplemented(MMDVM_MODE_NXDN2DMR)) nav += "<a href='/mode-nxdn2dmr'>NXDN to DMR</a>";
+    if (mmdvmModeImplemented(MMDVM_MODE_DMR2YSF)) nav += "<a href='/mode-dmr2ysf'>DMR to YSF</a>";
+    if (mmdvmModeImplemented(MMDVM_MODE_DMR2NXDN)) nav += "<a href='/mode-dmr2nxdn'>DMR to NXDN</a>";
+    nav += "</div>"
+           "</div>";
+  }
   
   //Submenu Network Config
   nav += "<div class='dropdown-submenu' onclick='toggleSubmenu(event)'>"
