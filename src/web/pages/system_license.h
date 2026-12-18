@@ -160,6 +160,14 @@ String getSystemLicensePageHTML()
           "The web player and its decoder build are by PD2EMC; all decoders run in the browser, built with <strong>Emscripten</strong> "
           "(MIT/NCSA; musl libc &mdash; MIT, dlmalloc &mdash; public domain, LLVM compiler-rt &mdash; Apache-2.0). "
           "Notices: tools/voice-wasm/dist/NOTICE.md</li>"
+          "<li><strong>dmr-vocoder</strong> AMBE+2 decoder (Junqiang Shi, VA3BPF / BG8AM, made for "
+          "<a href='https://github.com/va3bpf/OpenDMR' target='_blank'>OpenDMR</a>) &mdash; BSD with a non-commercial clause, decoder "
+          "ported from mbelib (ISC): the DMR, YSF normal mode and NXDN voice decoder of the web player. Used with his written permission for "
+          "amateur radio, which covers this Community Edition too "
+          "(<a href='https://github.com/va3bpf/OpenDMR/issues/572' target='_blank'>OpenDMR issue #572</a>) &mdash; thank you, Junqiang! "
+          "Commercial use of this part, also hardware sold with this firmware on it, needs his separate written permission; "
+          "no patent rights are granted (AMBE+2 is DVSI technology). Source: "
+          "<a href='https://github.com/va3bpf/dmr-vocoder' target='_blank'>github.com/va3bpf/dmr-vocoder</a></li>"
           "<li><strong>BrandMeister Hoseline</strong> (hose.brandmeister.network, by the BrandMeister network): the Live page links to it to listen to a talkgroup</li>"
           "</ul>";
   html += "<p>Details: THIRD_PARTY_NOTICES.md in the <a href='" ORIGIN_URL "' target='_blank'>project repository</a>.</p>";
