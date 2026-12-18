@@ -54,6 +54,9 @@ Adafruit_SSD1306 display(OLED_WIDTH, OLED_HEIGHT, &Wire, -1);
 
 // OLED display state
 volatile bool oledDisplayOn = true;
+// The SSD1306 answered at boot. displayRebootMessage() is also called from the web and OTA tasks: on boards
+// without the OLED (the TFT ones) its buffer was never made and clearDisplay() crashed the reboot into a panic.
+static volatile bool oledReady = false;
 volatile uint8_t oledContrast = 255; // Dim=64, Mid=128, Full=255
 volatile bool buttonPressed = false;
 volatile bool buttonLongPressed = false;
@@ -592,6 +595,7 @@ void oledTask(void *parameter)
     return;
   }
 
+  oledReady = true;
   addLogMessage("[OLED Task] Display initialized");
   publishMqtt(mqttOledTaskTopic.c_str(), "{\"event\":\"init_ok\"}");
 
@@ -1372,6 +1376,7 @@ void displayFirmwareUpdateProgress()
 
 void displayRebootMessage()
 {
+  if (!oledReady) return;                          // no OLED on this board (or not started yet)
   display.clearDisplay();
   display.setTextSize(2);
   display.setTextColor(SSD1306_WHITE);
