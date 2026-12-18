@@ -41,6 +41,7 @@
 #include "src/web/handlers/web_handlers_dmr2ysf.h"
 #include "src/web/handlers/web_handlers_nxdn2dmr.h"
 #include "src/web/handlers/web_handlers_dmr2nxdn.h"
+#include <esp_heap_caps.h>
 #include "src/web/pages/mode_pocsag.h"
 #include "src/web/pages/system_hotspot.h"
 #include "src/web/pages/service_dapnet.h"
@@ -358,6 +359,11 @@ void webServerTask(void *parameter) {
     vTaskDelay(1000 / portTICK_PERIOD_MS);
   }
   addLogMessage("[WebServer Task] Network available - starting server");
+  // The routes below (about 300) each leave a few small objects on the heap: handler, URI copy, callback.
+  // All are under the 128-byte PSRAM threshold (system_tls_psram.cpp), so together they took tens of KB of
+  // internal RAM that the Wi-Fi driver needs. They are only read when a request comes in, so while they are
+  // made, small allocations go to PSRAM too. Port of upstream 15c02d3 (PD2EMC).
+  if (psramFound()) heap_caps_malloc_extmem_enable(16);
 
 
   server.on("/favicon.ico", []()
@@ -586,6 +592,7 @@ void webServerTask(void *parameter) {
 
   server.onNotFound(handleNotFound);
   server.begin(webServerPort);
+  if (psramFound()) heap_caps_malloc_extmem_enable(128);   // back to the normal threshold (system_tls_psram.cpp)
   addLogMessage("[WebServer Task] Server started on port " + String(webServerPort));
   while (true)
   {
