@@ -3,8 +3,10 @@
 Version numbers follow the original firmware date (`YYYYMMDD`); this edition's releases are tagged
 `vYYYY.MM.DD` on GitHub.
 
-## Community Edition, next version (December 2026): three more cross modes
+## Community Edition, v2026.12.18.2 (December 2026): three more cross modes, talk from the player
 
+- **New:** talk from the web player in **M17**. Linked to a reflector, the player shows *Hold to talk*: the browser records your microphone, encodes Codec 2 and the hotspot sends it to the reflector as a call from your callsign, over the network only (nothing on RF). Hold the button, tap to start and stop, the space bar, or the play/pause button of your headset. Browsers open the microphone only on secure pages, so use HTTPS (a reverse proxy) or allow the address in Chrome. The hotspot itself cannot pair a Bluetooth headset (the ESP32-S3 has no Classic Bluetooth); pair it with the phone. DMR waits for the encoder permission. See [Voice modes](voice-modes.md#talk).
+- **Fixed:** on boards without the OLED (T-Display-S3 and the other TFT boards) the restart after a firmware update from the web page crashed first (reset reason panic, core dump). The new firmware was already installed; now the restart is clean. Sent to the original firmware too.
 - **New:** three cross modes by PD2EMC, brought over from the original firmware: **DMR to YSF** (a DMR radio on a YSF reflector), **NXDN to DMR** (an NXDN radio on a DMR talkgroup) and **DMR to NXDN** (a DMR radio on an NXDN reflector). Like C4FM to DMR they move the AMBE+2 voice bits without a vocoder. Their memory comes from PSRAM when the mode starts the first time. Not in the BrandMeister Edition; not tested on the air in this edition yet. See [Cross mode](crossmode.md).
 - **New:** the web menu has a **Cross Modes** submenu with the four cross modes (C4FM to DMR moved there from *Modes*). The dashboard, the screen and the console know the new modes; the screen's mode list scrolls when it is longer than the screen. Port from upstream (PD2EMC).
 - **Improved:** the C4FM to DMR page shows *Standby* while the mode is off, what is happening now, and the whole BrandMeister talkgroup list with a *Use* button. Its buffers now live in PSRAM too, and the web player hears both directions. Port from upstream (PD2EMC).
