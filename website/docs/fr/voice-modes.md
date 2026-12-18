@@ -179,6 +179,24 @@ au hotspot, qui la garde dans LittleFS. Le lecteur et ses décodeurs sont l'œuv
 firmware d'origine ; les décodeurs sont Codec 2 et les décodeurs IMBE et D-Star de RadioFoundry
 et le dmr-vocoder de VA3BPF pour l'AMBE+2, utilisé avec son autorisation pour le radioamateurisme (crédits sur la page License).
 
+### Parler depuis le lecteur (M17) { #talk }
+
+En mode **M17**, relié à un réflecteur, le lecteur affiche aussi un bouton **Maintenir pour parler**.
+Maintenez-le (ou la barre d'espace) et parlez ; relâchez pour arrêter. Avec **Toucher pour commencer, toucher
+pour arrêter** coché, une touche commence et la suivante arrête, et le bouton lecture/pause d'un casque fait de
+même pendant que le lecteur joue. Le navigateur enregistre le micro et encode lui-même le Codec 2 ; le hotspot
+l'envoie au réflecteur comme un appel de votre indicatif, uniquement par le réseau (il ne l'émet pas en RF).
+Pendant un appel en cours le bouton répond « occupé », et l'émission s'arrête après 3 minutes.
+
+- **Le micro demande HTTPS.** Les navigateurs n'ouvrent le micro que sur une page sécurisée, et le hotspot
+  sert du HTTP. Placez-le derrière un proxy inverse en HTTPS sur votre réseau (Traefik, Caddy, nginx) ou, dans
+  Chrome ou Edge (Android aussi), ajoutez l'adresse du hotspot dans
+  `chrome://flags/#unsafely-treat-insecure-origin-as-secure`. Sur iPhone ou iPad, seul HTTPS fonctionne.
+- **Casque Bluetooth :** appairez-le avec le téléphone ou l'ordinateur. L'ESP32-S3 n'a que le Bluetooth LE,
+  sans les profils Classic qu'utilise un casque (A2DP, HFP) : le hotspot ne peut pas l'appairer lui-même.
+- Seulement M17 pour l'instant. Les autres modes demandent un encodeur vocal dans le navigateur ; le DMR attend
+  l'accord de l'auteur pour utiliser son encodeur.
+
 ## Ce qui a été testé en l'air
 
 La partie réseau de chaque mode a été testée sur des réflecteurs et des talkgroups réels. Les appels

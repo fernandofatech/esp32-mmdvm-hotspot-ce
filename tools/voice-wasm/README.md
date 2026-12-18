@@ -48,6 +48,6 @@ this repository.
 - `tools/codec2-wasm/` is the older Codec 2-only file, used by firmware from before P25 in the player.
   Keep it until those versions are gone.
 
-Exported functions: Codec 2 `codec2_create`, `codec2_destroy`, `codec2_decode`, `codec2_samples_per_frame`,
+Exported functions: Codec 2 `codec2_create`, `codec2_destroy`, `codec2_decode`, `codec2_encode` (the player's talk button, M17), `codec2_samples_per_frame`,
 `codec2_bytes_per_frame`, `malloc`, `free`; IMBE `imbe_reset`, `imbe_in`, `imbe_out`, `imbe_samples`,
 `imbe_decode`; D-Star `dstar_reset`, `dstar_in`, `dstar_out`, `dstar_decode`; DMR `ambe_reset`, `ambe_in`, `ambe_out`, `ambe_decode`.

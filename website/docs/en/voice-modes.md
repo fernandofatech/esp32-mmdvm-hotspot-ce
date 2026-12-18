@@ -176,6 +176,24 @@ hotspot, which keeps it in LittleFS for the next time. The player and its decode
 PD2EMC in the original firmware; the decoders are Codec 2 and RadioFoundry's IMBE and D-Star decoders
 and VA3BPF's dmr-vocoder for AMBE+2, used with his permission for amateur radio (credits on the License page).
 
+### Talking from the player (M17) { #talk }
+
+In **M17** mode, linked to a reflector, the player also shows a **Hold to talk** button. Hold it (or the
+space bar) and speak; let go to stop. With **Tap to start, tap to stop** ticked, one tap starts and the
+next one stops, and the play/pause button of a headset or earbuds does the same while the player plays.
+The browser records the microphone and encodes Codec 2 itself; the hotspot sends it to the reflector as a
+call from your callsign, on the network only (it does not transmit it on RF). While a call is on air the
+button answers "busy", and a call stops after 3 minutes.
+
+- **The microphone needs HTTPS.** Browsers open the microphone only on secure pages, and the hotspot
+  serves plain HTTP. Put it behind a reverse proxy with HTTPS on your network (Traefik, Caddy, nginx), or,
+  in Chrome or Edge (Android too), add the hotspot's address under
+  `chrome://flags/#unsafely-treat-insecure-origin-as-secure`. On an iPhone or iPad only HTTPS works.
+- **Bluetooth headset:** pair it with the phone or computer. The ESP32-S3 has Bluetooth LE only, without
+  the Classic profiles a headset uses (A2DP, HFP), so the hotspot cannot pair one itself.
+- Only M17 for now. The other modes need a voice encoder in the browser; DMR waits for the author's
+  permission to use his encoder.
+
 ## What has been tested on the air
 
 The network side of every mode was tested on live reflectors and talkgroups. Calls from a real radio

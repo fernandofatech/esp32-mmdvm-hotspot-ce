@@ -19,6 +19,7 @@
  *   POST /api/m17-unlink                         unlink and forget the reflector
  *   POST /api/m17-parrot                         3 s test to #PARROT and back
  *   POST /api/m17-settings suffix=&txl=&autolink=
+ *   POST /api/m17-talk     s=<session>&d=<hex, 32 per frame>[&e=1]   the player's talk button (m17WebTalk)
  */
 #include "src/web/handlers/web_handlers_m17.h"
 #ifdef CE_HAS_M17
@@ -79,6 +80,25 @@ void registerM17Routes() {
   server.on("/api/m17-parrot", HTTP_POST, []() {
     if (!m17RequestParrot()) { server.send(409, "text/plain", "Not linked"); return; }
     server.send(200, "text/plain", "Parrot test started");
+  });
+
+  // The player's talk button: Codec 2 3200 payloads encoded in the browser, a few per post (mmdvm_m17.h)
+  server.on("/api/m17-talk", HTTP_POST, []() {
+    if (mmdvmActiveMode != MMDVM_MODE_M17) { server.send(409, "application/json", "{\"ok\":false,\"why\":\"mode\"}"); return; }
+    const String &d = server.arg("d");
+    int n = d.length() / 32;
+    if (d.length() % 32 || n > 25) { server.send(400, "application/json", "{\"ok\":false,\"why\":\"data\"}"); return; }
+    static uint8_t buf[25 * 16];
+    for (int i = 0; i < n * 16; i++) {
+      char h[3] = {d[i * 2], d[i * 2 + 1], 0};
+      char *e;
+      buf[i] = (uint8_t)strtoul(h, &e, 16);
+      if (*e) { server.send(400, "application/json", "{\"ok\":false,\"why\":\"data\"}"); return; }
+    }
+    int r = m17WebTalk((uint32_t)strtoul(server.arg("s").c_str(), nullptr, 10), buf, n, server.arg("e") == "1");
+    static const char *WHY[] = {"", "not linked", "busy", "no callsign"};
+    if (r != WT_OK) { server.send(409, "application/json", String("{\"ok\":false,\"why\":\"") + WHY[r] + "\"}"); return; }
+    server.send(200, "application/json", "{\"ok\":true}");
   });
 
   server.on("/api/m17-settings", HTTP_POST, []() {

@@ -176,6 +176,24 @@ all'hotspot, che la tiene in LittleFS. Il lettore e i decodificatori sono opera 
 originale; i decodificatori sono Codec 2 e i decodificatori IMBE e D-Star di RadioFoundry e il
 dmr-vocoder di VA3BPF per l'AMBE+2, usato con il suo permesso per il radiantismo (crediti nella pagina License).
 
+### Parlare dal player (M17) { #talk }
+
+In modalità **M17**, collegato a un reflector, il player mostra anche il pulsante **Tieni premuto per
+parlare**. Tienilo premuto (o la barra spaziatrice) e parla; rilascia per smettere. Con **Tocca per iniziare,
+tocca per smettere** spuntato, un tocco inizia e il successivo smette, e il tasto play/pausa delle cuffie fa
+lo stesso mentre il player suona. Il browser registra il microfono e codifica Codec 2 da solo; l'hotspot lo
+manda al reflector come chiamata del tuo nominativo, solo in rete (non lo trasmette in RF). Con una chiamata in
+aria il pulsante risponde "occupato", e la chiamata si ferma dopo 3 minuti.
+
+- **Il microfono vuole HTTPS.** I browser aprono il microfono solo su pagine sicure, e l'hotspot serve HTTP.
+  Mettilo dietro un reverse proxy con HTTPS nella tua rete (Traefik, Caddy, nginx) oppure, in Chrome o Edge
+  (anche su Android), aggiungi l'indirizzo dell'hotspot in
+  `chrome://flags/#unsafely-treat-insecure-origin-as-secure`. Su iPhone o iPad funziona solo HTTPS.
+- **Cuffie Bluetooth:** abbinale al telefono o al computer. L'ESP32-S3 ha solo Bluetooth LE, senza i profili
+  Classic che usano le cuffie (A2DP, HFP), quindi l'hotspot non può abbinarle da solo.
+- Per ora solo M17. Gli altri modi richiedono un codificatore vocale nel browser; il DMR aspetta il permesso
+  dell'autore per usare il suo codificatore.
+
 ## Cosa è stato provato in aria
 
 La parte di rete di ogni modo è stata provata su reflector e talkgroup reali. Le chiamate da una radio
