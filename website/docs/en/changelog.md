@@ -3,6 +3,14 @@
 Version numbers follow the original firmware date (`YYYYMMDD`); this edition's releases are tagged
 `vYYYY.MM.DD` on GitHub.
 
+## Community Edition, next version (December 2026): three more cross modes
+
+- **New:** three cross modes by PD2EMC, brought over from the original firmware: **DMR to YSF** (a DMR radio on a YSF reflector), **NXDN to DMR** (an NXDN radio on a DMR talkgroup) and **DMR to NXDN** (a DMR radio on an NXDN reflector). Like C4FM to DMR they move the AMBE+2 voice bits without a vocoder. Their memory comes from PSRAM when the mode starts the first time. Not in the BrandMeister Edition; not tested on the air in this edition yet. See [Cross mode](crossmode.md).
+- **New:** the web menu has a **Cross Modes** submenu with the four cross modes (C4FM to DMR moved there from *Modes*). The dashboard, the screen and the console know the new modes; the screen's mode list scrolls when it is longer than the screen. Port from upstream (PD2EMC).
+- **Improved:** the C4FM to DMR page shows *Standby* while the mode is off, what is happening now, and the whole BrandMeister talkgroup list with a *Use* button. Its buffers now live in PSRAM too, and the web player hears both directions. Port from upstream (PD2EMC).
+- **Improved:** on a busy frequency the reflector lists could stay at "Loading..." for minutes, because a download waited for 5 s of quiet radio. On boards with PSRAM a download that waited 60 s now runs during the call (memory is still checked). Idea from upstream (PD2EMC).
+- **Improved:** the web server's routes are kept in PSRAM, which leaves more internal memory for Wi-Fi and the network audio. Port from upstream (PD2EMC).
+
 ## Community Edition, v2026.12.18.1 (December 2026): DMR, YSF DN and NXDN in the web player
 
 - **New:** the web player now plays **DMR**, **YSF normal mode (DN)** and **NXDN** too, so all seven voice modes of the hotspot can be heard in the browser. DMR works from your radio and from the network; encrypted calls are left out. YSF DN and NXDN voice is re-packed as DMR frames on the hotspot (this edition's C4FM to DMR and NXDN code), so one decoder plays all three. By PD2EMC, brought over from the original firmware.

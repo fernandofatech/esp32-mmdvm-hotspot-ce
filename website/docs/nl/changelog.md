@@ -3,6 +3,14 @@
 Versienummers volgen de datum van de oorspronkelijke firmware (`YYYYMMDD`); de releases van deze
 editie krijgen op GitHub de tag `vYYYY.MM.DD`.
 
+## Community Edition, volgende versie (december 2026): nog drie crossmodes
+
+- **Nieuw:** drie crossmodes van PD2EMC, overgenomen uit de originele firmware: **DMR naar YSF** (een DMR-radio op een YSF-reflector), **NXDN naar DMR** (een NXDN-radio op een DMR-talkgroup) en **DMR naar NXDN** (een DMR-radio op een NXDN-reflector). Net als C4FM naar DMR verplaatsen ze de AMBE+2-spraakbits zonder vocoder. Hun geheugen komt uit het PSRAM als de mode voor het eerst start. Niet in de BrandMeister Edition; in deze editie nog niet in de lucht getest. Zie [Crossmode](crossmode.md).
+- **Nieuw:** het webmenu heeft een submenu **Crossmodes** met de vier crossmodes (C4FM naar DMR is daarheen verhuisd vanuit *Modes*). Het dashboard, het scherm en de console kennen de nieuwe modes; de modelijst op het scherm scrolt als hij langer is dan het scherm. Port van upstream (PD2EMC).
+- **Verbeterd:** de pagina C4FM naar DMR toont *Standby* als de mode uit staat, wat er nu gebeurt en de hele lijst van BrandMeister-talkgroups met een knop *Use*. De buffers staan nu ook in het PSRAM, en de webspeler hoort beide richtingen. Port van upstream (PD2EMC).
+- **Verbeterd:** op een drukke frequentie konden de reflectorlijsten minutenlang op "Laden..." blijven staan, omdat een download wachtte op 5 s stilte op de radio. Op borden met PSRAM gaat een download die 60 s heeft gewacht nu tijdens het gesprek door (het geheugen wordt nog steeds gecontroleerd). Idee van upstream (PD2EMC).
+- **Verbeterd:** de routes van de webserver staan in het PSRAM, zodat er meer intern geheugen overblijft voor Wi-Fi en de netwerkaudio. Port van upstream (PD2EMC).
+
 ## Community Edition, v2026.12.18.1 (december 2026): DMR, YSF DN en NXDN in de speler in de browser
 
 - **Nieuw:** de speler in de browser speelt nu ook **DMR**, **YSF normale modus (DN)** en **NXDN**: alle zeven spraakmodi van de hotspot zijn in de browser te horen. DMR werkt vanaf je radio en vanaf het netwerk; versleutelde gesprekken worden overgeslagen. YSF DN- en NXDN-spraak wordt op de hotspot omgezet naar DMR-frames (met de C4FM-naar-DMR- en NXDN-code van deze editie), zodat één decoder alle drie speelt. Door PD2EMC, overgenomen uit de originele firmware.
