@@ -21,6 +21,7 @@
 #include <new>
 #include <esp_heap_caps.h>
 #include <WiFi.h>
+#include "src/system/system_logger.h"   // addLogMessage
 
 extern volatile bool pocsagTxInProgress;
 extern volatile bool ethConnected;
@@ -33,11 +34,29 @@ static volatile unsigned long radioBusyMs = 0;
 
 void radioNoteBusy() { radioBusyMs = millis() | 1; }
 
+// A busy frequency (a talkgroup relayed all day, gaps of 4-6 s) almost never gives the 5 s of quiet, and the
+// reflector lists stayed at "Loading..." for minutes. With PSRAM a job that waited 60 s for a quiet radio
+// runs anyway during the call (RAM still checked). Without PSRAM: as before. Idea from upstream 90fbe7b
+// (PD2EMC); there it is per list, here the one gate all lists share.
+static const unsigned long NET_JOB_BUSY_MAX_MS = 60000;
+static unsigned long busyWaitSince = 0;
+static bool busyWaitLogged = false;
+
 bool netJobAllowed()
 {
   if (WiFi.status() != WL_CONNECTED && !ethConnected) return false;
   if (pocsagTxInProgress) return false;            // POCSAG / CW ID own the modem
-  if (radioBusyMs && millis() - radioBusyMs < 5000) return false;
+  if (radioBusyMs && millis() - radioBusyMs < 5000) {
+    if (!busyWaitSince) busyWaitSince = millis() | 1;
+    if (!psramFound() || millis() - busyWaitSince < NET_JOB_BUSY_MAX_MS) return false;
+    if (!busyWaitLogged) {
+      busyWaitLogged = true;
+      addLogMessage("[Lists] Radio busy for 60 s, downloading during the call");
+    }
+  } else {
+    busyWaitSince = 0;
+    busyWaitLogged = false;
+  }
   return heap_caps_get_free_size(MALLOC_CAP_INTERNAL) >= NET_JOB_MIN_HEAP;
 }
 
