@@ -11,7 +11,7 @@
 /*
  * system_espnow.cpp - ESP-NOW DMR/POCSAG relay via UniversalMesh
  *
- * Uses the UniversalMesh library (lib/UniversalMesh) for coordinator
+ * Uses the UniversalMesh v2 library by PD8JO (lib_deps / build-firmware.sh) for coordinator
  * discovery, deduplication, auto-relay, and heartbeat.
  *
  * Roles (runtime):
@@ -39,13 +39,17 @@
 #include <WiFiUdp.h>
 #include <esp_wifi.h>
 #include <ArduinoJson.h>
-#include "lib/UniversalMesh/UniversalMesh.h"
+#include <esp_heap_caps.h>
+#include <new>
+#include <UniversalMesh.h>   // PD8JO UniversalMesh v2, pulled in by lib_deps / build-firmware.sh
 #include "src/system/system_logger.h"
 #include "src/system/system_eth.h"
 #include "src/system/system_wifi.h"
 
 extern String   userCallsign;
 extern uint8_t  userDmrSsid;
+extern String   hotspotLatitude;    // station location (settings), also sent to BrandMeister
+extern String   hotspotLongitude;
 extern bool     dmrServerEspNow;
 extern bool     pocsagServerEspNow;
 
@@ -120,7 +124,10 @@ void initEspNowDiscovery() {
 
 #define ESPNOW_MAX_PEERS     6
 
-static UniversalMesh mesh;
+// The v2 mesh object is ~12.7 KB (client/Wijk directories, seen-cache, send queue). It is created only
+// when UniversalMesh starts, and in PSRAM when the board has it, so it costs no internal RAM otherwise.
+// (v1 was a static object in internal RAM on every board.) Port of upstream 0677f06 (PD2EMC).
+static UniversalMesh* meshObj = nullptr;
 static bool          _meshReady = false;
 
 // Node mode: coordinator tracking
@@ -170,10 +177,10 @@ static void onMeshReceive(MeshPacket* packet, uint8_t* senderMac) {
 
     // Match sensor-node behavior: send immediate heartbeat + announce on discovery.
     uint8_t heartbeat = 0x01;
-    mesh.send(_coordinatorMac, MESH_TYPE_DATA, MESH_APP_HEARTBEAT, &heartbeat, 1, 4);
+    meshObj->send(_coordinatorMac, MESH_TYPE_DATA, MESH_APP_HEARTBEAT, &heartbeat, 1, 4);
     String nodeName = userCallsign;
     if (userDmrSsid > 0) nodeName += "-" + String(userDmrSsid);
-    mesh.send(_coordinatorMac, MESH_TYPE_DATA, MESH_APP_ANNOUNCE,
+    meshObj->send(_coordinatorMac, MESH_TYPE_DATA, MESH_APP_ANNOUNCE,
               (const uint8_t*)nodeName.c_str(), nodeName.length(), 4);
 
     return;
@@ -259,34 +266,63 @@ static void espnowMeshTask(void* param) {
   }
 
   // Always a node — the coordinator is a separate dedicated device
-  if (!mesh.begin(ESPNOW_MESH_CHANNEL, MESH_NODE)) {
+  void* mem = heap_caps_malloc(sizeof(UniversalMesh), MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+  bool inPsram = (mem != nullptr);
+  if (!mem) mem = heap_caps_malloc(sizeof(UniversalMesh), MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
+  if (!mem) {
+    addLogMessage("[MESH] Not enough memory for UniversalMesh (" + String((unsigned)sizeof(UniversalMesh)) + " bytes)");
+    vTaskDelete(nullptr);
+    return;
+  }
+  meshObj = new (mem) UniversalMesh();
+  addLogMessage("[MESH] UniversalMesh " UM_VERSION ", " + String((unsigned)sizeof(UniversalMesh) / 1024.0f, 1) +
+                " KB in " + (inPsram ? "PSRAM" : "internal RAM"));
+
+  // Name and location for the Wijk: the coordinator lists us under this name (v2 default: "UM-Client").
+  // Sent with every registration (every 60 s), so a changed callsign shows up there within a minute.
+  String nodeName = userCallsign;
+  if (userDmrSsid > 0) nodeName += "-" + String(userDmrSsid);
+  meshObj->setNodeName(nodeName.c_str());
+  float lat = atof(hotspotLatitude.c_str()), lon = atof(hotspotLongitude.c_str());
+  if (lat != 0.0f || lon != 0.0f) meshObj->setLocation(lat, lon);
+
+  if (!meshObj->begin(ESPNOW_MESH_CHANNEL, MESH_NODE)) {
     addLogMessage("[MESH] Init failed");
     vTaskDelete(nullptr);
     return;
   }
-  mesh.onReceive(onMeshReceive);
+  meshObj->onReceive(onMeshReceive);
   _meshReady = true;
-
-  String nodeName = userCallsign;
-  if (userDmrSsid > 0) nodeName += "-" + String(userDmrSsid);
 
   uint8_t broadcast[6] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
 
   // Include node name in PING so coordinator registers us immediately
   addLogMessage("[MESH] Ready — node (" + nodeName + "), searching for coordinator...");
-  mesh.send(broadcast, MESH_TYPE_PING, 0x00,
+  meshObj->send(broadcast, MESH_TYPE_PING, 0x00,
             (const uint8_t*)nodeName.c_str(), nodeName.length(), 4);
 
   unsigned long lastHeartbeat = 0;
 
   for (;;) {
-    mesh.update();
+    meshObj->update();
     unsigned long now = millis();
+
+    // The library can catch the coordinator's PONG itself: take its result over, once
+    if (!_coordinatorFound && meshObj->isCoordinatorFound()) {
+      meshObj->getCoordinatorMac(_coordinatorMac);
+      _coordinatorFound    = true;
+      _coordinatorLastSeen = now;
+      char mac[18];
+      snprintf(mac, sizeof(mac), "%02X:%02X:%02X:%02X:%02X:%02X",
+               _coordinatorMac[0], _coordinatorMac[1], _coordinatorMac[2],
+               _coordinatorMac[3], _coordinatorMac[4], _coordinatorMac[5]);
+      addLogMessage(String("[MESH] Coordinator found: ") + mac);
+    }
 
     // All nodes (sender and receiver) announce themselves once coordinator is known
     if (_coordinatorFound && now - lastHeartbeat >= HEARTBEAT_INTERVAL) {
       lastHeartbeat = now;
-      mesh.send(_coordinatorMac, MESH_TYPE_DATA, MESH_APP_ANNOUNCE,
+      meshObj->send(_coordinatorMac, MESH_TYPE_DATA, MESH_APP_ANNOUNCE,
                 (const uint8_t*)nodeName.c_str(), nodeName.length(), 4);
     }
 
@@ -316,14 +352,14 @@ void espnowSendDmrNetPacket(const uint8_t* dmrdPacket, uint8_t len) {
   if (len > 60) len = 60;
   // appId 0x02 Raw Hex: raw DMRD bytes
   uint8_t broadcast[6] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
-  mesh.send(broadcast, MESH_TYPE_DATA, MESH_APP_RAW, dmrdPacket, len, 4);
+  meshObj->send(broadcast, MESH_TYPE_DATA, MESH_APP_RAW, dmrdPacket, len, 4);
 }
 
 void espnowSendDmrUplink(const uint8_t* dmrdPacket, uint8_t len) {
   if (!_meshReady || !dmrServerEspNow) return;
   if (len > 60) len = 60;
   uint8_t broadcast[6] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
-  mesh.send(broadcast, MESH_TYPE_DATA, MESH_APP_DMR_UP, dmrdPacket, len, 4);
+  meshObj->send(broadcast, MESH_TYPE_DATA, MESH_APP_DMR_UP, dmrdPacket, len, 4);
 }
 
 bool espnowUplinkReady() {
@@ -342,7 +378,7 @@ void espnowSendPocsagPacket(uint32_t ric, uint8_t functional, const String& mess
   String payload;
   serializeJson(doc, payload);
   uint8_t broadcast[6] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
-  mesh.send(broadcast, MESH_TYPE_DATA, MESH_APP_TEXT,
+  meshObj->send(broadcast, MESH_TYPE_DATA, MESH_APP_TEXT,
             (const uint8_t*)payload.c_str(), (uint8_t)payload.length(), 4);
 }
 
