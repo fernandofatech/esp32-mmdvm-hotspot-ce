@@ -33,6 +33,18 @@ BUILD_DIR="build/esp32.esp32.mmdvm"
 
 BINARY_NAME="esp32_mmdvm_hotspot.ino.bin"
 
+# UniversalMesh by PD8JO, for the arduino-cli build: cloned once into a cache folder and checked out at a
+# pinned commit. Keep UM_COMMIT the same as the UniversalMesh line in lib_deps in platformio.ini (the
+# PlatformIO builds fetch it themselves). Override the folder with UM_CACHE_DIR=...
+# (from upstream 0677f06 / 66c7488, PD2EMC)
+UM_REPO="https://github.com/johestephan/UniversalMesh.git"
+UM_COMMIT="a81f0ed96a8334bd7742afff72ff7e48a4dee657"
+UM_CACHE_DIR="${UM_CACHE_DIR:-$HOME/.cache/esp32_mmdvm_hotspot/UniversalMesh}"
+# UM_DEBUG_MODE=0: UniversalMesh v2 prints debug output to Serial by default (our log console)
+# UM_NO_USER_CONFIG: UniversalMesh does not auto-include a user config, so it never picks up our include/config.h
+# UM_ESPNOW_RX_QUEUE_DEPTH=8: the library receive queue is 8 deep (2.1 KB internal RAM instead of 6.4 KB)
+UM_BUILD_FLAGS="-DUM_DEBUG_MODE=0 -DUM_NO_USER_CONFIG -DUM_ESPNOW_RX_QUEUE_DEPTH=8"
+
 # Function to print colored output
 print_info() {
     echo -e "${BLUE}[INFO]${NC} $1"
@@ -109,9 +121,29 @@ clean_build() {
 }
 
 # Function to compile firmware
+fetch_universalmesh() {
+    if ! grep -q "UniversalMesh.git#$UM_COMMIT" platformio.ini; then
+        print_error "UM_COMMIT in build-firmware.sh differs from the UniversalMesh pin in platformio.ini"
+        exit 1
+    fi
+    if [ ! -d "$UM_CACHE_DIR/.git" ]; then
+        print_info "Fetching UniversalMesh into $UM_CACHE_DIR..."
+        mkdir -p "$(dirname "$UM_CACHE_DIR")"
+        git clone --quiet "$UM_REPO" "$UM_CACHE_DIR"
+    fi
+    if [ "$(git -C "$UM_CACHE_DIR" rev-parse HEAD)" != "$UM_COMMIT" ]; then
+        git -C "$UM_CACHE_DIR" cat-file -e "$UM_COMMIT^{commit}" 2>/dev/null || git -C "$UM_CACHE_DIR" fetch --quiet origin
+        git -C "$UM_CACHE_DIR" checkout --quiet "$UM_COMMIT"
+    fi
+    print_info "UniversalMesh at ${UM_COMMIT:0:7}"
+}
+
 compile_firmware() {
     print_info "Compiling firmware..."
-    arduino-cli compile --fqbn "$FQBN" . --export-binaries --verbose
+    fetch_universalmesh
+    arduino-cli compile --fqbn "$FQBN" . --export-binaries --verbose \
+        --library "$UM_CACHE_DIR/lib/UniversalMesh" \
+        --build-property "compiler.cpp.extra_flags=$UM_BUILD_FLAGS"
     print_success "Compilation completed"
 }
 
