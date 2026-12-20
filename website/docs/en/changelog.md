@@ -3,7 +3,7 @@
 Version numbers follow the original firmware date (`YYYYMMDD`); this edition's releases are tagged
 `vYYYY.MM.DD` on GitHub.
 
-## Community Edition, next version (not released yet): sound in the player, listen in VLC, setup picks the mode
+## Community Edition, v2026.12.20.1 (December 2026): sound in the player, listen in VLC, setup picks the mode
 
 - **New:** the web player has a **Sound** menu: *Flat*, *Radio voice* (300 to 3000 Hz, less hum and hiss), *Clear* (a little more presence, good with earbuds) and *Custom*, four sliders of ±12 dB (Low, Mid, Presence, High) kept in the browser. Under the caller a **waterfall** of 0 to 4 kHz shows what you hear; click it for bars or off. The caller shows as "now playing" on the lock screen, in the notification area and on a car or headset display. By PD2EMC, brought over from the original firmware.
 - **New:** **listen in VLC** with `tools/hotspot-listen` (Node.js 18 or newer, nothing to install): it plays the hotspot as a WAV stream at `http://localhost:8000/`, with the caller as the title. In this edition it logs in with the web login and the browser stays logged in. By PD2EMC.

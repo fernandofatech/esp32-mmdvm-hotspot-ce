@@ -3,7 +3,7 @@
 Los números de versión siguen la fecha del firmware original (`YYYYMMDD`); las versiones de esta edición se etiquetan
 como `vYYYY.MM.DD` en GitHub.
 
-## Community Edition, próxima versión (aún sin publicar): sonido en el reproductor, escuchar en VLC, el setup elige el modo
+## Community Edition, v2026.12.20.1 (diciembre de 2026): sonido en el reproductor, escuchar en VLC, el setup elige el modo
 
 - **Nuevo:** el reproductor web tiene el menú **Sonido**: *Plano*, *Voz de radio* (300 a 3000 Hz, menos zumbido y siseo), *Clara* (un poco más de presencia, buena con auriculares) y *Personalizado*, cuatro controles de ±12 dB (Graves, Medios, Presencia, Agudos) guardados en el navegador. Debajo de quien habla, una **cascada** de 0 a 4 kHz muestra lo que oyes; un clic cambia a barras o apagado. Quien habla aparece como "reproduciendo ahora" en la pantalla de bloqueo, las notificaciones y la pantalla del coche o de los auriculares. De PD2EMC, traído del firmware original.
 - **Nuevo:** **escuchar en VLC** con `tools/hotspot-listen` (Node.js 18 o más nuevo, nada que instalar): reproduce el hotspot como stream WAV en `http://localhost:8000/`, con quien habla en el título. En esta edición entra con el login web y el navegador sigue conectado. De PD2EMC.
