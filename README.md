@@ -465,6 +465,9 @@ Original software: **PD2EMC & PD8JO**,
 CA6JAU. Community edition main contributor: PU2TQF. Dedicated to the memory of
 Gustavo, [PU4BLA](https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/in-memory/) (Silent Key, 2024). See
 [Credits](https://fernandofatech.github.io/esp32-mmdvm-hotspot-ce/credits/).
+The web player (with its sound presets and waterfall), `tools/hotspot-listen` for VLC, the setup's radio step and
+the cross modes are Einstein PD2EMC's work, brought over from the original firmware with thanks. UniversalMesh is
+by PD8JO.
 
 Same license as the original: [Amateur Radio Non-Commercial License](LICENSE). Free for licensed
 radio amateurs, **no commercial use** (selling devices with this firmware, charging for installation

@@ -3,6 +3,15 @@
 Versienummers volgen de datum van de oorspronkelijke firmware (`YYYYMMDD`); de releases van deze
 editie krijgen op GitHub de tag `vYYYY.MM.DD`.
 
+## Community Edition, volgende versie (nog niet uitgebracht): geluid in de speler, luisteren in VLC, de setup kiest de modus
+
+- **Nieuw:** de webspeler heeft een menu **Geluid**: *Vlak*, *Radiostem* (300 tot 3000 Hz, minder brom en ruis), *Helder* (iets meer presence, goed met oordopjes) en *Aangepast*, vier schuiven van ±12 dB (Laag, Mid, Presence, Hoog), bewaard in de browser. Onder de beller toont een **waterval** van 0 tot 4 kHz wat je hoort; klik voor balken of uit. De beller verschijnt als "nu aan het spelen" op het vergrendelscherm, in de meldingen en op het scherm van auto of headset. Van PD2EMC, overgenomen uit de originele firmware.
+- **Nieuw:** **luisteren in VLC** met `tools/hotspot-listen` (Node.js 18 of nieuwer, niets te installeren): speelt de hotspot als WAV-stream op `http://localhost:8000/`, met de beller als titel. In deze editie logt het in met de weblogin en blijft de browser ingelogd. Van PD2EMC.
+- **Nieuw:** de setup vraagt **je radio** (DMR, Yaesu C4FM, NXDN, P25, D-Star, M17) en **waar je wilt praten** (DMR-talkgroups of een reflector) en maakt dat de actieve modus, crossmodi inbegrepen; paren die een vocoder nodig hebben zijn grijs. Vroeger liet de setup altijd DMR op BrandMeister staan. De BrandMeister Edition blijft alleen DMR. Van PD2EMC.
+- **Verbeterd:** de kaart **Modi** op de startpagina toont bovenaan de actieve modus met zijn status en de andere modi als knoppen, gegroepeerd per radio; de lijst Actieve modus is net zo gegroepeerd. Van PD2EMC.
+- **Verbeterd:** een verloren DMR-netwerkpakket is een korte pauze in de webspeler, zoals op de radio, in plaats van een sprong. Van PD2EMC.
+- **Gewijzigd:** UniversalMesh van PD8JO is nu **v2.0.0-beta.5**, opgehaald bij het bouwen in plaats van de oude v1-kopie. De mesh gebruikt PSRAM en de hotspot meldt zich aan met zijn roepnaam. v1 en v2 delen geen mesh: werk alle hotspots en ontvangers van een relay bij. Port van upstream (PD2EMC).
+
 ## Community Edition, v2026.12.18.2 (december 2026): nog drie crossmodes, praten vanuit de speler
 
 - **Nieuw:** praten vanuit de webspeler in **M17**. Gekoppeld aan een reflector toont de speler *Ingedrukt houden om te praten*: de browser neemt je microfoon op, codeert Codec 2 en de hotspot stuurt het naar de reflector als oproep van je roepnaam, alleen via het netwerk (niets op RF). Houd de knop ingedrukt, tik om te beginnen en te stoppen, de spatiebalk of de play/pauze-knop van je headset. Browsers openen de microfoon alleen op veilige pagina's: gebruik HTTPS (een reverse proxy) of sta het adres toe in Chrome. De hotspot kan geen Bluetooth-headset koppelen (de ESP32-S3 heeft geen klassieke Bluetooth); koppel hem met de telefoon. DMR wacht op toestemming voor de encoder. Zie [Spraakmodi](voice-modes.md#talk).
