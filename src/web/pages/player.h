@@ -118,11 +118,11 @@ String getPlayerPageHTML()
   html += "<div id='pl-meter'><div id='pl-level'></div></div>";
   html += "<label class='pl-agc' title='Brings soft and loud stations to the same comfortable level'>"
           "<input type='checkbox' id='pl-agc' onchange='plAgc(this.checked)'> Auto volume</label>";
-  html += "<label class='pl-agc' title='Radio: 300-3000 Hz, less hum and hiss. Clear: a little more presence, good with earbuds.'>Sound "
+  html += "<label class='pl-agc' title='Radio: 300-3000 Hz, less hum and hiss. Clear: a little more presence, good with earbuds.'><span>Sound</span> "
           "<select id='pl-eq' onchange='eqSet(this.value)'><option value='flat'>Flat</option>"
           "<option value='radio'>Radio voice</option><option value='clear'>Clear</option><option value='custom'>Custom</option></select></label>";
   html += "<div id='pl-eqc'>";
-  { const char *band[] = {"Low", "Mid", "Presence", "High"};
+  { const char *band[] = {"<span>Low</span>", "<span>Mid</span>", "<span>Presence</span>", "<span>High</span>"};   // spans: translated by /i18n.js
     for (int i = 0; i < 4; i++)
       html += String("<label><span><span id='pl-eqv") + i + "'>0</span> dB</span><span class='eqs'>"
               "<input type='range' min='-12' max='12' step='1' value='0' oninput='eqBand(" + i + ",this.value)'></span>" + band[i] + "</label>"; }
