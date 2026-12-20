@@ -13,7 +13,8 @@
  *
  * From PD2EMC's firmware (javastraat/esp32_mmdvm_hotspot, 2026-12-15), brought to the CE with his blessing:
  * same decoders (voice.js) and the same /api/voice; CE: the decoder also comes from the CE repository,
- * the page text goes through /i18n.js.
+ * the page text goes through /i18n.js. Sound presets, Custom EQ, waterfall and "now playing" are his too
+ * (upstream 8436e50, adf2a9d, 3c3094d, acd37a0, 2026-12-18/19).
  *
  * A small page meant for its own window (the 🔊 button in the top bar opens it as a popup), so it keeps playing while
  * other pages are used. The hotspot only hands over the coded voice frames (/api/voice, see
@@ -75,6 +76,15 @@ String getPlayerPageHTML()
   html += "#pl-meter{height:6px;border-radius:3px;background:var(--border-color);overflow:hidden;margin-top:14px}";
   html += "#pl-level{height:100%;width:0;background:#28a745;transition:width 0.1s}";
   html += ".pl-agc{display:flex;align-items:center;gap:6px;margin-top:12px;font-size:0.85em;color:var(--text-secondary);cursor:pointer}";
+  html += ".pl-agc select{font-size:1em;padding:2px 6px;border-radius:4px;border:1px solid var(--border-color);"
+          "background:var(--card-bg);color:var(--text-primary)}";
+  // Custom sound: four vertical sliders like a graphic equalizer (up = louder), a line at 0 dB behind each
+  html += "#pl-eqc{display:none;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px;font-size:0.75em;color:var(--text-secondary);text-align:center}"
+          "#pl-eqc label{display:flex;flex-direction:column;align-items:center;gap:4px}"
+          "#pl-eqc .eqs{position:relative;height:90px;width:100%;display:flex;justify-content:center}"
+          "#pl-eqc .eqs::before{content:'';position:absolute;top:50%;left:50%;width:30px;margin-left:-15px;border-top:1px solid var(--border-color)}"
+          "#pl-eqc input{writing-mode:vertical-lr;direction:rtl;width:24px;height:90px;margin:0;position:relative}";
+  html += "#pl-viz{display:block;width:100%;height:64px;margin-top:12px;border-radius:6px;background:#000;cursor:pointer}";
   html += "#pl-status{font-size:0.85em;color:var(--text-secondary);margin-top:10px;min-height:1.2em}";
   html += ".pl-note{font-size:0.75em;color:var(--text-secondary);line-height:1.4;text-align:center}"
           ".pl-note a{color:inherit;text-decoration:underline}";
@@ -96,7 +106,9 @@ String getPlayerPageHTML()
   html += "<div class='pl-card'><div class='pl-now'>";
   html += "<div id='pl-flag'></div>";
   html += "<div><div id='pl-call'>&mdash;</div><div id='pl-sub'>Waiting for a call</div><div id='pl-route'></div></div>";
-  html += "</div></div>";
+  html += "</div>";
+  html += "<canvas id='pl-viz' width='600' height='64' onclick='vizNext()' title='Click: waterfall / bars / off'></canvas>";
+  html += "</div>";
 
   html += "<div class='pl-card'>";
   html += "<div class='pl-controls'>";
@@ -106,6 +118,15 @@ String getPlayerPageHTML()
   html += "<div id='pl-meter'><div id='pl-level'></div></div>";
   html += "<label class='pl-agc' title='Brings soft and loud stations to the same comfortable level'>"
           "<input type='checkbox' id='pl-agc' onchange='plAgc(this.checked)'> Auto volume</label>";
+  html += "<label class='pl-agc' title='Radio: 300-3000 Hz, less hum and hiss. Clear: a little more presence, good with earbuds.'>Sound "
+          "<select id='pl-eq' onchange='eqSet(this.value)'><option value='flat'>Flat</option>"
+          "<option value='radio'>Radio voice</option><option value='clear'>Clear</option><option value='custom'>Custom</option></select></label>";
+  html += "<div id='pl-eqc'>";
+  { const char *band[] = {"Low", "Mid", "Presence", "High"};
+    for (int i = 0; i < 4; i++)
+      html += String("<label><span><span id='pl-eqv") + i + "'>0</span> dB</span><span class='eqs'>"
+              "<input type='range' min='-12' max='12' step='1' value='0' oninput='eqBand(" + i + ",this.value)'></span>" + band[i] + "</label>"; }
+  html += "</div>";
   html += "<div id='pl-status'>Press play to listen</div>";
   html += "</div>";
 
@@ -141,6 +162,10 @@ var decFrom='';
 var DEC_NEED=['_codec2_create','_codec2_encode','_imbe_decode','_dstar_decode','_ambe_decode'];
 var decOld=false, hotspotOld=false;
 function decComplete(m){ return DEC_NEED.every(function(f){ return typeof m[f]==='function'; }); }
+// Listening needs only the decoders: a voice.js without the Codec 2 encoder (voice-3) still plays every mode, only the
+// talk button needs the encoder (it says so itself). decOld is about listening, so it does not claim "no sound" then.
+var PLAY_NEED=['_codec2_create','_imbe_decode','_dstar_decode','_ambe_decode'];
+function decPlays(m){ return PLAY_NEED.every(function(f){ return typeof m[f]==='function'; }); }
 var C2_MODE={1:0,2:2};            // our codec number -> Codec 2 mode (0 = 3200, 2 = 1600)
 var CODEC_IMBE=3;                 // P25: 11 bytes -> 160 samples (20 ms)
 var CODEC_DSTAR=4;                // D-Star: 9 bytes -> 160 samples (20 ms)
@@ -206,7 +231,7 @@ function loadDecoder(){
   if(dec) return Promise.resolve();
   plStatus('Loading the decoder...');
   return loadFrom(0).then(function(m){
-    dec=m; decOld=!decComplete(m); c2In=m._malloc(16); c2Out=m._malloc(320*2);
+    dec=m; decOld=!decPlays(m); c2In=m._malloc(16); c2Out=m._malloc(320*2);
   });
 }
 
@@ -290,6 +315,127 @@ function decode(codec,hex){
   return out;
 }
 
+// ---- Sound presets (EQ): high pass, presence peak at 2 kHz, low pass, after the volume. The voice is 8 kHz (up to
+// 4 kHz), so Flat leaves it as it is; Radio cuts hum and the codecs' hiss; Clear adds a little presence.
+// Custom: four bands of +-12 dB (low shelf 300 Hz, peaks at 1 and 2 kHz, high shelf 3.2 kHz); more would only move
+// empty bands, the voice stops at 4 kHz. The presets leave the four at 0 dB.
+var EQ={flat:[20,0,16000],radio:[300,0,3000],clear:[200,4,3600],custom:[20,0,16000]};   // [high pass Hz, peak dB, low pass Hz]
+var EQ_BANDS=[['lowshelf',300],['peaking',1000],['peaking',2000],['highshelf',3200]];
+var eqName=localStorage.getItem('plEq')||'flat', eqHP=null, eqPk=null, eqLP=null, eqB=[];
+var eqC=(function(){ try{ var a=JSON.parse(localStorage.getItem('plEqC')); if(a&&a.length===4) return a; }catch(e){} return [0,0,0,0]; })();
+function eqSet(name){
+  if(!EQ[name]) name='flat';
+  eqName=name; localStorage.setItem('plEq',name);
+  document.getElementById('pl-eqc').style.display=name==='custom'?'grid':'none';
+  setTimeout(plFit,50);
+  if(!eqHP) return;
+  var e=EQ[name]; eqHP.frequency.value=e[0]; eqPk.gain.value=e[1]; eqLP.frequency.value=e[2];
+  for(var i=0;i<4;i++) eqB[i].gain.value=name==='custom'?eqC[i]:0;
+}
+function eqBand(i,db){
+  eqC[i]=+db; localStorage.setItem('plEqC',JSON.stringify(eqC));
+  document.getElementById('pl-eqv'+i).textContent=(db>0?'+':'')+db;
+  if(eqB[i] && eqName==='custom') eqB[i].gain.value=+db;
+}
+function eqBuild(){
+  eqHP=ctx.createBiquadFilter(); eqHP.type='highpass'; eqHP.Q.value=0.707;
+  eqPk=ctx.createBiquadFilter(); eqPk.type='peaking'; eqPk.frequency.value=2000; eqPk.Q.value=1;
+  eqLP=ctx.createBiquadFilter(); eqLP.type='lowpass'; eqLP.Q.value=0.707;
+  gain.connect(eqHP); eqHP.connect(eqPk); eqPk.connect(eqLP);
+  var last=eqLP; eqB=[];
+  EQ_BANDS.forEach(function(b){
+    var f=ctx.createBiquadFilter(); f.type=b[0]; f.frequency.value=b[1]; f.Q.value=1;
+    last.connect(f); last=f; eqB.push(f);
+  });
+  eqOut=last;
+  eqSet(eqName);
+}
+
+// ---- Waterfall / bars under the caller: what the speakers get (after volume and sound), 0-4 kHz, low at the
+// bottom. The browser's own analyser, nothing on the hotspot. Click the strip: waterfall / bars / off.
+var VIZ=['waterfall','bars','off'], vizMode=VIZ.indexOf(localStorage.getItem('plViz'))<0?'waterfall':localStorage.getItem('plViz');
+var eqOut=null, ana=null, anaBuf=null, vizRaf=0;
+function vizNext(){
+  vizMode=VIZ[(VIZ.indexOf(vizMode)+1)%VIZ.length]; localStorage.setItem('plViz',vizMode);
+  vizClear(); if(vizMode!=='off') vizClear(vizMode);
+}
+function vizClear(label){
+  var c=document.getElementById('pl-viz'), g=c.getContext('2d');
+  g.fillStyle='#000'; g.fillRect(0,0,c.width,c.height);
+  if(label){ g.fillStyle='#666'; g.font='14px sans-serif'; g.textAlign='center'; g.fillText(label,c.width/2,c.height/2+5); }
+}
+function vizColor(v){                               // 0..1 -> black, blue, cyan, yellow, red (SDR style)
+  var s=[[0,0,0],[0,0,160],[0,200,255],[255,230,0],[255,40,0]], x=Math.min(0.999,Math.max(0,v))*4, i=Math.floor(x), f=x-i;
+  return 'rgb('+[0,1,2].map(function(k){ return Math.round(s[i][k]+(s[i+1][k]-s[i][k])*f); }).join(',')+')';
+}
+function vizStart(){
+  ana=ctx.createAnalyser(); ana.fftSize=2048; ana.smoothingTimeConstant=0.3; ana.minDecibels=-100; ana.maxDecibels=-25;
+  eqOut.connect(ana); anaBuf=new Uint8Array(ana.frequencyBinCount);
+  vizClear(); cancelAnimationFrame(vizRaf); vizRaf=requestAnimationFrame(vizDraw);
+}
+function vizDraw(){
+  if(!ana) return;
+  vizRaf=requestAnimationFrame(vizDraw);
+  if(vizMode==='off') return;
+  var c=document.getElementById('pl-viz'), g=c.getContext('2d'), W=c.width, H=c.height;
+  ana.getByteFrequencyData(anaBuf);
+  var top=Math.min(anaBuf.length,Math.round(4000/(ctx.sampleRate/2)*anaBuf.length));   // bins up to 4 kHz
+  function at(y){ var b=anaBuf[Math.floor((H-1-y)/H*top)]; return b/255; }               // y: 0 top = 4 kHz
+  if(vizMode==='waterfall'){
+    g.drawImage(c,-2,0);                            // scroll left, the newest column on the right
+    for(var y=0;y<H;y++){ g.fillStyle=vizColor(at(y)); g.fillRect(W-2,y,2,1); }
+  }else{
+    g.fillStyle='#000'; g.fillRect(0,0,W,H);
+    var n=48, bw=W/n;
+    for(var i=0;i<n;i++){
+      var v=anaBuf[Math.floor(i/n*top)]/255;
+      g.fillStyle=vizColor(0.25+v*0.75); g.fillRect(i*bw+1,H-v*H,bw-2,v*H);
+    }
+  }
+}
+function vizStop(){ ana=null; cancelAnimationFrame(vizRaf); vizClear(vizMode==='off'?'':vizMode); }
+
+// "Now playing": the sound itself goes straight to the speakers (WebAudio), but browsers only show a page in the lock
+// screen, notification area and media controls (Media Session below) while a real media element plays a file; a live
+// WebAudio stream through an <audio> element does not count (it is treated like a video call). So a hidden <audio>
+// loops 6 s of silence while the player plays. The WAV is made here (8 kHz, 8 bit, about 48 KB), nothing to download.
+var plAudio=null;
+function silentWav(){
+  var n=8000*6, b=new Uint8Array(44+n), v=new DataView(b.buffer);
+  function str(o,t){ for(var i=0;i<t.length;i++) b[o+i]=t.charCodeAt(i); }
+  str(0,'RIFF'); v.setUint32(4,36+n,true); str(8,'WAVEfmt '); v.setUint32(16,16,true); v.setUint16(20,1,true);
+  v.setUint16(22,1,true); v.setUint32(24,8000,true); v.setUint32(28,8000,true); v.setUint16(32,1,true);
+  v.setUint16(34,8,true); str(36,'data'); v.setUint32(40,n,true);
+  b.fill(128,44);                                  // 8 bit PCM: 128 is silence
+  return URL.createObjectURL(new Blob([b],{type:'audio/wav'}));
+}
+function outConnect(){
+  eqOut.connect(ctx.destination);
+  if(!plAudio){
+    plAudio=document.createElement('audio'); plAudio.loop=true; plAudio.setAttribute('playsinline','');
+    plAudio.src=silentWav(); document.body.appendChild(plAudio);
+  }
+  var p=plAudio.play();                             // from the click: allowed
+  if(p&&p.catch) p.catch(function(){});             // refused: the sound plays anyway, only no "now playing"
+}
+
+// Media Session: the caller as "now playing" (lock screen, notification area, Bluetooth headset / car display)
+var metaKey='';
+function plMeta(cur,live,route){
+  if(!('mediaSession' in navigator) || typeof MediaMetadata==='undefined') return;
+  var key=(cur?cur.callsign+'|'+cur.name:'')+'|'+live+'|'+route;
+  if(key===metaKey) return;
+  metaKey=key;
+  try{
+    navigator.mediaSession.metadata=new MediaMetadata({
+      title: cur ? (cur.callsign||'?')+(cur.name?' - '+cur.name:'') : 'Waiting for a call',
+      artist: route+(live ? ' · ON AIR' : (cur&&cur.time ? ' · last heard '+cur.time.substring(0,5) : '')),
+      album: 'ESP32 MMDVM Hotspot '+document.title.replace(/^Player - /,''),
+      artwork: [{src:'/pwa-icon-192.png',sizes:'192x192',type:'image/png'},{src:'/pwa-icon-512.png',sizes:'512x512',type:'image/png'}]
+    });
+  }catch(e){}
+}
+
 function schedule(samples){
   var now=ctx.currentTime;
   if(playAt<now+0.05){ playAt=now+PREBUFFER; agcGain=AGC_START; }   // start of a call or a gap: cushion + gain afresh
@@ -328,7 +474,10 @@ function poll(){
 function plStop(msg){
   var btn=document.getElementById('pl-play');
   playing=false; btn.classList.remove('on'); btn.innerHTML='&#9654;';
+  if(plAudio) plAudio.pause();
   if(ctx){ ctx.close(); ctx=null; }
+  eqHP=eqPk=eqLP=eqOut=null; eqB=[]; vizStop();
+  if('mediaSession' in navigator) try{ navigator.mediaSession.playbackState='paused'; }catch(e){}
   document.getElementById('pl-level').style.width='0';
   plStatus(msg);
 }
@@ -337,16 +486,18 @@ function plToggle(){
   var btn=document.getElementById('pl-play');
   if(playing){ plStop('Stopped'); return; }
   ctx=new (window.AudioContext||window.webkitAudioContext)();   // must start from the click
-  gain=ctx.createGain(); gain.gain.value=vol; gain.connect(ctx.destination);
+  gain=ctx.createGain(); gain.gain.value=vol;
+  eqBuild(); outConnect(); vizStart();             // volume -> sound -> speakers + waterfall; silent loop for "now playing"
+  if('mediaSession' in navigator) try{ navigator.mediaSession.playbackState='playing'; }catch(e){}
   playAt=0; seq=0; playing=true; btn.classList.add('on'); btn.innerHTML='&#9632;';
   loadDecoder().then(function(){
       plStatus(decOld ? 'Listening - the voice decoder is older than this firmware (no DMR yet); try again later' : 'Listening');
       if(!polling) poll();
-      console.log('Voice decoders from '+decFrom+(decOld?' (older than '+DEC_VERSION+')':''));
+      console.log('Voice decoders from '+decFrom+(decComplete(dec)?'':' (older than '+DEC_VERSION+')'));
       // The hotspot has no copy (never had one, or /player was deleted), or an incomplete one: hand over the one
       // we have, usually from the browser's own cache, so nothing comes from the internet. Never an incomplete
       // one, and not a test build.
-      if(!decOld && decFrom.indexOf('/player/')!==0 && decFrom!==localStorage.getItem('voiceUrl')){
+      if(decComplete(dec) && decFrom.indexOf('/player/')!==0 && decFrom!==localStorage.getItem('voiceUrl')){
         fetch('/api/player/decoder-status',{cache:'no-store'}).then(function(r){ return r.json(); })
           .then(function(st){
             if(hotspotOld) handOver(decFrom,true);
@@ -371,13 +522,16 @@ function info(){
     document.getElementById('pl-call').style.color=live?'#28a745':'var(--text-primary)';
     document.getElementById('pl-flag').innerHTML=countryFlag(cur.country||'');
     document.getElementById('pl-sub').textContent=[cur.name,[cur.city,cur.country].filter(Boolean).join(', ')].filter(Boolean).join(' · ')||(live?'':'Last heard '+(cur.time||'').substring(0,5));
-    var XN={ysf2dmr:'C4FM > DMR',dmr2ysf:'DMR > YSF',nxdn2dmr:'NXDN > DMR',dmr2nxdn:'DMR > NXDN'};   // cross modes: AMBE+2 like DMR
-    var route=mode!=='dmr' ? (XN[mode]||mode.toUpperCase())+' '+(cur.dest||'') : ((cur.group?'TG ':'PRIV ')+(cur.tg||''));
+    var XN={ysf2dmr:'C4FM > DMR',dmr2ysf:'DMR > YSF',nxdn2dmr:'NXDN > DMR',dmr2nxdn:'DMR > NXDN',ysf2nxdn:'C4FM > NXDN',nxdn2ysf:'NXDN > YSF'};   // cross modes: AMBE+2 like DMR
+    var XI={ysf2p25:'C4FM > P25',p252ysf:'P25 > YSF'};   // cross modes: IMBE like P25 and YSF VW
+    var route=mode!=='dmr' ? (XN[mode]||XI[mode]||mode.toUpperCase())+' '+(cur.dest||'') : ((cur.group?'TG ':'PRIV ')+(cur.tg||''));
+    plMeta(cur,live,route+(mode==='dmr'?' · DMR':''));   // other modes have their name in the route already
     var amb=mode==='dmr'||mode==='nxdn'||!!XN[mode];
-    if(live && playing && !amb && mode!=='m17' && mode!=='p25' && mode!=='dstar' && mode!=='ysf') route+='  ·  no sound for '+mode.toUpperCase()+' yet';
+    if(live && playing && !amb && !XI[mode] && mode!=='m17' && mode!=='p25' && mode!=='dstar' && mode!=='ysf') route+='  ·  no sound for '+mode.toUpperCase()+' yet';
+    if(live && playing && XI[mode] && Date.now()-lastFrameMs>3000) route+='  ·  no sound (caller in DN or encrypted?)';
     // DMR / NXDN: encrypted calls are left out by the hotspot; an old voice.js has no AMBE+2 decoder
     if(live && playing && amb && decOld) route+='  ·  no sound: the voice decoder is not updated yet';
-    else if(live && playing && amb && Date.now()-lastFrameMs>3000) route+=XN[mode]&&mode!=='nxdn2dmr'&&mode!=='dmr2nxdn'?'  ·  no sound (caller in VW / FR?)':'  ·  no sound (encrypted call?)';
+    else if(live && playing && amb && Date.now()-lastFrameMs>3000) route+=XN[mode]&&mode!=='nxdn2dmr'&&mode!=='dmr2nxdn'&&mode!=='ysf2nxdn'?'  ·  no sound (caller in VW / FR?)':'  ·  no sound (encrypted call?)';
     // YSF: DN and VW play; no frames for 3 s during a live call means data or V/D mode 1 (or an old voice.js for DN)
     if(live && playing && mode==='ysf' && Date.now()-lastFrameMs>3000)
       route+=decOld ? '  ·  no sound: the voice decoder is not updated yet' : '  ·  no sound (YSF data or V/D mode 1?)';
@@ -525,7 +679,12 @@ function talkTap(){ if(talkOn) talkStop(); else talkStart_(); }
   document.getElementById('pl-talk-label').textContent=talkToggle?'Tap to talk':'Hold to talk';
   // Headset / earbuds button (play / pause) while the player plays: start and stop talking
   if('mediaSession' in navigator){
-    ['play','pause','stop'].forEach(function(a){ try{ navigator.mediaSession.setActionHandler(a,function(){ talkTap(); }); }catch(e){} });
+    // Linked in M17: the headset button is the PTT (Fernando's); otherwise play / pause start and stop listening
+    ['play','pause','stop'].forEach(function(a){ try{ navigator.mediaSession.setActionHandler(a,function(){
+      if(talkLinked) talkTap();
+      else if(a==='play'){ if(!playing) plToggle(); }
+      else if(playing) plStop('Stopped');
+    }); }catch(e){} });
   }
 })();
 
@@ -543,6 +702,10 @@ function talkInfo(){
 }
 talkInfo();
 document.getElementById('pl-agc').checked=agcOn;
+document.getElementById('pl-eq').value=EQ[eqName]?eqName:'flat';
+eqSet(document.getElementById('pl-eq').value);
+document.querySelectorAll('#pl-eqc input').forEach(function(el,i){ el.value=eqC[i]; eqBand(i,eqC[i]); });
+vizClear(vizMode==='off'?'':vizMode);
 // The window opened from the top bar: make it exactly as tall as the player (browsers allow this for a popup).
 // Measured on the player itself (the page's own height is never less than the window, so it could only grow),
 // at load and again once the first call info is shown (it can add a line).
