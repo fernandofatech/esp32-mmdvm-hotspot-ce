@@ -3,7 +3,7 @@
 Versienummers volgen de datum van de oorspronkelijke firmware (`YYYYMMDD`); de releases van deze
 editie krijgen op GitHub de tag `vYYYY.MM.DD`.
 
-## Community Edition, volgende versie (nog niet uitgebracht): geluid in de speler, luisteren in VLC, de setup kiest de modus
+## Community Edition, v2026.12.20.1 (december 2026): geluid in de speler, luisteren in VLC, de setup kiest de modus
 
 - **Nieuw:** de webspeler heeft een menu **Geluid**: *Vlak*, *Radiostem* (300 tot 3000 Hz, minder brom en ruis), *Helder* (iets meer presence, goed met oordopjes) en *Aangepast*, vier schuiven van ±12 dB (Laag, Mid, Presence, Hoog), bewaard in de browser. Onder de beller toont een **waterval** van 0 tot 4 kHz wat je hoort; klik voor balken of uit. De beller verschijnt als "nu aan het spelen" op het vergrendelscherm, in de meldingen en op het scherm van auto of headset. Van PD2EMC, overgenomen uit de originele firmware.
 - **Nieuw:** **luisteren in VLC** met `tools/hotspot-listen` (Node.js 18 of nieuwer, niets te installeren): speelt de hotspot als WAV-stream op `http://localhost:8000/`, met de beller als titel. In deze editie logt het in met de weblogin en blijft de browser ingelogd. Van PD2EMC.
