@@ -71,6 +71,7 @@ void initModeCore();                              // starts the core task (after
 // mode this build does not implement. MMDVM_MODE_NONE = no voice mode (POCSAG only / idle).
 bool mmdvmRequestMode(uint8_t mode, const char *from);
 bool mmdvmModeSwitching();                        // a switch is queued or running
+void mmdvmSaveBootMode(uint8_t mode);             // the mode for the next boot only (setup, before its reboot)
 // The DMR task keeps its network login although DMR is not the active mode: C4FM > DMR or NXDN > DMR is
 // active (they use that login), or a switch into or out of one of them is running (no logout / login in between)
 bool mmdvmDmrNetworkWanted();
