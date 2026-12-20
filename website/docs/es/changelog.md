@@ -3,6 +3,15 @@
 Los números de versión siguen la fecha del firmware original (`YYYYMMDD`); las versiones de esta edición se etiquetan
 como `vYYYY.MM.DD` en GitHub.
 
+## Community Edition, próxima versión (aún sin publicar): sonido en el reproductor, escuchar en VLC, el setup elige el modo
+
+- **Nuevo:** el reproductor web tiene el menú **Sonido**: *Plano*, *Voz de radio* (300 a 3000 Hz, menos zumbido y siseo), *Clara* (un poco más de presencia, buena con auriculares) y *Personalizado*, cuatro controles de ±12 dB (Graves, Medios, Presencia, Agudos) guardados en el navegador. Debajo de quien habla, una **cascada** de 0 a 4 kHz muestra lo que oyes; un clic cambia a barras o apagado. Quien habla aparece como "reproduciendo ahora" en la pantalla de bloqueo, las notificaciones y la pantalla del coche o de los auriculares. De PD2EMC, traído del firmware original.
+- **Nuevo:** **escuchar en VLC** con `tools/hotspot-listen` (Node.js 18 o más nuevo, nada que instalar): reproduce el hotspot como stream WAV en `http://localhost:8000/`, con quien habla en el título. En esta edición entra con el login web y el navegador sigue conectado. De PD2EMC.
+- **Nuevo:** el setup pregunta **tu radio** (DMR, Yaesu C4FM, NXDN, P25, D-Star, M17) y **dónde quieres hablar** (talkgroups DMR o un reflector) y lo deja como modo activo, modos cruzados incluidos; los pares que necesitan vocoder quedan en gris. Antes el setup siempre dejaba DMR en BrandMeister. La BrandMeister Edition sigue solo con DMR. De PD2EMC.
+- **Mejorado:** la tarjeta **Modos** de la página de inicio muestra el modo activo con su estado arriba y los demás modos como botones agrupados por radio; la lista Modo activo se agrupa igual. De PD2EMC.
+- **Mejorado:** un paquete DMR perdido en la red es una pausa corta en el reproductor web, como en la radio, en vez de un salto. De PD2EMC.
+- **Cambiado:** UniversalMesh de PD8JO ahora es la **v2.0.0-beta.5**, descargada al compilar en lugar de la copia antigua v1. La malla usa PSRAM y el hotspot se registra con su indicativo. v1 y v2 no comparten la misma malla: actualiza todos los hotspots y receptores de un relay. Port del upstream (PD2EMC).
+
 ## Community Edition, v2026.12.18.2 (diciembre de 2026): tres modos cruzados más, hablar desde el reproductor
 
 - **Nuevo:** hablar desde el reproductor web en **M17**. Enlazado a un reflector, el reproductor muestra *Mantén para hablar*: el navegador graba tu micrófono, codifica Codec 2 y el hotspot lo envía al reflector como llamada de tu indicativo, solo por la red (nada por RF). Mantén el botón, toca para empezar y terminar, la barra espaciadora o el botón play/pausa de tus auriculares. Los navegadores solo abren el micrófono en páginas seguras: usa HTTPS (un proxy inverso) o permite la dirección en Chrome. El hotspot no puede emparejar auriculares Bluetooth (el ESP32-S3 no tiene Bluetooth clásico); empareja con el teléfono. DMR espera el permiso del codificador. Ver [Modos de voz](voice-modes.md#talk).

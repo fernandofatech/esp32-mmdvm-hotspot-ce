@@ -3,6 +3,15 @@
 Version numbers follow the original firmware date (`YYYYMMDD`); this edition's releases are tagged
 `vYYYY.MM.DD` on GitHub.
 
+## Community Edition, next version (not released yet): sound in the player, listen in VLC, setup picks the mode
+
+- **New:** the web player has a **Sound** menu: *Flat*, *Radio voice* (300 to 3000 Hz, less hum and hiss), *Clear* (a little more presence, good with earbuds) and *Custom*, four sliders of ±12 dB (Low, Mid, Presence, High) kept in the browser. Under the caller a **waterfall** of 0 to 4 kHz shows what you hear; click it for bars or off. The caller shows as "now playing" on the lock screen, in the notification area and on a car or headset display. By PD2EMC, brought over from the original firmware.
+- **New:** **listen in VLC** with `tools/hotspot-listen` (Node.js 18 or newer, nothing to install): it plays the hotspot as a WAV stream at `http://localhost:8000/`, with the caller as the title. In this edition it logs in with the web login and the browser stays logged in. By PD2EMC.
+- **New:** the setup asks for **your radio** (DMR, Yaesu C4FM, NXDN, P25, D-Star, M17) and **where you want to talk** (DMR talkgroups or a reflector) and makes that the active mode, cross modes included; pairs that need a vocoder are greyed out. Before, setup always left DMR on BrandMeister. The BrandMeister Edition stays DMR only. By PD2EMC.
+- **Improved:** the **Modes** card of the home page shows the active mode with its state on top and the other modes as buttons grouped by radio; the Active mode list is grouped the same way. By PD2EMC.
+- **Improved:** a lost DMR network packet is a short pause in the web player, as on the radio, instead of a skip. By PD2EMC.
+- **Changed:** UniversalMesh by PD8JO is now **v2.0.0-beta.5**, fetched at build time instead of the old v1 copy. The mesh uses PSRAM and the hotspot registers with its callsign. v1 and v2 do not share one mesh: update every hotspot and receiver of a relay. Port from upstream (PD2EMC).
+
 ## Community Edition, v2026.12.18.2 (December 2026): three more cross modes, talk from the player
 
 - **New:** talk from the web player in **M17**. Linked to a reflector, the player shows *Hold to talk*: the browser records your microphone, encodes Codec 2 and the hotspot sends it to the reflector as a call from your callsign, over the network only (nothing on RF). Hold the button, tap to start and stop, the space bar, or the play/pause button of your headset. Browsers open the microphone only on secure pages, so use HTTPS (a reverse proxy) or allow the address in Chrome. The hotspot itself cannot pair a Bluetooth headset (the ESP32-S3 has no Classic Bluetooth); pair it with the phone. DMR waits for the encoder permission. See [Voice modes](voice-modes.md#talk).
