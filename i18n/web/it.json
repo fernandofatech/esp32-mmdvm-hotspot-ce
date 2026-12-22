@@ -1675,5 +1675,7 @@
 "Suono",
 "Bassi",
 "Presenza",
-"Alti"
+"Alti",
+"Codifica per cercapersone cinesi:",
+"YD/T 1053 (GB2312 con cambi SI/SO) per cercapersone cinesi. Lasciare disattivato per altri cercapersone."
 ]

@@ -1675,5 +1675,7 @@
 "Som",
 "Graves",
 "Presença",
-"Agudos"
+"Agudos",
+"Codificação para pagers chineses:",
+"YD/T 1053 (GB2312 com trocas SI/SO) para pagers chineses. Deixe desligado para outros pagers."
 ]
