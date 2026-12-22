@@ -3,6 +3,10 @@
 Versienummers volgen de datum van de oorspronkelijke firmware (`YYYYMMDD`); de releases van deze
 editie krijgen op GitHub de tag `vYYYY.MM.DD`.
 
+## Community Edition, v2026.12.22.2 (december 2026): modem gevonden bij opstarten op batterij
+
+- **Opgelost:** op een hotspot op batterij werd het modem bij het opstarten soms niet herkend (versie "Unknown"), vooral als de wifi meteen verbond. De vijf versievragen aan het modem liepen nooit door een verkeerde voorwaarde, waardoor de detectie van één poging afhing. Nu lopen ze wel, start de wifi pas als het modem klaar is met opstarten (ongeveer 4 s, hooguit 10 s) en wordt een modem dat antwoordt zonder versie nog een paar keer opnieuw gestart. Op verzoek van gebruikers (#63).
+
 ## Community Edition, v2026.12.22.1 (december 2026): Chinese pagers op POCSAG
 
 - **Nieuw:** optie **Codering voor Chinese pagers (YD/T 1053)** in de POCSAG-configuratiekaart, standaard uit. Aan zet elke alfanumerieke page die de hotspot uitzendt (DAPNET, testbericht, `/api/send-pocsag`) om naar de Chinese standaard: ASCII-stukken krijgen SI (0x0F) ervoor, Chinese stukken SO (0x0E) plus GB2312 zonder het hoogste bit, en `?` vervangt wat GB2312 niet kent. Berichten die al gecodeerd zijn (beginnend met 0x0E of 0x0F) gaan ongewijzigd. Gevraagd en op een echte pager getest door BD4TWO (#60).

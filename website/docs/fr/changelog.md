@@ -3,6 +3,10 @@
 Les numéros de version suivent la date du firmware d'origine (`YYYYMMDD`) ; les versions de cette édition sont
 étiquetées `vYYYY.MM.DD` sur GitHub.
 
+## Community Edition, v2026.12.22.2 (décembre 2026) : modem détecté au démarrage sur batterie
+
+- **Corrigé :** sur un hotspot alimenté par batterie, le modem n'était parfois pas reconnu au démarrage (version « Unknown »), surtout quand le Wi-Fi se connectait tout de suite. Les cinq demandes de version au modem ne s'exécutaient jamais à cause d'une condition erronée, la détection reposait sur un seul essai. Elles s'exécutent maintenant, le Wi-Fi démarre une fois le modem prêt (environ 4 s, 10 s au plus) et un modem qui répond sans donner sa version est réinitialisé quelques fois. À la demande des utilisateurs (#63).
+
 ## Community Edition, v2026.12.22.1 (décembre 2026) : pagers chinois en POCSAG
 
 - **Nouveau :** option **Encodage pour pagers chinois (YD/T 1053)** dans la carte de configuration POCSAG, désactivée par défaut. Activée, chaque page alphanumérique émise par le hotspot (DAPNET, message de test, `/api/send-pocsag`) suit la norme chinoise : les segments ASCII sont précédés de SI (0x0F), les segments chinois de SO (0x0E) avec le GB2312 sans le bit de poids fort, et `?` remplace ce que le GB2312 ne contient pas. Les messages déjà encodés (commençant par 0x0E ou 0x0F) partent tels quels. Demandé et vérifié sur un vrai pager par BD4TWO (#60).

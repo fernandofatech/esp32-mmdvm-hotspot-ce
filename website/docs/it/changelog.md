@@ -3,6 +3,10 @@
 I numeri di versione seguono la data del firmware originale (`YYYYMMDD`); le release di questa edizione sono
 taggate `vYYYY.MM.DD` su GitHub.
 
+## Community Edition, v2026.12.22.2 (dicembre 2026): modem rilevato all'avvio a batteria
+
+- **Corretto:** con l'hotspot a batteria a volte il modem non veniva riconosciuto all'avvio (versione "Unknown"), soprattutto quando il Wi-Fi si collegava subito. Le cinque richieste di versione al modem non partivano mai per una condizione sbagliata e il rilevamento dipendeva da un solo tentativo. Ora partono, il Wi-Fi si avvia dopo che il modem ha finito di inizializzarsi (circa 4 s, al massimo 10 s) e un modem che risponde senza dare la versione viene inizializzato di nuovo alcune volte. Su richiesta degli utenti (#63).
+
 ## Community Edition, v2026.12.22.1 (dicembre 2026): cercapersone cinesi in POCSAG
 
 - **Novità:** opzione **Codifica per cercapersone cinesi (YD/T 1053)** nella scheda di configurazione POCSAG, disattivata per impostazione predefinita. Se attiva, ogni pagina alfanumerica trasmessa dall'hotspot (DAPNET, messaggio di prova, `/api/send-pocsag`) segue lo standard cinese: i tratti ASCII hanno SI (0x0F) davanti, i tratti in cinese SO (0x0E) e GB2312 senza il bit alto, e `?` sostituisce ciò che GB2312 non ha. I messaggi già codificati (che iniziano con 0x0E o 0x0F) partono invariati. Richiesto e verificato su un cercapersone reale da BD4TWO (#60).
