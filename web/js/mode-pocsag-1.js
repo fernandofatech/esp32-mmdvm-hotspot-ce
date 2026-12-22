@@ -55,7 +55,8 @@ function savePocsagModemSettings(){
   var body='dapnet_ric='+encodeURIComponent(document.getElementById('dapnet_ric').value)
     +'&pocsag_freq='+encodeURIComponent(freqHz)
     +'&pocsag_wlist='+encodeURIComponent(document.getElementById('pocsag_wlist').value)
-    +'&pocsag_blist='+encodeURIComponent(document.getElementById('pocsag_blist').value);
+    +'&pocsag_blist='+encodeURIComponent(document.getElementById('pocsag_blist').value)
+    +'&pocsag_cn='+(document.getElementById('pocsag_cn').checked?'1':'0');
   fetch('/api/save-pocsag-settings',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:body})
     .then(r=>r.text()).then(msg=>{document.getElementById('pocsagModemResult').innerHTML='<span style=\'color:green\'>'+msg+'</span>';})
     .catch(function(){document.getElementById('pocsagModemResult').innerHTML='<span style=\'color:red\'>Save failed</span>';});
@@ -129,7 +130,8 @@ function saveAllPocsagSettings(){
     var body='pocsag_freq='+encodeURIComponent(freqHz)
       +'&dapnet_ric='+encodeURIComponent(document.getElementById('dapnet_ric').value)
       +'&pocsag_wlist='+encodeURIComponent(document.getElementById('pocsag_wlist').value)
-      +'&pocsag_blist='+encodeURIComponent(document.getElementById('pocsag_blist').value);
+      +'&pocsag_blist='+encodeURIComponent(document.getElementById('pocsag_blist').value)
+      +'&pocsag_cn='+(document.getElementById('pocsag_cn').checked?'1':'0');
     post('/api/mode-toggle','mode=pocsag&enable='+pocsagOn)
       .then(function(){return post('/api/save-pocsag-settings',body);})
       .then(function(){saveAndReboot('All POCSAG settings saved.');})

@@ -1675,5 +1675,7 @@
 "Sonido",
 "Graves",
 "Presencia",
-"Agudos"
+"Agudos",
+"Codificación para buscas chinos:",
+"YD/T 1053 (GB2312 con cambios SI/SO) para buscas chinos. Déjelo desactivado para otros buscas."
 ]

@@ -1675,5 +1675,7 @@
 "Son",
 "Graves",
 "Présence",
-"Aigus"
+"Aigus",
+"Encodage pour pagers chinois:",
+"YD/T 1053 (GB2312 avec bascules SI/SO) pour les pagers chinois. Laisser désactivé pour les autres pagers."
 ]

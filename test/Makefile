@@ -54,7 +54,10 @@ test_m17: test_m17.cpp ../src/mmdvm/m17_codec.cpp ../src/mmdvm/m17_codec.h ../sr
 test_tot: test_tot.cpp ../src/mmdvm/rf_tot.h
 	$(CXX) $(CXXFLAGS) -o $@ test_tot.cpp
 
-run: test_dmr test_ce test_profiles test_extras test_rfcmd test_bmapi test_hose test_ysf test_dstar test_p25nxdn test_xlx test_ysf2dmr test_nxdn2dmr test_m17 test_tot test_dmrhosts
+test_yd1053: test_yd1053.cpp ../src/mmdvm/pocsag_yd1053.h ../src/mmdvm/gb2312_table.h
+	$(CXX) $(CXXFLAGS) -o $@ test_yd1053.cpp
+
+run: test_dmr test_ce test_profiles test_extras test_rfcmd test_bmapi test_hose test_ysf test_dstar test_p25nxdn test_xlx test_ysf2dmr test_nxdn2dmr test_m17 test_tot test_dmrhosts test_yd1053
 	./test_dmr
 	./test_ce
 	./test_profiles
@@ -71,8 +74,9 @@ run: test_dmr test_ce test_profiles test_extras test_rfcmd test_bmapi test_hose 
 	./test_m17
 	./test_tot
 	./test_dmrhosts
+	./test_yd1053
 
 clean:
-	rm -f test_dmr test_ce test_profiles test_extras test_rfcmd test_bmapi test_hose test_ysf test_dstar test_p25nxdn test_xlx test_ysf2dmr test_nxdn2dmr test_m17 test_tot test_dmrhosts
+	rm -f test_dmr test_ce test_profiles test_extras test_rfcmd test_bmapi test_hose test_ysf test_dstar test_p25nxdn test_xlx test_ysf2dmr test_nxdn2dmr test_m17 test_tot test_dmrhosts test_yd1053
 
 .PHONY: all run clean

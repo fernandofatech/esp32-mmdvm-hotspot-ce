@@ -1675,5 +1675,7 @@
 "Geluid",
 "Laag",
 "Presence",
-"Hoog"
+"Hoog",
+"Codering voor Chinese pagers:",
+"YD/T 1053 (GB2312 met SI/SO-omschakeling) voor Chinese pagers. Uit laten voor andere pagers."
 ]

@@ -31,6 +31,7 @@ extern uint32_t userDmrId;
 extern uint32_t dapnetRic;
 extern String pocsagWhitelist;
 extern String pocsagBlacklist;
+extern bool pocsagChinesePager;
 extern String userCallsign;
 
 String getModePocsagPageHTML()
@@ -94,6 +95,15 @@ String getModePocsagPageHTML()
           "<span class='metric-label'>Blacklist:</span>";
   html += "<input type='text' id='pocsag_blist' value='" + htmlEscape(pocsagBlacklist) + "' placeholder='RIC1,RIC2,...' style='width:120px;padding-right:8px;'>";
   html += "</div>";
+
+  html += "<div class='metric'>"
+          "<span class='metric-label'>Chinese pager encoding:</span>"
+          "<label class='switch'>";
+  html += "<input type='checkbox' id='pocsag_cn'" + String(pocsagChinesePager ? " checked" : "") + ">";
+  html += "<span class='slider'></span>"
+          "</label>"
+          "</div>"
+          "<p style='font-size:0.85em;color:#666;margin-top:2px;margin-bottom:6px;'>YD/T 1053 (GB2312 with SI/SO shifts) for Chinese pagers. Leave off for other pagers.</p>";
 
   html += "<div class='action-buttons-vertical' style='margin-top:15px;'>"
           "<button class='btn btn-success' onclick='savePocsagModemSettings()'>Save</button>"

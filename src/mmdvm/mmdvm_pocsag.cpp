@@ -19,6 +19,7 @@
 #include "src/system/system_modem.h"
 #include "src/system/system_oled.h"
 #include "src/mmdvm/mmdvm_pocsag.h"
+#include "src/mmdvm/pocsag_yd1053.h"
 #include "src/mmdvm/mmdvm_dmr.h"
 #include <WiFi.h>
 #include "src/system/system_eth.h"
@@ -37,6 +38,7 @@ extern String mqttPocsagTaskTopic;
 // Whitelist/Blacklist
 extern String pocsagBlacklist;
 extern String pocsagWhitelist;
+extern bool pocsagChinesePager;   // YD/T 1053 text for Chinese pagers (POCSAG page)
 
 // External settings for restoring modem after POCSAG
 extern uint32_t dmrRxFreq;
@@ -283,10 +285,19 @@ static void sendPocsagFrame(uint32_t ric, const String &message, uint8_t functio
 
   // Pack message into data words using the correct encoding
   std::vector<uint32_t> msgWords;
-  if (functional == FUNCTIONAL_NUMERIC)
+  if (functional == FUNCTIONAL_NUMERIC) {
     msgWords = packNumeric(message);
-  else
+  } else if (pocsagChinesePager && message.length() > 0) {
+    // Chinese pagers (YD/T 1053): applied here, at the air interface, so every source
+    // (DAPNET, ESP-NOW relay, test page, API) gets it once while the queue, MQTT, Telegram
+    // and the web history keep the readable UTF-8 text.
+    char enc[POCSAG_MSG_MAX_LEN + 1];
+    size_t n = pocsagYd1053Encode(message.c_str(), enc, sizeof(enc));
+    addLogMessage(String("[POCSAG] Chinese pager encoding: ") + String(message.length()) + " -> " + String(n) + " bytes");
+    msgWords = packASCII(String(enc));
+  } else {
     msgWords = packASCII(message);
+  }
 
   // Build the complete 17-word POCSAG frame
   uint32_t frame[POCSAG_FRAME_WORDS];
