@@ -3,6 +3,10 @@
 Os números de versão seguem a data do firmware original (`YYYYMMDD`); as versões desta edição são
 marcadas como `vYYYY.MM.DD` no GitHub.
 
+## Community Edition, v2026.12.22.1 (dezembro de 2026): pager chinês no POCSAG
+
+- **Novo:** opção **Codificação de pager chinês (YD/T 1053)** no cartão de configuração do POCSAG, desligada por padrão. Ligada, toda página alfanumérica que o hotspot transmite (DAPNET, mensagem de teste, `/api/send-pocsag`) sai no padrão dos pagers chineses: trechos em ASCII com SI (0x0F) na frente, trechos em chinês com SO (0x0E) e GB2312 sem o bit alto, e `?` para o que o GB2312 não tem. Mensagem já codificada (começando com 0x0E ou 0x0F) vai sem mudança. Pedido e validado no pager por BD4TWO (#60).
+
 ## Community Edition, v2026.12.20.1 (dezembro de 2026): som no player, ouvir no VLC, o setup escolhe o modo
 
 - **Novo:** o player web tem o menu **Som**: *Plano*, *Voz de rádio* (300 a 3000 Hz, menos zumbido e chiado), *Clara* (um pouco mais de presença, boa com fone) e *Personalizado*, quatro controles de ±12 dB (Graves, Médios, Presença, Agudos) guardados no navegador. Embaixo de quem fala, uma **cascata** de 0 a 4 kHz mostra o que você ouve; clique para barras ou desligar. Quem fala aparece como "tocando agora" na tela de bloqueio, nas notificações e no painel do carro ou do fone. De PD2EMC, trazido do firmware original.

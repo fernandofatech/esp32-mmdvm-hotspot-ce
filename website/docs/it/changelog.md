@@ -3,6 +3,10 @@
 I numeri di versione seguono la data del firmware originale (`YYYYMMDD`); le release di questa edizione sono
 taggate `vYYYY.MM.DD` su GitHub.
 
+## Community Edition, v2026.12.22.1 (dicembre 2026): cercapersone cinesi in POCSAG
+
+- **Novità:** opzione **Codifica per cercapersone cinesi (YD/T 1053)** nella scheda di configurazione POCSAG, disattivata per impostazione predefinita. Se attiva, ogni pagina alfanumerica trasmessa dall'hotspot (DAPNET, messaggio di prova, `/api/send-pocsag`) segue lo standard cinese: i tratti ASCII hanno SI (0x0F) davanti, i tratti in cinese SO (0x0E) e GB2312 senza il bit alto, e `?` sostituisce ciò che GB2312 non ha. I messaggi già codificati (che iniziano con 0x0E o 0x0F) partono invariati. Richiesto e verificato su un cercapersone reale da BD4TWO (#60).
+
 ## Community Edition, v2026.12.20.1 (dicembre 2026): suono nel player, ascolto in VLC, il setup sceglie la modalità
 
 - **Nuovo:** il player web ha il menu **Suono**: *Piatto*, *Voce radio* (da 300 a 3000 Hz, meno ronzio e fruscio), *Chiara* (un po' più di presenza, buona con gli auricolari) e *Personalizzato*, quattro cursori da ±12 dB (Bassi, Medi, Presenza, Alti) salvati nel browser. Sotto chi parla, una **cascata** da 0 a 4 kHz mostra quello che senti; un clic passa a barre o spento. Chi parla appare come "in riproduzione" nella schermata di blocco, nelle notifiche e sul display dell'auto o delle cuffie. Di PD2EMC, portato dal firmware originale.

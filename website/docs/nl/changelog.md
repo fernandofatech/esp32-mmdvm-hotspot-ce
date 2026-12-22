@@ -3,6 +3,10 @@
 Versienummers volgen de datum van de oorspronkelijke firmware (`YYYYMMDD`); de releases van deze
 editie krijgen op GitHub de tag `vYYYY.MM.DD`.
 
+## Community Edition, v2026.12.22.1 (december 2026): Chinese pagers op POCSAG
+
+- **Nieuw:** optie **Codering voor Chinese pagers (YD/T 1053)** in de POCSAG-configuratiekaart, standaard uit. Aan zet elke alfanumerieke page die de hotspot uitzendt (DAPNET, testbericht, `/api/send-pocsag`) om naar de Chinese standaard: ASCII-stukken krijgen SI (0x0F) ervoor, Chinese stukken SO (0x0E) plus GB2312 zonder het hoogste bit, en `?` vervangt wat GB2312 niet kent. Berichten die al gecodeerd zijn (beginnend met 0x0E of 0x0F) gaan ongewijzigd. Gevraagd en op een echte pager getest door BD4TWO (#60).
+
 ## Community Edition, v2026.12.20.1 (december 2026): geluid in de speler, luisteren in VLC, de setup kiest de modus
 
 - **Nieuw:** de webspeler heeft een menu **Geluid**: *Vlak*, *Radiostem* (300 tot 3000 Hz, minder brom en ruis), *Helder* (iets meer presence, goed met oordopjes) en *Aangepast*, vier schuiven van ±12 dB (Laag, Mid, Presence, Hoog), bewaard in de browser. Onder de beller toont een **waterval** van 0 tot 4 kHz wat je hoort; klik voor balken of uit. De beller verschijnt als "nu aan het spelen" op het vergrendelscherm, in de meldingen en op het scherm van auto of headset. Van PD2EMC, overgenomen uit de originele firmware.
