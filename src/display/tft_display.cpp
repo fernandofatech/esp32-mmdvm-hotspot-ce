@@ -4666,7 +4666,9 @@ static bool tgInput(uint8_t ev, bool back) {
       else if (ev == EV_LEFT) bmSel = tgMove(bmSel, rows, -1);
       else if (ev == EV_PUSH && bmSel < rows) {
         if (bmSel < extra) {
-          bmApiRequest(BMOP_ADD, cand, 2);
+          extern uint32_t dmrRxFreq, dmrTxFreq;
+          // Simplex hotspot on BrandMeister: statics only work on slot 0 (see mode_dmr_bm.h)
+          bmApiRequest(BMOP_ADD, cand, bmApiNet() == BMNET_BM && dmrRxFreq == dmrTxFreq ? 0 : 2);
           addLogMessage("[TFT Task] Make TG " + String(cand) + " static (" + bmShortNet() + ")");
         } else {
           bmPick = s->statics[bmSel - extra];

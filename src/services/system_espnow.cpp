@@ -255,11 +255,11 @@ static void onMeshReceive(MeshPacket* packet, uint8_t* senderMac) {
 static void espnowMeshTask(void* param) {
   uint8_t tmpMac[6];
   int waitMs = 0;
-  while (esp_wifi_get_mac(WIFI_IF_STA, tmpMac) != ESP_OK && waitMs < 10000) {
+  while (esp_wifi_get_mac(WIFI_IF_STA, tmpMac) != ESP_OK && waitMs < 20000) {
     vTaskDelay(100 / portTICK_PERIOD_MS);
     waitMs += 100;
   }
-  if (waitMs >= 10000) {
+  if (waitMs >= 20000) {
     addLogMessage("[MESH] WiFi driver not ready — aborting");
     vTaskDelete(nullptr);
     return;
