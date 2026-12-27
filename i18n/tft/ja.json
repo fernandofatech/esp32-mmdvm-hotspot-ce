@@ -6,6 +6,7 @@
  "Wait to cancel": "待つと取り消し",
  "Clearing NVS...": "NVSを消去中...",
  "Rebooting...": "再起動中...",
+ "STARTING": "起動中",
  "NO MODEM": "モデムなし",
  "OFFLINE": "切断",
  "IDLE": "待機",

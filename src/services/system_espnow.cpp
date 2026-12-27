@@ -344,7 +344,7 @@ void initEspNow() {
     addLogMessage("[MESH] Failed to create POCSAG queue");
     return;
   }
-  xTaskCreatePinnedToCore(espnowMeshTask, "espnow_mesh", 4096, nullptr, 1, nullptr, 0);
+  xTaskCreatePinnedToCore(espnowMeshTask, "espnow_mesh", 8192, nullptr, 1, nullptr, 0);
 }
 
 void espnowSendDmrNetPacket(const uint8_t* dmrdPacket, uint8_t len) {
