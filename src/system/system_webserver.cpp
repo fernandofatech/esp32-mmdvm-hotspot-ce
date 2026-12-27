@@ -676,8 +676,9 @@ void handleNotFound()
 
 void handleCaptivePortal()
 {
-  String apIp = WiFi.softAPIP().toString();
-  server.sendHeader("Location", "http://" + apIp + "/", true);
+  // Without the setup access point its address is 0.0.0.0: go to the home page of this host instead
+  String to = softAPActive ? "http://" + WiFi.softAPIP().toString() + "/" : String("/");
+  server.sendHeader("Location", to, true);
   server.send(302, "text/plain", "");
 }
 

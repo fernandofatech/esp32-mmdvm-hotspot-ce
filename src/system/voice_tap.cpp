@@ -227,7 +227,7 @@ String voiceTapJson(uint32_t since) {
     VT_SLOTS = n;
     vtRing = (VtSlot *)p;                     // set last: voiceTapFrame() only writes once vtRing is there
   }
-  vtLastAskMs = millis() | 1;
+  vtLastAskMs = millis() ?: 1UL;
 
   uint32_t last;
   portENTER_CRITICAL(&vtMux);

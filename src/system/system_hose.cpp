@@ -305,7 +305,7 @@ static void hoseTask(void *) {
       backoff = min<uint32_t>(backoff * 2, 60000);
     }
     state = HOSE_OFF;
-    lastDisconnectMs = millis() | 1;
+    lastDisconnectMs = millis() ?: 1UL;
     portENTER_CRITICAL(&taskMux);
     taskRunning = false;
     portEXIT_CRITICAL(&taskMux);

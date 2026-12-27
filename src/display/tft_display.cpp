@@ -4144,7 +4144,7 @@ static bool wakeScreen(bool fromInput = false) {   // returns true when it was a
   // because the screen looks dark): a full panel restart, which also clears a panel that hung.
   bool firstInput = fromInput && lastInputMs == 0;
   bool freshInput = fromInput && (firstInput || millis() - lastInputMs > 60000UL);
-  if (fromInput) lastInputMs = millis() | 1;
+  if (fromInput) lastInputMs = millis() ?: 1UL;
   if (!screenAsleep) {
     // First input after boot: full restart (a panel that missed its init at power-on). After a pause the
     // soft refresh is enough and does not blank the screen: no reset in the middle of someone's turn.
