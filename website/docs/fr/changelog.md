@@ -3,6 +3,13 @@
 Les numéros de version suivent la date du firmware d'origine (`YYYYMMDD`) ; les versions de cette édition sont
 étiquetées `vYYYY.MM.DD` sur GitHub.
 
+## Community Edition, v2026.12.27.1 (décembre 2026) : modem à la mise sous tension, talkgroups statiques en simplex
+
+- **Corrigé :** sur la carte commerciale à TFT 1,9", l'écran pouvait afficher SANS MODEM à la mise sous tension. Le GPIO 15 sert à la fois à réveiller le modem et à alimenter l'écran, et il restait flottant pendant le reset du modem. Les lignes démarrent maintenant avant le reset, la configuration n'est envoyée qu'après la réponse du modem (12 s au plus) et un modem encore muet après 4 s reçoit un second reset. L'écran affiche DÉMARRAGE entre-temps. Trouvé et corrigé par PD2EMC.
+- **Corrigé :** talkgroups statiques sur un hotspot simplex sur BrandMeister. Ils ne passent du trafic que sur le slot 0 : la page DMR propose donc d'abord **TS0** et signale un statique sur TS1/TS2 comme non utilisé, et le menu du bouton utilise TS0. Si le vôtre est sur TS2, supprimez-le et ajoutez-le sur TS0. Trouvé par PD2EMC.
+- **Corrigé :** les listes (réflecteurs, talkgroups, serveurs) pouvaient être téléchargées pendant un appel, au lieu d'attendre que la radio soit libre, à cause d'une erreur de minuterie.
+- **Corrigé :** la tâche UniversalMesh a deux fois plus de mémoire (8 Ko), après un plantage vu dans le firmware d'origine, et attend le Wi-Fi jusqu'à 20 s. Par PD2EMC.
+
 ## Community Edition, v2026.12.22.2 (décembre 2026) : modem détecté au démarrage sur batterie
 
 - **Corrigé :** sur un hotspot alimenté par batterie, le modem n'était parfois pas reconnu au démarrage (version « Unknown »), surtout quand le Wi-Fi se connectait tout de suite. Les cinq demandes de version au modem ne s'exécutaient jamais à cause d'une condition erronée, la détection reposait sur un seul essai. Elles s'exécutent maintenant, le Wi-Fi démarre une fois le modem prêt (environ 4 s, 10 s au plus) et un modem qui répond sans donner sa version est réinitialisé quelques fois. À la demande des utilisateurs (#63).

@@ -3,6 +3,13 @@
 I numeri di versione seguono la data del firmware originale (`YYYYMMDD`); le release di questa edizione sono
 taggate `vYYYY.MM.DD` su GitHub.
 
+## Community Edition, v2026.12.27.1 (dicembre 2026): modem all'accensione, talkgroup statici in simplex
+
+- **Corretto:** sulla scheda commerciale con TFT da 1,9" lo schermo poteva mostrare NO MODEM all'accensione. Il GPIO 15 serve sia a svegliare il modem sia ad alimentare lo schermo, e restava flottante durante il reset del modem. Ora le linee partono prima del reset, la configurazione viene inviata solo quando il modem risponde (12 s al massimo) e un modem ancora muto dopo 4 s riceve un secondo reset. Nel frattempo lo schermo mostra AVVIO. Trovato e corretto da PD2EMC.
+- **Corretto:** talkgroup statici su un hotspot simplex in BrandMeister. Portano traffico solo sullo slot 0, quindi la pagina DMR propone prima **TS0** e segna uno statico su TS1/TS2 come non usato, e il menu della manopola usa TS0. Se il tuo è su TS2, rimuovilo e aggiungilo su TS0. Trovato da PD2EMC.
+- **Corretto:** le liste (riflettori, talkgroup, server) potevano essere scaricate durante una chiamata, invece di aspettare che la radio fosse libera, per un errore di temporizzazione.
+- **Corretto:** il task di UniversalMesh ha il doppio della memoria (8 KB), dopo un blocco visto nel firmware originale, e aspetta il Wi-Fi fino a 20 s. Di PD2EMC.
+
 ## Community Edition, v2026.12.22.2 (dicembre 2026): modem rilevato all'avvio a batteria
 
 - **Corretto:** con l'hotspot a batteria a volte il modem non veniva riconosciuto all'avvio (versione "Unknown"), soprattutto quando il Wi-Fi si collegava subito. Le cinque richieste di versione al modem non partivano mai per una condizione sbagliata e il rilevamento dipendeva da un solo tentativo. Ora partono, il Wi-Fi si avvia dopo che il modem ha finito di inizializzarsi (circa 4 s, al massimo 10 s) e un modem che risponde senza dare la versione viene inizializzato di nuovo alcune volte. Su richiesta degli utenti (#63).

@@ -3,6 +3,13 @@
 Os números de versão seguem a data do firmware original (`YYYYMMDD`); as versões desta edição são
 marcadas como `vYYYY.MM.DD` no GitHub.
 
+## Community Edition, v2026.12.27.1 (dezembro de 2026): modem ao ligar, talkgroups estáticos em simplex
+
+- **Corrigido:** na placa comercial com TFT de 1,9" a tela podia mostrar SEM MODEM ao ligar. O GPIO 15 serve ao mesmo tempo para acordar o modem e alimentar a tela, e ficava solto durante o reset do modem. Agora as linhas sobem antes do reset, a configuração só é enviada depois que o modem responde (no máximo 12 s) e um modem ainda mudo após 4 s recebe um segundo reset. Enquanto isso a tela mostra INICIANDO. Achado e corrigido por PD2EMC.
+- **Corrigido:** talkgroups estáticos em hotspot simplex no BrandMeister. Eles só passam tráfego no slot 0, então a página DMR oferece o **TS0** primeiro e marca um estático no TS1/TS2 como não usado, e o menu do botão usa o TS0. Se o seu está no TS2, remova e adicione no TS0. Achado por PD2EMC.
+- **Corrigido:** as listas (refletores, talkgroups, servidores) podiam ser baixadas no meio de uma chamada, em vez de esperar o rádio ficar livre, por um erro de contagem de tempo.
+- **Corrigido:** a tarefa do UniversalMesh tem o dobro de memória (8 KB), depois de um travamento visto no firmware original, e espera até 20 s pelo Wi-Fi. De PD2EMC.
+
 ## Community Edition, v2026.12.22.2 (dezembro de 2026): modem achado no boot com bateria
 
 - **Corrigido:** em hotspot ligado na bateria o modem às vezes não era reconhecido no boot (versão "Unknown"), principalmente quando o Wi-Fi conectava na hora. As cinco perguntas de versão ao modem nunca rodavam por um erro de condição, e a detecção dependia de uma tentativa só. Agora elas rodam, o Wi-Fi só liga depois que o modem termina de iniciar (cerca de 4 s, no máximo 10 s) e um modem que responde sem dar a versão é iniciado de novo algumas vezes. Conforme a solicitação dos usuários (#63).

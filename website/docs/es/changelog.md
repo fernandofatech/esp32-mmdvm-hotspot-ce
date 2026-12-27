@@ -3,6 +3,13 @@
 Los números de versión siguen la fecha del firmware original (`YYYYMMDD`); las versiones de esta edición se etiquetan
 como `vYYYY.MM.DD` en GitHub.
 
+## Community Edition, v2026.12.27.1 (diciembre de 2026): módem al encender, talkgroups estáticos en símplex
+
+- **Corregido:** en la placa comercial con TFT de 1,9" la pantalla podía mostrar SIN MÓDEM al encender. El GPIO 15 sirve a la vez para despertar el módem y alimentar la pantalla, y quedaba flotante durante el reset del módem. Ahora las líneas arrancan antes del reset, la configuración se envía solo cuando el módem responde (12 s como máximo) y un módem que sigue mudo a los 4 s recibe un segundo reset. Mientras tanto la pantalla muestra INICIANDO. Encontrado y corregido por PD2EMC.
+- **Corregido:** talkgroups estáticos en un hotspot símplex en BrandMeister. Solo pasan tráfico en el slot 0, así que la página DMR ofrece primero **TS0** y marca un estático en TS1/TS2 como no usado, y el menú del botón usa TS0. Si el tuyo está en TS2, quítalo y añádelo en TS0. Encontrado por PD2EMC.
+- **Corregido:** las listas (reflectores, talkgroups, servidores) podían descargarse en mitad de una llamada, en vez de esperar a que la radio estuviera libre, por un error de temporizador.
+- **Corregido:** la tarea de UniversalMesh tiene el doble de memoria (8 KB), tras un fallo visto en el firmware original, y espera hasta 20 s al Wi-Fi. De PD2EMC.
+
 ## Community Edition, v2026.12.22.2 (diciembre de 2026): módem detectado al arrancar con batería
 
 - **Corregido:** con el hotspot a batería, a veces el módem no se reconocía al arrancar (versión "Unknown"), sobre todo cuando el Wi-Fi conectaba enseguida. Las cinco consultas de versión al módem nunca se ejecutaban por una condición errónea y la detección dependía de un solo intento. Ahora se ejecutan, el Wi-Fi arranca después de que el módem termina de iniciar (unos 4 s, como máximo 10 s) y un módem que responde sin dar su versión se inicia de nuevo algunas veces. Según lo pedido por los usuarios (#63).

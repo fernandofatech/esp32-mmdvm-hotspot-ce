@@ -3,6 +3,13 @@
 Versienummers volgen de datum van de oorspronkelijke firmware (`YYYYMMDD`); de releases van deze
 editie krijgen op GitHub de tag `vYYYY.MM.DD`.
 
+## Community Edition, v2026.12.27.1 (december 2026): modem bij inschakelen, statische talkgroups op simplex
+
+- **Opgelost:** op het commerciële bord met 1,9"-TFT kon het scherm na het inschakelen GEEN MODEM tonen. GPIO 15 wekt de modem en voedt ook het scherm, en zweefde tijdens de reset van de modem. De lijnen starten nu vóór de reset, de configuratie wordt pas verstuurd als de modem antwoordt (hooguit 12 s) en een modem die na 4 s nog stil is krijgt een tweede reset. Intussen toont het scherm OPSTARTEN. Gevonden en opgelost door PD2EMC.
+- **Opgelost:** statische talkgroups op een simplex hotspot op BrandMeister. Ze geven alleen verkeer door op slot 0, dus de DMR-pagina biedt eerst **TS0** aan en markeert een statische op TS1/TS2 als niet gebruikt, en het knopmenu gebruikt TS0. Staat die van jou op TS2, verwijder hem dan en voeg hem toe op TS0. Gevonden door PD2EMC.
+- **Opgelost:** lijsten (reflectors, talkgroups, servers) konden midden in een oproep worden gedownload in plaats van te wachten op een stille radio, door een timerfout.
+- **Opgelost:** de UniversalMesh-taak heeft twee keer zoveel geheugen (8 KB), na een crash in de originele firmware, en wacht tot 20 s op Wi-Fi. Door PD2EMC.
+
 ## Community Edition, v2026.12.22.2 (december 2026): modem gevonden bij opstarten op batterij
 
 - **Opgelost:** op een hotspot op batterij werd het modem bij het opstarten soms niet herkend (versie "Unknown"), vooral als de wifi meteen verbond. De vijf versievragen aan het modem liepen nooit door een verkeerde voorwaarde, waardoor de detectie van één poging afhing. Nu lopen ze wel, start de wifi pas als het modem klaar is met opstarten (ongeveer 4 s, hooguit 10 s) en wordt een modem dat antwoordt zonder versie nog een paar keer opnieuw gestart. Op verzoek van gebruikers (#63).

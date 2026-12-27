@@ -3,6 +3,13 @@
 Version numbers follow the original firmware date (`YYYYMMDD`); this edition's releases are tagged
 `vYYYY.MM.DD` on GitHub.
 
+## Community Edition, v2026.12.27.1 (December 2026): modem at power-on, static talkgroups on simplex
+
+- **Fixed:** on the commercial 1.9" TFT board the screen could say NO MODEM after a power-on. GPIO 15 is both the modem wakeup line and the screen power line, and it floated while the modem was reset. The lines now start before the reset, the configuration is sent only after the modem answers (12 s at most), and a modem that is still silent after 4 s is reset once more. The screen says STARTING meanwhile. Found and fixed by PD2EMC.
+- **Fixed:** static talkgroups on a simplex hotspot on BrandMeister. They only carry traffic on slot 0, so the DMR page offers **TS0** first and marks a static on TS1/TS2 as not used, and the knob menu uses TS0. If yours is on TS2, remove it and add it on TS0. Found by PD2EMC.
+- **Fixed:** lists (reflectors, talkgroups, servers) could be downloaded in the middle of a call instead of waiting for a quiet radio, because of a timer error.
+- **Fixed:** the UniversalMesh task has twice the memory (8 KB), after a crash seen in the original firmware, and waits up to 20 s for Wi-Fi. By PD2EMC.
+
 ## Community Edition, v2026.12.22.2 (December 2026): modem found at boot on battery
 
 - **Fixed:** on a battery-powered hotspot the modem was sometimes not recognised at boot (version "Unknown"), mostly when Wi-Fi connected right away. The five version requests to the modem never ran because of a wrong condition, so detection hung on a single try. They run now, Wi-Fi starts only after the modem has finished starting (about 4 s, 10 s at most), and a modem that answers without giving its version is started again a few times. As requested by users (#63).
