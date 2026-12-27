@@ -12,6 +12,7 @@
  * system_activity.cpp - Shared radio activity (see system_activity.h)
  */
 
+#include "src/system/time_mark.h"
 #include "src/system/system_activity.h"
 #include "src/system/callsign_country.h"
 #include "src/mmdvm/mmdvm_mode_logic.h"
@@ -32,9 +33,7 @@ extern volatile bool ethConnected;
 static const size_t NET_JOB_MIN_HEAP = 14 * 1024;
 static volatile unsigned long radioBusyMs = 0;
 
-// Not "millis() | 1": on an even millisecond that is 1 ms in the future, "millis() - mark" wraps to a huge
-// number and the 5 s and 60 s waits below ended at once, so lists were downloaded during calls.
-void radioNoteBusy() { radioBusyMs = millis() ?: 1UL; }
+void radioNoteBusy() { radioBusyMs = timeMark(millis()); }   // not "| 1", see time_mark.h
 
 // A busy frequency (a talkgroup relayed all day, gaps of 4-6 s) almost never gives the 5 s of quiet, and the
 // reflector lists stayed at "Loading..." for minutes. With PSRAM a job that waited 60 s for a quiet radio
@@ -48,8 +47,8 @@ bool netJobAllowed()
 {
   if (WiFi.status() != WL_CONNECTED && !ethConnected) return false;
   if (pocsagTxInProgress) return false;            // POCSAG / CW ID own the modem
-  // Signed: the DMR task can renew the mark between the two reads, and then the difference is negative
-  if (radioBusyMs && (int32_t)(millis() - radioBusyMs) < 5000) {
+  unsigned long busyAt = radioBusyMs;              // before the clock: the DMR task can renew it in between
+  if (timeMarkWithin(busyAt, millis(), 5000)) {
     if (!busyWaitSince) busyWaitSince = millis() ?: 1UL;
     if (!psramFound() || millis() - busyWaitSince < NET_JOB_BUSY_MAX_MS) return false;
     if (!busyWaitLogged) {

@@ -22,7 +22,6 @@
 #include <WebServer.h>
 #include "include/config.h"
 
-
 #include "src/mmdvm/mmdvm_pocsag.h"
 
 void handleApiPocsagSend(WebServer &server) {
@@ -40,14 +39,11 @@ void handleApiPocsagSend(WebServer &server) {
   }
   rateCount++;
 
-  //Serial.println("[DEBUG] Entered handleApiPocsagSend");
   if (server.method() != HTTP_POST) {
-    Serial.println("[DEBUG] Not a POST request");
     server.send(405, "application/json", "{\"success\":false,\"error\":\"Method Not Allowed\"}");
     return;
   }
   if (!server.hasArg("ric") || !server.hasArg("message")) {
-    Serial.println("[DEBUG] Missing ric or message argument");
     server.send(400, "application/json", "{\"success\":false,\"error\":\"Missing ric or message\"}");
     return;
   }
@@ -58,9 +54,6 @@ void handleApiPocsagSend(WebServer &server) {
   uint8_t functional = FUNCTIONAL_ALPHANUMERIC;
   if (server.hasArg("encoding") && server.arg("encoding") == "numeric")
     functional = FUNCTIONAL_NUMERIC;
-
-  Serial.printf("[API] POCSAG send: RIC=%u, ENC=%s, MSG=%s\n",
-    ric, (functional == FUNCTIONAL_NUMERIC) ? "numeric" : "alpha", message.c_str());
 
   if (queuePocsagMessage(ric, message, functional)) {
     UBaseType_t pending = uxQueueMessagesWaiting(pocsagQueue);

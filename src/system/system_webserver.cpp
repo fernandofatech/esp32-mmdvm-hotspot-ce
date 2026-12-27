@@ -664,10 +664,17 @@ void handleRoot()
   addLogMessage("[WebServer] Root page served");
 }
 
+// Did this request come in on the setup AP? With the AP and the home network up at the same time the
+// address the client connected to tells them apart.
+static bool requestOverSetupAp()
+{
+  return softAPActive && server.client().localIP() == WiFi.softAPIP();
+}
+
 void handleNotFound()
 {
-  // In AP/captive-portal mode redirect everything unknown to the main page
-  if (softAPActive) {
+  // Asked over the setup AP: everything unknown goes to the main page (captive portal)
+  if (requestOverSetupAp()) {
     handleCaptivePortal();
     return;
   }
@@ -676,8 +683,8 @@ void handleNotFound()
 
 void handleCaptivePortal()
 {
-  // Without the setup access point its address is 0.0.0.0: go to the home page of this host instead
-  String to = softAPActive ? "http://" + WiFi.softAPIP().toString() + "/" : String("/");
+  // Over the home network the AP address is not reachable (0.0.0.0 without the AP): stay on this host
+  String to = requestOverSetupAp() ? "http://" + WiFi.softAPIP().toString() + "/" : String("/");
   server.sendHeader("Location", to, true);
   server.send(302, "text/plain", "");
 }

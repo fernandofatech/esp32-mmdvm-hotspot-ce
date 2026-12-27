@@ -45,6 +45,9 @@ test_nxdn2dmr: test_nxdn2dmr.cpp ../src/mmdvm/nxdn2dmr_codec.cpp ../src/mmdvm/nx
 test_p25nxdn: test_p25nxdn.cpp ../src/mmdvm/p25_codec.cpp ../src/mmdvm/p25_codec.h ../src/mmdvm/nxdn_codec.cpp ../src/mmdvm/nxdn_codec.h ../src/mmdvm/tgrefl_logic.h ../src/mmdvm/ysf_codec.cpp
 	$(CXX) $(CXXFLAGS) -o $@ test_p25nxdn.cpp ../src/mmdvm/p25_codec.cpp ../src/mmdvm/nxdn_codec.cpp ../src/mmdvm/ysf_codec.cpp
 
+test_time_mark: test_time_mark.cpp ../src/system/time_mark.h
+	$(CXX) $(CXXFLAGS) -I.. -o $@ test_time_mark.cpp
+
 test_xlx: test_xlx.cpp ../src/mmdvm/xlx_logic.h
 	$(CXX) $(CXXFLAGS) -o $@ test_xlx.cpp
 
@@ -57,7 +60,7 @@ test_tot: test_tot.cpp ../src/mmdvm/rf_tot.h
 test_yd1053: test_yd1053.cpp ../src/mmdvm/pocsag_yd1053.h ../src/mmdvm/gb2312_table.h
 	$(CXX) $(CXXFLAGS) -o $@ test_yd1053.cpp
 
-run: test_dmr test_ce test_profiles test_extras test_rfcmd test_bmapi test_hose test_ysf test_dstar test_p25nxdn test_xlx test_ysf2dmr test_nxdn2dmr test_m17 test_tot test_dmrhosts test_yd1053
+run: test_dmr test_ce test_profiles test_extras test_rfcmd test_bmapi test_hose test_ysf test_dstar test_p25nxdn test_xlx test_time_mark test_ysf2dmr test_nxdn2dmr test_m17 test_tot test_dmrhosts test_yd1053
 	./test_dmr
 	./test_ce
 	./test_profiles
@@ -69,6 +72,7 @@ run: test_dmr test_ce test_profiles test_extras test_rfcmd test_bmapi test_hose 
 	./test_dstar
 	./test_p25nxdn
 	./test_xlx
+	./test_time_mark
 	./test_ysf2dmr
 	./test_nxdn2dmr
 	./test_m17
@@ -77,6 +81,6 @@ run: test_dmr test_ce test_profiles test_extras test_rfcmd test_bmapi test_hose 
 	./test_yd1053
 
 clean:
-	rm -f test_dmr test_ce test_profiles test_extras test_rfcmd test_bmapi test_hose test_ysf test_dstar test_p25nxdn test_xlx test_ysf2dmr test_nxdn2dmr test_m17 test_tot test_dmrhosts test_yd1053
+	rm -f test_dmr test_ce test_profiles test_extras test_rfcmd test_bmapi test_hose test_ysf test_dstar test_p25nxdn test_xlx test_time_mark test_ysf2dmr test_nxdn2dmr test_m17 test_tot test_dmrhosts test_yd1053
 
 .PHONY: all run clean
