@@ -220,7 +220,7 @@
 "Habilítalo para transmitir mensajes POCSAG y usar DAPNET/HamPager.",
 "Frecuencia (MHz):",
 "RIC:",
-"Código de identidad del receptor de 7 dígitos",
+"Número configurado en el busca (RIC), de 1 a 2097151",
 "Lista blanca:",
 "RIC1,RIC2,...",
 "Lista negra:",

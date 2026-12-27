@@ -570,9 +570,7 @@ String getPocsagTxHistoryJson() {
     // newest first
     int idx = (pocsagTxHistoryHead - 1 - i + POCSAG_TX_HISTORY_SIZE) % POCSAG_TX_HISTORY_SIZE;
     if (i > 0) json += ",";
-    String escapedMsg = pocsagTxHistory[idx].message;
-    escapedMsg.replace("\\", "\\\\");
-    escapedMsg.replace("\"", "\\\"");
+    String escapedMsg = jsonEscape(pocsagTxHistory[idx].message);   // also line breaks and other control characters
     json += "{\"ric\":\"" + pocsagTxHistory[idx].ric + "\"";
     json += ",\"msg\":\"" + escapedMsg + "\"";
     json += ",\"time\":\"" + pocsagTxHistory[idx].time + "\"}";

@@ -432,7 +432,7 @@ String getSystemStatusAPIJSON()
   }
   else if (softAPActive)
   {
-    json += ",\"apSSID\":\"" + WiFi.softAPSSID() + "\"";
+    json += ",\"apSSID\":\"" + jsonEscape(WiFi.softAPSSID()) + "\"";
     json += ",\"apIP\":\"" + WiFi.softAPIP().toString() + "\"";
     json += ",\"clients\":" + String(WiFi.softAPgetStationNum());
     json += ",\"channel\":" + String(WiFi.channel());
