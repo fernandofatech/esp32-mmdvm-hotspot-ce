@@ -3,6 +3,18 @@
 Os números de versão seguem a data do firmware original (`YYYYMMDD`); as versões desta edição são
 marcadas como `vYYYY.MM.DD` no GitHub.
 
+## Community Edition, v2026.12.27.2 (dezembro de 2026): correções no pager, página web não trava mais no USB
+
+- **Corrigido:** a página web podia travar ao enviar uma mensagem de pager (POCSAG) com o hotspot ligado no USB de um computador e nada lendo a porta.
+- **Corrigido:** mensagens longas chegavam cortadas. Agora a mensagem usa quantos blocos precisar, até 80 caracteres; antes, em alguns números de pager cabiam só 2.
+- **Corrigido:** mensagens numéricas podiam mostrar zeros a mais no fim. Também dá para enviar `U`, `*`, `(` e `)`.
+- **Corrigido:** o número do pager (RIC) vai de 1 a 2097151, e a página agora avisa. Ela sugeria o DMR ID de 7 dígitos, número que nenhum pager pode ter. **Se você usava o DMR ID, coloque o número configurado no seu pager.**
+- **Corrigido:** depois de uma mensagem, o modo ativo recebe de volta os próprios níveis e tempo de espera. Eles ficavam no padrão até a próxima troca de modo.
+- **Corrigido:** a mensagem espera a chamada acabar em todos os modos: 3 s depois de uma chamada da rede, 10 s depois do seu rádio. Em talkgroup que nunca para, ela sai na primeira pausa curta depois de 60 s. Ideia de PD2EMC.
+- **Corrigido:** o DAPNET percebe uma conexão que morreu em silêncio e conecta de novo, e uma quebra de linha na mensagem não estraga mais a lista.
+- **Corrigido:** com a rede de configuração ligada, um endereço inexistente aberto pela rede de casa era mandado para 192.168.4.1.
+- **Alterado:** UniversalMesh atualizado para a versão do firmware original. Funciona com hotspots na versão anterior.
+
 ## Community Edition, v2026.12.27.1 (dezembro de 2026): modem ao ligar, talkgroups estáticos em simplex
 
 - **Corrigido:** na placa comercial com TFT de 1,9" a tela podia mostrar SEM MODEM ao ligar. O GPIO 15 serve ao mesmo tempo para acordar o modem e alimentar a tela, e ficava solto durante o reset do modem. Agora as linhas sobem antes do reset, a configuração só é enviada depois que o modem responde (no máximo 12 s) e um modem ainda mudo após 4 s recebe um segundo reset. Enquanto isso a tela mostra INICIANDO. Achado e corrigido por PD2EMC.

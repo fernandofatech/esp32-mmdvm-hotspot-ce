@@ -3,6 +3,18 @@
 I numeri di versione seguono la data del firmware originale (`YYYYMMDD`); le release di questa edizione sono
 taggate `vYYYY.MM.DD` su GitHub.
 
+## Community Edition, v2026.12.27.2 (dicembre 2026): correzioni al cercapersone, la pagina web non si blocca più con la USB
+
+- **Corretto:** la pagina web poteva bloccarsi inviando un messaggio al cercapersone (POCSAG) con l'hotspot collegato alla USB di un computer e nessun programma in lettura sulla porta.
+- **Corretto:** i messaggi lunghi arrivavano tagliati. Ora usano tutti i blocchi necessari, fino a 80 caratteri; prima, con alcuni numeri ce ne stavano solo 2.
+- **Corretto:** i messaggi numerici potevano mostrare zeri in più alla fine. Ora si possono inviare anche `U`, `*`, `(` e `)`.
+- **Corretto:** il numero del cercapersone (RIC) va da 1 a 2097151, e la pagina ora lo indica. Suggeriva il DMR ID a 7 cifre, un numero che nessun cercapersone può avere. **Se usavi il tuo DMR ID, inserisci il numero impostato nel cercapersone.**
+- **Corretto:** dopo un messaggio, la modalità attiva riprende i propri livelli e il tempo di attesa. Restavano ai valori predefiniti fino al cambio di modalità successivo.
+- **Corretto:** il messaggio aspetta la fine della chiamata in ogni modalità: 3 s dopo una chiamata dalla rete, 10 s dopo la tua radio. Su un talkgroup che non si ferma mai, parte alla prima pausa breve dopo 60 s. Idea di PD2EMC.
+- **Corretto:** DAPNET si accorge di una connessione caduta in silenzio e si ricollega, e un a capo in un messaggio non rovina più l'elenco.
+- **Corretto:** con la rete di configurazione accesa, un indirizzo inesistente aperto dalla rete di casa veniva mandato a 192.168.4.1.
+- **Modificato:** UniversalMesh aggiornato alla versione del firmware originale. Funziona con gli hotspot sulla versione precedente.
+
 ## Community Edition, v2026.12.27.1 (dicembre 2026): modem all'accensione, talkgroup statici in simplex
 
 - **Corretto:** sulla scheda commerciale con TFT da 1,9" lo schermo poteva mostrare NO MODEM all'accensione. Il GPIO 15 serve sia a svegliare il modem sia ad alimentare lo schermo, e restava flottante durante il reset del modem. Ora le linee partono prima del reset, la configurazione viene inviata solo quando il modem risponde (12 s al massimo) e un modem ancora muto dopo 4 s riceve un secondo reset. Nel frattempo lo schermo mostra AVVIO. Trovato e corretto da PD2EMC.

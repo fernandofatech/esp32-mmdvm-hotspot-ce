@@ -31,6 +31,7 @@
 
 #ifndef CE_HAS_M17
 void m17RegisterMode() {}
+bool m17RfActive() { return false; }               // the POCSAG wait asks every mode
 #else
 #if defined(CE_EDITION_BM)
 #error "The BrandMeister Edition is DMR only: build it without CE_HAS_M17"

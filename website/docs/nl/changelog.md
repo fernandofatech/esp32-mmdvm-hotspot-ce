@@ -3,6 +3,18 @@
 Versienummers volgen de datum van de oorspronkelijke firmware (`YYYYMMDD`); de releases van deze
 editie krijgen op GitHub de tag `vYYYY.MM.DD`.
 
+## Community Edition, v2026.12.27.2 (december 2026): pagerfixes, webpagina loopt niet meer vast via USB
+
+- **Opgelost:** de webpagina kon vastlopen bij het versturen van een pagerbericht (POCSAG) terwijl de hotspot via USB aan een computer hing en niets de poort uitlas.
+- **Opgelost:** lange berichten werden afgekapt. Een bericht gebruikt nu zoveel blokken als nodig, tot 80 tekens; eerst was er bij sommige pagernummers maar plaats voor 2.
+- **Opgelost:** numerieke berichten konden extra nullen aan het eind tonen. `U`, `*`, `(` en `)` kunnen nu ook.
+- **Opgelost:** het pagernummer (RIC) loopt van 1 tot 2097151, en de pagina vermeldt dat nu. Ze stelde het 7-cijferige DMR ID voor, een nummer dat geen pager kan hebben. **Gebruikte je je DMR ID, vul dan het nummer in dat in je pager staat.**
+- **Opgelost:** na een bericht krijgt de actieve modus zijn eigen niveaus en wachttijd terug. Die bleven op de standaardwaarden tot de volgende moduswissel.
+- **Opgelost:** een bericht wacht in elke modus op het einde van de oproep: 3 s na een netwerkoproep, 10 s na je eigen radio. Op een talkgroup die nooit pauzeert gaat het na 60 s in de eerste korte pauze uit. Idee van PD2EMC.
+- **Opgelost:** DAPNET merkt een stil weggevallen verbinding op en verbindt opnieuw, en een regeleinde in een bericht maakt de lijst niet meer stuk.
+- **Opgelost:** met het setup-netwerk aan werd een onbekend adres vanaf je thuisnetwerk naar 192.168.4.1 gestuurd.
+- **Gewijzigd:** UniversalMesh bijgewerkt naar de versie van de originele firmware. Werkt samen met hotspots op de vorige versie.
+
 ## Community Edition, v2026.12.27.1 (december 2026): modem bij inschakelen, statische talkgroups op simplex
 
 - **Opgelost:** op het commerciële bord met 1,9"-TFT kon het scherm na het inschakelen GEEN MODEM tonen. GPIO 15 wekt de modem en voedt ook het scherm, en zweefde tijdens de reset van de modem. De lijnen starten nu vóór de reset, de configuratie wordt pas verstuurd als de modem antwoordt (hooguit 12 s) en een modem die na 4 s nog stil is krijgt een tweede reset. Intussen toont het scherm OPSTARTEN. Gevonden en opgelost door PD2EMC.

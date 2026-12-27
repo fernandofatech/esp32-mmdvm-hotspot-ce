@@ -3,6 +3,18 @@
 Los números de versión siguen la fecha del firmware original (`YYYYMMDD`); las versiones de esta edición se etiquetan
 como `vYYYY.MM.DD` en GitHub.
 
+## Community Edition, v2026.12.27.2 (diciembre de 2026): correcciones en el buscapersonas, la web ya no se cuelga con el USB
+
+- **Corregido:** la página web podía colgarse al enviar un mensaje de buscapersonas (POCSAG) con el hotspot conectado al USB de un ordenador y nada leyendo el puerto.
+- **Corregido:** los mensajes largos llegaban cortados. Ahora usan los bloques que necesiten, hasta 80 caracteres; antes, en algunos números solo cabían 2.
+- **Corregido:** los mensajes numéricos podían mostrar ceros de más al final. También se pueden enviar `U`, `*`, `(` y `)`.
+- **Corregido:** el número del buscapersonas (RIC) va de 1 a 2097151, y la página ahora lo indica. Sugería el DMR ID de 7 dígitos, un número que ningún buscapersonas puede tener. **Si usabas tu DMR ID, pon el número configurado en tu buscapersonas.**
+- **Corregido:** después de un mensaje, el modo activo recupera sus propios niveles y tiempo de espera. Se quedaban en los valores por defecto hasta el siguiente cambio de modo.
+- **Corregido:** el mensaje espera a que termine la llamada en todos los modos: 3 s tras una llamada de la red, 10 s tras tu radio. En un talkgroup que nunca para, sale en la primera pausa corta después de 60 s. Idea de PD2EMC.
+- **Corregido:** DAPNET detecta una conexión que murió en silencio y vuelve a conectar, y un salto de línea en un mensaje ya no rompe la lista.
+- **Corregido:** con la red de configuración encendida, una dirección inexistente abierta desde la red de casa se enviaba a 192.168.4.1.
+- **Cambiado:** UniversalMesh actualizado a la versión del firmware original. Funciona con hotspots en la versión anterior.
+
 ## Community Edition, v2026.12.27.1 (diciembre de 2026): módem al encender, talkgroups estáticos en símplex
 
 - **Corregido:** en la placa comercial con TFT de 1,9" la pantalla podía mostrar SIN MÓDEM al encender. El GPIO 15 sirve a la vez para despertar el módem y alimentar la pantalla, y quedaba flotante durante el reset del módem. Ahora las líneas arrancan antes del reset, la configuración se envía solo cuando el módem responde (12 s como máximo) y un módem que sigue mudo a los 4 s recibe un segundo reset. Mientras tanto la pantalla muestra INICIANDO. Encontrado y corregido por PD2EMC.
