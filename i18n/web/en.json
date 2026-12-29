@@ -1677,5 +1677,6 @@
 "Presence",
 "High",
 "Chinese pager encoding:",
-"YD/T 1053 (GB2312 with SI/SO shifts) for Chinese pagers. Leave off for other pagers."
+"YD/T 1053 (GB2312 with SI/SO shifts) for Chinese pagers. Leave off for other pagers.",
+"ZH"
 ]
