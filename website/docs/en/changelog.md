@@ -3,6 +3,10 @@
 Version numbers follow the original firmware date (`YYYYMMDD`); this edition's releases are tagged
 `vYYYY.MM.DD` on GitHub.
 
+## Community Edition, v2026.12.28.3 (December 2026): the knob turns with any preset
+
+- **Fixed:** on the T-Display-S3 pocket hotspot, choosing the preset *LilyGO T-Display-S3 + JumboSPOT* in the setup turned the knob off: it clicked but did not turn, and the *Hardware* page said *Rotary encoder: none*. It works again after the update, with nothing to configure. Reported by llbxl.
+
 ## Community Edition, v2026.12.28.2 (December 2026): everything in Chinese
 
 - **New:** the screen speaks Simplified Chinese (menu, **Language**, or `set lang zh` on the console). The web pages have it since the previous version.
