@@ -6,6 +6,12 @@
   var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var io = null;
 
+  /* a language picked in the menu is kept: the home page opens in it (overrides/main.html) */
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest("a.md-select__link[hreflang]");
+    if (a) try { localStorage.setItem("site_lang", a.getAttribute("hreflang")); } catch (err) {}
+  });
+
   function steps(article) {
     var hs = Array.prototype.filter.call(article.querySelectorAll("h2"), function (h) {
       return !h.closest(".ce-home") && /^\s*\d+\.\s/.test(h.textContent);

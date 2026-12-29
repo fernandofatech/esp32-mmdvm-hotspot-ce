@@ -158,6 +158,18 @@ plugins:
             seo_description: "Gratis communityfirmware die een ESP32-S3 met een MMDVM_HS-modem omzet in een DMR-, YSF-, D-Star-, P25- en NXDN-hotspot. BrandMeister, TGIF, FreeDMR en elk Homebrew-netwerk, een kleurenscherm met draaiknop en installatie vanuit de browser."
             og_image: assets/og/hotspot-en.jpg
             og_image_alt: "CE Pocket-hotspot met antenne, kleurenscherm en draaiknop"
+        - locale: zh
+          name: 简体中文
+          build: true
+          nav_translations: {Home: 首页, Get started: 快速入门, Use it: 使用, Modes wiki: 模式百科, Hardware: 硬件, Reference: 参考, Community: 社区}
+          extra:
+            fab: "安装"
+            announce: "最新版本 {v}：查看更新内容"
+            announce_link: zh/changelog/
+            seo_title: "ESP32 MMDVM Hotspot CE：基于 ESP32 的 DMR、YSF、D-Star、P25 和 NXDN 热点"
+            seo_description: "免费的社区固件，把带 MMDVM_HS 调制解调器的 ESP32-S3 变成 DMR、YSF、D-Star、P25 和 NXDN 热点。支持 BrandMeister、TGIF、FreeDMR 以及所有 Homebrew 网络，配有彩色屏幕和旋钮，可直接从浏览器安装。"
+            og_image: assets/og/hotspot-en.jpg
+            og_image_alt: "带天线、彩色屏幕和旋钮的 CE Pocket 热点"
 
 extra_css:
   - assets/css/extra.css

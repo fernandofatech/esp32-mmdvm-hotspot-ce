@@ -42,7 +42,7 @@ Voeg bij een bugmelding het supportbestand toe: **Informatie â†’ Systeemstatus â
     de webpagina *Firmware*, of `update install` in de console. Zie [Bijwerken](update.md).
 
 ??? question "Kan de webpagina in mijn taal?"
-    Ja: Engels, Spaans, Portugees, Italiaans, Frans, Japans en Nederlands. Gebruik de keuzelijst
+    Ja: Engels, Spaans, Portugees, Italiaans, Frans, Japans, Nederlands en vereenvoudigd Chinees. Gebruik de keuzelijst
     rechtsboven op elke pagina; standaard volgt hij de taal van de browser.
 
 ??? question "Hoe wissel ik tussen mijn wifi thuis en mijn telefoon?"

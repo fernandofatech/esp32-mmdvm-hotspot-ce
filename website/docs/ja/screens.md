@@ -97,7 +97,7 @@
 | Statistics | 匿名の利用統計の送信をオン／オフ（初期値: オン）。オフにするとサーバー上のこのホットスポットの記録が削除されます。[テレメトリーとプライバシー](privacy.md)を参照 |
 | Show on map | Statistics がオンのときのみ: [コミュニティマップ](map.md)にコールサインを表示、位置は約 10 km に丸めます（初期値: オフ） |
 | Rotate screen | 画面を 180° 回転します（保存されます） |
-| Language | 画面の言語: English、Español、Português、Italiano、Français、日本語。押すたびに次の言語に切り替わります（保存されます） |
+| Language | 画面の言語: English、Español、Português、Italiano、Français、日本語、Nederlands、中文。押すたびに次の言語に切り替わります（保存されます） |
 | Send CW ID | ホットスポットの周波数でコールサインをモールスで送信します |
 | Firmware update | 新しいリリースを確認してインストールします（[アップデート](update.md)を参照）。新しいものがあるときは *Firmware update: vX ready* と表示されます |
 | Credits | バージョン、ファームウェアの作者、Gustavo（PU4BLA）への追悼（下の「クレジット」を参照） |
@@ -110,10 +110,10 @@
 ## 画面の言語
 
 !!! tip "ユーザーのリクエストによる機能"
-    画面は英語、スペイン語、ポルトガル語、イタリア語、フランス語、日本語、オランダ語に対応しています。メニューを開いて
+    画面は英語、スペイン語、ポルトガル語、イタリア語、フランス語、日本語、オランダ語、簡体字中国語に対応しています。メニューを開いて
     **Language** に移動し、表示したい言語になるまでノブを押します。すぐに切り替わり、再起動後も保持されます。
     この項目の末尾には常に英語で *(Language)* と表示されるので、読めない言語の画面でも見つけられます。
-    シリアルコンソールからは `set lang ja`（`en`、`es`、`pt`、`it`、`fr`、`ja`、`nl`）。
+    シリアルコンソールからは `set lang ja`（`en`、`es`、`pt`、`it`、`fr`、`ja`、`nl`、`zh`）。
 
 | English | Español | Português |
 |---|---|---|
@@ -123,9 +123,9 @@
 |---|---|---|
 | ![it](../assets/screens/tft-lang-it.png) | ![fr](../assets/screens/tft-lang-fr.png) | ![ja](../assets/screens/tft-lang-ja.png) |
 
-| Nederlands |
-|---|
-| ![nl](../assets/screens/tft-lang-nl.png) |
+| Nederlands | 简体中文 |
+|---|---|
+| ![nl](../assets/screens/tft-lang-nl.png) | ![zh](../assets/screens/tft-lang-zh.png) |
 
 言語を選ぶまでは、画面は最初のセットアップに使ったブラウザの言語に従います（Web ページが一度だけホットスポットに伝えます）。ノブかコンソールで選んだ後は、設定したままになります。
 
@@ -266,7 +266,7 @@ Web ページのフッター、シリアルコンソールの `version` で確�
 
 ![Firmware page in Japanese](../assets/screens/web/firmware-ja.png)
 
-Web インターフェースは英語、スペイン語、ポルトガル語、イタリア語、フランス語、日本語、オランダ語に対応しています。ブラウザの言語に従い、右上のセレクター（EN、ES、PT、IT、FR、JA、NL）で切り替えられます。選択はそのブラウザに保存されます。
+Web インターフェースは英語、スペイン語、ポルトガル語、イタリア語、フランス語、日本語、オランダ語、簡体字中国語に対応しています。ブラウザの言語に従い、右上のセレクター（EN、ES、PT、IT、FR、JA、NL、ZH）で切り替えられます。選択はそのブラウザに保存されます。
 
 ### ライブ { #live }
 

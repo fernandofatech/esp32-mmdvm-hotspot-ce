@@ -43,7 +43,7 @@
   <meta name="generator" content="mkdocs-{{ mkdocs_version }}, mkdocs-material-9.6.14">
 
   {#- hreflang: the same page in every language (English lives at the root) -#}
-  {%- set langs = ["en", "es", "pt", "it", "fr", "ja", "nl"] -%}
+  {%- set langs = ["en", "es", "pt", "it", "fr", "ja", "nl", "zh"] -%}
   {%- set cur = config.theme.language or "en" -%}
   {%- set rel = page.url -%}
   {%- if cur != "en" and rel.startswith(cur ~ "/") -%}{%- set rel = rel[cur | length + 1:] -%}{%- endif -%}
@@ -52,10 +52,30 @@
   {%- endfor %}
   <link rel="alternate" hreflang="x-default" href="{{ config.site_url }}{{ rel }}">
 
+  {#- English home page only: a first visit goes to the visitor's own language; choosing one in the
+      language menu is remembered (assets/js/site.js) -#}
+  {%- if cur == "en" and page.is_homepage %}
+  <script>
+  (function () {
+    try {
+      var all = {{ langs | tojson }}, l = localStorage.getItem('site_lang'), i, c;
+      if (!l) {
+        if (document.referrer && new URL(document.referrer).host === location.host) return;
+        for (i = 0, l = 'en'; i < (navigator.languages || []).length; i++) {
+          c = navigator.languages[i].slice(0, 2).toLowerCase();
+          if (all.indexOf(c) >= 0) { l = c; break; }
+        }
+      }
+      if (l !== 'en' && all.indexOf(l) >= 0) location.replace(l + '/' + location.search + location.hash);
+    } catch (e) {}
+  })();
+  </script>
+  {%- endif %}
+
   {#- Open Graph + Twitter/X cards -#}
   {%- set img = (page.meta.image if page.meta and page.meta.image else config.extra.og_image) or "assets/og/hotspot-en.jpg" -%}
   {%- set img_url = config.site_url ~ img -%}
-  {%- set locales = {"en": "en_US", "es": "es_ES", "pt": "pt_BR", "it": "it_IT", "fr": "fr_FR", "ja": "ja_JP", "nl": "nl_NL"} -%}
+  {%- set locales = {"en": "en_US", "es": "es_ES", "pt": "pt_BR", "it": "it_IT", "fr": "fr_FR", "ja": "ja_JP", "nl": "nl_NL", "zh": "zh_CN"} -%}
   <meta property="og:type" content="{{ 'website' if is_home() else 'article' }}">
   <meta property="og:site_name" content="{{ config.site_name }}">
   <meta property="og:title" content="{{ page_title() | e }}">

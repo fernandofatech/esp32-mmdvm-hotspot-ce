@@ -101,7 +101,7 @@ official list, by region), *Type a talkgroup* and *Private call*. In a list, tur
 | Statistics | Anonymous usage ping on or off (default on). Off deletes this hotspot's record on the server. See [Telemetry and privacy](privacy.md) |
 | Show on map | Only with Statistics on: your callsign on the [community map](map.md), location rounded to about 10 km (default off) |
 | Rotate screen | Turn the picture 180° (saved) |
-| Language | The screen language: English, Español, Português, Italiano, Français, 日本語. Each push moves to the next one (saved) |
+| Language | The screen language: English, Español, Português, Italiano, Français, 日本語, Nederlands, 中文. Each push moves to the next one (saved) |
 | Send CW ID | Your callsign in Morse on the hotspot frequency |
 | Firmware update | Checks for a new release and installs it (see [Updating](update.md)). Reads *Firmware update: vX ready* when one is waiting |
 | Credits | The version, who made the firmware, and the tribute to Gustavo, PU4BLA (see [Credits](#credits)) |
@@ -114,11 +114,11 @@ closes by itself after 15 seconds without use (the pages below after 60 seconds)
 ## Screen language
 
 !!! tip "Requested by users"
-    The screen speaks English, Spanish, Portuguese, Italian, French, Japanese and Dutch. Open the menu, go to
+    The screen speaks English, Spanish, Portuguese, Italian, French, Japanese, Dutch and Simplified Chinese. Open the menu, go to
     **Language** and push the knob until the menu shows the language you want; it changes at once and
     is kept after a restart. The item always ends with *(Language)* in English, so you can find it
     even on a screen you cannot read. From the serial console: `set lang pt` (`en`, `es`, `pt`, `it`,
-    `fr`, `ja`, `nl`).
+    `fr`, `ja`, `nl`, `zh`).
 
 | English | Español | Português |
 |---|---|---|
@@ -128,9 +128,9 @@ closes by itself after 15 seconds without use (the pages below after 60 seconds)
 |---|---|---|
 | ![it](../assets/screens/tft-lang-it.png) | ![fr](../assets/screens/tft-lang-fr.png) | ![ja](../assets/screens/tft-lang-ja.png) |
 
-| Nederlands |
-|---|
-| ![nl](../assets/screens/tft-lang-nl.png) |
+| Nederlands | 简体中文 |
+|---|---|
+| ![nl](../assets/screens/tft-lang-nl.png) | ![zh](../assets/screens/tft-lang-zh.png) |
 
 Until you choose a language, the screen follows the language of the browser used for the first setup (the web page tells the hotspot once); after any choice on the knob or the console, it stays as you set it.
 
@@ -298,8 +298,8 @@ and the **Talkgroups** card with favourites, the BrandMeister catalogue, the dis
 
 ![Firmware page in Japanese](../assets/screens/web/firmware-ja.png)
 
-The web interface speaks English, Spanish, Portuguese, Italian, French, Japanese and Dutch. It follows the
-browser language; the selector at the top right (EN, ES, PT, IT, FR, JA, NL) changes it, and the choice
+The web interface speaks English, Spanish, Portuguese, Italian, French, Japanese, Dutch and Simplified Chinese. It follows the
+browser language; the selector at the top right (EN, ES, PT, IT, FR, JA, NL, ZH) changes it, and the choice
 is kept in that browser.
 
 ### Live { #live }

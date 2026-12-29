@@ -103,7 +103,7 @@ Per scollegarli tutti: menu → *Disconnect TG (4000)*. Ogni opzione, con immagi
 | Statistics | Attiva o spegne il ping anonimo di uso (predefinito: attivo). Spegnerlo cancella il record di questo hotspot sul server. Vedi [Telemetria e privacy](privacy.md) |
 | Show on map | Solo con Statistics attivo: il tuo nominativo sulla [mappa della comunità](map.md), posizione arrotondata a circa 10 km (predefinito: spento) |
 | Rotate screen | Ruota l'immagine di 180° (viene salvato) |
-| Language | La lingua dello schermo: English, Español, Português, Italiano, Français, 日本語. Ogni pressione passa alla successiva (viene salvato) |
+| Language | La lingua dello schermo: English, Español, Português, Italiano, Français, 日本語, Nederlands, 中文. Ogni pressione passa alla successiva (viene salvato) |
 | Send CW ID | Il tuo nominativo in Morse sulla frequenza dell'hotspot |
 | Firmware update | Cerca una nuova release e la installa (vedi [Aggiornamento](update.md)). Mostra *Firmware update: vX ready* quando ce n'è una in attesa |
 | Credits | La versione, chi ha fatto il firmware e l'omaggio a Gustavo, PU4BLA (vedi [Crediti](#crediti)) |
@@ -116,11 +116,11 @@ si chiude da solo dopo 15 secondi senza uso (le pagine qui sotto dopo 60 secondi
 ## Lingua dello schermo
 
 !!! tip "Su richiesta degli utenti"
-    Lo schermo parla inglese, spagnolo, portoghese, italiano, francese, giapponese e olandese. Apri il menu, vai
+    Lo schermo parla inglese, spagnolo, portoghese, italiano, francese, giapponese, olandese e cinese semplificato. Apri il menu, vai
     su **Language** e premi la manopola finché il menu appare nella lingua che vuoi; cambia subito e
     resta dopo un riavvio. La voce finisce sempre con *(Language)* in inglese, così la trovi anche su
     uno schermo che non sai leggere. Dalla console seriale: `set lang it` (`en`, `es`, `pt`, `it`,
-    `fr`, `ja`, `nl`).
+    `fr`, `ja`, `nl`, `zh`).
 
 | English | Español | Português |
 |---|---|---|
@@ -130,9 +130,9 @@ si chiude da solo dopo 15 secondi senza uso (le pagine qui sotto dopo 60 secondi
 |---|---|---|
 | ![it](../assets/screens/tft-lang-it.png) | ![fr](../assets/screens/tft-lang-fr.png) | ![ja](../assets/screens/tft-lang-ja.png) |
 
-| Nederlands |
-|---|
-| ![nl](../assets/screens/tft-lang-nl.png) |
+| Nederlands | 简体中文 |
+|---|---|
+| ![nl](../assets/screens/tft-lang-nl.png) | ![zh](../assets/screens/tft-lang-zh.png) |
 
 Finché non scegli una lingua, lo schermo segue la lingua del browser usato per la prima configurazione (la pagina web la comunica all'hotspot una volta); dopo qualsiasi scelta con la manopola o la console, resta come l'hai impostata.
 
@@ -291,8 +291,8 @@ e la scheda **Talkgroups** con i preferiti, il catalogo BrandMeister, il pulsant
 
 ![Firmware page in Japanese](../assets/screens/web/firmware-ja.png)
 
-L'interfaccia web parla inglese, spagnolo, portoghese, italiano, francese, giapponese e olandese. Segue la
-lingua del browser; il selettore in alto a destra (EN, ES, PT, IT, FR, JA, NL) la cambia e la scelta
+L'interfaccia web parla inglese, spagnolo, portoghese, italiano, francese, giapponese, olandese e cinese semplificato. Segue la
+lingua del browser; il selettore in alto a destra (EN, ES, PT, IT, FR, JA, NL, ZH) la cambia e la scelta
 resta salvata in quel browser.
 
 ### In diretta { #live }
