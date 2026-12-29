@@ -3,6 +3,14 @@
 Version numbers follow the original firmware date (`YYYYMMDD`); this edition's releases are tagged
 `vYYYY.MM.DD` on GitHub.
 
+## Community Edition, v2026.12.28.1 (December 2026): restart loop fixed, web pages in Chinese
+
+- **New:** web pages in Simplified Chinese: choose **ZH** in the language menu. Translated by BD4TWO.
+- **Fixed:** the hotspot could restart, sometimes boot after boot, when the network came up or changed while a name was being looked up. Reported by M7GLB.
+- **Fixed:** after switching itself off with an empty battery, a hotspot with a screen could wake up dark and without modem until power was cut. By PD2EMC.
+- **Fixed:** in lists with more than 200 entries the knob jumped ten rows per click. One click is one row again; turn it fast to jump ten. By PD2EMC.
+- **Fixed:** Manitoba, Alberta and British Columbia no longer change their clocks. **If you live there, choose your time zone again on the Network page.** By PD2EMC.
+
 ## Community Edition, v2026.12.27.2 (December 2026): pager fixes, no more web hang on USB
 
 - **Fixed:** the web page could hang when you sent a page (POCSAG) while the hotspot was plugged into a computer and nothing was reading the USB port.
