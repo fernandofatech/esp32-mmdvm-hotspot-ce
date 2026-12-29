@@ -1142,6 +1142,9 @@ static void nvsHousekeeping()
  */
 void setup()
 {
+#if BOARD_HAS_TFT
+  tftReleaseSleepPins();                 // woken by a button after the empty-battery shutdown
+#endif
   // Display power first. On the commercial TFT hotspot GPIO 15 powers the display AND may also be the
   // modem wakeup serial (TX idles high). Until that serial starts the pin floated, so after a cold
   // start the panel was initialised without power and stayed dark. Drive it high from the very first

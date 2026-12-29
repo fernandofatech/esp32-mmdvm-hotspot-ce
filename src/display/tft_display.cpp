@@ -4021,6 +4021,17 @@ static void batteryShutdown(float v) {
   esp_deep_sleep_start();
 }
 
+// The holds set above survive the wake-up: without this the screen stays dark and the modem in reset
+// until the power is cut. First thing in setup(). Found by PD2EMC (upstream 30b1d80).
+void tftReleaseSleepPins() {
+  gpio_deep_sleep_hold_dis();
+  for (int pin : {(int)BOARD.mmdvmResetPin, (int)BOARD.tftPowerPin, (int)BOARD.buttonPin, (int)BOARD.button2Pin}) {
+    if (pin < 0) continue;
+    gpio_hold_dis((gpio_num_t)pin);
+    if (rtc_gpio_is_valid_gpio((gpio_num_t)pin)) rtc_gpio_deinit((gpio_num_t)pin);   // a normal pin again
+  }
+}
+
 // ---- Battery reporting (web + MQTT) ------------------------------------------------------------
 extern String mqttSensorTaskTopic;
 static void batteryReport() {
@@ -4246,11 +4257,20 @@ static bool modeInput(uint8_t ev, bool back) {
   return false;
 }
 
+// One click is one row, so every entry can be reached. In a long list (more than 200) five clicks the
+// same way within 0.4 s jump ten rows at a time; the first slower click goes back to one row.
 static int ysfMove(int sel, int count, int dir) {
   if (count <= 0) return 0;
-  int step = count > 200 ? 10 : 1;                 // long lists: ten at a time
-  if (step == 1) return (sel + dir + count) % count;
-  return constrain(sel + dir * step, 0, count - 1);
+  static uint32_t clickMs[4];                       // the four clicks before this one, oldest first
+  static int lastDir = 0, run = 0;
+  uint32_t now = millis();
+  run = dir == lastDir ? min(run + 1, 5) : 1;
+  bool fast = run >= 5 && now - clickMs[0] <= 400;
+  memmove(clickMs, clickMs + 1, sizeof(clickMs) - sizeof(clickMs[0]));
+  clickMs[3] = now;
+  lastDir = dir;
+  if (count > 200 && fast) return constrain(sel + dir * 10, 0, count - 1);
+  return (sel + dir + count) % count;
 }
 
 // Knob on the YSF page. Returns true when it goes back to the menu.

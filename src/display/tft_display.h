@@ -38,6 +38,7 @@ const uint16_t *tftFramebuffer(int &width, int &height);
 int  tftGetBrightnessStep();
 void tftSetBrightnessStep(int step);
 void tftSetPower(bool on);
+void tftReleaseSleepPins();                     // first thing in setup(): undo the pin holds of the battery shutdown
 // Battery (boards with a battery ADC): smoothed voltage, LiPo percentage, USB guess. false = no battery
 // or not measured yet. Also published over MQTT (sensor topic) every minute + "battery_low" at 10 %.
 bool tftBatteryStatus(float &volts, int &percent, bool &usb);
