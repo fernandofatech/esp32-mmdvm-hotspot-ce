@@ -53,7 +53,7 @@ hide:
 <div class="ce-counters">
 <div class="ce-counter ce-reveal"><span class="ce-counter__v"><span data-count="6">6</span></span><span class="ce-counter__l">modi voce in un solo hotspot</span></div>
 <div class="ce-counter ce-reveal" style="--d:.08s"><span class="ce-counter__v"><span data-count="7">7</span></span><span class="ce-counter__l">reti DMR pronte da scegliere</span></div>
-<div class="ce-counter ce-reveal" style="--d:.16s"><span class="ce-counter__v"><span data-count="7">7</span></span><span class="ce-counter__l">lingue sullo schermo e sul web</span></div>
+<div class="ce-counter ce-reveal" style="--d:.16s"><span class="ce-counter__v"><span data-count="8">8</span></span><span class="ce-counter__l">lingue sullo schermo e sul web</span></div>
 <div class="ce-counter ce-reveal" style="--d:.24s"><span class="ce-counter__v">~<span data-count="1">1</span><small>min</small></span><span class="ce-counter__l">per installare, dal browser</span></div>
 </div>
 
