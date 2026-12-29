@@ -3,6 +3,11 @@
 I numeri di versione seguono la data del firmware originale (`YYYYMMDD`); le release di questa edizione sono
 taggate `vYYYY.MM.DD` su GitHub.
 
+## Community Edition, v2026.12.28.2 (dicembre 2026): tutto in cinese
+
+- **Nuovo:** lo schermo parla cinese semplificato (menu, **Lingua**, o `set lang zh` nella console). Le pagine web lo hanno già dalla versione precedente.
+- **Nuovo:** questo sito e tutto il manuale in cinese semplificato. Alla prima visita la pagina iniziale si apre nella lingua del browser; in inglese se la tua non c'è.
+
 ## Community Edition, v2026.12.28.1 (dicembre 2026): niente più riavvii a catena, pagine in cinese
 
 - **Novità:** pagine web in cinese semplificato: scegli **ZH** nel menu della lingua. Traduzione di BD4TWO.

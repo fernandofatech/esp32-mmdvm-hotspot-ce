@@ -3,6 +3,11 @@
 Version numbers follow the original firmware date (`YYYYMMDD`); this edition's releases are tagged
 `vYYYY.MM.DD` on GitHub.
 
+## Community Edition, v2026.12.28.2 (December 2026): everything in Chinese
+
+- **New:** the screen speaks Simplified Chinese (menu, **Language**, or `set lang zh` on the console). The web pages have it since the previous version.
+- **New:** this site and the whole manual in Simplified Chinese. The home page opens in your browser's language on the first visit; English when we do not have yours.
+
 ## Community Edition, v2026.12.28.1 (December 2026): restart loop fixed, web pages in Chinese
 
 - **New:** web pages in Simplified Chinese: choose **ZH** in the language menu. Translated by BD4TWO.

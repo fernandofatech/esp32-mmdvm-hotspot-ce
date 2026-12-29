@@ -23,7 +23,7 @@ hide:
 
 </div>
 <ul class="ce-chips"><li>DMR</li><li>YSF</li><li>FCS</li><li>D-Star</li><li>P25</li><li>NXDN</li><li>M17</li><li>C4FM &gt; DMR</li></ul>
-<ul class="ce-trust"><li>Gratuit pour les radioamateurs</li><li>Sans Raspberry Pi</li><li>Sept langues</li><li>Projet communautaire</li></ul>
+<ul class="ce-trust"><li>Gratuit pour les radioamateurs</li><li>Sans Raspberry Pi</li><li>Huit langues</li><li>Projet communautaire</li></ul>
 </div>
 <div class="ce-hero2__media">
 <div class="ce-dev" role="img" aria-label="L'écran du hotspot, qui fait défiler de vraies captures du firmware">
@@ -33,7 +33,7 @@ hide:
 <div class="ce-dev__body">
 <div class="ce-dev__screen">
 <img class="is-on" src="../assets/screens/tft-call.png" data-cap="Un appel DMR sur le TG 91" alt="" width="320" height="170" decoding="async">
-<img src="../assets/screens/tft-lang-fr.png" data-cap="Sept langues à l'écran" alt="" width="320" height="170" loading="lazy" decoding="async">
+<img src="../assets/screens/tft-lang-fr.png" data-cap="Huit langues à l'écran" alt="" width="320" height="170" loading="lazy" decoding="async">
 <img src="../assets/screens/tft-network.png" data-cap="Connecté à BrandMeister" alt="" width="320" height="170" loading="lazy" decoding="async">
 <img src="../assets/screens/tft-mode-menu.png" data-cap="Changer de mode sans redémarrer" alt="" width="320" height="170" loading="lazy" decoding="async">
 <img src="../assets/screens/tft-xlx-home.png" data-cap="Un réflecteur XLX en DMR" alt="" width="320" height="170" loading="lazy" decoding="async">

@@ -104,7 +104,7 @@ tout délier : menu → *Disconnect TG (4000)*. Chaque option, en images :
 | Statistics | Active ou coupe le ping anonyme d'usage (par défaut : actif). Le couper efface l'enregistrement de ce hotspot sur le serveur. Voir [Télémétrie et vie privée](privacy.md) |
 | Show on map | Seulement avec Statistics actif : votre indicatif sur la [carte de la communauté](map.md), position arrondie à environ 10 km (par défaut : coupé) |
 | Rotate screen | Retourne l'image de 180° (enregistré) |
-| Language | La langue de l'écran : English, Español, Português, Italiano, Français, 日本語. Chaque appui passe à la suivante (enregistré) |
+| Language | La langue de l'écran : English, Español, Português, Italiano, Français, 日本語, Nederlands, 中文. Chaque appui passe à la suivante (enregistré) |
 | Send CW ID | Votre indicatif en morse sur la fréquence du hotspot |
 | Firmware update | Cherche une nouvelle version et l'installe (voir [Mise à jour](update.md)). Affiche *Firmware update: vX ready* quand une version attend |
 | Credits | La version, qui a fait le firmware, et l'hommage à Gustavo, PU4BLA (voir [Crédits](#credits)) |
@@ -117,11 +117,11 @@ se ferme tout seul après 15 secondes sans utilisation (les pages ci-dessous apr
 ## Langue de l'écran
 
 !!! tip "À la demande des utilisateurs"
-    L'écran parle anglais, espagnol, portugais, italien, français, japonais et néerlandais. Ouvrez le menu, allez
+    L'écran parle anglais, espagnol, portugais, italien, français, japonais, néerlandais et chinois simplifié. Ouvrez le menu, allez
     sur **Language** et appuyez sur le bouton jusqu'à ce que le menu s'affiche dans la langue voulue ;
     le changement est immédiat et conservé après un redémarrage. L'élément se termine toujours par
     *(Language)* en anglais, pour le retrouver même sur un écran que vous ne savez pas lire. Depuis la
-    console série : `set lang fr` (`en`, `es`, `pt`, `it`, `fr`, `ja`, `nl`).
+    console série : `set lang fr` (`en`, `es`, `pt`, `it`, `fr`, `ja`, `nl`, `zh`).
 
 | English | Español | Português |
 |---|---|---|
@@ -131,9 +131,9 @@ se ferme tout seul après 15 secondes sans utilisation (les pages ci-dessous apr
 |---|---|---|
 | ![it](../assets/screens/tft-lang-it.png) | ![fr](../assets/screens/tft-lang-fr.png) | ![ja](../assets/screens/tft-lang-ja.png) |
 
-| Nederlands |
-|---|
-| ![nl](../assets/screens/tft-lang-nl.png) |
+| Nederlands | 简体中文 |
+|---|---|
+| ![nl](../assets/screens/tft-lang-nl.png) | ![zh](../assets/screens/tft-lang-zh.png) |
 
 Tant que vous n'avez pas choisi de langue, l'écran suit la langue du navigateur utilisé pour la première configuration (la page web l'indique une fois au hotspot) ; après tout choix au bouton ou à la console, il reste comme vous l'avez réglé.
 
@@ -293,8 +293,8 @@ et la carte **Talkgroups** avec les favoris, le catalogue BrandMeister, le bouto
 
 ![Firmware page in Japanese](../assets/screens/web/firmware-ja.png)
 
-L'interface web parle anglais, espagnol, portugais, italien, français, japonais et néerlandais. Elle suit la langue
-du navigateur ; le sélecteur en haut à droite (EN, ES, PT, IT, FR, JA, NL) la change, et le choix est
+L'interface web parle anglais, espagnol, portugais, italien, français, japonais, néerlandais et chinois simplifié. Elle suit la langue
+du navigateur ; le sélecteur en haut à droite (EN, ES, PT, IT, FR, JA, NL, ZH) la change, et le choix est
 conservé dans ce navigateur.
 
 ### En direct { #live }

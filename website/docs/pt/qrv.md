@@ -6,7 +6,7 @@ description: "QRV Hotspot: o projeto irmão do CE para quem já tem um Raspberry
 # QRV Hotspot para o Raspberry Pi
 
 **Já tem um hotspot com Pi-Star ou WPSD?** O QRV é o projeto irmão do CE para o Raspberry Pi com
-hat MMDVM. Mesma comunidade, mesmas ideias, os mesmos sete idiomas, no hardware que você já tem.
+hat MMDVM. Mesma comunidade, mesmas ideias, os mesmos idiomas, no hardware que você já tem.
 Ele instala ao lado do Pi-Star / WPSD e um comando volta para eles.
 
 ![Painel de rádio do QRV](../assets/qrv/panel.jpg){ loading=lazy }

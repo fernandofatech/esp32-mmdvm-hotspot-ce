@@ -8,7 +8,8 @@ or TFT_N("...") (a text translated later, e.g. by tftNotify). This tool
   2. reads i18n/tft/<lang>.json, a {"English": "translation"} object per language;
   3. builds src/display/tft_i18n.h: the translation tables and the bitmaps of every character outside
      ASCII the screen can show (accented Latin letters, drawn from the 5x7 screen font, and the Japanese
-     characters the translations use, from the Misaki 8x8 font in tools/fonts).
+     characters the translations use, from the Misaki 8x8 font in tools/fonts; the Simplified Chinese
+     ones Misaki does not have come from QuanPixel 8 px, OFL, in the GFX library).
 
   python3 tools/tft_i18n_build.py           # extract + build
   python3 tools/tft_i18n_build.py --check   # CI: nothing missing, generated files up to date
@@ -18,8 +19,8 @@ A "%s" in a text is filled in by the firmware (TRF); the translation must keep t
 import glob, json, os, re, sys, unicodedata
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-LANGS = ['es', 'pt', 'it', 'fr', 'ja', 'nl']     # same order as the web interface; English is index 0
-NAMES = {'en': 'English', 'es': 'Español', 'pt': 'Português', 'it': 'Italiano', 'fr': 'Français', 'ja': '日本語', 'nl': 'Nederlands'}
+LANGS = ['es', 'pt', 'it', 'fr', 'ja', 'nl', 'zh']   # same order as the web interface; English is index 0
+NAMES = {'en': 'English', 'es': 'Español', 'pt': 'Português', 'it': 'Italiano', 'fr': 'Français', 'ja': '日本語', 'nl': 'Nederlands', 'zh': '中文'}
 SOURCES = ['src/display/*.cpp', 'src/mmdvm/*.cpp', 'src/system/*.cpp', '*.ino']
 OUT = os.path.join(ROOT, 'src/display/tft_i18n.h')
 MISAKI = os.path.join(ROOT, 'tools/fonts/misaki_gothic_2nd.bdf')
@@ -168,6 +169,55 @@ def misaki():
     return glyphs
 
 
+# ---- QuanPixel 8 px (u8g2 font of the GFX library), for the Chinese characters Misaki does not have ----
+def quanpixel():
+    found = glob.glob(os.path.join(ROOT, '.pio/libdeps/*/GFX Library for Arduino/src/font/u8g2_font_quan7_h_cjk.h'))
+    if not found:
+        sys.exit('u8g2_font_quan7_h_cjk.h not found: build the firmware once (pio run) so PlatformIO installs the library')
+    src = open(found[0], encoding='latin-1').read()
+    src = src[src.index('=', src.index('u8g2_font_quan7_h_cjk[')) + 1:]
+    esc = {'n': 10, 't': 9, 'r': 13, 'a': 7, 'b': 8, 'f': 12, 'v': 11}
+    data = bytearray()
+    for lit in re.findall(r'"((?:[^"\\]|\\.)*)"', src):
+        for m in re.finditer(r'\\([0-7]{1,3})|\\(.)|([^\\])', lit):
+            data.append(int(m[1], 8) if m[1] else esc.get(m[2], ord(m[2])) if m[2] else ord(m[3]))
+    bits0, bits1, bw, bh, bx, by, bd = data[2:9]
+    pos = 23 + (data[21] << 8 | data[22])               # the glyphs above U+00FF, after their jump table
+    while (data[pos + 2] << 8 | data[pos + 3]) != 0xFFFF:
+        pos += 4
+    pos += 4
+    glyphs = {}
+    while pos + 2 < len(data):
+        cp, size = data[pos] << 8 | data[pos + 1], data[pos + 2]
+        if not cp or not size:
+            break
+        stream = int.from_bytes(data[pos + 3:pos + size], 'little')
+        pos += size
+
+        def take(n):
+            nonlocal stream
+            v = stream & ((1 << n) - 1)
+            stream >>= n
+            return v
+        w, h = take(bw), take(bh)
+        x0, y0 = take(bx) - (1 << (bx - 1)), take(by) - (1 << (by - 1))
+        dx = take(bd) - (1 << (bd - 1))
+        run = []
+        while len(run) < w * h:
+            zeros, ones = take(bits0), take(bits1)
+            while True:
+                run += [0] * zeros + [1] * ones
+                if not take(1):
+                    break
+        rows = [[0] * 8 for _ in range(8)]
+        for i, on in enumerate(run[:w * h]):
+            x, y = i % w + x0, 6 - y0 - h + i // w      # rows 0-6, in line with Misaki
+            if on and 0 <= x < 8 and 0 <= y < 8:
+                rows[y][x] = 1
+        glyphs[cp] = (rows_to_cols(rows, 8), dx)
+    return glyphs
+
+
 def fnv(s):
     h = 0x811C9DC5
     for b in s.encode('utf-8'):
@@ -201,7 +251,7 @@ def build(texts, trans, need_font=True):
     chars.update(c for n in NAMES.values() for c in n if ord(c) > 0x7E)
     if not need_font:
         return errors, None
-    font, jp = glcd_font(), misaki()
+    font, jp = glcd_font(), {**quanpixel(), **misaki()}
     glyphs = {}
     for ch in sorted(chars):
         g = compose(ch, font)

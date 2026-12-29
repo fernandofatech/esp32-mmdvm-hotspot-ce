@@ -73,7 +73,7 @@ python3 tools/console.py status diag
 ### Sleutels voor `get` en `set`
 
 `callsign`, `id`, `essid`, `rx`, `tx`, `cc`, `power` (zendvermogen 0–255), `server`, `server2`, `port`,
-`password` (alleen schrijven), `options`, `single` (0/1), `flip` (0/1), `batcal` ([accukalibratie](power.md)), `lang` (en, es, pt, it, fr, ja, nl), `lat`, `lon`, `location`,
+`password` (alleen schrijven), `options`, `single` (0/1), `flip` (0/1), `batcal` ([accukalibratie](power.md)), `lang` (en, es, pt, it, fr, ja, nl, zh), `lat`, `lon`, `location`,
 `description`, `url`, en `privacy` (0/1: het scherm toont een voorbeeldroepnaam, wifinaam en
 adressen, en alleen `demo`-oproepen, tot de volgende herstart). Zet waarden met spaties tussen
 aanhalingstekens: `set location "Mijn Stad"`.

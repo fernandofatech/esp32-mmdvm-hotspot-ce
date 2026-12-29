@@ -101,7 +101,7 @@ officiële lijst, per regio), *Type a talkgroup* en *Private call*. Draai in een
 | Statistics | Anonieme gebruiksping aan of uit (standaard aan). Uit wist het record van deze hotspot op de server. Zie [Telemetrie en privacy](privacy.md) |
 | Show on map | Alleen met Statistics aan: je roepnaam op de [communitykaart](map.md), locatie afgerond op ongeveer 10 km (standaard uit) |
 | Rotate screen | Het beeld 180° draaien (wordt bewaard) |
-| Language | De schermtaal: English, Español, Português, Italiano, Français, 日本語, Nederlands. Elke druk gaat naar de volgende (wordt bewaard) |
+| Language | De schermtaal: English, Español, Português, Italiano, Français, 日本語, Nederlands, 中文. Elke druk gaat naar de volgende (wordt bewaard) |
 | Send CW ID | Je roepnaam in morse op de frequentie van de hotspot |
 | Firmware update | Zoekt naar een nieuwe release en installeert die (zie [Updaten](update.md)). Er staat *Firmware update: vX ready* als er een klaarstaat |
 | Credits | De versie, wie de firmware maakte, en het eerbetoon aan Gustavo, PU4BLA (zie [Credits](#credits)) |
@@ -114,11 +114,11 @@ sluit vanzelf na 15 seconden zonder gebruik (de pagina's hieronder na 60 seconde
 ## Schermtaal
 
 !!! tip "Op verzoek van gebruikers"
-    Het scherm spreekt Engels, Spaans, Portugees, Italiaans, Frans, Japans en Nederlands. Open het menu, ga naar
+    Het scherm spreekt Engels, Spaans, Portugees, Italiaans, Frans, Japans, Nederlands en vereenvoudigd Chinees. Open het menu, ga naar
     **Language** en druk op de knop tot het menu in de taal staat die je wilt; die verandert meteen en
     blijft na een herstart behouden. Het item eindigt altijd op *(Language)* in het Engels, zodat je het
     ook kunt vinden op een scherm dat je niet kunt lezen. Vanaf de seriële console: `set lang nl` (`en`, `es`, `pt`, `it`,
-    `fr`, `ja`, `nl`).
+    `fr`, `ja`, `nl`, `zh`).
 
 | English | Español | Português |
 |---|---|---|
@@ -128,9 +128,9 @@ sluit vanzelf na 15 seconden zonder gebruik (de pagina's hieronder na 60 seconde
 |---|---|---|
 | ![it](../assets/screens/tft-lang-it.png) | ![fr](../assets/screens/tft-lang-fr.png) | ![ja](../assets/screens/tft-lang-ja.png) |
 
-| Nederlands |
-|---|
-| ![nl](../assets/screens/tft-lang-nl.png) |
+| Nederlands | 简体中文 |
+|---|---|
+| ![nl](../assets/screens/tft-lang-nl.png) | ![zh](../assets/screens/tft-lang-zh.png) |
 
 Zolang je geen taal kiest, volgt het scherm de taal van de browser die je bij de eerste configuratie gebruikte (de webpagina geeft die eenmalig door aan de hotspot); na elke keuze via de knop of de console blijft het zoals jij het instelde.
 
@@ -297,8 +297,8 @@ en de kaart **Talkgroups** met favorieten, de BrandMeister-catalogus, de knop om
 
 ![Firmwarepagina in het Japans](../assets/screens/web/firmware-ja.png)
 
-De webinterface spreekt Engels, Spaans, Portugees, Italiaans, Frans, Japans en Nederlands. Hij volgt de
-taal van de browser; de keuzelijst rechtsboven (EN, ES, PT, IT, FR, JA, NL) verandert hem, en de keuze
+De webinterface spreekt Engels, Spaans, Portugees, Italiaans, Frans, Japans, Nederlands en vereenvoudigd Chinees. Hij volgt de
+taal van de browser; de keuzelijst rechtsboven (EN, ES, PT, IT, FR, JA, NL, ZH) verandert hem, en de keuze
 blijft bewaard in die browser.
 
 ### Live { #live }
