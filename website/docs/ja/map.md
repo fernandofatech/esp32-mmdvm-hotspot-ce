@@ -8,7 +8,7 @@ hide:
 
 ここ数日の間に報告があった、このエディションを使っているホットスポットです。数字はファームウェア（v2026.12.08.7 以降）の匿名の[テレメトリー](privacy.md)から集計し、5 分ごとに更新されます。
 
-<div id="ce-map-app" data-loading="読み込み中…" data-unavailable="統計はまだ利用できません。しばらくしてからもう一度お試しください。" data-updated="{t} 更新。5 分ごとに更新されます。" data-hotspot="{n} 台" data-hotspots="{n} 台" data-installs="インストール {n} 件" data-updates="アップデート {n} 件" data-empty="まだデータがありません">
+<div id="ce-map-app" data-fw-ce="Community Edition" data-fw-original="オリジナル (javastraat)" data-fw-mod="改変版" data-loading="読み込み中…" data-unavailable="統計はまだ利用できません。しばらくしてからもう一度お試しください。" data-updated="{t} 更新。5 分ごとに更新されます。" data-hotspot="{n} 台" data-hotspots="{n} 台" data-installs="インストール {n} 件" data-updates="アップデート {n} 件" data-empty="まだデータがありません">
 <div class="ce-stats">
 <div class="ce-stat"><span class="ce-stat__value" data-stat="active_24h">…</span><span class="ce-stat__label">過去 24 時間に稼働</span></div>
 <div class="ce-stat"><span class="ce-stat__value" data-stat="active_7d">…</span><span class="ce-stat__label">過去 7 日間に稼働</span></div>
@@ -21,6 +21,7 @@ hide:
 <p class="ce-legend"><span class="ce-legend__anon">匿名: インターネット接続の都市ごとに 1 点</span><span class="ce-legend__calls">コールサイン付き（所有者が有効化）: 約 10 km 単位</span></p>
 <p class="ce-map-status" aria-live="polite">読み込み中…</p>
 <div class="ce-bars">
+<div class="ce-bars__box"><p class="ce-bars__title">ファームウェア</p><div data-list="firmwares"></div></div>
 <div class="ce-bars__box"><p class="ce-bars__title">ファームウェアのバージョン</p><div data-list="versions"></div></div>
 <div class="ce-bars__box"><p class="ce-bars__title">国</p><div data-list="countries"></div></div>
 <div class="ce-bars__box"><p class="ce-bars__title">都市</p><div data-list="cities"></div></div>

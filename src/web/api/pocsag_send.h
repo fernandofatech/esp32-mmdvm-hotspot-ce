@@ -61,7 +61,7 @@ void handleApiPocsagSend(WebServer &server) {
     functional = FUNCTIONAL_NUMERIC;
 
   if (queuePocsagMessage(ric, message, functional)) {
-    UBaseType_t pending = uxQueueMessagesWaiting(pocsagQueue);
+    int pending = pocsagWaitingCount();
     String resp = "{\"success\":true,\"queued\":" + String(pending) + "}";
     server.send(200, "application/json", resp);
   } else {

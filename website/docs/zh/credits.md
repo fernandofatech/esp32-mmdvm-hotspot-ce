@@ -20,6 +20,7 @@
 
 - **CA6JAU**：用于 ADF7021 扩展板的 MMDVM_HS 固件。
 - **Num Kadoma**：Misaki Gothic 8×8 字体，用于在屏幕上显示日语（[littlelimit.net](https://littlelimit.net/misaki.htm)，可自由使用和分发）。
+- **TakWolf 及贡献者**：Fusion Pixel 12px 字体，用于在屏幕上显示简体中文（[fusion-pixel-font](https://github.com/TakWolf/fusion-pixel-font)，SIL OFL 1.1）。
 - **G4KLX**：MMDVMHost 和 DMRGateway，Homebrew 协议的参考实现。
 - BrandMeister、TGIF、FreeDMR、ADN、DMR+ 和 FreeSTAR 团队。
 - 第三方库：[THIRD_PARTY_NOTICES.md](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/blob/main/THIRD_PARTY_NOTICES.md)。

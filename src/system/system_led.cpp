@@ -18,6 +18,7 @@
 #include <WiFi.h>
 #include "src/system/system_eth.h"
 #include "src/system/sdcard_handlers.h"
+#include "src/system/psram_task.h"
 
 extern String mqttLedTaskTopic; // MQTT topic for LED task status updates
 
@@ -25,7 +26,8 @@ TaskHandle_t ledTaskHandle = NULL;
 
 void initLedTask()
 {
-  BaseType_t result = xTaskCreatePinnedToCore(
+  // Stack in PSRAM: this task may not use the flash (psram_task.h)
+  BaseType_t result = startPsramTask(
       ledTask,
       "LED Task",
       LED_TASK_STACK,

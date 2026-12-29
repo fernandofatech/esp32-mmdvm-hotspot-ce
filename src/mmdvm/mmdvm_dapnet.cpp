@@ -36,6 +36,7 @@
 #include "src/services/service_mqtt.h"
 #include "src/system/system_eth.h"
 #include "src/services/system_espnow.h"
+#include "src/system/psram_task.h"
 
 extern String firmwareVersion;
 extern String dapnetServer;
@@ -174,7 +175,7 @@ static int handlePageLine(const String& line)
                 ",\"func\":" + String(functional) +
                 ",\"msg\":\"" + escapedMsg + "\"}");
 
-    queuePocsagMessage(ric, message, functional);
+    queuePocsagMessage(ric, message, functional, false);
     addToMessageHistory(ric, functional, message);
     return counter;
 }
@@ -202,7 +203,7 @@ void dapnetTask(void* parameter)
                         String msg = String(pkt.message);
                         addLogMessage("[DAPNET Task] ESP-NOW page RIC=" + String(pkt.ric) +
                                       " func=" + String(pkt.functional) + " msg=" + msg);
-                        queuePocsagMessage(pkt.ric, msg, pkt.functional);
+                        queuePocsagMessage(pkt.ric, msg, pkt.functional, false);
                         addToMessageHistory(pkt.ric, pkt.functional, msg);
                     }
                 }
@@ -364,7 +365,8 @@ void dapnetTask(void* parameter)
 // ---------------------------------------------------------------------------
 void initDapnetTask()
 {
-    BaseType_t result = xTaskCreatePinnedToCore(
+    // Stack in PSRAM: this task may not use the flash (psram_task.h)
+    BaseType_t result = startPsramTask(
         dapnetTask,
         "DAPNET Task",
         MMDVM_DAPNET_STACK,

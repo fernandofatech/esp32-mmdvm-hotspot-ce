@@ -131,7 +131,9 @@ static void testYsfFrames() {
     if (fn == 0) CHECK(strcmp(s, "**********") == 0);
     if (fn == 1) CHECK(strcmp(s, "PU2ABC") == 0);
     if (fn == 2) CHECK(strcmp(s, "TG 91") == 0);
-    if (fn > 2) CHECK(s[0] == 0);
+    if (fn == 3 || fn == 4) CHECK(s[0] == 0);
+    if (fn == 5) CHECK(memcmp(dch, "     *****", 10) == 0);        // Rem 3/4 and DT1, as YSF2DMR sends them
+    if (fn == 6) CHECK(dch[0] == 1 && dch[1] == 34 && dch[2] == 97 && dch[9] == 0);
     ysfDnGetVoice(f, vout);
     CHECK(memcmp(vin, vout, sizeof(vin)) == 0);     // the data channel did not touch the voice
   }

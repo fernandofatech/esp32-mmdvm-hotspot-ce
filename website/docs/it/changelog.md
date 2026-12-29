@@ -3,6 +3,14 @@
 I numeri di versione seguono la data del firmware originale (`YYYYMMDD`); le release di questa edizione sono
 taggate `vYYYY.MM.DD` su GitHub.
 
+## Community Edition, v2026.12.29.1 (dicembre 2026): cinese nitido, coda del pager più equa, più memoria libera
+
+- **Nuovo:** il cinese semplificato sullo schermo usa un font 12×12, molto più leggibile (richiesto in [#75](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/issues/75)). Altri testi rivisti da [@snjesus](https://github.com/snjesus).
+- **Nuovo:** i messaggi pager che invii tu passano prima di quelli di DAPNET, e un'ora più recente di DAPNET sostituisce quella vecchia ancora in attesa. Dal firmware originale, di PD2EMC.
+- **Migliorato:** orologio, LED, DAPNET, Telegram e ricerca del mesh usano la memoria extra (PSRAM), lasciando più memoria interna al Wi-Fi e alle pagine web. L'attività del LED era quasi senza memoria. Di PD2EMC.
+- **Migliorato:** con due coordinatori mesh vicini l'hotspot ne tiene uno solo e cambia solo quando questo tace. Di PD2EMC.
+- **Modificato:** DMR > C4FM compila i campi radio che uno Yaesu si aspetta, come fa YSF2DMR. Mira al nominativo sul display della radio ([#76](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/issues/76)); non ancora confermato su uno Yaesu.
+
 ## Community Edition, v2026.12.28.3 (dicembre 2026): la manopola gira con qualsiasi preset
 
 - **Corretto:** sull'hotspot tascabile T-Display-S3, scegliere *LilyGO T-Display-S3 + JumboSPOT* nella configurazione disattivava la manopola: si premeva ma non girava, e la pagina *Hardware* indicava *Rotary encoder: none*. Dopo l'aggiornamento funziona di nuovo, senza configurare nulla. Segnalato da llbxl.

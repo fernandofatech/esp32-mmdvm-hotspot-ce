@@ -8,7 +8,7 @@ hide:
 
 Hotspots running this edition that reported in the last days. The numbers come from the anonymous [telemetry](privacy.md) of the firmware (version v2026.12.08.7 and later) and refresh every 5 minutes.
 
-<div id="ce-map-app" data-loading="Loading…" data-unavailable="Stats not available yet. Try again later." data-updated="Updated {t}. Refreshes every 5 minutes." data-hotspot="{n} hotspot" data-hotspots="{n} hotspots" data-installs="{n} installs" data-updates="{n} updates" data-empty="No data yet">
+<div id="ce-map-app" data-fw-ce="Community Edition" data-fw-original="Original (javastraat)" data-fw-mod="Modified copies" data-loading="Loading…" data-unavailable="Stats not available yet. Try again later." data-updated="Updated {t}. Refreshes every 5 minutes." data-hotspot="{n} hotspot" data-hotspots="{n} hotspots" data-installs="{n} installs" data-updates="{n} updates" data-empty="No data yet">
 <div class="ce-stats">
 <div class="ce-stat"><span class="ce-stat__value" data-stat="active_24h">…</span><span class="ce-stat__label">Active in the last 24 hours</span></div>
 <div class="ce-stat"><span class="ce-stat__value" data-stat="active_7d">…</span><span class="ce-stat__label">Active in the last 7 days</span></div>
@@ -21,6 +21,7 @@ Hotspots running this edition that reported in the last days. The numbers come f
 <p class="ce-legend"><span class="ce-legend__anon">Anonymous: one dot per city of the internet connection</span><span class="ce-legend__calls">With callsign (opted in): about 10 km</span></p>
 <p class="ce-map-status" aria-live="polite">Loading…</p>
 <div class="ce-bars">
+<div class="ce-bars__box"><p class="ce-bars__title">Firmware</p><div data-list="firmwares"></div></div>
 <div class="ce-bars__box"><p class="ce-bars__title">Firmware versions</p><div data-list="versions"></div></div>
 <div class="ce-bars__box"><p class="ce-bars__title">Countries</p><div data-list="countries"></div></div>
 <div class="ce-bars__box"><p class="ce-bars__title">Cities</p><div data-list="cities"></div></div>

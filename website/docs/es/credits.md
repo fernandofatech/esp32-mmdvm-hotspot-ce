@@ -20,6 +20,7 @@ Colaborador principal: **PU2TQF**. Colaborador activo: **PD2EMC (Einstein)**, el
 
 - **CA6JAU**: firmware MMDVM_HS para el hat ADF7021.
 - **Num Kadoma**: la fuente Misaki Gothic 8×8, usada para el japonés en la pantalla ([littlelimit.net](https://littlelimit.net/misaki.htm), libre para usar y distribuir).
+- **TakWolf y colaboradores**: Fusion Pixel 12px, usada para el chino simplificado en la pantalla ([fusion-pixel-font](https://github.com/TakWolf/fusion-pixel-font), SIL OFL 1.1).
 - **G4KLX**: MMDVMHost y DMRGateway, la referencia del protocolo Homebrew.
 - Los equipos de BrandMeister, TGIF, FreeDMR, ADN, DMR+ y FreeSTAR.
 - Bibliotecas de terceros: [THIRD_PARTY_NOTICES.md](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/blob/main/THIRD_PARTY_NOTICES.md).

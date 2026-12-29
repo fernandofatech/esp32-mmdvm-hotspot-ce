@@ -128,6 +128,7 @@ into this repository.
 | SQLite | Public domain |
 | mbedTLS | Apache-2.0 |
 | Misaki Gothic 2nd 8×8 font (Num Kadoma, littlelimit.net), Japanese characters of the TFT screen, in `tools/fonts/` and `src/display/tft_i18n.h` | Free software: use, copy and distribute without limit, with or without changes |
+| Fusion Pixel 12px font (TakWolf, github.com/TakWolf/fusion-pixel-font, with Ark Pixel, Cubic 11 and Galmuri), Simplified Chinese on the TFT screen, in `tools/fonts/` and `src/display/tft_i18n.h` | SIL OFL 1.1, texts in `tools/fonts/fusion_pixel_OFL.txt` |
 
 Licenses for libraries not stored here are the ones published by their
 authors; check the version you build with.

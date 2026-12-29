@@ -20,6 +20,7 @@
 
 - **CA6JAU**: ADF7021 ハット用の MMDVM_HS ファームウェア。
 - **門真なむ**: 画面の日本語表示に使用している 8×8 ドットフォント「美咲ゴシック第2」（[littlelimit.net](https://littlelimit.net/misaki.htm)、自由に使用・配布可能）。
+- **TakWolf と貢献者の皆さん**: 画面の簡体字中国語に使用している Fusion Pixel 12px（[fusion-pixel-font](https://github.com/TakWolf/fusion-pixel-font)、SIL OFL 1.1）。
 - **G4KLX**: MMDVMHost と DMRGateway。Homebrew プロトコルのリファレンスです。
 - BrandMeister、TGIF、FreeDMR、ADN、DMR+、FreeSTAR の各チーム。
 - サードパーティのライブラリ: [THIRD_PARTY_NOTICES.md](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/blob/main/THIRD_PARTY_NOTICES.md)。

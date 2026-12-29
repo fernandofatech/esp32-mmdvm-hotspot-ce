@@ -195,6 +195,10 @@ void ysf2dmrBuildVoice(uint8_t frame[120], uint8_t fn, const char *src, const ch
     case 0:  if (dst && dst[0]) field10(dst, dch); else memset(dch, '*', 10); break;
     case 1:  field10(src, dch); break;
     case 2:  field10(down, dch); break;
+    // Rem 3/4 and the two DT fields, filled as MMDVM_CM's YSF2DMR does (radio ID "*****", its default DT1/DT2):
+    // Yaesu radios got blanks here (issue #76)
+    case 5:  memset(dch, ' ', 5); memset(dch + 5, '*', 5); break;
+    case 6:  { static const uint8_t DT1[10] = {1, 34, 97, 95, 43, 3, 17, 0, 0, 0}; memcpy(dch, DT1, 10); break; }
     default: memset(dch, ' ', 10); break;
   }
   ysfVd2Encode(frame, dch);

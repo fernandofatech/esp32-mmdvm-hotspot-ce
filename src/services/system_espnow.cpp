@@ -34,6 +34,8 @@
  *   MESH_APP_ANNOUNCE  (0x06): node name string
  */
 
+#include "src/system/psram_task.h"
+#include "src/services/mesh_coordinator.h"
 #include "src/services/system_espnow.h"
 #include <WiFi.h>
 #include <WiFiUdp.h>
@@ -97,7 +99,8 @@ static void espnowDiscoveryTask(void* param) {
 }
 
 void initEspNowDiscovery() {
-  xTaskCreatePinnedToCore(espnowDiscoveryTask, "espnow_disc", 3072, nullptr, 1, nullptr, 0);
+  // Stack in PSRAM: this task may not use the flash (psram_task.h)
+  startPsramTask(espnowDiscoveryTask, "espnow_disc", 4096, nullptr, 1, nullptr, 0);
 }
 
 // ============================================================================
@@ -132,8 +135,18 @@ static bool          _meshReady = false;
 
 // Node mode: coordinator tracking
 static uint8_t  _coordinatorMac[6]   = {};
-static bool     _coordinatorFound    = false;
-static uint32_t _coordinatorLastSeen = 0;
+static volatile bool _coordinatorFound = false;
+// Which coordinator we use (mesh_coordinator.h, by PD2EMC): the first that answers, another one only when it
+// is silent. Mesh task only; the web page reads the two copies above, under _coordMux.
+typedef MeshCoordinator<UniversalMesh> Coordinator;
+static Coordinator*  _coord = nullptr;               // in PSRAM, made before _meshReady
+static portMUX_TYPE  _coordMux = portMUX_INITIALIZER_UNLOCKED;
+
+static String macText(const uint8_t m[6]) {
+  char t[18];
+  snprintf(t, sizeof(t), "%02X:%02X:%02X:%02X:%02X:%02X", m[0], m[1], m[2], m[3], m[4], m[5]);
+  return t;
+}
 
 // Coordinator mode: track announcing nodes
 struct NodeEntry { uint8_t mac[6]; uint32_t lastSeen; };
@@ -162,34 +175,8 @@ static void updateNodeEntry(const uint8_t* mac) {
 
 // ── Mesh receive callback ──────────────────────────────────────────────────
 static void onMeshReceive(MeshPacket* packet, uint8_t* senderMac) {
-  // Node mode: coordinator found via PONG with appId=0xFF (new library protocol)
-  if (packet->type == MESH_TYPE_PONG &&
-      packet->appId == 0xFF &&
-      !_coordinatorFound) {
-    memcpy(_coordinatorMac, packet->srcMac, 6);
-    _coordinatorFound    = true;
-    _coordinatorLastSeen = millis();
-    char mac[18];
-    snprintf(mac, sizeof(mac), "%02X:%02X:%02X:%02X:%02X:%02X",
-             _coordinatorMac[0], _coordinatorMac[1], _coordinatorMac[2],
-             _coordinatorMac[3], _coordinatorMac[4], _coordinatorMac[5]);
-    addLogMessage(String("[MESH] Coordinator found: ") + mac);
-
-    // Match sensor-node behavior: send immediate heartbeat + announce on discovery.
-    uint8_t heartbeat = 0x01;
-    meshObj->send(_coordinatorMac, MESH_TYPE_DATA, MESH_APP_HEARTBEAT, &heartbeat, 1, 4);
-    String nodeName = userCallsign;
-    if (userDmrSsid > 0) nodeName += "-" + String(userDmrSsid);
-    meshObj->send(_coordinatorMac, MESH_TYPE_DATA, MESH_APP_ANNOUNCE,
-              (const uint8_t*)nodeName.c_str(), nodeName.length(), 4);
-
-    return;
-  }
-
-  // Node mode: update coordinator last-seen on any packet from coordinator
-  if (_coordinatorFound && memcmp(packet->srcMac, _coordinatorMac, 6) == 0) {
-    _coordinatorLastSeen = millis();
-  }
+  // A PONG with appId 0xFF is a coordinator; which one we use is decided in coordinatorTick()
+  _coord->heard(packet->srcMac, packet->type == MESH_TYPE_PONG && packet->appId == 0xFF, millis());
 
   if (packet->type != MESH_TYPE_DATA) return;
 
@@ -251,6 +238,33 @@ static void onMeshReceive(MeshPacket* packet, uint8_t* senderMac) {
   }
 }
 
+// ── Coordinator found / lost (mesh task, after every update()) ─────────────
+static void coordinatorTick(const String &nodeName) {
+  uint32_t now = millis();
+  Coordinator::Event ev = _coord->tick(*meshObj, now);
+  if (ev != Coordinator::NONE) {
+    portENTER_CRITICAL(&_coordMux);
+    memcpy(_coordinatorMac, _coord->mac(), 6);
+    _coordinatorFound = _coord->found();
+    portEXIT_CRITICAL(&_coordMux);
+  }
+  if (ev == Coordinator::FOUND) {
+    addLogMessage("[MESH] Coordinator found: " + macText(_coord->mac()));
+    // As the sensor nodes: heartbeat + our name at once
+    uint8_t heartbeat = 0x01, to[6];
+    memcpy(to, _coord->mac(), 6);
+    meshObj->send(to, MESH_TYPE_DATA, MESH_APP_HEARTBEAT, &heartbeat, 1, 4);
+    meshObj->send(to, MESH_TYPE_DATA, MESH_APP_ANNOUNCE,
+                  (const uint8_t*)nodeName.c_str(), nodeName.length(), 4);
+  } else if (ev == Coordinator::LOST) {
+    addLogMessage("[MESH] Coordinator " + macText(_coord->mac()) + " is silent, searching for another one");
+  }
+  if (_coord->pingDue(now)) {
+    uint8_t all[6] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
+    meshObj->send(all, MESH_TYPE_PING, 0x00, nullptr, 0, 4);
+  }
+}
+
 // ── Background mesh task ───────────────────────────────────────────────────
 static void espnowMeshTask(void* param) {
   uint8_t tmpMac[6];
@@ -274,6 +288,15 @@ static void espnowMeshTask(void* param) {
     vTaskDelete(nullptr);
     return;
   }
+  void* cm = heap_caps_calloc(1, sizeof(Coordinator), MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+  if (!cm) cm = heap_caps_calloc(1, sizeof(Coordinator), MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
+  if (!cm) {
+    addLogMessage("[MESH] Not enough memory for UniversalMesh");
+    heap_caps_free(mem);
+    vTaskDelete(nullptr);
+    return;
+  }
+  _coord = new (cm) Coordinator();
   meshObj = new (mem) UniversalMesh();
   addLogMessage("[MESH] UniversalMesh " UM_VERSION ", " + String((unsigned)sizeof(UniversalMesh) / 1024.0f, 1) +
                 " KB in " + (inPsram ? "PSRAM" : "internal RAM"));
@@ -296,6 +319,9 @@ static void espnowMeshTask(void* param) {
 
   uint8_t broadcast[6] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
 
+  static const uint8_t AUTOMATIC[6] = {};
+  _coord->begin(*meshObj, AUTOMATIC);
+
   // Include node name in PING so coordinator registers us immediately
   addLogMessage("[MESH] Ready — node (" + nodeName + "), searching for coordinator...");
   meshObj->send(broadcast, MESH_TYPE_PING, 0x00,
@@ -305,19 +331,8 @@ static void espnowMeshTask(void* param) {
 
   for (;;) {
     meshObj->update();
+    coordinatorTick(nodeName);                       // before anything is sent
     unsigned long now = millis();
-
-    // The library can catch the coordinator's PONG itself: take its result over, once
-    if (!_coordinatorFound && meshObj->isCoordinatorFound()) {
-      meshObj->getCoordinatorMac(_coordinatorMac);
-      _coordinatorFound    = true;
-      _coordinatorLastSeen = now;
-      char mac[18];
-      snprintf(mac, sizeof(mac), "%02X:%02X:%02X:%02X:%02X:%02X",
-               _coordinatorMac[0], _coordinatorMac[1], _coordinatorMac[2],
-               _coordinatorMac[3], _coordinatorMac[4], _coordinatorMac[5]);
-      addLogMessage(String("[MESH] Coordinator found: ") + mac);
-    }
 
     // All nodes (sender and receiver) announce themselves once coordinator is known
     if (_coordinatorFound && now - lastHeartbeat >= HEARTBEAT_INTERVAL) {
@@ -409,13 +424,13 @@ String espnowGetPeerStatusJson() {
       }
     }
   } else {
-    if (_coordinatorFound) {
-      char mac[18];
-      snprintf(mac, sizeof(mac), "%02X:%02X:%02X:%02X:%02X:%02X",
-               _coordinatorMac[0], _coordinatorMac[1], _coordinatorMac[2],
-               _coordinatorMac[3], _coordinatorMac[4], _coordinatorMac[5]);
-      bool recent = (millis() - _coordinatorLastSeen) < 120000;
-      json += "{\"mac\":\"" + String(mac) + "\",\"status\":\"" + (recent ? "ok" : "idle") + "\"}";
+    uint8_t mac[6];
+    portENTER_CRITICAL(&_coordMux);
+    memcpy(mac, _coordinatorMac, 6);
+    bool found = _coordinatorFound;
+    portEXIT_CRITICAL(&_coordMux);
+    if (found) {
+      json += "{\"mac\":\"" + macText(mac) + "\",\"status\":\"ok\"}";
     } else {
       json += "{\"mac\":\"searching\",\"status\":\"idle\"}";
     }

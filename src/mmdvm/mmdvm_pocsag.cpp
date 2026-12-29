@@ -259,13 +259,35 @@ void sendPocsagMessageToModem(uint32_t ric, const String &message, uint8_t funct
 }
 
 TaskHandle_t pocsagTaskHandle = NULL;
-QueueHandle_t pocsagQueue = NULL;
 volatile bool pocsagTxInProgress = false;
 
-// Shadow display array — mirrors the live queue for web UI inspection
-PocsagQueueItem pocsagQueueDisplay[POCSAG_QUEUE_SIZE];
-volatile uint8_t pocsagQueueDisplayCount = 0;
-static portMUX_TYPE pocsagDisplayMux = portMUX_INITIALIZER_UNLOCKED;
+// The pages that wait. All use of it under pocsagQueueMux (queue by PD2EMC, pocsag_queue.h)
+static PocsagPageQueue pocsagPages;
+static portMUX_TYPE pocsagQueueMux = portMUX_INITIALIZER_UNLOCKED;
+
+int pocsagWaitingCount() {
+  taskENTER_CRITICAL(&pocsagQueueMux);
+  int n = pocsagPages.count;
+  taskEXIT_CRITICAL(&pocsagQueueMux);
+  return n;
+}
+
+bool pocsagWaitingGet(int i, PocsagQueueItem &out) {
+  taskENTER_CRITICAL(&pocsagQueueMux);
+  bool ok = i >= 0 && i < pocsagPages.count;
+  if (ok) out = pocsagPages.items[i];
+  taskEXIT_CRITICAL(&pocsagQueueMux);
+  return ok;
+}
+
+// Task only: the first page leaves the queue
+static bool pocsagPageTake(PocsagQueueItem &item) {
+  taskENTER_CRITICAL(&pocsagQueueMux);
+  bool ok = pocsagPages.start(item);
+  if (ok) pocsagPages.finish();
+  taskEXIT_CRITICAL(&pocsagQueueMux);
+  return ok;
+}
 
 // Check whether a RIC appears in a comma-separated list string
 static bool ricInList(uint32_t ric, const String& list) {
@@ -284,13 +306,8 @@ static bool ricInList(uint32_t ric, const String& list) {
 }
 
 // Queue a POCSAG message for transmission (non-blocking)
-bool queuePocsagMessage(uint32_t ric, const String& message, uint8_t functional)
+bool queuePocsagMessage(uint32_t ric, const String& message, uint8_t functional, bool own)
 {
-  if (pocsagQueue == NULL) {
-    addLogMessage("[POCSAG] Queue not initialized");
-    return false;
-  }
-
   if (ric < 1 || ric > POCSAG_RIC_MAX) {           // e.g. a 7-digit DMR ID: no pager can have this number
     addLogMessage("[POCSAG] RIC " + String(ric) + " is not possible (1 to 2097151) - dropped");
     return false;
@@ -320,24 +337,24 @@ bool queuePocsagMessage(uint32_t ric, const String& message, uint8_t functional)
   item.functional = functional;
   strlcpy(item.message, message.c_str(), sizeof(item.message));
 
-  // Enqueue to FreeRTOS queue first. Only update the shadow display array
-  // after a successful enqueue — this prevents ghost entries appearing in
-  // the web UI for messages that never actually made it into the queue.
-  // The rare race where pocsagTask dequeues before the shadow add is handled
-  // by a periodic resync in the task's idle path (see pocsagTask below).
-  if (xQueueSend(pocsagQueue, &item, 0) != pdTRUE) {
+  static uint32_t lastId = 0;
+  uint32_t dropped = 0;
+  taskENTER_CRITICAL(&pocsagQueueMux);
+  if (++lastId == 0) lastId = 1;
+  item.id = lastId;
+  item.own = own;
+  bool renewed = pocsagPages.renewTime(item);
+  bool ok = renewed || pocsagPages.add(item, dropped);
+  int waiting = pocsagPages.count;
+  taskEXIT_CRITICAL(&pocsagQueueMux);
+
+  if (!ok) {
     addLogMessage("[POCSAG] Queue full - message dropped");
     return false;
   }
-
-  taskENTER_CRITICAL(&pocsagDisplayMux);
-  if (pocsagQueueDisplayCount < POCSAG_QUEUE_SIZE) {
-    pocsagQueueDisplay[pocsagQueueDisplayCount++] = item;
-  }
-  taskEXIT_CRITICAL(&pocsagDisplayMux);
-
-  UBaseType_t waiting = uxQueueMessagesWaiting(pocsagQueue);
-  addLogMessage(String("[POCSAG] Message queued (") + String(waiting) + "/" + String(POCSAG_QUEUE_SIZE) + " in queue)");
+  if (dropped) addLogMessage("[POCSAG] Queue full - network page to RIC " + String(dropped) + " dropped, your own page goes first");
+  if (renewed) addLogMessage("[POCSAG] Newer time for RIC " + String(ric) + ", the old one that waited is replaced");
+  else addLogMessage(String("[POCSAG] Message queued (") + String(waiting) + "/" + String(POCSAG_QUEUE_SIZE) + " in queue" + (own ? ", own page)" : ")"));
 
 #if ESPNOW_SENDER
   if (espnowSenderEnabled && espnowPocsagEnabled)
@@ -347,21 +364,8 @@ bool queuePocsagMessage(uint32_t ric, const String& message, uint8_t functional)
   return true;
 }
 
-void initPocsagQueue()
-{
-  if (pocsagQueue != NULL) return; // already created
-  pocsagQueue = xQueueCreate(POCSAG_QUEUE_SIZE, sizeof(PocsagQueueItem));
-  if (pocsagQueue == NULL) {
-    addLogMessage("[POCSAG] ERROR: Failed to create message queue");
-  } else {
-    addLogMessage("[POCSAG] Message queue created (capacity: " + String(POCSAG_QUEUE_SIZE) + ")");
-  }
-}
-
 void initPocsagTask()
 {
-  initPocsagQueue(); // ensure queue exists even if called independently
-
   BaseType_t result = xTaskCreatePinnedToCore(
       pocsagTask,
       "POCSAG Task",
@@ -446,87 +450,66 @@ void pocsagTask(void *parameter)
 
   addLogMessage("[POCSAG Task] Initialized - Ready for POCSAG traffic");
 
-  // Main loop - process queued messages
+  // Main loop. A page stays in the queue until the radio is quiet, so an own page can still go before it
   PocsagQueueItem item;
   bool modemInPocsagMode = false;
+  bool waiting = false, longWait = false;          // a page waits; it waited POCSAG_MAX_WAIT_MS
+  unsigned long waitStart = 0;
+
+  auto restoreModem = [&]() {
+    if (!modemInPocsagMode) return;
+    restoreModemAfterPocsag();
+    modemInPocsagMode = false;
+    pocsagTxInProgress = false;
+  };
 
   while (true)
   {
-    // Block up to 100ms waiting for a message
-    if (xQueueReceive(pocsagQueue, &item, 100 / portTICK_PERIOD_MS) == pdTRUE) {
-      // Remove first entry from shadow display array (shift left)
-      taskENTER_CRITICAL(&pocsagDisplayMux);
-      if (pocsagQueueDisplayCount > 0) {
-        for (uint8_t i = 0; i < pocsagQueueDisplayCount - 1; i++)
-          pocsagQueueDisplay[i] = pocsagQueueDisplay[i + 1];
-        pocsagQueueDisplayCount--;
-      }
-      taskEXIT_CRITICAL(&pocsagDisplayMux);
-    } else {
-      // Idle timeout — resync shadow count against actual queue depth.
-      // Catches the rare case where an item was dequeued before its shadow
-      // entry was written, leaving displayCount stuck one too high.
-      UBaseType_t actualDepth = uxQueueMessagesWaiting(pocsagQueue);
-      if (pocsagQueueDisplayCount != (uint8_t)actualDepth) {
-        taskENTER_CRITICAL(&pocsagDisplayMux);
-        if (pocsagQueueDisplayCount > (uint8_t)actualDepth)
-          pocsagQueueDisplayCount = (uint8_t)actualDepth;
-        taskEXIT_CRITICAL(&pocsagDisplayMux);
-      }
+    if (pocsagWaitingCount() == 0) {
+      restoreModem();                              // once for a batch, not after every page
+      waiting = longWait = false;
       pocsagTrackRadio();
-      continue; // nothing to transmit this iteration
+      vTaskDelay(100 / portTICK_PERIOD_MS);
+      continue;
     }
+
     // Wait until the hotspot is idle in every mode: 3 s after a network call, 10 s after the radio
-      if (!pocsagRadioQuiet()) {
+    if (!pocsagRadioQuiet(longWait ? POCSAG_NET_SHORT_MS : POCSAG_NET_HANG_MS)) {
+      if (!waiting) {
         bool rf = timeMarkWithin(lastRfBusyMs, millis(), POCSAG_RF_HANG_MS);
         addLogMessage(String("[POCSAG Task] Waiting: ") + (rf ? "radio transmitting into the hotspot" : "call on the air") + "...");
-        // Restore modem first if a call came in between two pages of a batch
-        if (modemInPocsagMode) {
-          restoreModemAfterPocsag();
-          modemInPocsagMode = false;
-          pocsagTxInProgress = false;
-        }
-        unsigned long waitStart = millis();
-        bool longWait = false;
-        while (!pocsagRadioQuiet(longWait ? POCSAG_NET_SHORT_MS : POCSAG_NET_HANG_MS)) {
+        waiting = true;
+        waitStart = millis();
+      }
+      restoreModem();                              // a call came in between two pages of a batch
+      if (millis() - waitStart >= POCSAG_MAX_WAIT_MS) longWait = true;
+      vTaskDelay(100 / portTICK_PERIOD_MS);
+      continue;
+    }
+    if (waiting) addLogMessage(longWait ? "[POCSAG Task] Busy for 60 s, using a short pause between calls"
+                                        : "[POCSAG Task] Radio quiet (3 s after network / 10 s after RF) - proceeding");
+    waiting = longWait = false;
+
+    // Set up POCSAG mode once for a batch of messages.
+    // Set pocsagTxInProgress BEFORE setup so the DMR task stops reading
+    // MMDVM_SERIAL — otherwise it consumes the ACK bytes we're waiting for.
+    if (!modemInPocsagMode) {
+      // If modemTask is using the modem for CW ID (or similar), wait for it
+      // to finish before we start sending POCSAG commands. Without this guard
+      // a POCSAG message arriving during CW ID would immediately cut the CW off.
+      if (pocsagTxInProgress) {
+        addLogMessage("[POCSAG Task] Waiting for modem to become free (CW ID in progress)...");
+        while (pocsagTxInProgress) {
           vTaskDelay(100 / portTICK_PERIOD_MS);
-          if (millis() - waitStart >= POCSAG_MAX_WAIT_MS) longWait = true;
         }
-        addLogMessage(longWait ? "[POCSAG Task] Busy for 60 s, using a short pause between calls"
-                               : "[POCSAG Task] Radio quiet (3 s after network / 10 s after RF) - proceeding");
       }
+      pocsagTxInProgress = true;
+      modemInPocsagMode = true;
+      setModemPocsagMode();
+    }
 
-      UBaseType_t remaining = uxQueueMessagesWaiting(pocsagQueue);
-      addLogMessage(String("[POCSAG Task] Processing message (") + String(remaining) + " remaining in queue)");
-
-      // Set up POCSAG mode once for a batch of messages.
-      // Set pocsagTxInProgress BEFORE setup so the DMR task stops reading
-      // MMDVM_SERIAL — otherwise it consumes the ACK bytes we're waiting for.
-      if (!modemInPocsagMode) {
-        // If modemTask is using the modem for CW ID (or similar), wait for it
-        // to finish before we start sending POCSAG commands. Without this guard
-        // a POCSAG message arriving during CW ID would immediately cut the CW off.
-        if (pocsagTxInProgress) {
-          addLogMessage("[POCSAG Task] Waiting for modem to become free (CW ID in progress)...");
-          while (pocsagTxInProgress) {
-            vTaskDelay(100 / portTICK_PERIOD_MS);
-          }
-        }
-        pocsagTxInProgress = true;
-        modemInPocsagMode = true;
-        setModemPocsagMode();
-      }
-
-      sendPocsagFrame(item.ric, String(item.message), item.functional);
-
-      // Restore only when the queue is now empty so we don't pay the
-      // re-setup cost for every consecutive message.
-      if (uxQueueMessagesWaiting(pocsagQueue) == 0) {
-        restoreModemAfterPocsag();
-        modemInPocsagMode = false;
-        pocsagTxInProgress = false;
-      }
-
-    // TODO: Handle DAPNET network messages
+    if (!pocsagPageTake(item)) continue;
+    addLogMessage(String("[POCSAG Task] Processing message (") + String(pocsagWaitingCount()) + " remaining in queue)");
+    sendPocsagFrame(item.ric, String(item.message), item.functional);
   }
 }

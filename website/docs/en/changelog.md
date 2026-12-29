@@ -3,6 +3,14 @@
 Version numbers follow the original firmware date (`YYYYMMDD`); this edition's releases are tagged
 `vYYYY.MM.DD` on GitHub.
 
+## Community Edition, v2026.12.29.1 (December 2026): clear Chinese, fairer pager queue, more free memory
+
+- **New:** Simplified Chinese on the screen uses a 12×12 font, much easier to read (asked by [#75](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/issues/75)). More texts reviewed by [@snjesus](https://github.com/snjesus).
+- **New:** pages you send yourself go before the ones from DAPNET, and a newer DAPNET time replaces the old one still waiting. From the original firmware, by PD2EMC.
+- **Improved:** clock, LED, DAPNET, Telegram and mesh discovery run from the large extra memory (PSRAM), which leaves more internal memory for Wi-Fi and the web pages. The LED task was almost out of memory. By PD2EMC.
+- **Improved:** with two mesh coordinators nearby the hotspot stays with one, and changes only when that one goes silent. By PD2EMC.
+- **Changed:** DMR > C4FM fills in the radio fields a Yaesu expects, like YSF2DMR does. Aimed at the callsign on the radio's display ([#76](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/issues/76)); not yet confirmed on a Yaesu.
+
 ## Community Edition, v2026.12.28.3 (December 2026): the knob turns with any preset
 
 - **Fixed:** on the T-Display-S3 pocket hotspot, choosing the preset *LilyGO T-Display-S3 + JumboSPOT* in the setup turned the knob off: it clicked but did not turn, and the *Hardware* page said *Rotary encoder: none*. It works again after the update, with nothing to configure. Reported by llbxl.

@@ -28,7 +28,7 @@
 #include "src/web/handlers/web_handlers_pocsag.h"
 #include "src/system/system_webserver.h"   // extern WebServer server, handleApiPocsagSend
 #include "src/system/system_logger.h"      // addLogMessage()
-#include "src/mmdvm/mmdvm_pocsag.h"        // pocsagQueueDisplay, pocsagQueueDisplayCount, POCSAG_QUEUE_SIZE
+#include "src/mmdvm/mmdvm_pocsag.h"        // pocsagWaitingCount(), POCSAG_QUEUE_SIZE
 #include "src/mmdvm/mmdvm_dapnet.h"        // getDapnetMessageHistoryJson()
 #include "src/system/system_oled.h"        // getPocsagTxHistoryJson()
 #include "include/config.h"            // compile-time defaults
@@ -85,15 +85,13 @@ void registerPocsagRoutes()
   });
 
   server.on("/api/pocsag-queue", HTTP_GET, []() {
-    String json = "{\"count\":" + String(pocsagQueueDisplayCount) + ",\"capacity\":" + String(POCSAG_QUEUE_SIZE) + ",\"items\":[";
-    uint8_t n = pocsagQueueDisplayCount;
-    if (n > POCSAG_QUEUE_SIZE) n = POCSAG_QUEUE_SIZE;
-    for (uint8_t i = 0; i < n; i++) {
+    int n = pocsagWaitingCount();
+    String json = "{\"count\":" + String(n) + ",\"capacity\":" + String(POCSAG_QUEUE_SIZE) + ",\"items\":[";
+    PocsagQueueItem item;
+    for (int i = 0; i < n && pocsagWaitingGet(i, item); i++) {
       if (i > 0) json += ",";
-      String msg = jsonEscape(String(pocsagQueueDisplay[i].message));   // also line breaks and other control characters
-      json += "{\"ric\":" + String(pocsagQueueDisplay[i].ric)
-            + ",\"func\":" + String(pocsagQueueDisplay[i].functional)
-            + ",\"msg\":\"" + msg + "\"}";
+      json += "{\"ric\":" + String(item.ric) + ",\"func\":" + String(item.functional)
+            + ",\"msg\":\"" + jsonEscape(String(item.message)) + "\"}";   // also line breaks and other control characters
     }
     json += "]}";
     server.send(200, "application/json", json);

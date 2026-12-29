@@ -3,6 +3,14 @@
 版本号沿用原版固件的日期（`YYYYMMDD`）；本版本在 GitHub 上的发布标签为
 `vYYYY.MM.DD`。
 
+## 社区版 v2026.12.29.1（2026 年 12 月）：更清晰的中文、更合理的寻呼队列、更多可用内存
+
+- **新增：** 屏幕上的简体中文改用 12×12 点阵字体，清晰得多（[#75](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/issues/75) 的建议）。更多译文由 [@snjesus](https://github.com/snjesus) 校订。
+- **新增：** 自己发送的寻呼消息优先于 DAPNET 的消息；DAPNET 的新时间会替换仍在等待的旧时间。来自原版固件，作者 PD2EMC。
+- **改进：** 时钟、LED、DAPNET、Telegram 和 mesh 搜索改用扩展内存（PSRAM），为 Wi-Fi 和网页留出更多内部内存。此前 LED 任务的内存几乎耗尽。作者 PD2EMC。
+- **改进：** 附近有两个 mesh 协调器时，热点只使用其中一个，仅在它无响应时才切换。作者 PD2EMC。
+- **变更：** DMR > C4FM 现在会像 YSF2DMR 一样填写 Yaesu 电台所需的字段，目的是让电台屏幕显示呼号（[#76](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/issues/76)）；尚未在 Yaesu 上确认。
+
 ## 社区版 v2026.12.28.3（2026 年 12 月）：任何预设下旋钮都能转动
 
 - **修复：** 在 T-Display-S3 口袋热点上，如果设置时选择 *LilyGO T-Display-S3 + JumboSPOT* 预设，旋钮会被关闭：可以按下，但转动没有反应，*Hardware* 页面显示 *Rotary encoder: none*。更新后即可恢复，无需任何设置。由 llbxl 报告。
