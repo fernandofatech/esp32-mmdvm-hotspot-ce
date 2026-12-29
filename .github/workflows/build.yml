@@ -105,6 +105,8 @@ jobs:
       - run: pip install platformio
       - name: Case fix for Linux only (no functional change)
         run: grep -rl '#include <ESP.h>' src | xargs -r sed -i 's/#include <ESP.h>/#include <Esp.h>/'
+      - name: GFX library 1.6.7 from its repository (gone from the PlatformIO registry)
+        run: sed -i 's|moononournation/GFX Library for Arduino @ 1.6.7|https://github.com/moononournation/Arduino_GFX.git#00dcd6842c4fe10026468dee83511a4e8bfff50a|' platformio.ini
       - run: pio run -e ${{ matrix.env }}
       - name: Collect
         run: |

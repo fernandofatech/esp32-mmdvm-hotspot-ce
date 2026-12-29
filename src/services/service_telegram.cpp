@@ -20,6 +20,7 @@
  * the connection to the correct Telegram server.
  */
 
+#include "src/system/psram_task.h"
 #include "src/services/service_telegram.h"
 #include "src/system/system_logger.h"
 #include "include/config.h"
@@ -189,7 +190,8 @@ void initTelegramTask()
     return;
   }
 
-  BaseType_t result = xTaskCreatePinnedToCore(
+  // Stack in PSRAM: this task may not use the flash (psram_task.h)
+  BaseType_t result = startPsramTask(
       telegramTask, "Telegram Task",
       TELEGRAM_TASK_STACK, NULL,
       TELEGRAM_TASK_PRIORITY, &telegramTaskHandle,

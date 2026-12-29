@@ -3,6 +3,14 @@
 Versienummers volgen de datum van de oorspronkelijke firmware (`YYYYMMDD`); de releases van deze
 editie krijgen op GitHub de tag `vYYYY.MM.DD`.
 
+## Community Edition, v2026.12.29.1 (december 2026): scherp Chinees, eerlijkere pagerwachtrij, meer vrij geheugen
+
+- **Nieuw:** vereenvoudigd Chinees op het scherm gebruikt een 12×12-lettertype, veel beter leesbaar (gevraagd in [#75](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/issues/75)). Meer teksten nagekeken door [@snjesus](https://github.com/snjesus).
+- **Nieuw:** pagerberichten die je zelf stuurt gaan voor op die van DAPNET, en een nieuwere DAPNET-tijd vervangt de oude die nog wacht. Uit de oorspronkelijke firmware, door PD2EMC.
+- **Verbeterd:** klok, led, DAPNET, Telegram en het zoeken naar het mesh gebruiken het extra geheugen (PSRAM). Zo blijft er meer intern geheugen over voor wifi en de webpagina's. De led-taak had bijna geen geheugen meer. Door PD2EMC.
+- **Verbeterd:** met twee mesh-coördinators in de buurt blijft de hotspot bij één en wisselt hij pas als die stil is. Door PD2EMC.
+- **Gewijzigd:** DMR > C4FM vult de radiovelden in die een Yaesu verwacht, net als YSF2DMR. Bedoeld voor de roepnaam op het scherm van de radio ([#76](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/issues/76)); nog niet bevestigd op een Yaesu.
+
 ## Community Edition, v2026.12.28.3 (december 2026): de draaiknop werkt met elke voorinstelling
 
 - **Opgelost:** op de T-Display-S3-zakhotspot zette de keuze *LilyGO T-Display-S3 + JumboSPOT* bij het instellen de draaiknop uit: indrukken werkte, draaien niet, en de pagina *Hardware* meldde *Rotary encoder: none*. Na de update werkt hij weer, zonder iets in te stellen. Gemeld door llbxl.

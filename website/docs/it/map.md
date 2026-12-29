@@ -8,7 +8,7 @@ hide:
 
 Hotspot con questa edizione che si sono fatti sentire negli ultimi giorni. I numeri vengono dalla [telemetria](privacy.md) anonima del firmware (versione v2026.12.08.7 e successive) e si aggiornano ogni 5 minuti.
 
-<div id="ce-map-app" data-loading="Caricamento…" data-unavailable="Le statistiche non sono ancora disponibili. Riprova più tardi." data-updated="Aggiornato {t}. Si aggiorna ogni 5 minuti." data-hotspot="{n} hotspot" data-hotspots="{n} hotspot" data-installs="{n} installazioni" data-updates="{n} aggiornamenti" data-empty="Ancora nessun dato">
+<div id="ce-map-app" data-fw-ce="Community Edition" data-fw-original="Originale (javastraat)" data-fw-mod="Copie modificate" data-loading="Caricamento…" data-unavailable="Le statistiche non sono ancora disponibili. Riprova più tardi." data-updated="Aggiornato {t}. Si aggiorna ogni 5 minuti." data-hotspot="{n} hotspot" data-hotspots="{n} hotspot" data-installs="{n} installazioni" data-updates="{n} aggiornamenti" data-empty="Ancora nessun dato">
 <div class="ce-stats">
 <div class="ce-stat"><span class="ce-stat__value" data-stat="active_24h">…</span><span class="ce-stat__label">Attivi nelle ultime 24 ore</span></div>
 <div class="ce-stat"><span class="ce-stat__value" data-stat="active_7d">…</span><span class="ce-stat__label">Attivi negli ultimi 7 giorni</span></div>
@@ -21,6 +21,7 @@ Hotspot con questa edizione che si sono fatti sentire negli ultimi giorni. I num
 <p class="ce-legend"><span class="ce-legend__anon">Anonimo: un punto per città della connessione internet</span><span class="ce-legend__calls">Con nominativo (attivato dal proprietario): circa 10 km</span></p>
 <p class="ce-map-status" aria-live="polite">Caricamento…</p>
 <div class="ce-bars">
+<div class="ce-bars__box"><p class="ce-bars__title">Firmware</p><div data-list="firmwares"></div></div>
 <div class="ce-bars__box"><p class="ce-bars__title">Versioni del firmware</p><div data-list="versions"></div></div>
 <div class="ce-bars__box"><p class="ce-bars__title">Paesi</p><div data-list="countries"></div></div>
 <div class="ce-bars__box"><p class="ce-bars__title">Città</p><div data-list="cities"></div></div>

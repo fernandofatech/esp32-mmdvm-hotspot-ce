@@ -3,6 +3,14 @@
 バージョン番号は元のファームウェアの日付（`YYYYMMDD`）に従います。このエディションのリリースは GitHub 上で
 `vYYYY.MM.DD` のタグが付きます。
 
+## Community Edition、v2026.12.29.1(2026年12月):読みやすい中国語、ページャーの順番、空きメモリの増加
+
+- **新規：** 画面の簡体字中国語が 12×12 ドットのフォントになり、ずっと読みやすくなりました（[#75](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/issues/75) の要望）。訳文の見直し：[@snjesus](https://github.com/snjesus)。
+- **新規：** 自分で送るページャーのメッセージは DAPNET のものより先に送信されます。DAPNET の新しい時刻は、待機中の古い時刻と置き換わります。元のファームウェアより、PD2EMC 作。
+- **改善：** 時計、LED、DAPNET、Telegram、メッシュ探索が追加メモリ（PSRAM）で動作し、Wi-Fi と Web ページ用の内部メモリに余裕ができました。LED タスクはメモリがほとんど残っていませんでした。PD2EMC 作。
+- **改善：** 近くにメッシュのコーディネーターが 2 台あっても 1 台を使い続け、応答がなくなったときだけ切り替えます。PD2EMC 作。
+- **変更：** DMR > C4FM で、YSF2DMR と同様に Yaesu が想定する無線機フィールドを送るようにしました。無線機の画面へのコールサイン表示が目的です（[#76](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/issues/76)）。Yaesu 実機では未確認です。
+
 ## Community Edition、v2026.12.28.3(2026年12月):どのプリセットでもノブが回る
 
 - **修正：** T-Display-S3 のポケットホットスポットで、初期設定のプリセットに *LilyGO T-Display-S3 + JumboSPOT* を選ぶとノブが無効になっていました（押せるが回しても反応せず、*Hardware* ページに *Rotary encoder: none* と表示）。更新すれば設定なしで直ります。報告：llbxl。

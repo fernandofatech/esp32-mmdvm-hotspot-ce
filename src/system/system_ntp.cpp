@@ -47,6 +47,8 @@ volatile bool ntpSynced = false;
 time_t lastSyncTime = 0;
 
 // Task handle for stack monitoring
+#include "src/system/psram_task.h"
+
 TaskHandle_t ntpTaskHandle = NULL;
 
 // Forward declaration
@@ -58,7 +60,8 @@ void ntpTask(void *parameter);
 void initNtpTask()
 {
   // Create NTP task on core 0 with normal priority
-  BaseType_t result = xTaskCreatePinnedToCore(
+  // Stack in PSRAM: this task may not use the flash (psram_task.h)
+  BaseType_t result = startPsramTask(
       ntpTask,           // Task function
       "NTP Task",        // Task name
       NTP_TASK_STACK,    // Stack size

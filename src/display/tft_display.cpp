@@ -148,7 +148,8 @@ static bool touchBarDirty = true;           // the touch bar under the scaled sc
 // ---------------------------------------------------------------------------------------------
 // tft_i18n.h (tools/tft_i18n_build.py) holds the translations and the bitmaps of every character
 // outside ASCII the screen knows: accented Latin letters drawn like the 5x7 font, Japanese from
-// the Misaki 8x8 font. Text stays a grid of 6 px cells: ASCII and Latin letters take one cell,
+// the Misaki 8x8 font, Simplified Chinese (screen in Chinese only) from Fusion Pixel 12x12. Text stays
+// a grid of 6 px cells: ASCII and Latin letters take one cell,
 // Japanese characters two (12 px). Text sizes 2 and 3 scale everything, as with ASCII.
 #include "src/display/tft_i18n.h"
 extern uint8_t tftLang;                     // Settings (NVS "tft_lang"), index in TFT_LANG_CODE
@@ -194,15 +195,18 @@ static String TRF(const char *en, const String &a, const String &b = String()) {
   return t;
 }
 
-static int glyphIndex(uint32_t cp) {
-  int lo = 0, hi = TFT_GLYPH_COUNT - 1;
+static int findCp(const uint16_t *table, int count, uint32_t cp) {
+  int lo = 0, hi = count - 1;
   while (lo <= hi) {
     int mid = (lo + hi) / 2;
-    if (TFT_GLYPH_CP[mid] == cp) return mid;
-    if (TFT_GLYPH_CP[mid] < cp) lo = mid + 1; else hi = mid - 1;
+    if (table[mid] == cp) return mid;
+    if (table[mid] < cp) lo = mid + 1; else hi = mid - 1;
   }
   return -1;
 }
+static int glyphIndex(uint32_t cp) { return findCp(TFT_GLYPH_CP, TFT_GLYPH_COUNT, cp); }
+// The 12x12 Chinese characters: many exist in Japanese too, with other strokes, so only for a Chinese screen
+static int zhIndex(uint32_t cp) { return tftLang == TFT_LANG_ZH ? findCp(TFT_ZH_CP, TFT_ZH_COUNT, cp) : -1; }
 
 // Next code point of a UTF-8 string (a broken sequence counts as '?')
 static uint32_t utf8Next(const char *&p) {
@@ -219,6 +223,7 @@ static uint32_t utf8Next(const char *&p) {
 
 static int cellsOf(uint32_t cp) {
   if (cp < 0x80) return 1;
+  if (zhIndex(cp) >= 0) return 2;
   int i = glyphIndex(cp);
   return i >= 0 ? TFT_GLYPH_CELLS[i] : 1;
 }
@@ -230,6 +235,12 @@ static int tftCols(const char *s) {
   return n;
 }
 static int tftCols(const String &s) { return tftCols(s.c_str()); }
+
+// A Chinese 12x12 character is 24 px high at size 2: the top bar has 20, so there it is size 1
+static bool hasZh(const char *s) {
+  while (s && *s) if (zhIndex(utf8Next(s)) >= 0) return true;
+  return false;
+}
 
 // The start of a text that fits in maxCols cells, never cutting a character in half
 static String tftFit(const String &s, int maxCols) {
@@ -270,7 +281,21 @@ class TftCanvas : public Arduino_Canvas {
  private:
   uint8_t utfNeed = 0;
   uint32_t utfCp = 0;
+  // 12x12 in the two cells of 12 px; higher than the 8 px line, so centred on the ASCII letters next to it
+  void drawZh(int i) {
+    int16_t sx = textsize_x, sy = textsize_y, y0 = cursor_y - 3 * sy;
+    if (textbgcolor != textcolor) fillRect(cursor_x, cursor_y, 12 * sx, 8 * sy, textbgcolor);
+    const uint8_t *b = TFT_ZH_BITS[i];
+    for (int y = 0; y < 12; y++)
+      for (int x = 0; x < 12; x++) {
+        int bit = y * 12 + x;
+        if (b[bit >> 3] & (0x80 >> (bit & 7))) fillRect(cursor_x + x * sx, y0 + y * sy, sx, sy, textcolor);
+      }
+    cursor_x += 12 * sx;
+  }
   void drawGlyph(uint32_t cp) {
+    int z = zhIndex(cp);
+    if (z >= 0) { drawZh(z); return; }
     int i = glyphIndex(cp);
     if (i < 0) { Arduino_Canvas::write('?'); return; }
     int cells = TFT_GLYPH_CELLS[i], cols = TFT_GLYPH_COLS[i];
@@ -904,13 +929,14 @@ static int16_t drawStateBadge(bool live, bool fromRf, bool draw) {
   } else {
     state = TR("IDLE"); bg = RGB565(60, 75, 85);    fg = RGB565_WHITE;
   }
-  int16_t w = (int16_t)tftCols(state) * 12 + 12;
+  int size = hasZh(state) ? 1 : 2;
+  int16_t w = (int16_t)tftCols(state) * 6 * size + 12;
   int16_t x = g->width() / 2 - w / 2;
   if (draw) {
     g->fillRoundRect(x, 2, w, 16, 4, bg);
-    g->setTextSize(2);
+    g->setTextSize(size);
     g->setTextColor(fg);
-    g->setCursor(x + 6, 3);
+    g->setCursor(x + 6, size == 1 ? 7 : 3);
     g->print(state);
   }
   return x;
@@ -934,7 +960,7 @@ static void drawHeader(const String &title, bool withBadge = false) {
     maxChars = max(1, (drawStateBadge(live, fromRf, true) - 12) / 12);
   }
   g->setTextColor(RGB565_WHITE);
-  if (tftCols(title) > maxChars) {       // too long for the big font next to the badge: half size, uncut
+  if (tftCols(title) > maxChars || hasZh(title.c_str())) {   // too long for the big font next to the badge: half size, uncut
     g->setTextSize(1);
     g->setCursor(6, 7);
     g->print(tftFit(title, maxChars * 2));
@@ -1006,7 +1032,7 @@ static void drawStatusPage() {
   // DMR network
   g->setTextSize(1);
   g->setTextColor(C_MUTED);
-  g->setCursor(6, 28);
+  g->setCursor(6, tftLang == TFT_LANG_ZH ? 25 : 28);   // 12 px Chinese: clear of the big state below
   bool ysfActive = mmdvmActiveMode == MMDVM_MODE_YSF;
   bool dstarActive = mmdvmActiveMode == MMDVM_MODE_DSTAR;
   bool m17Active = mmdvmActiveMode == MMDVM_MODE_M17;

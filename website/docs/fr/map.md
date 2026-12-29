@@ -8,7 +8,7 @@ hide:
 
 Les hotspots avec cette édition qui se sont manifestés ces derniers jours. Les chiffres viennent de la [télémétrie](privacy.md) anonyme du firmware (version v2026.12.08.7 et suivantes) et se mettent à jour toutes les 5 minutes.
 
-<div id="ce-map-app" data-loading="Chargement…" data-unavailable="Les statistiques ne sont pas encore disponibles. Réessayez plus tard." data-updated="Mis à jour {t}. Actualisé toutes les 5 minutes." data-hotspot="{n} hotspot" data-hotspots="{n} hotspots" data-installs="{n} installations" data-updates="{n} mises à jour" data-empty="Pas encore de données">
+<div id="ce-map-app" data-fw-ce="Community Edition" data-fw-original="Original (javastraat)" data-fw-mod="Copies modifiées" data-loading="Chargement…" data-unavailable="Les statistiques ne sont pas encore disponibles. Réessayez plus tard." data-updated="Mis à jour {t}. Actualisé toutes les 5 minutes." data-hotspot="{n} hotspot" data-hotspots="{n} hotspots" data-installs="{n} installations" data-updates="{n} mises à jour" data-empty="Pas encore de données">
 <div class="ce-stats">
 <div class="ce-stat"><span class="ce-stat__value" data-stat="active_24h">…</span><span class="ce-stat__label">Actifs ces dernières 24 heures</span></div>
 <div class="ce-stat"><span class="ce-stat__value" data-stat="active_7d">…</span><span class="ce-stat__label">Actifs ces 7 derniers jours</span></div>
@@ -21,6 +21,7 @@ Les hotspots avec cette édition qui se sont manifestés ces derniers jours. Les
 <p class="ce-legend"><span class="ce-legend__anon">Anonyme : un point par ville de la connexion internet</span><span class="ce-legend__calls">Avec indicatif (activé par le propriétaire) : environ 10 km</span></p>
 <p class="ce-map-status" aria-live="polite">Chargement…</p>
 <div class="ce-bars">
+<div class="ce-bars__box"><p class="ce-bars__title">Firmware</p><div data-list="firmwares"></div></div>
 <div class="ce-bars__box"><p class="ce-bars__title">Versions du firmware</p><div data-list="versions"></div></div>
 <div class="ce-bars__box"><p class="ce-bars__title">Pays</p><div data-list="countries"></div></div>
 <div class="ce-bars__box"><p class="ce-bars__title">Villes</p><div data-list="cities"></div></div>

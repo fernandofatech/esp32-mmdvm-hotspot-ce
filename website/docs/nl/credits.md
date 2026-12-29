@@ -20,6 +20,7 @@ Belangrijkste bijdrager: **PU2TQF**. Actieve medewerker: **PD2EMC (Einstein)**, 
 
 - **CA6JAU**: MMDVM_HS-firmware voor de ADF7021-hat.
 - **Num Kadoma**: het lettertype Misaki Gothic 8×8, gebruikt voor Japans op het scherm ([littlelimit.net](https://littlelimit.net/misaki.htm), vrij te gebruiken en te verspreiden).
+- **TakWolf en bijdragers**: Fusion Pixel 12px, gebruikt voor vereenvoudigd Chinees op het scherm ([fusion-pixel-font](https://github.com/TakWolf/fusion-pixel-font), SIL OFL 1.1).
 - **G4KLX**: MMDVMHost en DMRGateway, de referentie voor het Homebrew-protocol.
 - De teams van BrandMeister, TGIF, FreeDMR, ADN, DMR+ en FreeSTAR.
 - Bibliotheken van derden: [THIRD_PARTY_NOTICES.md](https://github.com/fernandofatech/esp32-mmdvm-hotspot-ce/blob/main/THIRD_PARTY_NOTICES.md).

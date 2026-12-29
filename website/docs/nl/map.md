@@ -8,7 +8,7 @@ hide:
 
 Hotspots met deze editie die zich de afgelopen dagen hebben gemeld. De cijfers komen uit de anonieme [telemetrie](privacy.md) van de firmware (versie v2026.12.08.7 en later) en worden elke 5 minuten ververst.
 
-<div id="ce-map-app" data-loading="Laden…" data-unavailable="Statistieken nog niet beschikbaar. Probeer het later opnieuw." data-updated="Bijgewerkt {t}. Wordt elke 5 minuten ververst." data-hotspot="{n} hotspot" data-hotspots="{n} hotspots" data-installs="{n} installaties" data-updates="{n} updates" data-empty="Nog geen gegevens">
+<div id="ce-map-app" data-fw-ce="Community Edition" data-fw-original="Origineel (javastraat)" data-fw-mod="Aangepaste kopieën" data-loading="Laden…" data-unavailable="Statistieken nog niet beschikbaar. Probeer het later opnieuw." data-updated="Bijgewerkt {t}. Wordt elke 5 minuten ververst." data-hotspot="{n} hotspot" data-hotspots="{n} hotspots" data-installs="{n} installaties" data-updates="{n} updates" data-empty="Nog geen gegevens">
 <div class="ce-stats">
 <div class="ce-stat"><span class="ce-stat__value" data-stat="active_24h">…</span><span class="ce-stat__label">Actief in de laatste 24 uur</span></div>
 <div class="ce-stat"><span class="ce-stat__value" data-stat="active_7d">…</span><span class="ce-stat__label">Actief in de laatste 7 dagen</span></div>
@@ -21,6 +21,7 @@ Hotspots met deze editie die zich de afgelopen dagen hebben gemeld. De cijfers k
 <p class="ce-legend"><span class="ce-legend__anon">Anoniem: één stip per stad van de internetverbinding</span><span class="ce-legend__calls">Met roepnaam (zelf aangezet): ongeveer 10 km</span></p>
 <p class="ce-map-status" aria-live="polite">Laden…</p>
 <div class="ce-bars">
+<div class="ce-bars__box"><p class="ce-bars__title">Firmware</p><div data-list="firmwares"></div></div>
 <div class="ce-bars__box"><p class="ce-bars__title">Firmwareversies</p><div data-list="versions"></div></div>
 <div class="ce-bars__box"><p class="ce-bars__title">Landen</p><div data-list="countries"></div></div>
 <div class="ce-bars__box"><p class="ce-bars__title">Steden</p><div data-list="cities"></div></div>

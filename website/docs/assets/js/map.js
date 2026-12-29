@@ -113,6 +113,7 @@
         var f = flag(name);
         name = (f ? f + ' ' : '') + countryName(name);
       }
+      if (key === 'firmwares') name = root.getAttribute('data-fw-' + name) || name;
       var li = document.createElement('li');
       var row = document.createElement('div');
       row.className = 'ce-bar__row';
@@ -208,7 +209,7 @@
       .then(function (d) {
         if (!document.body.contains(root)) return;
         fillStats(root, d.totals || {});
-        ['versions', 'countries', 'cities', 'isps', 'boards', 'modes', 'networks', 'installs_by_version',
+        ['firmwares', 'versions', 'countries', 'cities', 'isps', 'boards', 'modes', 'networks', 'installs_by_version',
           'updates_by_version', 'installs_by_country', 'installs_by_isp'].forEach(function (k) { fillList(root, k, d[k]); });
         fillDaily(root, d.daily);
         if (L && state.map) drawPoints(L, state, d.points);

@@ -8,7 +8,7 @@ hide:
 
 最近几天内有过上报、运行本版本的热点。这些数字来自固件（v2026.12.08.7 及更高版本）的匿名[遥测](privacy.md)，每 5 分钟刷新一次。
 
-<div id="ce-map-app" data-loading="加载中…" data-unavailable="统计数据暂不可用，请稍后再试。" data-updated="更新于 {t}。每 5 分钟刷新一次。" data-hotspot="{n} 台热点" data-hotspots="{n} 台热点" data-installs="{n} 次安装" data-updates="{n} 次更新" data-empty="暂无数据">
+<div id="ce-map-app" data-fw-ce="Community Edition" data-fw-original="原版 (javastraat)" data-fw-mod="修改版" data-loading="加载中…" data-unavailable="统计数据暂不可用，请稍后再试。" data-updated="更新于 {t}。每 5 分钟刷新一次。" data-hotspot="{n} 台热点" data-hotspots="{n} 台热点" data-installs="{n} 次安装" data-updates="{n} 次更新" data-empty="暂无数据">
 <div class="ce-stats">
 <div class="ce-stat"><span class="ce-stat__value" data-stat="active_24h">…</span><span class="ce-stat__label">最近 24 小时活跃</span></div>
 <div class="ce-stat"><span class="ce-stat__value" data-stat="active_7d">…</span><span class="ce-stat__label">最近 7 天活跃</span></div>
@@ -21,6 +21,7 @@ hide:
 <p class="ce-legend"><span class="ce-legend__anon">匿名：按互联网连接所在城市，每个城市一个点</span><span class="ce-legend__calls">显示呼号（机主主动开启）：精度约 10 km</span></p>
 <p class="ce-map-status" aria-live="polite">加载中…</p>
 <div class="ce-bars">
+<div class="ce-bars__box"><p class="ce-bars__title">固件</p><div data-list="firmwares"></div></div>
 <div class="ce-bars__box"><p class="ce-bars__title">固件版本</p><div data-list="versions"></div></div>
 <div class="ce-bars__box"><p class="ce-bars__title">国家和地区</p><div data-list="countries"></div></div>
 <div class="ce-bars__box"><p class="ce-bars__title">城市</p><div data-list="cities"></div></div>
