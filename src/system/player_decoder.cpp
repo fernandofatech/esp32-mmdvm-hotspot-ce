@@ -190,7 +190,7 @@ void processPlayerDecoder() {
   forceLoad = false;
   state = 1;
   bool ok = download();
-  failedMs = ok ? 0 : (millis() | 1);
+  failedMs = ok ? 0 : (millis() ?: 1UL);
   checked = false;
   checkCopy();
   if (!ready) state = 3;

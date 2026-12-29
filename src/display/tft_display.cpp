@@ -878,7 +878,8 @@ static void bootScreenWithRecovery() {
 // State badge centred in the top bar (Pi-Star style). Returns its left x.
 //   TX      = hotspot transmitting on RF (network traffic, e.g. a call on TG 91)
 //   RX      = hotspot receiving the user's radio (RF → network)
-//   NO MODEM = the modem gave no answer at init (not connected / wrong pins in Modem Settings)
+//   STARTING = no answer from the modem yet, the start-up still tries (init, quick retries)
+//   NO MODEM = the modem gave no answer at init and the retries (not connected / wrong pins in Modem Settings)
 //   IDLE    = connected, nobody talking;  OFFLINE = DMR enabled but not logged in
 static int16_t drawStateBadge(bool live, bool fromRf, bool draw) {
   const char *state;
@@ -887,6 +888,8 @@ static int16_t drawStateBadge(bool live, bool fromRf, bool draw) {
     state = "RX";      bg = RGB565(40, 170, 80);   fg = RGB565_WHITE;
   } else if (live) {
     state = "TX";      bg = RGB565(230, 40, 40);   fg = RGB565_WHITE;
+  } else if (modemSearching()) {                  // not answered yet, the start-up still tries
+    state = TR("STARTING"); bg = C_ORANGE;             fg = RGB565_BLACK;
   } else if (mmdvmReady && !modemPresent) {
     state = TR("NO MODEM"); bg = RGB565(220, 50, 50);  fg = RGB565_WHITE;
   } else if ((modeDmrEnabled && !dmrLoggedIn) || (mmdvmActiveMode == MMDVM_MODE_YSF && !ysfLinked()) ||
@@ -4141,7 +4144,7 @@ static bool wakeScreen(bool fromInput = false) {   // returns true when it was a
   // because the screen looks dark): a full panel restart, which also clears a panel that hung.
   bool firstInput = fromInput && lastInputMs == 0;
   bool freshInput = fromInput && (firstInput || millis() - lastInputMs > 60000UL);
-  if (fromInput) lastInputMs = millis() | 1;
+  if (fromInput) lastInputMs = millis() ?: 1UL;
   if (!screenAsleep) {
     // First input after boot: full restart (a panel that missed its init at power-on). After a pause the
     // soft refresh is enough and does not blank the screen: no reset in the middle of someone's turn.
@@ -4666,7 +4669,9 @@ static bool tgInput(uint8_t ev, bool back) {
       else if (ev == EV_LEFT) bmSel = tgMove(bmSel, rows, -1);
       else if (ev == EV_PUSH && bmSel < rows) {
         if (bmSel < extra) {
-          bmApiRequest(BMOP_ADD, cand, 2);
+          extern uint32_t dmrRxFreq, dmrTxFreq;
+          // Simplex hotspot on BrandMeister: statics only work on slot 0 (see mode_dmr_bm.h)
+          bmApiRequest(BMOP_ADD, cand, bmApiNet() == BMNET_BM && dmrRxFreq == dmrTxFreq ? 0 : 2);
           addLogMessage("[TFT Task] Make TG " + String(cand) + " static (" + bmShortNet() + ")");
         } else {
           bmPick = s->statics[bmSel - extra];

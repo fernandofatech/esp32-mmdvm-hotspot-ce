@@ -18,10 +18,10 @@
 #ifndef WEB_API_POCSAG_SEND_H
 #define WEB_API_POCSAG_SEND_H
 
+#include "src/mmdvm/pocsag_codec.h"   // POCSAG_RIC_MAX
 #include <Arduino.h>
 #include <WebServer.h>
 #include "include/config.h"
-
 
 #include "src/mmdvm/mmdvm_pocsag.h"
 
@@ -40,27 +40,25 @@ void handleApiPocsagSend(WebServer &server) {
   }
   rateCount++;
 
-  //Serial.println("[DEBUG] Entered handleApiPocsagSend");
   if (server.method() != HTTP_POST) {
-    Serial.println("[DEBUG] Not a POST request");
     server.send(405, "application/json", "{\"success\":false,\"error\":\"Method Not Allowed\"}");
     return;
   }
   if (!server.hasArg("ric") || !server.hasArg("message")) {
-    Serial.println("[DEBUG] Missing ric or message argument");
     server.send(400, "application/json", "{\"success\":false,\"error\":\"Missing ric or message\"}");
     return;
   }
   uint32_t ric = (uint32_t)server.arg("ric").toInt();
+  if (ric < 1 || ric > POCSAG_RIC_MAX) {
+    server.send(400, "application/json", "{\"success\":false,\"error\":\"RIC must be 1 to 2097151 (the number set in the pager)\"}");
+    return;
+  }
   String message = server.arg("message");
 
   // Optional: encoding=numeric or encoding=alpha (default alpha)
   uint8_t functional = FUNCTIONAL_ALPHANUMERIC;
   if (server.hasArg("encoding") && server.arg("encoding") == "numeric")
     functional = FUNCTIONAL_NUMERIC;
-
-  Serial.printf("[API] POCSAG send: RIC=%u, ENC=%s, MSG=%s\n",
-    ric, (functional == FUNCTIONAL_NUMERIC) ? "numeric" : "alpha", message.c_str());
 
   if (queuePocsagMessage(ric, message, functional)) {
     UBaseType_t pending = uxQueueMessagesWaiting(pocsagQueue);

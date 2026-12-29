@@ -96,8 +96,9 @@ static int idfLogToSerial(const char *fmt, va_list args)
 void initConsole()
 {
 #if defined(ARDUINO_USB_CDC_ON_BOOT) && ARDUINO_USB_CDC_ON_BOOT && defined(ARDUINO_USB_MODE) && ARDUINO_USB_MODE
-  // USB-Serial-JTAG: never block a task when nobody reads the port (it used to stall the logger)
-  Serial.setTxTimeoutMs(0);
+  // USB-Serial-JTAG: never block a task when nobody reads the port (it used to stall the logger). 1 ms, not 0:
+  // with 0 the retry counter in HWCDC::write() starts at 0, wraps, and a full buffer holds the task for weeks.
+  Serial.setTxTimeoutMs(1);
   esp_log_set_vprintf(idfLogToSerial);
 #endif
 }
@@ -1337,7 +1338,7 @@ static void runLine(char *line)
     Serial.println(F("@end"));
     Serial.flush();
 #if defined(ARDUINO_USB_CDC_ON_BOOT) && ARDUINO_USB_CDC_ON_BOOT && defined(ARDUINO_USB_MODE) && ARDUINO_USB_MODE
-    Serial.setTxTimeoutMs(0);
+    Serial.setTxTimeoutMs(1);
 #endif
   }
 #endif
@@ -1427,7 +1428,7 @@ static void runLine(char *line)
     Serial.println(F("@end"));
     Serial.flush();
 #if defined(ARDUINO_USB_CDC_ON_BOOT) && ARDUINO_USB_CDC_ON_BOOT && defined(ARDUINO_USB_MODE) && ARDUINO_USB_MODE
-    Serial.setTxTimeoutMs(0);
+    Serial.setTxTimeoutMs(1);
 #endif
   }
   else if (cmd == "aprs") {

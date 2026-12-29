@@ -3,6 +3,25 @@
 Version numbers follow the original firmware date (`YYYYMMDD`); this edition's releases are tagged
 `vYYYY.MM.DD` on GitHub.
 
+## Community Edition, v2026.12.27.2 (December 2026): pager fixes, no more web hang on USB
+
+- **Fixed:** the web page could hang when you sent a page (POCSAG) while the hotspot was plugged into a computer and nothing was reading the USB port.
+- **Fixed:** long pages were cut. A page now uses as many blocks as it needs, up to 80 characters; before, some pager numbers had room for only 2.
+- **Fixed:** numeric pages could show extra zeros at the end. `U`, `*`, `(` and `)` can now be sent too.
+- **Fixed:** the pager number (RIC) goes from 1 to 2097151, and the page now says so. It suggested the 7-digit DMR ID, a number no pager can have. **If you used your DMR ID, enter the number set in your pager.**
+- **Fixed:** after a page, the active mode gets its own levels and hang time back. They stayed at the defaults until the next mode change.
+- **Fixed:** a page waits for a call to end in every mode: 3 s after a network call, 10 s after your radio. On a talkgroup that never pauses it goes out in the first short pause after 60 s. Idea by PD2EMC.
+- **Fixed:** DAPNET notices a connection that died silently and connects again, and a line break in a message no longer breaks the message list.
+- **Fixed:** with the setup network on, an unknown address opened over your home network was sent to 192.168.4.1.
+- **Changed:** UniversalMesh updated to the version the original firmware uses. It works with hotspots on the previous one.
+
+## Community Edition, v2026.12.27.1 (December 2026): modem at power-on, static talkgroups on simplex
+
+- **Fixed:** on the commercial 1.9" TFT board the screen could say NO MODEM after a power-on. GPIO 15 is both the modem wakeup line and the screen power line, and it floated while the modem was reset. The lines now start before the reset, the configuration is sent only after the modem answers (12 s at most), and a modem that is still silent after 4 s is reset once more. The screen says STARTING meanwhile. Found and fixed by PD2EMC.
+- **Fixed:** static talkgroups on a simplex hotspot on BrandMeister. They only carry traffic on slot 0, so the DMR page offers **TS0** first and marks a static on TS1/TS2 as not used, and the knob menu uses TS0. If yours is on TS2, remove it and add it on TS0. Found by PD2EMC.
+- **Fixed:** lists (reflectors, talkgroups, servers) could be downloaded in the middle of a call instead of waiting for a quiet radio, because of a timer error.
+- **Fixed:** the UniversalMesh task has twice the memory (8 KB), after a crash seen in the original firmware, and waits up to 20 s for Wi-Fi. By PD2EMC.
+
 ## Community Edition, v2026.12.22.2 (December 2026): modem found at boot on battery
 
 - **Fixed:** on a battery-powered hotspot the modem was sometimes not recognised at boot (version "Unknown"), mostly when Wi-Fi connected right away. The five version requests to the modem never ran because of a wrong condition, so detection hung on a single try. They run now, Wi-Fi starts only after the modem has finished starting (about 4 s, 10 s at most), and a modem that answers without giving its version is started again a few times. As requested by users (#63).

@@ -12,6 +12,7 @@
  * system_activity.cpp - Shared radio activity (see system_activity.h)
  */
 
+#include "src/system/time_mark.h"
 #include "src/system/system_activity.h"
 #include "src/system/callsign_country.h"
 #include "src/mmdvm/mmdvm_mode_logic.h"
@@ -32,7 +33,7 @@ extern volatile bool ethConnected;
 static const size_t NET_JOB_MIN_HEAP = 14 * 1024;
 static volatile unsigned long radioBusyMs = 0;
 
-void radioNoteBusy() { radioBusyMs = millis() | 1; }
+void radioNoteBusy() { radioBusyMs = timeMark(millis()); }   // not "| 1", see time_mark.h
 
 // A busy frequency (a talkgroup relayed all day, gaps of 4-6 s) almost never gives the 5 s of quiet, and the
 // reflector lists stayed at "Loading..." for minutes. With PSRAM a job that waited 60 s for a quiet radio
@@ -46,8 +47,9 @@ bool netJobAllowed()
 {
   if (WiFi.status() != WL_CONNECTED && !ethConnected) return false;
   if (pocsagTxInProgress) return false;            // POCSAG / CW ID own the modem
-  if (radioBusyMs && millis() - radioBusyMs < 5000) {
-    if (!busyWaitSince) busyWaitSince = millis() | 1;
+  unsigned long busyAt = radioBusyMs;              // before the clock: the DMR task can renew it in between
+  if (timeMarkWithin(busyAt, millis(), 5000)) {
+    if (!busyWaitSince) busyWaitSince = millis() ?: 1UL;
     if (!psramFound() || millis() - busyWaitSince < NET_JOB_BUSY_MAX_MS) return false;
     if (!busyWaitLogged) {
       busyWaitLogged = true;
@@ -568,9 +570,7 @@ String getPocsagTxHistoryJson() {
     // newest first
     int idx = (pocsagTxHistoryHead - 1 - i + POCSAG_TX_HISTORY_SIZE) % POCSAG_TX_HISTORY_SIZE;
     if (i > 0) json += ",";
-    String escapedMsg = pocsagTxHistory[idx].message;
-    escapedMsg.replace("\\", "\\\\");
-    escapedMsg.replace("\"", "\\\"");
+    String escapedMsg = jsonEscape(pocsagTxHistory[idx].message);   // also line breaks and other control characters
     json += "{\"ric\":\"" + pocsagTxHistory[idx].ric + "\"";
     json += ",\"msg\":\"" + escapedMsg + "\"";
     json += ",\"time\":\"" + pocsagTxHistory[idx].time + "\"}";

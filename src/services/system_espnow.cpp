@@ -255,11 +255,11 @@ static void onMeshReceive(MeshPacket* packet, uint8_t* senderMac) {
 static void espnowMeshTask(void* param) {
   uint8_t tmpMac[6];
   int waitMs = 0;
-  while (esp_wifi_get_mac(WIFI_IF_STA, tmpMac) != ESP_OK && waitMs < 10000) {
+  while (esp_wifi_get_mac(WIFI_IF_STA, tmpMac) != ESP_OK && waitMs < 20000) {
     vTaskDelay(100 / portTICK_PERIOD_MS);
     waitMs += 100;
   }
-  if (waitMs >= 10000) {
+  if (waitMs >= 20000) {
     addLogMessage("[MESH] WiFi driver not ready — aborting");
     vTaskDelete(nullptr);
     return;
@@ -344,7 +344,7 @@ void initEspNow() {
     addLogMessage("[MESH] Failed to create POCSAG queue");
     return;
   }
-  xTaskCreatePinnedToCore(espnowMeshTask, "espnow_mesh", 4096, nullptr, 1, nullptr, 0);
+  xTaskCreatePinnedToCore(espnowMeshTask, "espnow_mesh", 8192, nullptr, 1, nullptr, 0);
 }
 
 void espnowSendDmrNetPacket(const uint8_t* dmrdPacket, uint8_t len) {

@@ -62,7 +62,10 @@ String getBmManagerCardHTML()
                "for the exact ID above (with the ESSID). TGIF shows it only once and it works only for that ID. "
                "It is not the hotspot password.</p>";
   html += "</details></div>\n";
-  html += "<script>var BM_NET='" + String(bm ? "bm" : "tgif") + "';</script>\n";
+  // Simplex hotspot (RX = TX): BrandMeister treats it as a DMO device and keeps its statics on slot 0.
+  // A static on TS1/TS2 is stored but routes nothing. Found and tested by PD2EMC (upstream 0b0e915).
+  extern uint32_t dmrRxFreq, dmrTxFreq;
+  html += "<script>var BM_NET='" + String(bm ? "bm" : "tgif") + "', BM_SIMPLEX=" + String(dmrRxFreq == dmrTxFreq ? "true" : "false") + ";</script>\n";
   html += R"BMJS(<script>
 var bmBusy = false, bmTgif = null;
 function bmEl(tag, text, cls) { var e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; }
@@ -81,9 +84,12 @@ function bmErrText(c) {
   return 'The API answered with an error.';
 }
 function bmSlotName(s) { return s == 0 ? 'TS0' : 'TS' + s; }
+function bmSlotHint(t) {   // a TS1 / TS2 static on a simplex hotspot does nothing on BrandMeister
+  return BM_NET == 'bm' && BM_SIMPLEX && t.slot != 0 ? '  (not used by a simplex hotspot: add it on TS0)' : '';
+}
 function bmRow(t, removable) {
   var r = bmEl('div', '', 'metric');
-  r.appendChild(bmEl('span', 'TG ' + t.tg + '  ' + bmSlotName(t.slot) + (t.name ? '  ' + t.name : ''), 'metric-label'));
+  r.appendChild(bmEl('span', 'TG ' + t.tg + '  ' + bmSlotName(t.slot) + (t.name ? '  ' + t.name : '') + (removable ? bmSlotHint(t) : ''), 'metric-label'));
   if (removable) {
     var b = bmEl('button', '✕', 'btn btn-danger'); b.type = 'button'; b.style.margin = '2px';
     b.title = 'Remove';
@@ -94,7 +100,8 @@ function bmRow(t, removable) {
 }
 function bmSlots(d) {
   var sel = document.getElementById('bm-slot'), keep = sel.value, opts = [];
-  if (BM_NET == 'bm') opts = [['2', 'TS2'], ['1', 'TS1'], ['0', 'TS0 (simplex, older setups)']];
+  if (BM_NET == 'bm') opts = BM_SIMPLEX ? [['0', 'TS0 (simplex hotspot)'], ['2', 'TS2'], ['1', 'TS1']]
+                                         : [['2', 'TS2'], ['1', 'TS1'], ['0', 'TS0 (simplex)']];
   else { if (!d.tgif || d.tgif.ts2) opts.push(['2', 'TS2']); if (d.tgif && d.tgif.ts1) opts.push(['1', 'TS1']); }
   sel.innerHTML = '';
   opts.forEach(function(o) { var e = bmEl('option', o[1]); e.value = o[0]; sel.appendChild(e); });

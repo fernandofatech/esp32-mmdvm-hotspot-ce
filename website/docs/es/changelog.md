@@ -3,6 +3,25 @@
 Los números de versión siguen la fecha del firmware original (`YYYYMMDD`); las versiones de esta edición se etiquetan
 como `vYYYY.MM.DD` en GitHub.
 
+## Community Edition, v2026.12.27.2 (diciembre de 2026): correcciones en el buscapersonas, la web ya no se cuelga con el USB
+
+- **Corregido:** la página web podía colgarse al enviar un mensaje de buscapersonas (POCSAG) con el hotspot conectado al USB de un ordenador y nada leyendo el puerto.
+- **Corregido:** los mensajes largos llegaban cortados. Ahora usan los bloques que necesiten, hasta 80 caracteres; antes, en algunos números solo cabían 2.
+- **Corregido:** los mensajes numéricos podían mostrar ceros de más al final. También se pueden enviar `U`, `*`, `(` y `)`.
+- **Corregido:** el número del buscapersonas (RIC) va de 1 a 2097151, y la página ahora lo indica. Sugería el DMR ID de 7 dígitos, un número que ningún buscapersonas puede tener. **Si usabas tu DMR ID, pon el número configurado en tu buscapersonas.**
+- **Corregido:** después de un mensaje, el modo activo recupera sus propios niveles y tiempo de espera. Se quedaban en los valores por defecto hasta el siguiente cambio de modo.
+- **Corregido:** el mensaje espera a que termine la llamada en todos los modos: 3 s tras una llamada de la red, 10 s tras tu radio. En un talkgroup que nunca para, sale en la primera pausa corta después de 60 s. Idea de PD2EMC.
+- **Corregido:** DAPNET detecta una conexión que murió en silencio y vuelve a conectar, y un salto de línea en un mensaje ya no rompe la lista.
+- **Corregido:** con la red de configuración encendida, una dirección inexistente abierta desde la red de casa se enviaba a 192.168.4.1.
+- **Cambiado:** UniversalMesh actualizado a la versión del firmware original. Funciona con hotspots en la versión anterior.
+
+## Community Edition, v2026.12.27.1 (diciembre de 2026): módem al encender, talkgroups estáticos en símplex
+
+- **Corregido:** en la placa comercial con TFT de 1,9" la pantalla podía mostrar SIN MÓDEM al encender. El GPIO 15 sirve a la vez para despertar el módem y alimentar la pantalla, y quedaba flotante durante el reset del módem. Ahora las líneas arrancan antes del reset, la configuración se envía solo cuando el módem responde (12 s como máximo) y un módem que sigue mudo a los 4 s recibe un segundo reset. Mientras tanto la pantalla muestra INICIANDO. Encontrado y corregido por PD2EMC.
+- **Corregido:** talkgroups estáticos en un hotspot símplex en BrandMeister. Solo pasan tráfico en el slot 0, así que la página DMR ofrece primero **TS0** y marca un estático en TS1/TS2 como no usado, y el menú del botón usa TS0. Si el tuyo está en TS2, quítalo y añádelo en TS0. Encontrado por PD2EMC.
+- **Corregido:** las listas (reflectores, talkgroups, servidores) podían descargarse en mitad de una llamada, en vez de esperar a que la radio estuviera libre, por un error de temporizador.
+- **Corregido:** la tarea de UniversalMesh tiene el doble de memoria (8 KB), tras un fallo visto en el firmware original, y espera hasta 20 s al Wi-Fi. De PD2EMC.
+
 ## Community Edition, v2026.12.22.2 (diciembre de 2026): módem detectado al arrancar con batería
 
 - **Corregido:** con el hotspot a batería, a veces el módem no se reconocía al arrancar (versión "Unknown"), sobre todo cuando el Wi-Fi conectaba enseguida. Las cinco consultas de versión al módem nunca se ejecutaban por una condición errónea y la detección dependía de un solo intento. Ahora se ejecutan, el Wi-Fi arranca después de que el módem termina de iniciar (unos 4 s, como máximo 10 s) y un módem que responde sin dar su versión se inicia de nuevo algunas veces. Según lo pedido por los usuarios (#63).

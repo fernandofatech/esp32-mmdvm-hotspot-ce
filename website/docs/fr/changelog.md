@@ -3,6 +3,25 @@
 Les numéros de version suivent la date du firmware d'origine (`YYYYMMDD`) ; les versions de cette édition sont
 étiquetées `vYYYY.MM.DD` sur GitHub.
 
+## Community Edition, v2026.12.27.2 (décembre 2026) : corrections du pager, la page web ne se bloque plus en USB
+
+- **Corrigé :** la page web pouvait se bloquer à l'envoi d'un message pager (POCSAG) quand le hotspot était branché en USB à un ordinateur et que rien ne lisait le port.
+- **Corrigé :** les messages longs étaient coupés. Un message utilise maintenant autant de blocs que nécessaire, jusqu'à 80 caractères ; avant, certains numéros n'avaient de place que pour 2.
+- **Corrigé :** les messages numériques pouvaient afficher des zéros en trop à la fin. On peut aussi envoyer `U`, `*`, `(` et `)`.
+- **Corrigé :** le numéro du pager (RIC) va de 1 à 2097151, et la page l'indique maintenant. Elle proposait le DMR ID à 7 chiffres, un numéro qu'aucun pager ne peut avoir. **Si vous utilisiez votre DMR ID, entrez le numéro réglé dans votre pager.**
+- **Corrigé :** après un message, le mode actif retrouve ses propres niveaux et son temps de maintien. Ils restaient aux valeurs par défaut jusqu'au changement de mode suivant.
+- **Corrigé :** un message attend la fin de l'appel dans tous les modes : 3 s après un appel du réseau, 10 s après votre radio. Sur un talkgroup qui ne s'arrête jamais, il part à la première courte pause après 60 s. Idée de PD2EMC.
+- **Corrigé :** DAPNET détecte une connexion morte en silence et se reconnecte, et un saut de ligne dans un message ne casse plus la liste.
+- **Corrigé :** avec le réseau de configuration actif, une adresse inconnue ouverte depuis le réseau de la maison était renvoyée vers 192.168.4.1.
+- **Modifié :** UniversalMesh mis à jour vers la version du firmware d'origine. Compatible avec les hotspots sur la version précédente.
+
+## Community Edition, v2026.12.27.1 (décembre 2026) : modem à la mise sous tension, talkgroups statiques en simplex
+
+- **Corrigé :** sur la carte commerciale à TFT 1,9", l'écran pouvait afficher SANS MODEM à la mise sous tension. Le GPIO 15 sert à la fois à réveiller le modem et à alimenter l'écran, et il restait flottant pendant le reset du modem. Les lignes démarrent maintenant avant le reset, la configuration n'est envoyée qu'après la réponse du modem (12 s au plus) et un modem encore muet après 4 s reçoit un second reset. L'écran affiche DÉMARRAGE entre-temps. Trouvé et corrigé par PD2EMC.
+- **Corrigé :** talkgroups statiques sur un hotspot simplex sur BrandMeister. Ils ne passent du trafic que sur le slot 0 : la page DMR propose donc d'abord **TS0** et signale un statique sur TS1/TS2 comme non utilisé, et le menu du bouton utilise TS0. Si le vôtre est sur TS2, supprimez-le et ajoutez-le sur TS0. Trouvé par PD2EMC.
+- **Corrigé :** les listes (réflecteurs, talkgroups, serveurs) pouvaient être téléchargées pendant un appel, au lieu d'attendre que la radio soit libre, à cause d'une erreur de minuterie.
+- **Corrigé :** la tâche UniversalMesh a deux fois plus de mémoire (8 Ko), après un plantage vu dans le firmware d'origine, et attend le Wi-Fi jusqu'à 20 s. Par PD2EMC.
+
 ## Community Edition, v2026.12.22.2 (décembre 2026) : modem détecté au démarrage sur batterie
 
 - **Corrigé :** sur un hotspot alimenté par batterie, le modem n'était parfois pas reconnu au démarrage (version « Unknown »), surtout quand le Wi-Fi se connectait tout de suite. Les cinq demandes de version au modem ne s'exécutaient jamais à cause d'une condition erronée, la détection reposait sur un seul essai. Elles s'exécutent maintenant, le Wi-Fi démarre une fois le modem prêt (environ 4 s, 10 s au plus) et un modem qui répond sans donner sa version est réinitialisé quelques fois. À la demande des utilisateurs (#63).

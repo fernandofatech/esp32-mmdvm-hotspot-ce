@@ -249,12 +249,12 @@ void processFcsDirectory() {
     failedAt = 0;
   } else if (current) {
     state = current->count ? FSD_READY : FSD_FAILED;
-    if (!current->count) failedAt = millis() | 1;
+    if (!current->count) failedAt = millis() ?: 1UL;
   } else {
     // Fallback: the built-in servers, no room names. Any room can still be typed.
     FcsDirData *fb = finish(nullptr, 0, 0);
     if (fb) install(fb, FSD_FAILED);
     else state = FSD_FAILED;
-    failedAt = millis() | 1;
+    failedAt = millis() ?: 1UL;
   }
 }

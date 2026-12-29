@@ -212,7 +212,7 @@ void processDmrHostDirectory() {
     install(d);
     failedAt = 0;
   } else {
-    failedAt = millis() | 1;                       // the built-in list (or the cached one) stays
+    failedAt = millis() ?: 1UL;                       // the built-in list (or the cached one) stays
   }
   loading = false;
 }
