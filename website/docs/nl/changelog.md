@@ -3,6 +3,10 @@
 Versienummers volgen de datum van de oorspronkelijke firmware (`YYYYMMDD`); de releases van deze
 editie krijgen op GitHub de tag `vYYYY.MM.DD`.
 
+## Community Edition, v2026.12.28.3 (december 2026): de draaiknop werkt met elke voorinstelling
+
+- **Opgelost:** op de T-Display-S3-zakhotspot zette de keuze *LilyGO T-Display-S3 + JumboSPOT* bij het instellen de draaiknop uit: indrukken werkte, draaien niet, en de pagina *Hardware* meldde *Rotary encoder: none*. Na de update werkt hij weer, zonder iets in te stellen. Gemeld door llbxl.
+
 ## Community Edition, v2026.12.28.2 (december 2026): alles in het Chinees
 
 - **Nieuw:** het scherm spreekt vereenvoudigd Chinees (menu, **Taal**, of `set lang zh` in de console). De webpagina's hadden het al sinds de vorige versie.

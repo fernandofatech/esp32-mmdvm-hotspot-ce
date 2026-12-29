@@ -3,6 +3,10 @@
 Los números de versión siguen la fecha del firmware original (`YYYYMMDD`); las versiones de esta edición se etiquetan
 como `vYYYY.MM.DD` en GitHub.
 
+## Community Edition, v2026.12.28.3 (diciembre de 2026): la perilla gira con cualquier preajuste
+
+- **Corregido:** en el hotspot de bolsillo T-Display-S3, elegir *LilyGO T-Display-S3 + JumboSPOT* en la configuración apagaba la perilla: hacía clic pero no giraba, y la página *Hardware* decía *Rotary encoder: none*. Vuelve a funcionar con la actualización, sin configurar nada. Informado por llbxl.
+
 ## Community Edition, v2026.12.28.2 (diciembre de 2026): todo en chino
 
 - **Nuevo:** la pantalla habla chino simplificado (menú, **Idioma**, o `set lang zh` en la consola). Las páginas web ya lo tenían desde la versión anterior.

@@ -53,7 +53,7 @@ hide:
 <div class="ce-counters">
 <div class="ce-counter ce-reveal"><span class="ce-counter__v"><span data-count="6">6</span></span><span class="ce-counter__l">种语音模式，一台热点</span></div>
 <div class="ce-counter ce-reveal" style="--d:.08s"><span class="ce-counter__v"><span data-count="7">7</span></span><span class="ce-counter__l">个 DMR 网络，直接选用</span></div>
-<div class="ce-counter ce-reveal" style="--d:.16s"><span class="ce-counter__v"><span data-count="7">7</span></span><span class="ce-counter__l">种语言，屏幕和网页都支持</span></div>
+<div class="ce-counter ce-reveal" style="--d:.16s"><span class="ce-counter__v"><span data-count="8">8</span></span><span class="ce-counter__l">种语言，屏幕和网页都支持</span></div>
 <div class="ce-counter ce-reveal" style="--d:.24s"><span class="ce-counter__v">~<span data-count="1">1</span><small>分钟</small></span><span class="ce-counter__l">在浏览器中完成安装</span></div>
 </div>
 

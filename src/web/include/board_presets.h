@@ -12,7 +12,8 @@
  * board_presets.h - Modem wiring presets for known boards (Modem Settings + Setup wizard)
  *
  * rx/tx/boot/reset/wakeup = modem pins, flip = screen rotated 180° (the commercial board's panel is
- * mounted the other way), encA/encB = rotary encoder pins (-1 = none), tft = preset for a TFT build.
+ * mounted the other way), encA/encB = rotary encoder pins (-1 = none;
+ * the bare LilyGO keeps the commercial board's: with no knob they are free inputs with a pull-up), tft = preset for a TFT build.
  */
 
 #ifndef WEB_BOARD_PRESETS_H
@@ -22,7 +23,7 @@ struct PinPreset { const char *name; int rx, tx, boot, reset, wakeup, flip, encA
 
 static const PinPreset PIN_PRESETS[] = {
   {"ETH-Elite + JumboSPOT",                44, 43,  4, 13, 13, 0, -1, -1, false},
-  {"LilyGO T-Display-S3 + JumboSPOT",      44, 43, 17, 18, -1, 0, -1, -1, true},
+  {"LilyGO T-Display-S3 + JumboSPOT",      44, 43, 17, 18, -1, 0,  2,  1, true},
   {"1.9\" TFT hotspot (commercial board)", 44, 43, 17, 18, 15, 1,  2,  1, true},
 };
 static const int PIN_PRESET_COUNT = sizeof(PIN_PRESETS) / sizeof(PIN_PRESETS[0]);

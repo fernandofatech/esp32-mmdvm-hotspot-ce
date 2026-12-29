@@ -3,6 +3,10 @@
 Os números de versão seguem a data do firmware original (`YYYYMMDD`); as versões desta edição são
 marcadas como `vYYYY.MM.DD` no GitHub.
 
+## Community Edition, v2026.12.28.3 (dezembro de 2026): o botão gira com qualquer predefinição
+
+- **Corrigido:** no hotspot de bolso T-Display-S3, escolher *LilyGO T-Display-S3 + JumboSPOT* na configuração desligava o botão giratório: ele clicava mas não girava, e a página *Hardware* mostrava *Rotary encoder: none*. Volta a funcionar com a atualização, sem configurar nada. Relatado por llbxl.
+
 ## Community Edition, v2026.12.28.2 (dezembro de 2026): tudo em chinês
 
 - **Novo:** a tela fala chinês simplificado (menu, **Idioma**, ou `set lang zh` no console). As páginas web já tinham desde a versão anterior.

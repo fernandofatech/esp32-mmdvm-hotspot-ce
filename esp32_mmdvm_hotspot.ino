@@ -411,13 +411,6 @@ void loadSettings()
     { extern bool hoseAllTalkgroups; hoseAllTalkgroups = preferences.getBool("hose_all", false); }   // BM live page filter
     encoderAPin = preferences.getInt("enc_a", BOARD.encoderAPin);
     encoderBPin = preferences.getInt("enc_b", BOARD.encoderBPin);
-    // Earlier builds had no knob pins in the board profile, so every save stored -1 ("none") and the
-    // knob only clicked, never turned. Until the pins were saved by a build that knows them
-    // (enc_chk), -1 falls back to the board's knob pins; after that, -1 is the user's choice.
-    if (encoderAPin < 0 && !preferences.getBool("enc_chk", false)) {
-      encoderAPin = BOARD.encoderAPin;
-      encoderBPin = BOARD.encoderBPin;
-    }
     pocsagFrequency = preferences.getUInt("pocsag_freq", POCSAG_FREQUENCY);
     pocsagServerEspNow = preferences.getBool("pocsag_espnow", POCSAG_SERVER_ESPNOW);
     dapnetServer    = getStringNonEmpty("dapnet_server", DAPNET_SERVER);
@@ -629,6 +622,15 @@ void loadSettings()
     mmdvmBootPin = preferences.getInt("mmdvm_boot", MMDVM_BOOT_PIN);
     mmdvmResetPin = preferences.getInt("mmdvm_rst", MMDVM_RESET_PIN);
     mmdvmWakeupPin = preferences.getInt("mmdvm_wakeup", MMDVM_WAKEUP_PIN);
+    // A board with a knob in its profile always reads it. Builds before the profile had the pins, and the
+    // "LilyGO T-Display-S3 + JumboSPOT" preset until v2026.12.28.2, saved -1 ("none"): the knob then only
+    // clicked, never turned, and no page could undo it (#59). Skipped when a custom modem wiring uses the pins.
+    if ((encoderAPin < 0 || encoderBPin < 0) && BOARD.encoderAPin >= 0 && BOARD.encoderBPin >= 0) {
+      bool used = false;
+      for (int pin : {mmdvmRxPin, mmdvmTxPin, mmdvmBootPin, mmdvmResetPin, mmdvmWakeupPin})
+        if (pin == BOARD.encoderAPin || pin == BOARD.encoderBPin) used = true;
+      if (!used) { encoderAPin = BOARD.encoderAPin; encoderBPin = BOARD.encoderBPin; }
+    }
     mmdvmBaudrate = preferences.getInt("mmdvm_baud", MMDVM_SERIAL_BAUD);
     mmdvmDebug = preferences.getBool("modem_debug", MMDVM_DEBUG);
     mmdvmRxOffset = preferences.getInt("rx_offset", MMDVM_RX_FREQ_OFFSET);
@@ -875,7 +877,6 @@ void saveSettings()
   { extern bool hoseAllTalkgroups; nvsCheck(preferences.putBool("hose_all", hoseAllTalkgroups), "hose_all"); }
   nvsCheck(preferences.putInt("enc_a", encoderAPin), "enc_a");
   nvsCheck(preferences.putInt("enc_b", encoderBPin), "enc_b");
-  preferences.putBool("enc_chk", true);
   nvsCheck(preferences.putUInt("pocsag_freq", pocsagFrequency), "pocsag_freq");
   nvsCheck(preferences.putBool("pocsag_espnow", pocsagServerEspNow), "pocsag_espnow");
   nvsPutString("dapnet_server", dapnetServer);

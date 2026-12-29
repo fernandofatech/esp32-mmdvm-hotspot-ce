@@ -3,6 +3,10 @@
 I numeri di versione seguono la data del firmware originale (`YYYYMMDD`); le release di questa edizione sono
 taggate `vYYYY.MM.DD` su GitHub.
 
+## Community Edition, v2026.12.28.3 (dicembre 2026): la manopola gira con qualsiasi preset
+
+- **Corretto:** sull'hotspot tascabile T-Display-S3, scegliere *LilyGO T-Display-S3 + JumboSPOT* nella configurazione disattivava la manopola: si premeva ma non girava, e la pagina *Hardware* indicava *Rotary encoder: none*. Dopo l'aggiornamento funziona di nuovo, senza configurare nulla. Segnalato da llbxl.
+
 ## Community Edition, v2026.12.28.2 (dicembre 2026): tutto in cinese
 
 - **Nuovo:** lo schermo parla cinese semplificato (menu, **Lingua**, o `set lang zh` nella console). Le pagine web lo hanno già dalla versione precedente.
