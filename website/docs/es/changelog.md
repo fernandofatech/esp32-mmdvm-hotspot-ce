@@ -3,6 +3,14 @@
 Los números de versión siguen la fecha del firmware original (`YYYYMMDD`); las versiones de esta edición se etiquetan
 como `vYYYY.MM.DD` en GitHub.
 
+## Community Edition, v2026.12.28.1 (diciembre de 2026): fin de los reinicios en bucle, páginas en chino
+
+- **Nuevo:** páginas web en chino simplificado: elige **ZH** en el menú de idioma. Traducción de BD4TWO.
+- **Corregido:** el hotspot podía reiniciarse, a veces en cada arranque, cuando la red subía o cambiaba mientras buscaba un nombre. Informado por M7GLB.
+- **Corregido:** tras apagarse con la batería vacía, un hotspot con pantalla podía despertar a oscuras y sin módem hasta cortar la corriente. Por PD2EMC.
+- **Corregido:** en listas de más de 200 elementos el mando saltaba diez filas por clic. Un clic vuelve a ser una fila; gíralo rápido para saltar diez. Por PD2EMC.
+- **Corregido:** Manitoba, Alberta y Columbia Británica ya no cambian la hora. **Si vives allí, vuelve a elegir tu zona horaria en la página Network.** Por PD2EMC.
+
 ## Community Edition, v2026.12.27.2 (diciembre de 2026): correcciones en el buscapersonas, la web ya no se cuelga con el USB
 
 - **Corregido:** la página web podía colgarse al enviar un mensaje de buscapersonas (POCSAG) con el hotspot conectado al USB de un ordenador y nada leyendo el puerto.

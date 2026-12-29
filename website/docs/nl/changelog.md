@@ -3,6 +3,14 @@
 Versienummers volgen de datum van de oorspronkelijke firmware (`YYYYMMDD`); de releases van deze
 editie krijgen op GitHub de tag `vYYYY.MM.DD`.
 
+## Community Edition, v2026.12.28.1 (december 2026): geen herstartlus meer, webpagina's in het Chinees
+
+- **Nieuw:** webpagina's in vereenvoudigd Chinees: kies **ZH** in het taalmenu. Vertaald door BD4TWO.
+- **Opgelost:** de hotspot kon herstarten, soms bij elke start, als het netwerk opkwam of wijzigde terwijl een naam werd opgezocht. Gemeld door M7GLB.
+- **Opgelost:** na het uitschakelen met een lege accu kon een hotspot met scherm donker en zonder modem wakker worden tot de stroom eraf ging. Door PD2EMC.
+- **Opgelost:** in lijsten met meer dan 200 regels sprong de knop tien regels per klik. Eén klik is weer één regel; draai snel om er tien te springen. Door PD2EMC.
+- **Opgelost:** Manitoba, Alberta en Brits-Columbia verzetten de klok niet meer. **Woon je daar, kies dan je tijdzone opnieuw op de pagina Network.** Door PD2EMC.
+
 ## Community Edition, v2026.12.27.2 (december 2026): pagerfixes, webpagina loopt niet meer vast via USB
 
 - **Opgelost:** de webpagina kon vastlopen bij het versturen van een pagerbericht (POCSAG) terwijl de hotspot via USB aan een computer hing en niets de poort uitlas.
